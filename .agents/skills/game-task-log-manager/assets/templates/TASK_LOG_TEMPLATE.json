@@ -1,0 +1,50 @@
+{
+  "id": "YYYY-MM-DD-short-slug",
+  "date": "YYYY-MM-DD",
+  "title": "Short task title",
+  "status": "Draft",
+  "task_refs": [],
+  "feature_refs": [],
+  "summary": "Describe what changed and the result.",
+  "changed_files": [
+    {
+      "path": "path/to/file",
+      "action": "Add|Modify|Delete|Generate",
+      "note": "Brief change note"
+    }
+  ],
+  "affected_layers": [
+    "Docs"
+  ],
+  "authority_impact": {
+    "level": "None",
+    "decision_layer": "N/A",
+    "client_requests_allowed": "N/A",
+    "boundary_notes": []
+  },
+  "validation": [
+    {
+      "command": "not run",
+      "working_directory": "project root",
+      "result": "Not run: explain reason",
+      "output_summary": "",
+      "follow_up": ""
+    }
+  ],
+  "generated_artifacts": [
+    {
+      "path": "docs/tasks/ai-change-log.json",
+      "status": "Not refreshed",
+      "command": "",
+      "note": "Explain why if not refreshed"
+    }
+  ],
+  "risks": [],
+  "follow_ups": [],
+  "commit": {
+    "status": "not requested",
+    "message": "",
+    "hash": "",
+    "notes": ""
+  }
+}

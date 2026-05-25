@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 2,
+  "generatedBy": "tools/generate_ai_changelog.py",
+  "sourceDirectory": "docs/tasks/logs",
+  "entries": [
+    {
+      "schemaVersion": 1,
+      "id": "2026-01-01-template-bootstrap",
+      "date": "2026-01-01 00:00:00 +08:00",
+      "actor": "template",
+      "title": "模板初始化记录",
+      "priority": "P0",
+      "layer": "Docs/Tools/Workflow",
+      "authority": "N/A",
+      "clientDecisionAllowed": "No",
+      "status": "Template",
+      "category": "Bootstrap",
+      "summary": "提供一条种子任务日志，确保新项目复制模板后可以立即生成任务日志看板。",
+      "reason": [
+        "任务日志工具需要至少一条 JSON 源记录才能生成初始索引和 HTML。"
+      ],
+      "files": [
+        {
+          "path": "docs/tasks/logs/2026/01/20260101-000000-template-bootstrap.json",
+          "action": "Add",
+          "note": "新项目开始后可替换为真实 M00 初始化记录。"
+        }
+      ],
+      "impact": [
+        "不会影响玩法或架构，只用于模板首次生成。"
+      ],
+      "verification": [
+        {
+          "command": "python tools/update_task_logs.py",
+          "result": "模板生成后运行。"
+        }
+      ],
+      "commit": {
+        "hash": "见 git log",
+        "message": "模板初始化",
+        "note": "复制到新项目后替换为真实提交信息。"
+      },
+      "next": [
+        "填写 docs/00_PROJECT_BRIEF.md、docs/01_GAME_DESIGN.md 和 docs/02_BACKLOG.md。"
+      ],
+      "sourcePath": "docs/tasks/logs/2026/01/20260101-000000-template-bootstrap.json"
+    }
+  ]
+}

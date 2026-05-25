@@ -1,0 +1,4 @@
+interface:
+  display_name: "Game Task Log Manager"
+  short_description: "Creates, validates, and updates game development task logs, AI changelogs, validation records, commit summaries, and handoff reports."
+  brand_color: "#10B981"

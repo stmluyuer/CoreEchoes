@@ -1,0 +1,5 @@
+interface:
+  display_name: "Game Dev Orchestrator"
+  short_description: "Docs-driven game dev workflow."
+  brand_color: "#2563EB"
+  default_prompt: "Use $game-dev-orchestrator to guide a docs-driven game development task from feature design through validation and task logging."

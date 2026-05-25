@@ -1,0 +1,4 @@
+interface:
+  display_name: "Game Feature Doc Writer"
+  short_description: "Creates and reviews game feature design docs with affected layers, authority risk, acceptance criteria, tests, and implementation handoff."
+  brand_color: "#8B5CF6"
