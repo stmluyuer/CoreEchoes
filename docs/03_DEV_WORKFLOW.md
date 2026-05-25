@@ -1,0 +1,202 @@
+# 开发工作流
+
+本文档定义 SandBox 当前阶段的开发协作、架构边界、实现流程、验证方式和 Git 约定。项目仍处于 Godot 4.x 早期模板 / Game Jam 前准备阶段，因此本文件采用轻量规则：先保证首个可运行切片能稳定推进，再在玩法明确后升级治理强度。
+
+## 适用范围
+
+- 当前主场景仍是 `res://scenes/simple_mcp_scene.tscn`，只用于验证工程可打开和运行。
+- 当前优先采用 [单机规则型游戏开发框架_Godot轻量切片版.md](./单机规则型游戏开发框架_Godot轻量切片版.md)。
+- 当前 P0 功能入口从 [features/F001-project-baseline.md](./features/F001-project-baseline.md) 开始，随后按输入、场景、UI、暂停等通用系统推进。
+- 本文档只定义开发流程，不预设正式玩法、数值、关卡、资源体系或发布目标。
+
+## AI 上下文读取顺序
+
+每次开始任务前，按任务规模读取最少必要文档：
+
+1. 先读 [README.md](../README.md)、[docs/README.md](./README.md)、[00_PROJECT_BRIEF.md](./00_PROJECT_BRIEF.md) 和 `project.godot`。
+2. 判断当前任务是否涉及正式玩法；若涉及，先读或补 [01_GAME_DESIGN.md](./01_GAME_DESIGN.md)。
+3. 做优先级和下一步判断时读 [02_BACKLOG.md](./02_BACKLOG.md) 与 [tasks/MVP_EXECUTION_ORDER.md](./tasks/MVP_EXECUTION_ORDER.md)。
+4. 做功能设计时读 [06_FEATURE_DESIGN.md](./06_FEATURE_DESIGN.md) 与对应 `docs/features/Fxxx-*.md`。
+5. 涉及目录职责时读 [04_PROJECT_STRUCTURE.md](./04_PROJECT_STRUCTURE.md)。
+6. 涉及架构、测试、Git、日志或验证时读本文档。
+
+不要默认通读全部历史文档。若任务只影响文档，就优先做 Markdown 清晰度和路径检查；若任务影响场景或代码，再补充 Godot 运行验证。
+
+## 当前架构底线
+
+轻量阶段采用单机本地权威模型：
+
+```text
+Godot 输入 / UI 请求
+-> InputCommand / Runtime Request
+-> LocalGameRuntime
+-> Simulation.tick()
+-> GameState + GameEvents
+-> Presenter / HUD / View / DebugLog
+```
+
+必须守住的边界：
+
+- 输入只表达意图，不直接改权威状态。
+- UI、HUD、菜单、View、Presenter 只负责展示、导航、请求和反馈。
+- Core / Simulation 负责血量、资源、背包、任务、胜负、奖励、死亡等规则裁定。
+- Runtime 负责调度 Tick、暂停、场景切换、命令缓冲和状态分发，不把规则写散。
+- Godot `Node`、`Control`、`PackedScene`、`Texture2D`、`AudioStream`、`AnimationPlayer` 不进入 Core 状态。
+
+如果某个原型切片临时把规则写在 Godot 节点里，必须在任务说明或交付记录中标记为临时债务，并说明后续迁入 Core 的条件。
+
+## 推荐目录演进
+
+当前仓库保持简单，不为未实现系统提前创建空目录。新增内容时优先按功能需要逐步演进：
+
+```text
+scenes/
+  main_menu.tscn
+  game_scene.tscn
+game/
+  systems/
+core/
+ui/
+resources/
+tests/
+```
+
+目录职责：
+
+| 目录 | 职责 | 边界 |
+|---|---|---|
+| `core/` | 纯规则、状态、命令、事件、Simulation、基础接口和工具 | 不引用具体 Godot 场景、UI 或对象私有资源 |
+| `game/` | 玩家、敌人、道具、关卡和玩法系统 | 不存放全局插件或导出产物 |
+| `ui/` | 菜单、HUD、弹层、Toast、Debug Panel 控制 | 只发请求和显示结果 |
+| `autoload/` | 跨场景常驻服务入口 | 不承载对象私有逻辑或临时玩法规则 |
+| `resources/` | Theme、配置和可复用数据资源 | 不存放本地导出产物 |
+| `tests/` | 规则测试、调试场景和冒烟验证 | 不作为正式玩法入口 |
+
+Godot 官方文档提醒项目结构没有唯一标准，建议按项目工作方式组织文件；本项目当前优先按系统职责组织，等玩法稳定后再按 feature 或场景归并。
+
+## 功能设计流程
+
+新增正式功能前，先确认是否需要功能文档：
+
+1. 影响 UI、Runtime、Core、输入、资源、存档、调试或发布流程的功能，创建或更新 `docs/features/Fxxx-*.md`。
+2. 功能文档描述目标、非目标、影响层、权威风险、用户流程、数据 / 配置、验收标准和验证方式。
+3. 任务文档只描述执行顺序、切片、阻塞、验证和交付状态。
+4. 不把完整玩法规则复制到任务日志或功能索引里。
+
+当前优先级以 [02_BACKLOG.md](./02_BACKLOG.md) 和 [tasks/MVP_EXECUTION_ORDER.md](./tasks/MVP_EXECUTION_ORDER.md) 为准；不要因为新增文档自动扩大 P0 范围。
+
+## 实现流程分级
+
+### 快速文档流程
+
+适用：
+
+- 新增或修正文档。
+- 补充索引、路径、验收标准或协作约定。
+- 不改变 Godot 场景、脚本、资源和项目配置。
+
+流程：
+
+1. 读取相关索引和源文档。
+2. 修改 Markdown。
+3. 检查路径、标题、链接和描述是否与当前仓库一致。
+4. 在交付中说明未运行 Godot 的原因。
+
+### 轻量实现流程
+
+适用：
+
+- UI、场景、Presenter、Adapter 或 Runtime 的小切片。
+- 不新增复杂 Core 规则或发布流程。
+
+流程：
+
+1. 说明影响层：规则、场景、UI、资源、工具或文档。
+2. 明确最小验收标准。
+3. 实现最小可运行切片。
+4. 运行最窄验证：Godot 打开项目、运行主场景、或对应脚本 / 场景冒烟。
+5. 交付时记录验证结果和剩余风险。
+
+### Core 规则流程
+
+适用：
+
+- 会改变血量、资源、背包、胜负、任务、AI、状态效果或其他权威结果的任务。
+
+流程：
+
+1. 先写清楚规则设计和验收标准。
+2. 优先补充可快速运行的 Core 测试。
+3. 使用 Given / When / Then 行为注释组织测试意图。
+4. Red -> Green -> Refactor 后再接入 Runtime、Input 或 Presentation。
+5. 检查 Core 不引用 Godot UI、场景、节点或资源对象。
+
+### 重型流程
+
+适用：
+
+- 新第三方库、测试框架、构建发布、CI、存档系统、大型目录调整或跨层架构变更。
+
+流程：
+
+1. 先查官方文档、成熟插件或开源实践。
+2. 写简短执行计划和回滚点。
+3. 分切片实现，每个切片都可验证。
+4. 完成后更新相关文档和验证记录。
+
+## 测试与验证
+
+当前项目还没有正式测试框架。验证按变更类型选择最窄可用方式：
+
+| 变更类型 | 推荐验证 |
+|---|---|
+| 文档 | 检查 Markdown 结构、路径、链接和项目事实一致性 |
+| `project.godot` | 用 Godot 4.x 打开项目，确认无升级或导入错误 |
+| 场景 | 运行对应场景，确认无加载错误、节点引用缺失或脚本错误 |
+| UI | 检查主菜单、HUD、暂停、弹层、Debug Panel 的显示和请求链路 |
+| Core 规则 | 运行未来 `tests/` 中的快速规则测试 |
+| Adapter / Presenter | 用 mock 状态确认输入转换和显示映射，不直接改 Core 状态 |
+| 导出 | 后续建立 export preset 后做目标平台本地冒烟 |
+
+可用的 Godot 验证命令由本地安装决定。若命令行不可用，至少通过 Godot 编辑器打开项目并运行主场景；若无法运行，交付时明确记录阻塞原因。
+
+## 人工冒烟清单
+
+UI 系统完成前后，至少保留以下人工检查点：
+
+- 项目能打开并运行默认主场景。
+- 主菜单可以进入游戏场景。
+- 游戏中 HUD 有稳定占位或状态显示。
+- 暂停菜单可以打开、继续和返回。
+- Toast / Modal / Debug Panel 不阻塞基础流程。
+- UI 请求不会直接改写 `GameState`。
+
+## Git 与文件提交约定
+
+- 默认不执行 commit 或 push，除非用户明确要求。
+- 不重写、回滚或清理用户已有改动，除非用户明确要求。
+- 每次只提交或交付当前任务相关文件。
+- 提交信息使用中文描述本次改动，后续所有提交保持中文。
+- 不提交 Godot 缓存、本地导出包、临时构建产物、IDE 私有配置或敏感信息。
+- `export_presets.cfg` 可能包含平台签名或证书相关信息，提交前必须检查是否含敏感字段。
+- 遇到已有脏工作区时，先识别当前任务要触碰的文件，避免误改无关内容。
+
+## 任务记录
+
+当前仓库尚未建立 `docs/tasks/logs/` 和自动生成工具，因此暂不强制每次文件变更写 JSON 日志。
+
+临时规则：
+
+- 文档类变更在最终交付中说明改动和验证。
+- 代码、场景、资源、配置或工具变更时，在相关任务文档或交付说明中记录验证命令 / 手动检查结果。
+- 等后续引入任务日志工具后，再把 AI 变更记录迁入 `docs/tasks/logs/YYYY/MM/*.json`，并把生成文件视为输出，不手写维护。
+
+## 外部参考
+
+- Godot Project organization：https://docs.godotengine.org/en/stable/tutorials/best_practices/project_organization.html
+- Godot Scene organization：https://docs.godotengine.org/en/stable/tutorials/best_practices/scene_organization.html
+- Godot Autoloads versus regular nodes：https://docs.godotengine.org/en/stable/tutorials/best_practices/autoloads_versus_internal_nodes.html
+- Godot Version control systems：https://docs.godotengine.org/en/stable/tutorials/best_practices/version_control_systems.html
+- Godot User interface：https://docs.godotengine.org/en/stable/tutorials/ui/index.html
+- Godot Using Containers：https://docs.godotengine.org/en/stable/tutorials/ui/gui_containers.html
+- Godot GUI skinning：https://docs.godotengine.org/en/stable/tutorials/ui/gui_skinning.html

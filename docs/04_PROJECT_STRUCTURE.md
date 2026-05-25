@@ -1,0 +1,296 @@
+# 项目结构
+
+本文档记录 SandBox 当前目录、职责和后续演进规则。项目仍是早期 Godot .NET 模板，当前采用 C# 轻量目录版：只创建能帮助后续归位的入口目录，正式玩法、UI、存档、测试和发布结构等到真实需求出现后再创建。
+
+## 当前结构
+
+```text
+.
++-- project.godot
++-- icon.svg
++-- README.md
++-- AGENTS.md
++-- .editorconfig
++-- .gitignore
++-- addons/
+|   +-- README.md
++-- game/
+|   +-- README.md
++-- assets/
+|   +-- README.md
+|   +-- third_party/
+|       +-- sources.md
+|       +-- licenses/
+|           +-- README.md
++-- assetstemp/                # 本地忽略的临时素材收件箱
+|   +-- .gdignore
++-- scenes/
+|   +-- simple_mcp_scene.tscn
++-- docs/
+|   +-- README.md
+|   +-- 00_PROJECT_BRIEF.md
+|   +-- 01_GAME_DESIGN.md
+|   +-- 02_BACKLOG.md
+|   +-- 03_DEV_WORKFLOW.md
+|   +-- 04_PROJECT_STRUCTURE.md
+|   +-- 05_DEBUG_CONSOLE_DESIGN.md
+|   +-- 06_FEATURE_DESIGN.md
+|   +-- features/
+|   +-- tasks/
+|   +-- 单机规则型游戏开发框架_Godot轻量切片版.md
+|   +-- 单机规则型游戏开发框架_Godot完整治理版.md
++-- .agents/
+```
+
+当前还没有正式 C# 脚本，因此暂不手动创建 `.csproj` / `.sln`。Godot 官方工作流是在创建首个 C# 脚本时生成 C# solution 和 project 文件；生成后应提交 `.csproj`、`.sln`，继续忽略 `.godot/` 下缓存。
+
+## 当前目录职责
+
+| 路径 | 职责 | 说明 |
+|---|---|---|
+| `project.godot` | Godot 工程配置 | 当前启用 .NET 项目 assembly name `SandBox` |
+| `scenes/` | 入口或组合场景 | 当前只有运行验证场景 |
+| `addons/` | Godot 插件入口 | 当前没有正式插件，确认需要时再加入具体插件 |
+| `game/` | 正式玩法内容入口 | 当前不预设 `player/`、`enemies/`、`levels/` 等子目录 |
+| `assets/` | 全局共享素材入口 | 当前只保留第三方素材来源和授权记录位置 |
+| `assets/third_party/` | 第三方共享素材记录 | 进入正式仓库前必须记录来源和授权 |
+| `assetstemp/` | 本地临时素材收件箱 | 已被 `.gitignore` 忽略，用于直接放入下载或解压素材，等待 AI 协助筛选、改名、归档到正式位置 |
+| `docs/` | 项目文档 | 当前事实源和流程入口 |
+| `docs/features/` | 功能设计 | 描述功能目标、边界和验收 |
+| `docs/tasks/` | 执行顺序 | 描述任务顺序、切片和验证 |
+| `.agents/` | 本地 agent 技能和协作材料 | 不等同于游戏运行内容 |
+| `icon.svg` | Godot 默认图标 | 暂无正式品牌含义 |
+
+## 当前轻量版
+
+当前轻量版只保留这些入口：
+
+```text
+addons/
+assets/
+  third_party/
+    licenses/
+game/
+scenes/
+docs/
+```
+
+轻量版规则：
+
+- 不为尚未确定的玩法创建空目录。
+- 不提前创建 `autoload/`、`core/`、`ui/`、`resources/` 或 `tests/`。
+- 首个 C# 脚本出现后，再提交 Godot 生成的 `.csproj` 和 `.sln`。
+- 新资源进入正式仓库前，先确认是全局共享素材还是某个玩法对象的私有素材。
+- 临时下载、参考图、未筛选素材可以先放在本地 `assetstemp/`，不直接视为正式 `assets/` 内容。
+
+## 临时素材整理流程
+
+`assetstemp/` 是本地忽略目录，用来承接临时下载、解压包、参考图和待筛选素材。它不是正式资源目录，不应提交到仓库；其中的 `.gdignore` 用于避免 Godot 把临时素材当作项目资源扫描。
+
+正式采用素材时，先从 `assetstemp/` 中筛选实际会用到的文件，再按用途迁移：
+
+- 全局共享字体、贴图、音频、shader 或材质进入 `assets/` 下对应目录。
+- 只服务某个玩法对象的私有素材贴近 `game/` 下对应对象目录。
+- 第三方素材进入正式仓库前，必须在 `assets/third_party/sources.md` 记录来源和授权；需要保留许可证全文时放入 `assets/third_party/licenses/`。
+- 迁移后的 Godot 资源文件优先改为 `snake_case`，并删除误导入产生的临时 `.import` 或缓存文件。
+
+## C# 与轻量框架 scripts 映射
+
+参考文档中的 `scripts/` 示例偏向 GDScript 项目。本项目采用 Godot .NET / C#，不额外创建 `scripts/` 目录；当真实功能出现时，按下面的关系落位：
+
+| 轻量框架概念 | 本项目 C# 目录 |
+|---|---|
+| `scripts/core` | `core/` |
+| `scripts/runtime` | `game/runtime/` |
+| `scripts/input` | `game/input/` |
+| `scripts/presentation` | `game/presentation/` |
+| `scripts/debugging` | `game/debugging/` |
+| `scripts/ui` | `ui/` |
+
+这些目录仍遵守轻量版规则：只在对应功能开始实现时创建，不提前铺空目录。
+
+## 进阶版目标结构
+
+当 Game Jam 题目、核心玩法和内容边界明确后，可以把轻量版逐步替换为下面的 C# 进阶结构。不要一次性创建所有目录，按实际实现顺序推进：
+
+```text
+res://
+├── project.godot
+├── SandBox.csproj
+├── SandBox.sln
+├── .editorconfig
+├── .gitignore
+├── Directory.Build.props
+│
+├── addons/
+│
+├── autoload/
+│   ├── Game.cs
+│   ├── SceneLoader.cs
+│   ├── AudioManager.cs
+│   ├── SaveManager.cs
+│   └── EventBus.cs
+│
+├── core/
+│   ├── Constants.cs
+│   ├── extensions/
+│   │   ├── NodeExtensions.cs
+│   │   └── VectorExtensions.cs
+│   ├── interfaces/
+│   │   ├── IDamageable.cs
+│   │   └── IInteractable.cs
+│   ├── state_machine/
+│   │   ├── State.cs
+│   │   └── StateMachine.cs
+│   └── utilities/
+│       ├── MathUtil.cs
+│       └── RandomUtil.cs
+│
+├── game/
+│   ├── player/
+│   │   ├── player.tscn
+│   │   ├── Player.cs
+│   │   ├── PlayerStats.cs
+│   │   ├── PlayerStateMachine.cs
+│   │   └── assets/
+│   ├── enemies/
+│   │   ├── slime/
+│   │   │   ├── slime.tscn
+│   │   │   ├── Slime.cs
+│   │   │   ├── SlimeAI.cs
+│   │   │   └── assets/
+│   │   └── bat/
+│   │       ├── bat.tscn
+│   │       ├── Bat.cs
+│   │       └── assets/
+│   ├── items/
+│   │   ├── coin/
+│   │   │   ├── coin.tscn
+│   │   │   └── Coin.cs
+│   │   ├── potion/
+│   │   │   ├── potion.tscn
+│   │   │   └── Potion.cs
+│   │   └── data/
+│   │       ├── ItemData.cs
+│   │       ├── coin_data.tres
+│   │       └── potion_data.tres
+│   ├── levels/
+│   │   ├── level_01/
+│   │   │   ├── level_01.tscn
+│   │   │   └── Level01.cs
+│   │   └── test_room/
+│   │       ├── test_room.tscn
+│   │       └── TestRoom.cs
+│   └── systems/
+│       ├── combat/
+│       │   ├── Damage.cs
+│       │   ├── Hitbox.cs
+│       │   └── Hurtbox.cs
+│       ├── inventory/
+│       │   ├── Inventory.cs
+│       │   ├── InventorySlot.cs
+│       │   └── InventoryItem.cs
+│       └── dialogue/
+│           ├── DialogueRunner.cs
+│           ├── DialogueLine.cs
+│           └── DialogueResource.cs
+│
+├── ui/
+│   ├── hud/
+│   │   ├── hud.tscn
+│   │   └── HUD.cs
+│   ├── menus/
+│   │   ├── main_menu.tscn
+│   │   ├── MainMenu.cs
+│   │   ├── pause_menu.tscn
+│   │   └── PauseMenu.cs
+│   └── common/
+│       ├── GameButton.cs
+│       └── default_theme.tres
+│
+├── scenes/
+│   ├── boot.tscn
+│   ├── Boot.cs
+│   ├── main.tscn
+│   └── loading_screen.tscn
+│
+├── assets/
+│   ├── audio/
+│   │   ├── music/
+│   │   └── sfx/
+│   ├── fonts/
+│   ├── shaders/
+│   ├── materials/
+│   ├── textures/
+│   └── third_party/
+│       ├── licenses/
+│       └── sources.md
+│
+├── resources/
+│   ├── characters/
+│   ├── items/
+│   ├── abilities/
+│   ├── dialogue/
+│   └── balance/
+│
+└── tests/
+    ├── combat_test.tscn
+    ├── CombatTest.cs
+    └── InventoryTest.cs
+```
+
+进阶版取舍：
+
+- `autoload/` 只放真正需要跨场景常驻的服务，避免所有系统都依赖全局单例。
+- `core/` 放与具体玩法对象无关的基础 C# 类型、接口、扩展和纯规则工具；不要让这里依赖具体场景。
+- `game/` 按玩法对象和内容聚合，场景、脚本、私有素材尽量放在一起。
+- `ui/` 只处理展示、输入请求和菜单流程，不裁定血量、奖励、背包、任务或胜负。
+- `assets/` 放全局共享素材；对象私有素材贴近 `game/` 下对应目录。
+- `resources/` 放跨系统共享的数据资源；对象私有 `.tres` 可留在对象目录。
+- `tests/` 可先放调试场景，后续再接入单元测试或自动化验证。
+- `Directory.Build.props` 只在需要统一 nullable、implicit usings、warning level 或 analyzer 规则时创建。
+
+## 目录边界
+
+| 目录 | 可以放 | 不应放 |
+|---|---|---|
+| `autoload/` | 跨场景常驻服务入口 | 具体玩法规则、临时状态、对象私有逻辑 |
+| `core/` | 基础接口、扩展方法、状态机、纯规则工具 | 具体场景脚本、UI 脚本、资源导入逻辑 |
+| `game/` | 玩家、敌人、道具、关卡和玩法系统 | 全局插件、导出产物、未授权素材 |
+| `ui/` | 菜单、HUD、弹窗、Toast、Debug Panel | 裁定道具、奖励、任务、胜负 |
+| `assets/` | 全局共享素材、字体、shader、公共音频 | 单个对象私有素材、未记录来源的第三方素材 |
+| `resources/` | 跨系统共享 `.tres` / `.res` 数据资源 | 只服务单个对象的私有数据 |
+| `assets/third_party/` | 第三方资源 | 未记录来源和授权的素材 |
+| `tests/` | 调试场景、测试脚本、自动化验证 | 正式关卡或正式玩法入口 |
+
+## 命名约定
+
+- Godot 目录、场景和资源文件优先使用 `snake_case`，例如 `main_menu.tscn`、`default_theme.tres`。
+- C# 类型、`.cs` 文件和 Godot 节点名优先使用 `PascalCase`，例如 `Player.cs`、`PlayerStats.cs`。
+- C# 接口使用 `I` 前缀，例如 `IDamageable`。
+- 私有字段按 C# 常见风格使用 `_camelCase`。
+- 第三方插件或资源优先集中在 `addons/` 或 `assets/third_party/`，并记录来源。
+
+## 生成物与本地文件
+
+不应提交：
+
+```text
+.godot/
+exports/
+build/
+dist/
+bin/
+obj/
+*.tmp
+*.log
+```
+
+`.csproj`、`.sln`、`.editorconfig` 和必要的 `Directory.Build.props` 应作为源码配置提交。`export_presets.cfg` 是否提交需按后续发布策略决定；提交前必须检查是否包含证书、密钥、账号或平台签名路径。
+
+## 结构调整规则
+
+- 只在真实功能需要时创建目录。
+- 跨层移动前先更新本文档和 `03_DEV_WORKFLOW.md`。
+- 如果玩法规模变大，再考虑从“按职责分层”升级为“按功能包组织 + 层边界检查”。
+- 不把 Godot 示例场景、导入缓存或本地构建产物当作正式内容。

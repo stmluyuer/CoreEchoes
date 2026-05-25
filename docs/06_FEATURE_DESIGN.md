@@ -1,0 +1,42 @@
+# 功能设计索引
+
+本索引跟踪当前项目的功能文档。状态值暂定为：
+
+- `Draft`：设计草案，可用于实现准备，但仍允许根据首个切片调整。
+- `Ready`：边界、验收和切片足够清晰，可以直接进入实现。
+- `In Progress`：正在实现。
+- `Done`：已实现并通过对应验证。
+
+## P0 优先功能
+
+| ID | 功能 | 状态 | 优先级 | 实现顺序 | 说明 |
+|---|---|---|---|---|---|
+| F001 | [工程基础与文档基线](./features/F001-project-baseline.md) | Ready | P0 | 先做 | 补齐文档入口、当前状态、目录职责、Backlog 和任务入口。 |
+| F002 | [输入系统](./features/F002-input-system.md) | Draft | P0 | 第二 | 预留通用 InputMap、输入请求和命令转换边界。 |
+| F003 | [场景切换](./features/F003-scene-flow.md) | Draft | P0 | 第三 | 主菜单、游戏场景、加载 / 过渡场景之间的最小切换。 |
+| F004 | [UI 系统](./features/F004-ui-system.md) | Draft | P0 | 第四 | 主菜单、HUD、暂停菜单、弹窗、Toast 和 Theme 的轻量骨架。 |
+| F005 | [暂停流程](./features/F005-pause-flow.md) | Draft | P0 | 第五 | 暂停、恢复、返回主菜单、退出游戏的 Runtime 统一入口。 |
+
+## P1 候选通用系统
+
+项目尚未正式启动，后续候选只覆盖根目录 `README.md` 中列出的工程基础和通用系统：
+
+| ID | 功能 | 优先级 | 状态 | 说明 |
+|---|---|---|---|---|
+| F006 | [配置管理](./features/F006-config-management.md) | P1 | Draft | 音量、窗口模式、分辨率、语言等通用设置。 |
+| F007 | [音频系统](./features/F007-audio-system.md) | P1 | Draft | BGM、SFX、UI 音效播放入口和音量控制。 |
+| F008 | [资源组织](./features/F008-resource-organization.md) | P1 | Draft | 目录、命名、第三方资源和导入约定。 |
+| F009 | [导出检查](./features/F009-export-smoke.md) | P1 | Draft | 目标平台、导出模板、export preset 和本地冒烟。 |
+
+## 开赛后候选玩法链路
+
+Game Jam 题目明确后，再把轻量框架中的纵向链路转为正式功能：
+
+1. Runtime + Core Tick。
+2. 玩家输入命令。
+3. 状态驱动表现。
+4. 一条核心玩法链路。
+5. 最小 AI / NPC / 系统对象。
+6. 本地导出冒烟。
+
+UI 系统实现时，只搭建显示、请求、导航和调试入口；实际规则结果仍由后续 Core / Runtime 切片接入。
