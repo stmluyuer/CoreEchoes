@@ -17,7 +17,7 @@
 推荐边界：
 
 ```text
-Input Command -> Authority Runtime -> Pure Core Rules -> State Snapshot + Game Event -> Engine Presentation
+Input Command -> Authority Runtime -> Pure Core Rules -> State Snapshot + Game Event -> Godot Scene/UI Presentation
 ```
 
 如果是联机项目：
@@ -26,8 +26,8 @@ Input Command -> Authority Runtime -> Pure Core Rules -> State Snapshot + Game E
 Client 只发送输入意图
 Host / Server 执行权威规则
 Core 负责纯规则模拟
-Network 负责同步
-Presentation 负责画面、音效、UI 和反馈
+Godot Multiplayer / Adapter 负责同步
+Scene / UI / Presentation 负责画面、音效、UI 和反馈
 ```
 
 如果是单机项目：
@@ -40,22 +40,24 @@ Player Input -> Local Authority Runtime -> Core -> Presentation
 
 ```text
 [PROJECT_NAME]/
-├── Assets/ 或 Source/
-│   └── _Project/
-│       ├── Art/
-│       ├── Audio/
-│       ├── Prefabs/
-│       ├── Scenes/
-│       ├── Scripts/
-│       │   ├── Core/
-│       │   ├── Gameplay/
-│       │   ├── Systems/
-│       │   ├── UI/
-│       │   └── Utilities/
-│       └── Tests/
-│           ├── EditMode/
-│           └── PlayMode/
-├── Packages/ 或 ProjectSettings/
+├── project.godot
+├── Game/
+│   ├── Core/
+│   ├── Gameplay/
+│   ├── Systems/
+│   ├── UI/
+│   └── Utilities/
+├── Scenes/
+│   ├── Main/
+│   ├── Levels/
+│   └── Test/
+├── Assets/
+│   ├── Art/
+│   └── Audio/
+├── Addons/
+├── Tests/
+│   ├── Unit/
+│   └── Scene/
 ├── docs/
 ├── tools/
 └── build/
@@ -66,34 +68,34 @@ Player Input -> Local Authority Runtime -> Core -> Presentation
 Core：
 
 - 只写纯规则。
-- 不引用引擎。
+- 不引用 Godot 节点、场景树、输入、UI、音频、渲染、物理表现或网络 API。
 - 不引用网络。
 - 不引用 UI。
 - 可用命令行测试快速验证。
 - 负责所有权威结果。
 
-禁止在 Core 中出现引擎对象、场景、Prefab、Widget、NetworkBehaviour、MonoBehaviour、Actor、Component 等运行时表现对象。
+禁止在 Core 中出现 `Node`、`Control`、`SceneTree`、`PackedScene`、`MultiplayerSynchronizer`、`Input`、`AudioStreamPlayer`、`AnimationPlayer`、`CharacterBody*`、`Area*`、`RigidBody*` 等运行时表现对象。
 
-## Engine / UI 层规则
+## Godot / UI 层规则
 
-引擎层负责：
+Godot 场景层负责：
 
 - 场景和对象生命周期。
 - 输入采集。
 - 网络同步。
 - 状态映射。
 - UI、动画、音效、特效。
-- PlayMode / 场景冒烟测试。
+- 场景冒烟测试和 headless 项目加载验证。
 
-禁止在引擎层直接写核心规则结果裁定。
+禁止在 Godot 场景脚本、UI 或 Autoload 中直接写核心规则结果裁定。
 
 ## Adapter 边界
 
 Adapter 只做翻译：
 
 ```text
-Engine Input -> Core InputCommand
-Core State -> Engine ViewModel / Network State
+Godot Input -> Core InputCommand
+Core State -> Godot ViewModel / Network State
 Core Event -> Presentation Feedback
 ```
 
@@ -223,17 +225,17 @@ Red 阶段测试代码必须包含：
 - Tick 顺序。
 - 边界条件。
 
-### 引擎 EditMode / Editor 测试
+### Godot / Editor 测试
 
 适合测试：
 
 - 配置转换。
 - Adapter 映射。
-- Prefab / Blueprint / Scene 引用。
-- 数据资源。
-- Core 不引用引擎的检查。
+- PackedScene / Scene / NodePath 引用。
+- Resource 数据。
+- Core 不引用 Godot 场景、网络、输入、UI、音频、渲染或物理表现 API 的检查。
 
-### PlayMode / 场景冒烟测试
+### 场景冒烟测试
 
 只测基础链路：
 
@@ -249,10 +251,10 @@ Red 阶段测试代码必须包含：
 PowerShell：
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File tools/check_core_boundaries.ps1 -CorePath "Assets/_Project/Scripts/Core"
+powershell -ExecutionPolicy Bypass -File tools/check_core_boundaries.ps1 -CorePath "Game/Core"
 ```
 
-Core 禁止引用引擎、网络和 UI 命名空间。按项目实际技术栈扩展 `tools/check_core_boundaries.ps1`。
+Core 禁止引用 Godot 场景、网络、输入、UI、音频、渲染和物理表现 API。按项目实际技术栈扩展 `tools/check_core_boundaries.ps1`。
 
 ## Git 分支规则
 
@@ -267,7 +269,7 @@ main + feature 分支
 ```text
 feature/m00-setup-workflow
 feature/m01-core-and-tests
-feature/m02-engine-vertical-slice
+feature/m02-godot-vertical-slice
 feature/m03-gameplay-loop
 feature/m04-ui-feedback
 feature/m05-build-qa-release
@@ -296,7 +298,7 @@ AI 修改以下内容后，必须自动新增或修改 `docs/tasks/logs/YYYY/MM/
 
 - 生产代码。
 - 测试代码。
-- 场景、Prefab、资源、配置。
+- 场景、PackedScene、资源、`project.godot`、导出预设、配置。
 - 工具脚本。
 - 会改变开发流程、架构边界、任务规则或测试要求的文档。
 
@@ -326,15 +328,17 @@ docs/features/FEATURES.html
 
 不提交：
 
-- `Library/`
+- `.godot/`
+- `.import/`（仅 Godot 3 项目）
 - `Temp/`
 - `Obj/`
 - `Build/`
 - `Logs/`
+- `.mono/`
 - 构建产物。
 - 本地缓存。
 
-Unity 项目必须提交 `.meta` 文件。
+Godot 4 项目通常应提交 `project.godot`、`.tscn` / `.tres` / `.gd` / `.cs`、源素材和必要的 `.uid` 文件；不要提交 `.godot/` 编辑器缓存或导出包。
 
 ## 人工试玩验证规则
 

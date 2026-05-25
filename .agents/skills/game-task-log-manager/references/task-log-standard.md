@@ -19,13 +19,13 @@ A task log is not a feature design document, a full changelog article, a replace
 
 Add or update a single source log when the work:
 
-- Modifies production code, tests, assets, scenes, prefabs, configuration, or data files.
+- Modifies production code, tests, assets, Godot scenes, resources, `project.godot`, export presets, configuration, or data files.
 - Modifies docs that affect rules, workflow, architecture, feature specs, task specs, or acceptance status.
 - Modifies tooling scripts or generated-artifact workflows.
 - Runs important validation whose result should be preserved.
 - Fixes a bug or small issue.
 - Completes a Codex/AI task slice.
-- Touches Core/Domain/Rules, Authority Runtime, Server/Host, Client, Network, UI, Presentation, Tools, Persistence, Docs, or Tests.
+- Touches Core/Domain/Rules, Godot Runtime/Autoload, Server/Host, Client, Multiplayer, Scene/Node integration, UI, Presentation, Tools, Persistence, Docs, or Tests.
 - Adjusts backlog, milestone, task status, or acceptance state.
 
 ## When a task log may be unnecessary

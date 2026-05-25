@@ -11,7 +11,7 @@
 - 大系统：等功能文档明显过长或形成独立系统后，再拆子文档。
 - 不复制 `docs/01_GAME_DESIGN.md` 中已有的玩法规则。
 - 不把阶段排期写进功能设计；排期仍写 `docs/02_BACKLOG.md` 和 `docs/tasks/`。
-- 涉及 Client / Host / Core / Network / Engine / UI 边界时，必须明确谁能请求、谁能裁定、谁只负责同步或表现。
+- 涉及 Player/Client / Host / Core / Network / Godot Scene / UI 边界时，必须明确谁能请求、谁能裁定、谁只负责同步或表现。
 
 `docs/features` 和 `docs/tasks` 的边界：
 
@@ -22,7 +22,7 @@
 
 | ID | 功能 | 状态 | 优先级 | 影响层 | 权威风险 | 下一步 | 设计文档 |
 |---|---|---|---|---|---|---|---|
-| F001 | 示例垂直切片 | 想法 | P0 | Core / Engine / UI / Docs | 中 | 将示例替换为项目真实第一个功能 | [F001-example-vertical-slice.md](features/F001-example-vertical-slice.md) |
+| F001 | 示例垂直切片 | 想法 | P0 | Core / Godot / Scene / UI / Docs | 中 | 将示例替换为项目真实第一个功能 | [F001-example-vertical-slice.md](features/F001-example-vertical-slice.md) |
 
 ## 可视化看板
 

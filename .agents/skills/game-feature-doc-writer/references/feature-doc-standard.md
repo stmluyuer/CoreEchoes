@@ -15,6 +15,7 @@ A feature doc is not:
 ## Boundaries With Other Docs
 
 - Game design docs are the source for gameplay facts, rules, values, roles, items, maps, win conditions, and player-facing systems.
+- `project.godot`, root README files, and project structure docs are the source for Godot version, main scene, rendering/physics settings, directory layout, and local validation expectations.
 - Feature design entry docs, often `docs/06_FEATURE_DESIGN.md`, explain the feature-doc system, index workflow, metadata values, and local maintenance rules.
 - `docs/features/Fxxx-*.md` files describe individual feature designs.
 - Task and milestone docs describe execution order, prerequisites, validation commands, task logs, and closure requirements.

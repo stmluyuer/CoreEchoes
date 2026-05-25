@@ -6,7 +6,7 @@
 - 顶部元数据必须保留，字段名不要改。
 - `layers` 使用一行内联列表，供 `tools/update_feature_docs.py` 解析。
 - 只把具体功能事实写进功能文档；玩法规则仍以 `docs/01_GAME_DESIGN.md` 为准。
-- 涉及边界时必须写清 Client、Authority Runtime、Core、Network、Engine / UI / Presentation 各自职责。
+- 涉及边界时必须写清 Player/Client、Authority Runtime、Core、Network、Godot Scene / UI / Presentation 各自职责。
 
 ```md
 ---
@@ -14,7 +14,7 @@ id: Fxxx
 title: 功能名称
 status: 想法
 priority: P1
-layers: [Core, Engine, UI, Presentation, Docs]
+layers: [Core, Godot, Scene, UI, Presentation, Docs]
 authorityRisk: 中
 next: 写清目标、边界和首个可验证切片
 summary: 一句话说明这个功能解决什么问题，以及不做什么。
@@ -65,7 +65,7 @@ summary: 一句话说明这个功能解决什么问题，以及不做什么。
 
 ### Network
 
-- 只负责同步、RPC、对象生命周期和场景同步。
+- 只负责同步、RPC、多人节点状态和场景同步。
 - 不裁定玩法结果。
 
 ### Client / UI / Presentation
@@ -137,7 +137,7 @@ summary: 一句话说明这个功能解决什么问题，以及不做什么。
 按实际影响选择：
 
 ```text
-Core / Authority / Network / Engine / UI / Presentation / Docs / Tools / Tests
+Core / Authority / Network / Godot / Scene / UI / Presentation / Docs / Tools / Tests
 ```
 
 ### authorityRisk

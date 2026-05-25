@@ -7,7 +7,7 @@ Ask as little as possible. If `git diff`, project docs, and command output answe
 ### What changed?
 
 - Changed files and actions from `git status` and `git diff`.
-- Behavioral change, docs change, tool change, asset/config change, or test-only change.
+- Behavioral change, docs change, tool change, asset/config change, scene/resource change, or test-only change.
 
 ### Why changed?
 
@@ -20,9 +20,9 @@ Ask as little as possible. If `git diff`, project docs, and command output answe
 ### Which layers are affected?
 
 - Core/Domain/Rules.
-- Authority Runtime/Server/Host.
-- Network/Replication/Adapter.
-- Engine Integration.
+- Godot Runtime/Autoload/SceneTree.
+- Multiplayer/Replication/Adapter.
+- Godot Scene/Node/Resource Integration.
 - Presentation/View/Animation/Audio.
 - UI/HUD/Menu.
 - Tools/Debug/Editor.
@@ -34,10 +34,10 @@ Ask as little as possible. If `git diff`, project docs, and command output answe
 
 - None: docs, display-only UI, non-authoritative visuals, tooling notes.
 - Low: state reading, display configuration, non-adjudicating interactions.
-- Medium: input requests, network sync, state mapping, prediction, host/client interaction.
+- Medium: input requests, multiplayer sync, state mapping, prediction, host/client interaction, Autoload service coordination.
 - High: damage, resources, win/loss, death, spawning, trading, economy, drops, AI decisions, turn/tick advancement, saves.
 
-For Medium or High, record who decides results, what clients may request, whether Core/domain tests changed, and whether UI/View/Controller/NetworkBehaviour/Widget/MonoBehaviour code avoids deciding core outcomes.
+For Medium or High, record who decides results, what clients may request, whether Core/domain tests changed, and whether Godot `Node`, `Control`, `SceneTree`, `Resource`, Autoload, UI, or presenter code avoids deciding core outcomes.
 
 ### Tests or validation run?
 
@@ -58,7 +58,7 @@ For Medium or High, record who decides results, what clients may request, whethe
 
 ## User input mapping examples
 
-- "把这次小修复记一下" maps to a small-fix log based on current diff, narrow validation, generated artifacts, and assumptions.
-- "UI 调了一下位置，测试没跑，因为 Unity 开着" maps to UI/Presentation affected layer, authority impact None/Low, validation `Not run` with Editor-open reason, and manual verification follow-up.
-- "客户端现在能发攻击请求了" maps to Network/Adapter and Authority Runtime layers, Medium authority impact, client may request intent only, Host/Core decides results, and network smoke or not-run reason.
-- "修了 Core 伤害规则" maps to Core/Domain/Rules, High authority impact, Core tests required or a clear not-run reason.
+- "Record this small fix" maps to a small-fix log based on current diff, narrow validation, generated artifacts, and assumptions.
+- "UI layout changed, tests did not run because the Godot editor was busy" maps to UI/Presentation affected layer, authority impact None/Low, validation `Not run` with editor-session reason, and manual verification follow-up.
+- "Client can now send an attack request" maps to Multiplayer/Adapter and Godot Runtime layers, Medium authority impact, client may request intent only, Host/Core decides results, and multiplayer smoke or not-run reason.
+- "Fixed Core damage rules" maps to Core/Domain/Rules, High authority impact, Core tests required or a clear not-run reason.

@@ -6,10 +6,12 @@
 
 ```text
 [PROJECT_NAME]/
-├── Assets/ 或 Source/
-│   └── _Project/
-├── Packages/ 或 Config/
-├── ProjectSettings/
+├── project.godot
+├── Game/
+├── Scenes/
+├── Assets/
+├── Addons/
+├── Tests/
 ├── docs/
 ├── tools/
 ├── build/
@@ -20,72 +22,73 @@
 
 ## 项目自有内容目录
 
-推荐统一放入 `Assets/_Project` 或 `Source/Project`，避免和引擎、第三方、插件目录混在一起。
+推荐把项目自有脚本和场景放在清晰的 Godot 目录中，避免和第三方插件、导入缓存、导出产物混在一起。
 
 ```text
-_Project/
+Game/
+├── Core/
+├── Gameplay/
+├── Systems/
+├── UI/
+└── Utilities/
+
+Scenes/
+├── Main/
+├── Levels/
+└── Test/
+
+Assets/
 ├── Art/
 │   ├── Materials/
 │   ├── Models/
 │   ├── Sprites/
 │   └── Textures/
-├── Audio/
-│   ├── Music/
-│   └── SFX/
-├── Prefabs/
-│   ├── Characters/
-│   ├── UI/
-│   └── World/
-├── Scenes/
-│   ├── Main/
-│   ├── Levels/
-│   └── Test/
-├── Scripts/
-│   ├── Core/
-│   ├── Gameplay/
-│   ├── Systems/
-│   ├── UI/
-│   └── Utilities/
-└── Tests/
-    ├── EditMode/
-    └── PlayMode/
+└── Audio/
+    ├── Music/
+    └── SFX/
+
+Tests/
+├── Unit/
+└── Scene/
 ```
 
-## Scripts
+## Game
 
-- `Scripts/Core`：纯规则层。允许被测试和引擎适配层引用，禁止引用引擎、网络或 UI。
-- `Scripts/Gameplay`：场景中的玩家、世界对象、资源点和 gameplay view。
-- `Scripts/Systems`：Bootstrap、运行时系统、Host / Client、Adapters、保存加载等入口。
-- `Scripts/UI`：UI 逻辑、HUD、菜单、胜负界面和反馈。
-- `Scripts/Utilities`：引擎层通用工具，不承载核心规则裁定。
+- `Game/Core`：纯规则层。允许被测试和 Godot 适配层引用，禁止引用 Godot 节点、场景树、网络、输入、UI、音频、渲染或物理表现 API。
+- `Game/Gameplay`：场景中的玩家、世界对象、资源点和 gameplay view 的适配脚本。
+- `Game/Systems`：Bootstrap、运行时系统、Host / Client、Adapters、保存加载等入口。
+- `Game/UI`：UI 逻辑、HUD、菜单、胜负界面和反馈。
+- `Game/Utilities`：Godot 层通用工具，不承载核心规则裁定。
 
 ## Tests
 
-- `Tests/EditMode/Core`：Core Given / When / Then 叙述式 TDD 测试。
-- `Tests/PlayMode`：引擎场景、联机或端到端冒烟测试。
+- `Tests/Unit`：Core Given / When / Then 叙述式 TDD 测试，可由 GUT、GdUnit4 或项目约定测试框架运行。
+- `Tests/Scene`：Godot 场景、联机或端到端冒烟测试。
 
-## Art / Audio / Prefabs
+## Scenes / Assets / Addons
 
-- 美术资源按运行用途归档。
+- `Scenes/` 存放 `.tscn`、关卡、测试场景和入口场景。
+- `Assets/` 存放美术、音频和其他导入源素材，按运行用途归档。
+- `Addons/` 存放 Godot 插件；第三方插件应保留来源和授权记录。
 - 不在项目根目录长期维护空占位。
-- 第三方资源放入 `ThirdParty` 或引擎推荐的插件目录。
-- 能走包管理器的依赖优先走包管理器。
+- 第三方资源放入 `Assets/ThirdParty`、`Addons/` 或项目约定目录。
+- 能走 Godot Asset Library、NuGet 或包管理器的依赖优先走可复现安装方式。
 
 ## 本地或生成目录
 
 这些目录不应进入 Git：
 
 ```text
-Library/
+.godot/
+.import/
+.mono/
 Logs/
-Temp/
-UserSettings/
 build/
 bin/
 obj/
 ```
 
-Unity 项目必须提交 `.meta` 文件。
+Godot 4 项目通常应提交 `project.godot`、`.tscn` / `.tres` / `.gd` / `.cs`、源素材和必要的 `.uid` 文件；不要提交 `.godot/` 编辑器缓存或导出包。
 
 ## 当前执行状态来源
 
@@ -95,4 +98,3 @@ Unity 项目必须提交 `.meta` 文件。
 docs/02_BACKLOG.md
 docs/tasks/MVP_EXECUTION_ORDER.md
 ```
-

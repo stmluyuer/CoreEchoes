@@ -4,10 +4,10 @@
 
 ## 项目不变量
 
-本项目是 `[ENGINE]` 游戏项目，默认采用“核心规则层与引擎表现层分离”的架构：
+本项目是 Godot 4 游戏项目，默认采用“核心规则层与 Godot 场景表现层分离”的架构：
 
 ```text
-玩家只能发出输入意图，权威运行时裁定结果，Core 只写规则，引擎层只做同步和表现。
+玩家只能发出输入意图，权威运行时裁定结果，Core 只写规则，Godot 节点/场景层只做同步和表现。
 ```
 
 如果项目是联机游戏，`[AUTHORITY_MODEL]` 必须明确谁能裁定命中、采集、伤害、死亡、胜负、经济和存档结果。如果项目是单机游戏，也要把“规则裁定”和“UI 表现”分开。
@@ -45,11 +45,11 @@ docs/03_DEV_WORKFLOW.md
 
 ### Core
 
-`Assets/_Project/Scripts/Core/` 或等价目录只写纯规则，不得引用引擎、网络、UI 或场景对象。
+`Game/Core/` 或等价目录只写纯规则，不得引用 Godot 节点、场景树、网络、UI、输入、音频、渲染或物理表现对象。
 
-### Engine / Network / Presentation
+### Godot / Network / Presentation
 
-引擎层只负责输入采集、网络同步、状态映射、场景对象、动画、音效和 UI。不得在 UI、NetworkBehaviour、Controller、Widget 或 Presentation 中裁定核心结果。
+Godot 场景层只负责输入采集、网络同步、状态映射、节点生命周期、动画、音效和 UI。不得在 UI、Node、Control、Autoload、MultiplayerSynchronizer、Controller 或 Presentation 中裁定核心结果。
 
 ## Core 规则开发
 
@@ -59,11 +59,11 @@ docs/03_DEV_WORKFLOW.md
 Red 行为测试 -> Green 最小实现 -> Refactor -> 测试 -> 本地 commit
 ```
 
-Given / When / Then 行为注释写进正式 `*Tests`，同时维护 Arrange / Act / Assert 和正式断言。Red 阶段禁止修改生产代码让测试提前通过。
+Given / When / Then 行为注释写进正式测试文件，同时维护 Arrange / Act / Assert 和正式断言。Red 阶段禁止修改生产代码让测试提前通过。
 
 ## 变更收尾
 
-修改代码、测试、场景、Prefab、配置、工具脚本，或修改会影响流程/架构/任务规则的文档后，必须：
+修改代码、测试、场景、PackedScene、资源、`project.godot`、导出预设、工具脚本，或修改会影响流程/架构/任务规则的文档后，必须：
 
 1. 运行对应验证命令。
 2. 新增或更新 `docs/tasks/logs/YYYY/MM/*.json`。

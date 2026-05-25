@@ -18,10 +18,12 @@ Use the project schema, but preserve these facts where possible:
 ## Common validation types
 
 - Core unit tests.
-- Engine EditMode tests.
-- Engine PlayMode tests.
-- Engine batchmode tests.
-- Network host/client smoke test.
+- Godot editor open/import check.
+- Godot scene smoke test.
+- Godot headless command, such as `godot --headless --path <project>`.
+- Godot GUT or GdUnit4 test run.
+- Godot C# isolated test run, such as `dotnet test`, when code is separated from engine-only APIs.
+- Multiplayer host/client smoke test.
 - Manual playtest.
 - Schema validation.
 - Generated artifact refresh.
@@ -32,7 +34,7 @@ Use the project schema, but preserve these facts where possible:
 ## Valid "not run" reasons
 
 - Environment unavailable.
-- Requires Unity/editor/manual play or hardware unavailable in this session.
+- Godot binary unavailable, editor session unavailable, manual play required, or hardware unavailable in this session.
 - Unrelated to docs-only change.
 - User requested no test run.
 - Existing project test failure unrelated to this change.

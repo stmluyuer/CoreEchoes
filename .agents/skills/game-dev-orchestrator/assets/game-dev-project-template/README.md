@@ -1,6 +1,6 @@
 # Game Dev Project Template
 
-这是一个可复用游戏项目模板，适合 Unity、Godot、Unreal 或自研引擎项目；默认写法偏向“核心规则层 + 引擎适配层 + 表现层”的结构，联机项目可以直接套用 Host 权威边界，单机项目也可以把本地运行时视为权威执行者。
+这是一个面向 Godot 4 的可复用游戏项目模板；默认写法偏向“核心规则层 + Godot 场景适配层 + 表现层”的结构。联机项目可以直接套用 Host / Server 权威边界，单机项目也可以把本地运行时视为权威执行者。
 
 ## 快速使用
 
@@ -8,7 +8,6 @@
 2. 全局替换占位符：
    - `[PROJECT_NAME]`
    - `[GAME_ONE_LINE]`
-   - `[ENGINE]`
    - `[TARGET_PLATFORM]`
    - `[TEAM_SIZE]`
    - `[AUTHORITY_MODEL]`
@@ -36,7 +35,7 @@ python tools/update_task_logs.py
 | `docs/06_FEATURE_DESIGN.md` | 功能设计入口和可视化看板说明 |
 | `docs/features/` | 单功能设计文档、模板和生成看板 |
 | `docs/tasks/` | 里程碑任务、执行顺序、任务日志和生成变更记录 |
-| `tools/` | 任务日志、功能看板、边界检查和 Unity 批处理工具 |
+| `tools/` | 任务日志、功能看板、Core 边界检查和 Godot headless/export 工具 |
 
 ## 工作流概要
 
@@ -44,7 +43,7 @@ python tools/update_task_logs.py
 项目简报 -> GDD -> Backlog -> 功能设计 -> 里程碑任务 -> TDD/实现 -> 验证 -> 任务日志 -> 本地 commit
 ```
 
-复杂任务先查成熟方案或官方最佳实践，再写最小计划。核心规则优先放在不依赖引擎的层里测试；引擎层只做输入、同步、状态映射和表现。每次修改代码、测试、工具、配置或流程规则后，新增单条任务日志并运行 `python tools/update_task_logs.py`。
+复杂任务先查成熟方案或官方最佳实践，再写最小计划。核心规则优先放在不依赖 Godot 节点/场景树的层里测试；Godot 层只做输入、同步、状态映射和表现。每次修改代码、测试、工具、配置或流程规则后，新增单条任务日志并运行 `python tools/update_task_logs.py`。
 
 ## 工具链
 
@@ -64,16 +63,22 @@ python tools/update_feature_docs.py
 Core 边界检查：
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File tools/check_core_boundaries.ps1 -CorePath "Assets/_Project/Scripts/Core"
+powershell -ExecutionPolicy Bypass -File tools/check_core_boundaries.ps1 -CorePath "Game/Core"
 ```
 
-Unity batchmode 前置检查：
+Godot 项目可用性检查：
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File tools/check_unity_project_available.ps1 -ProjectPath "."
+powershell -ExecutionPolicy Bypass -File tools/check_godot_project_available.ps1 -ProjectPath "."
+```
+
+Godot Windows 导出包装脚本：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools/export_godot_windows.ps1 -GodotExe "C:\Path\To\Godot.exe" -ProjectPath "." -Preset "Windows Desktop" -OutputPath "build\Windows\[PROJECT_NAME].exe"
 ```
 
 ## 设计依据
 
-本模板保留“活文档、中心化信息源、短启动文件、按需读取源文档”的方式。Unity 官方版本控制文档强调提交 `Assets`、`Packages`、`ProjectSettings` 并保留 `.meta`，忽略 `Library` 这类本地缓存；Unity Learn 和常见 GDD 模板都把 GDD 定义为随项目演进的 living document。因此模板避免一个超长总文档，改用简短入口和按主题拆分的源文件。
+本模板保留“活文档、中心化信息源、短启动文件、按需读取源文档”的方式。Godot 官方项目组织建议把导入素材放在项目目录内并配合版本控制；Godot 项目应提交 `project.godot`、源码、场景、资源和必要导入元数据，忽略 `.godot/`、导出包、构建产物和本地缓存。常见 GDD 模板都把 GDD 定义为随项目演进的 living document。因此模板避免一个超长总文档，改用简短入口和按主题拆分的源文件。
 

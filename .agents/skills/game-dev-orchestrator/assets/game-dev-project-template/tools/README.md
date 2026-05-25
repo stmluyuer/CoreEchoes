@@ -41,22 +41,22 @@ docs/features/FEATURES.html
 ## Core 边界检查
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File tools/check_core_boundaries.ps1 -CorePath "Assets/_Project/Scripts/Core"
+powershell -ExecutionPolicy Bypass -File tools/check_core_boundaries.ps1 -CorePath "Game/Core"
 ```
 
 按项目实际技术栈调整脚本中的禁止引用列表。
 
-## Unity batchmode
+## Godot headless / export
 
-检查项目是否已被 Editor 打开：
+检查项目根目录是否包含 `project.godot`，并提示当前 Godot 进程：
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File tools/check_unity_project_available.ps1 -ProjectPath "."
+powershell -ExecutionPolicy Bypass -File tools/check_godot_project_available.ps1 -ProjectPath "."
 ```
 
-通用 Windows 构建包装脚本：
+通用 Windows 导出包装脚本：
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File tools/build_windows.ps1 -UnityExe "C:\Program Files\Unity\Hub\Editor\[VERSION]\Editor\Unity.exe" -ProjectPath "." -BuildMethod "[NAMESPACE].Editor.BuildWindowsPlayer" -OutputPath "build\Windows\[PROJECT_NAME].exe"
+powershell -ExecutionPolicy Bypass -File tools/export_godot_windows.ps1 -GodotExe "C:\Path\To\Godot.exe" -ProjectPath "." -Preset "Windows Desktop" -OutputPath "build\Windows\[PROJECT_NAME].exe"
 ```
 

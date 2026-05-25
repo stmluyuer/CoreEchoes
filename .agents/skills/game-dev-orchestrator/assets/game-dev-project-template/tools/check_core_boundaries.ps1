@@ -1,5 +1,5 @@
 param(
-    [string]$CorePath = "Assets/_Project/Scripts/Core"
+    [string]$CorePath = "Game/Core"
 )
 
 $ErrorActionPreference = "Stop"
@@ -10,15 +10,40 @@ if (-not (Test-Path -LiteralPath $CorePath)) {
 }
 
 $forbiddenPatterns = @(
-    "UnityEngine",
-    "Unity.Netcode",
-    "Unity.Networking.Transport"
+    "extends Node",
+    "extends Node2D",
+    "extends Node3D",
+    "extends Control",
+    "extends CanvasLayer",
+    "extends Area2D",
+    "extends Area3D",
+    "extends CharacterBody",
+    "extends RigidBody",
+    "extends StaticBody",
+    "extends Resource",
+    "SceneTree",
+    "PackedScene",
+    "MultiplayerAPI",
+    "MultiplayerSynchronizer",
+    "ENetMultiplayerPeer",
+    "get_node(",
+    "@onready",
+    "Input.",
+    "RenderingServer",
+    "AudioServer",
+    "PhysicsServer",
+    "using Godot",
+    ": Node",
+    ": Control",
+    "PackedScene",
+    "SceneTree",
+    "MultiplayerApi"
 )
 
-$files = Get-ChildItem -LiteralPath $CorePath -Recurse -File -Include *.cs
+$files = Get-ChildItem -LiteralPath $CorePath -Recurse -File -Include *.gd,*.cs
 
 foreach ($pattern in $forbiddenPatterns) {
-    # Core 层必须保持纯 C#，不能引用 Unity、NGO 或 Transport。
+    # Core 层必须保持纯规则，不依赖 Godot 场景树、节点、UI、网络或表现 API。
     $matches = $files | Select-String -Pattern $pattern -SimpleMatch
     if ($matches) {
         Write-Host "Game.Core forbidden reference: $pattern" -ForegroundColor Red
@@ -29,4 +54,4 @@ foreach ($pattern in $forbiddenPatterns) {
     }
 }
 
-Write-Host "Core boundary check passed: no Unity / Netcode / Transport references found."
+Write-Host "Core boundary check passed: no forbidden Godot scene/network/presentation references found."

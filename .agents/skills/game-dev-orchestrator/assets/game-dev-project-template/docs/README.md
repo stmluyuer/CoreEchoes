@@ -6,7 +6,7 @@
 
 - 保持项目范围清晰。
 - 保持玩法规则集中。
-- 保持 Core / Engine / Network / UI / Presentation 分层边界清晰。
+- 保持 Core / Godot Scene / Network / UI / Presentation 分层边界清晰。
 - 让 AI 编码助手知道先看什么、改哪里、怎么测试、怎么提交。
 - 降低 AI 初始上下文长度，避免重复规则造成遗漏、冲突或幻觉。
 
@@ -108,7 +108,7 @@ Pure Rules Core
 Input Command
 State Snapshot
 Game Event
-Engine Adapter
+Godot Adapter
 Presentation
 Narrative TDD
 Smoke Tests

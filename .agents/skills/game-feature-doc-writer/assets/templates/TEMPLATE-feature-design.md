@@ -30,7 +30,7 @@ Describe the feature in 2 to 4 sentences.
 
 - Out-of-scope item 1.
 - Out-of-scope item 2.
-- Do not let UI, presentation, network adapters, or clients decide authoritative outcomes.
+- Do not let Control UI, presentation scripts, network adapters/RPC handlers, or clients decide authoritative outcomes.
 
 ## Player / User Flow
 
@@ -50,12 +50,12 @@ Entry point -> Action -> Feedback -> Result
 |---|---|---|
 | Core / Domain / Rules | Yes/No | Pure rules and deterministic outcomes. |
 | Authority Runtime / Server / Host | Yes/No | Authoritative execution and request validation. |
-| Network / Replication / Adapter | Yes/No | Input/state/event translation and sync. |
-| Engine Integration | Yes/No | Engine lifecycle, scene objects, input/world adapters. |
+| Network / Replication / Adapter | Yes/No | Input/RPC/state/event translation and sync. |
+| Engine Integration | Yes/No | Godot lifecycle, scene objects, `SceneTree`, `InputMap`, resources, Autoload wiring, input/world adapters. |
 | Presentation / View / Animation / Audio | Yes/No | Feedback from authoritative state/events. |
-| UI / HUD / Menu | Yes/No | Intent collection and state display. |
-| Tools / Debug / Editor | Yes/No | Authoring, debug, generation, validation. |
-| Persistence / Save / Config | Yes/No | Durable settings/state or tunable data. |
+| UI / HUD / Menu | Yes/No | `Control`/`CanvasLayer` intent collection and state display. |
+| Tools / Debug / Editor | Yes/No | Authoring, debug, generation, export/editor validation. |
+| Persistence / Save / Config | Yes/No | Durable settings/state, tunable data, or authored Resource/config files. |
 | Tests | Yes/No | Automated and manual coverage. |
 
 ## Authority Risk
@@ -97,6 +97,7 @@ Reason:
 ## Network / Sync
 
 - Client/player requests:
+- Godot mechanism: RPC / MultiplayerAPI / MultiplayerSpawner / MultiplayerSynchronizer / custom snapshots / single-player only:
 - Replicated state:
 - Events/messages:
 - Rejection and duplicate handling:
@@ -118,8 +119,8 @@ Reason:
 
 - Core/domain rules:
 - Config/data validation:
-- Engine edit/play mode:
-- Network host-client smoke:
+- Godot scene/runtime smoke:
+- Network host-client or multiplayer peer smoke:
 - UI interaction smoke:
 - Manual playtest:
 - Regression risks:

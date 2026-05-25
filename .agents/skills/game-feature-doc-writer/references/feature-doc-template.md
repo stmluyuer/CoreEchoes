@@ -37,7 +37,7 @@ Describe the feature in 2 to 4 sentences. Include the player/user value and the 
 
 - Out-of-scope item 1.
 - Out-of-scope item 2.
-- Do not let UI, presentation, network adapters, or clients decide authority outcomes.
+- Do not let Control UI, presentation scripts, network adapters/RPC handlers, or clients decide authority outcomes.
 
 ## Player / User Flow
 
@@ -62,12 +62,12 @@ Entry point -> Player/user action -> Feedback -> Result -> Follow-up state
 |---|---|---|
 | Core / Domain / Rules | Yes/No | Pure rules and deterministic outcomes. |
 | Authority Runtime / Server / Host | Yes/No | Owns authoritative execution and validates requests. |
-| Network / Replication / Adapter | Yes/No | Translates inputs, state snapshots, events, and replication. |
-| Engine Integration | Yes/No | Scene objects, engine lifecycle, assets, physics snapshots, input adapters. |
+| Network / Replication / Adapter | Yes/No | Translates inputs, RPC/messages, state snapshots, events, and replication. |
+| Engine Integration | Yes/No | Godot scene objects, `SceneTree` lifecycle, assets/resources, physics snapshots, `InputMap`, Autoload wiring. |
 | Presentation / View / Animation / Audio | Yes/No | Displays state and feedback without deciding outcomes. |
-| UI / HUD / Menu | Yes/No | Collects user intent and displays state/errors. |
-| Tools / Debug / Editor | Yes/No | Authoring, debug, commands, validation helpers. |
-| Persistence / Save / Config | Yes/No | Stores configuration or durable state. |
+| UI / HUD / Menu | Yes/No | Uses `Control`/`CanvasLayer` to collect user intent and display state/errors. |
+| Tools / Debug / Editor | Yes/No | Authoring, debug, commands, export checks, editor/plugin validation helpers. |
+| Persistence / Save / Config | Yes/No | Stores configuration, durable state, or authored `Resource`/data files. |
 | Tests | Yes/No | Automated and manual coverage. |
 
 ## Authority Risk
@@ -85,7 +85,7 @@ High-risk requirements:
 
 - Authoritative decision layer:
 - Allowed client/player requests:
-- Forbidden result decisions in UI/view/network/presentation:
+- Forbidden result decisions in Control UI/view/Node scripts/network/presentation:
 - Core rule tests needed before implementation:
 
 ## Layer Boundaries
@@ -109,7 +109,7 @@ High-risk requirements:
 Config flow:
 
 ```text
-UI or authoring input -> launch/config data -> authority/runtime translation -> Core/domain input
+Control UI or authoring input -> launch/config data -> authority/runtime translation -> Core/domain input
 ```
 
 ## UI / UX
@@ -123,6 +123,7 @@ UI or authoring input -> launch/config data -> authority/runtime translation -> 
 ## Network / Sync
 
 - Requests sent by client/player:
+- Godot mechanism: RPC / MultiplayerAPI / MultiplayerSpawner / MultiplayerSynchronizer / custom snapshots / single-player only:
 - State snapshots replicated:
 - Events/messages emitted:
 - Idempotency or duplicate-submission handling:
@@ -146,8 +147,8 @@ UI or authoring input -> launch/config data -> authority/runtime translation -> 
 
 - Core/domain rules tests:
 - Config/data validation:
-- Engine edit/play mode checks:
-- Network host-client smoke checks:
+- Godot scene/runtime smoke checks:
+- Network host-client or multiplayer peer smoke checks:
 - UI interaction smoke checks:
 - Manual playtest checklist:
 - Regression risks:

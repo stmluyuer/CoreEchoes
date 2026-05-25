@@ -1,13 +1,13 @@
 ---
 name: game-dev-orchestrator
-description: Guide Codex/ChatGPT through game development using a docs-driven workflow for feature design, task planning, backlog and milestone execution, architecture boundary review, Core/domain rules versus engine/network/presentation separation, task logging, validation, and handoff prompts. Use for game projects when asked to continue the next task, plan or implement a feature, review authority boundaries, write or update feature design docs, coordinate Core/engine/network/UI work, choose tests and smoke checks, create task logs, or prepare a validated handoff without relying on stale memory.
+description: Guide Codex/ChatGPT through Godot 4 game development using a docs-driven workflow for feature design, task planning, backlog and milestone execution, architecture boundary review, Core/domain rules versus Godot scene/network/presentation separation, task logging, validation, and handoff prompts. Use for Godot game projects when asked to continue the next task, plan or implement a feature, review authority boundaries, write or update feature design docs, coordinate Core/Godot scene/network/UI work, choose GUT/GdUnit4/editor/headless smoke checks, create task logs, or prepare a validated handoff without relying on stale memory.
 ---
 
 # Game Dev Orchestrator
 
-Use this skill to coordinate game development projects that rely on living docs, explicit architecture boundaries, feature design, milestone execution, validation, and task logs.
+Use this skill to coordinate Godot 4 game development projects that rely on living docs, explicit architecture boundaries, feature design, milestone execution, validation, and task logs.
 
-Always treat the current project's docs as the source of truth. This skill describes the method; it does not replace project-specific rules, gameplay, values, APIs, paths, engines, or milestone status.
+Always treat the current project's docs as the source of truth. This skill describes the method; it does not replace project-specific rules, gameplay, values, APIs, paths, Godot version, or milestone status.
 
 ## Quick start workflow
 
@@ -40,26 +40,26 @@ For details, read [references/docs-map.md](references/docs-map.md) and [referenc
 - "Continue the next task": read execution order, backlog, workflow, then the current milestone; output scope, acceptance criteria, planned slices, validation commands, and any blocker.
 - "Design a feature": create or update a feature doc with goal, non-goals, affected layers, authority risk, player flow, config/data, acceptance criteria, tests, and next steps.
 - "Implement/fix this": confirm the relevant docs and boundary, use TDD for Core/rules changes, implement the smallest verifiable slice, validate, and update task logs if required.
-- "Review architecture/boundaries": lead with risks and file references; classify each concern as Core/domain, authority runtime, network adapter, engine, UI, or presentation.
+- "Review architecture/boundaries": lead with risks and file references; classify each concern as Core/domain, authority runtime, network adapter, Godot scene/node, UI, or presentation.
 - "Prepare handoff": summarize changed files, validation evidence, logs/generated docs status, manual playtest needs, and remaining risks.
 - "Initialize a new game project": use [assets/game-dev-project-template](assets/game-dev-project-template/) and follow [references/project-template-guide.md](references/project-template-guide.md).
 
 ## Architecture boundary review checklist
 
-Use the project's exact engine and networking terms, but keep this generic model:
+Use the project's exact Godot and networking terms, but keep this generic model:
 
 - Players/clients express input intent.
 - The authority runtime, host, server, or local simulation adjudicates outcomes.
 - Core/domain/rules code owns deterministic gameplay rules.
 - Network/adapters translate input, state snapshots, and events.
-- Engine/presentation/UI renders feedback, animation, audio, VFX, and controls.
+- Godot scenes/nodes/presentation/UI render feedback, animation, audio, VFX, and controls.
 
-Do not let UI, controllers, widgets, views, NetworkBehaviours, prefabs, scenes, or presentation scripts decide damage, collection, victory, economy, death, inventory, save results, or other core outcomes.
+Do not let UI, controllers, nodes, views, scene scripts, autoloads, multiplayer synchronizers, PackedScenes, or presentation scripts decide damage, collection, victory, economy, death, inventory, save results, or other core outcomes.
 
-Unity/NGO example only:
+Godot example:
 
 ```text
-Client can request, Host adjudicates, Core owns rules, NGO synchronizes, Unity presents.
+Player or client can request, local authority/host/server adjudicates, Core owns rules, Godot multiplayer/adapters synchronize, scenes and UI present.
 ```
 
 For the full checklist, read [references/authority-boundaries.md](references/authority-boundaries.md).
@@ -96,7 +96,7 @@ See [references/task-execution-workflow.md](references/task-execution-workflow.m
 - Core/domain rules: fast deterministic unit tests first.
 - Narrative TDD: Given / When / Then comments belong in the real `*Tests` file with Arrange / Act / Assert and assertions.
 - Do not add empty `*BddTests` placeholder files.
-- Engine/editor work: run the relevant edit-mode, play-mode, batchmode, or engine-specific validation.
+- Godot/editor work: run the relevant GUT/GdUnit4, editor, headless, export-preset, scene-smoke, or project-specific validation.
 - Network work: include host/client startup, join, input delivery, state sync, and event relay smoke checks when applicable.
 - Presentation work: include manual playtest notes when automation cannot judge feel or layout.
 - Boundary changes: run or explain Core dependency checks.

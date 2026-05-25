@@ -10,7 +10,8 @@
       "priority": "P0",
       "layers": [
         "Core",
-        "Engine",
+        "Godot",
+        "Scene",
         "UI",
         "Docs"
       ],

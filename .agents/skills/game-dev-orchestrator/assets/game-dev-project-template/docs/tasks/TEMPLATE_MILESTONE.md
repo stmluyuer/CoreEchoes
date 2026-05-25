@@ -20,7 +20,7 @@
 
 - 已阅读 `docs/README.md`。
 - 已阅读 `docs/03_DEV_WORKFLOW.md`。
-- 已确认不会破坏 Core / Engine / UI 边界。
+- 已确认不会破坏 Core / Godot / UI 边界。
 
 ## 输入文档
 
@@ -45,7 +45,7 @@ feature/mxx-milestone-name
 
 ## BDD / TDD 要求
 
-Core 规则必须在正式 `*Tests` 中写入中文 Given / When / Then 行为注释，并包含 Arrange / Act / Assert 和正式断言。
+Core 规则必须在正式测试文件中写入中文 Given / When / Then 行为注释，并包含 Arrange / Act / Assert 和正式断言。
 
 ## 人工试玩 / 人工检查验证点
 

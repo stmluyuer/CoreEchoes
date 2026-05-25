@@ -1,4 +1,4 @@
 interface:
   display_name: "Game Feature Doc Writer"
-  short_description: "Creates and reviews game feature design docs with affected layers, authority risk, acceptance criteria, tests, and implementation handoff."
+  short_description: "Creates and reviews Godot feature design docs, asks form-intake questions for ambiguous systems, and prepares acceptance criteria and handoff."
   brand_color: "#8B5CF6"

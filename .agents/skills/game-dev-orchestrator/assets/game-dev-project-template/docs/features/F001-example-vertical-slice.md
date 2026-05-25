@@ -3,7 +3,7 @@ id: F001
 title: 示例垂直切片
 status: 想法
 priority: P0
-layers: [Core, Engine, UI, Docs]
+layers: [Core, Godot, Scene, UI, Docs]
 authorityRisk: 中
 next: 将本示例替换为项目真实第一个功能
 summary: 用一个可运行的最小功能贯通输入、规则、状态、表现和验证链路。
@@ -24,7 +24,7 @@ summary: 用一个可运行的最小功能贯通输入、规则、状态、表�
 ## 玩家流程
 
 ```text
-进入场景 -> 执行一个基础操作 -> Core 产生状态变化 -> UI / 场景展示反馈
+进入 Godot 场景 -> 执行一个基础操作 -> Core 产生状态变化 -> UI / 场景展示反馈
 ```
 
 ## 权威边界
@@ -35,7 +35,7 @@ summary: 用一个可运行的最小功能贯通输入、规则、状态、表�
 - 裁定状态变化。
 - 输出状态和事件。
 
-### Engine / UI
+### Godot / UI
 
 - 采集输入。
 - 调用或转发命令。

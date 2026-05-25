@@ -20,7 +20,7 @@
 |---:|---|---|---|
 | M00 | `tasks/M00_SETUP_WORKFLOW.md` | 仓库、文档、Git、目录与架构守门 | 未开始 |
 | M01 | `tasks/M01_CORE_AND_TESTS.md` | Core 规则骨架和测试基础 | 未开始 |
-| M02 | `tasks/M02_ENGINE_VERTICAL_SLICE.md` | 引擎内最小可玩切片 | 未开始 |
+| M02 | `tasks/M02_GODOT_VERTICAL_SLICE.md` | Godot 内最小可玩切片 | 未开始 |
 | M03 | `tasks/M03_GAMEPLAY_LOOP.md` | 核心循环补齐 | 未开始 |
 | M04 | `tasks/M04_UI_FEEDBACK.md` | UI、反馈、调试和可玩性 | 未开始 |
 | M05 | `tasks/M05_BUILD_QA_RELEASE.md` | 构建、QA、试玩记录 | 未开始 |
@@ -31,7 +31,7 @@
 
 - 创建 Core 规则目录。
 - 创建测试目录。
-- 建立 Core 不引用引擎 / 网络 / UI 的检查。
+- 建立 Core 不引用 Godot 场景 / 网络 / UI 的检查。
 - 建立任务日志模板。
 - 建立 Git 分支规则。
 
@@ -41,7 +41,7 @@
 - `[CORE_MODEL_2]`
 - `[CORE_MODEL_3]`
 
-### P0-C：引擎最小切片
+### P0-C：Godot 最小切片
 
 - 场景或关卡入口。
 - 玩家对象或主控对象。
@@ -86,7 +86,7 @@ M00：仓库与 AI 工作流
 
 ## 推荐默认值
 
-- 引擎版本：`[ENGINE_VERSION]`
+- Godot 版本：`[GODOT_VERSION]`
 - 测试框架：`[TEST_FRAMEWORK]`
 - 构建目标：`[BUILD_TARGET]`
 

@@ -29,16 +29,22 @@ For Core/rules work:
 
 Do not create empty `*BddTests` files. BDD is the behavior narrative style, not a separate placeholder suite.
 
-## Engine/editor tests
+## Godot/editor tests
 
 Use for:
 
 - Adapter mapping.
-- Asset or prefab references.
-- Scene setup.
-- Scriptable/config conversion.
-- Engine lifecycle wrappers.
-- Boundary checks that Core does not import engine/network/UI dependencies.
+- Asset, scene, or PackedScene references.
+- Scene setup and node wiring.
+- Resource/config conversion.
+- Godot lifecycle wrappers.
+- Boundary checks that Core does not depend on scene tree, node, network, input, UI, rendering, audio, or physics APIs.
+
+For Godot 4 projects, prefer the project's chosen runner rather than inventing one mid-task:
+
+- GUT when the repo already uses GUT or needs lightweight GDScript tests.
+- GdUnit4 when the repo already uses GdUnit4 or needs richer GDScript/C# assertions, mocking, or scene tests.
+- Godot `--headless --path <project>` smoke checks for project load, scene startup, and export validation.
 
 ## Network smoke tests
 
@@ -72,7 +78,7 @@ Manual checks should include environment, scenario, observed result, and unresol
 
 Adapt checks to the stack. Common examples:
 
-- Search Core for forbidden imports such as engine, UI, networking, transport, or scene APIs.
+- Search Core for forbidden imports such as Godot scene, UI, networking, transport, input, audio, rendering, or physics APIs.
 - Search UI/presentation folders for authoritative outcome methods.
 - Check adapters only translate input/state/events.
 - Confirm generated files are reproducible by tools.

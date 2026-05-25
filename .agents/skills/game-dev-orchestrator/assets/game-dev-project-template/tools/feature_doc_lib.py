@@ -253,9 +253,10 @@ def generate_feature_html(features_root: str | Path = DEFAULT_FEATURES_ROOT) -> 
         <div class="filters" aria-label="Layer filters">
           <button class="active" data-filter-layer="all">全部层级</button>
           <button data-filter-layer="core">Core</button>
-          <button data-filter-layer="host">Host</button>
-          <button data-filter-layer="ngo">NGO</button>
-          <button data-filter-layer="unity">Unity</button>
+          <button data-filter-layer="authority">Authority</button>
+          <button data-filter-layer="network">Network</button>
+          <button data-filter-layer="godot">Godot</button>
+          <button data-filter-layer="scene">Scene</button>
           <button data-filter-layer="ui">UI</button>
           <button data-filter-layer="docs">Docs</button>
         </div>

@@ -28,6 +28,14 @@ If no task-log tools exist:
 - Suggest a draft schema only when useful.
 - Do not add dependencies or restructure the project unless the user requests it.
 
+## Godot projects
+
+- Read `project.godot` and project workflow docs before choosing validation commands.
+- Prefer project-local wrappers for Godot, GUT, GdUnit4, export, or C# tests when they exist.
+- Record exact Godot binary names because projects may use `godot`, `godot4`, `Godot_v4.x`, or a pinned executable path.
+- Treat `.godot/`, imported caches, export packages, and local editor state as generated or local-only unless project docs explicitly say otherwise.
+- If `export_presets.cfg` changes, check whether sensitive signing, keystore, provisioning, or credential paths were introduced before including it in a commit summary.
+
 ## Windows and POSIX differences
 
 - Preserve existing `.ps1`, `.bat`, `.sh`, or Python scripts.

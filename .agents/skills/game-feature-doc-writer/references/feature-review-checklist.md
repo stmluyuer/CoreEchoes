@@ -78,7 +78,7 @@ Flag when:
 
 - Risk level is missing or too low.
 - The feature changes authoritative outcomes but does not name the deciding layer.
-- A client/UI/view/controller/network adapter appears to decide a result.
+- A client, Control UI, view/presentation script, Node scene script, Autoload, RPC handler, MultiplayerSynchronizer/MultiplayerSpawner setup, or network adapter appears to decide a result.
 - Rejection, duplicate submission, or multiplayer sync behavior is omitted.
 - Core/domain tests are missing for high-risk rules.
 
@@ -86,7 +86,7 @@ Flag when:
 
 Flag when:
 
-- Core/domain depends on engine/network/UI.
+- Core/domain depends on Godot engine APIs, Node paths, scene files, network, or UI.
 - Network/adapters contain rule formulas or outcome decisions.
 - Presentation or UI mutates authoritative state.
 - Offline and online paths duplicate rules.
@@ -116,8 +116,8 @@ Check whether affected layers imply:
 
 - Core/domain unit tests.
 - Config/data validation.
-- Engine edit/play mode tests.
-- Network host-client smoke checks.
+- Godot scene/runtime smoke checks.
+- Network host-client or multiplayer peer smoke checks.
 - UI interaction smoke checks.
 - Persistence round-trip tests.
 - Manual playtest checklist.

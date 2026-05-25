@@ -17,6 +17,7 @@ Write criteria as observable checks. Prefer Given / When / Then. Include automat
 - Given an invalid user action, when the user submits it, then the UI shows a clear local or authority-provided error and does not mutate authority state.
 - Given supported screen sizes, when the UI is displayed, then text is readable and controls do not overlap.
 - Given keyboard/controller navigation is supported, when the user navigates controls, then focus order reaches every interactive element.
+- Given a Godot `Control` scene is instanced, when it connects signals or receives state, then it does not require brittle hard-coded node paths outside its documented parent context.
 
 ## Menu / Settings Feature
 
@@ -31,6 +32,7 @@ Write criteria as observable checks. Prefer Given / When / Then. Include automat
 - Given a client sends an allowed intent, when the host/server receives it, then authority validates and applies or rejects it.
 - Given a client sends a forged result, when the authority receives it, then the result is ignored or rejected.
 - Given authority state changes, when replication runs, then clients observe the documented state snapshot or event.
+- Given the feature uses Godot multiplayer, when RPC or MultiplayerAPI messages are sent, then authority mode, transfer mode, peer target, and rejection behavior match the doc.
 - Given duplicate requests, when they arrive in the same window, then only the documented outcome is applied.
 - Given a late join or reconnect, when state sync completes, then the client sees the current authoritative state.
 - Given host/client smoke validation runs, then startup, join, input delivery, state sync, and event relay are covered or explicitly scoped out.
@@ -58,6 +60,7 @@ Write criteria as observable checks. Prefer Given / When / Then. Include automat
 - Given generated outputs are stale, when the update command runs, then outputs match source docs.
 - Given check mode runs, when sources and outputs are in sync, then it exits successfully without writing files.
 - Given the tool is debug-only, when used in runtime, then permissions prevent non-authority or shipping misuse.
+- Given a Godot editor/export check is part of the feature, when validation runs, then `.tscn`, `.tres`, import, and export-preset effects are recorded or explicitly scoped out.
 
 ## Audio / Visual Feedback Feature
 

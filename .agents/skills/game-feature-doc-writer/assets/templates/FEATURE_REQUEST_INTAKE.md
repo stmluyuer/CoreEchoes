@@ -24,6 +24,17 @@ What should the player/user observe when it succeeds?
 - Persistence / Save / Config:
 - Tests:
 
+## Godot Surface
+
+- Scenes/nodes:
+- Control UI:
+- Autoloads:
+- InputMap:
+- Signals/groups:
+- Resources/config:
+- MultiplayerAPI/RPC:
+- Export/editor tooling:
+
 ## Authority Risk Guess
 
 None / Low / Medium / High

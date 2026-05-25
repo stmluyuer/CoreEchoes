@@ -24,9 +24,9 @@
 
 ## 技术栈
 
-- `[ENGINE]`
+- Godot 4
 - `[LANGUAGE]`
-- `[RENDER_PIPELINE_OR_FRAMEWORK]`
+- `[GODOT_RENDERER_OR_FRAMEWORK]`
 - `[NETWORK_STACK_OR_NONE]`
 - 核心规则测试：`[TEST_COMMAND]`
 
@@ -59,7 +59,7 @@ P0 只验证核心循环，优先级最高。
 
 - 建立纯规则 Core 层。
 - 建立测试层。
-- 建立引擎项目结构。
+- 建立 Godot 项目结构。
 - 明确输入、状态、事件的边界。
 - 明确权威运行时。
 
@@ -117,6 +117,6 @@ MVP 不做：
 3. 权威层裁定关键结果。
 4. 表现层只展示状态和反馈。
 5. 核心规则有自动测试。
-6. 引擎层有最小冒烟或人工验证。
+6. Godot 场景层有最小冒烟或人工验证。
 7. 任务日志记录了验证结果。
 

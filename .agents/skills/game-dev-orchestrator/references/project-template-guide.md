@@ -14,13 +14,12 @@ Use it to bootstrap docs, tools, and AI collaboration rules for a new game proje
 2. Replace placeholders:
    - `[PROJECT_NAME]`
    - `[GAME_ONE_LINE]`
-   - `[ENGINE]`
    - `[TARGET_PLATFORM]`
    - `[TEAM_SIZE]`
    - `[AUTHORITY_MODEL]`
    - Any sample MVP, milestone, path, namespace, or build method.
 3. Fill in `docs/00_PROJECT_BRIEF.md`, `docs/01_GAME_DESIGN.md`, and `docs/02_BACKLOG.md` before implementation.
-4. Adapt `docs/03_DEV_WORKFLOW.md` to the engine, test runner, networking model, Git rules, validation commands, and logging policy.
+4. Adapt `docs/03_DEV_WORKFLOW.md` to the Godot version, language choice, test runner, networking model, Git rules, validation commands, and logging policy.
 5. Adapt `docs/04_PROJECT_STRUCTURE.md` to the repo.
 6. Replace example feature and task content with the project's first real feature/milestone.
 7. Run the template tools from the target repo root.
@@ -68,7 +67,7 @@ They are included only to show expected output shape. They are generated example
 - Historical logs beyond a tiny template example.
 - Current project's real gameplay rules, values, screenshots, binaries, docx files, or proprietary assets.
 - Generated files copied from a real project as if they were source.
-- Engine cache/build folders such as `Library`, `Temp`, `Build`, `Saved`, `Intermediate`, or equivalent.
+- Godot/editor cache and build folders such as `.godot`, `.import`, `.mono`, `build`, `Logs`, `Temp`, or equivalent.
 
 ## First validation
 

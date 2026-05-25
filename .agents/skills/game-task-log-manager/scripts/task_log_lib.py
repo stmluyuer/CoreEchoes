@@ -317,7 +317,7 @@ def generate_task_log_html(logs_root: str | Path = DEFAULT_LOGS_ROOT) -> str:
         <div class="filters" aria-label="Layer filters">
           <button class="active" data-filter-layer="all">All</button>
           <button data-filter-layer="core">Core</button>
-          <button data-filter-layer="unity">Unity</button>
+          <button data-filter-layer="godot">Godot</button>
           <button data-filter-layer="tests">Tests</button>
           <button data-filter-layer="docs">Docs</button>
           <button data-filter-layer="tools">Tools</button>

@@ -22,7 +22,7 @@ Log after modifying:
 
 - Production code.
 - Tests.
-- Scenes, prefabs, assets, project settings, or config.
+- Scenes, PackedScenes, assets, project.godot, export presets, or config.
 - Build/check/generation/migration scripts.
 - Docs that affect workflow, architecture, task rules, validation, or handoff.
 
@@ -40,7 +40,7 @@ Adapt to the project's schema:
   "actor": "codex",
   "title": "Short task title",
   "priority": "P0/P1/P2 or project value",
-  "layer": "Core / Authority / Network / Engine / UI / Docs / Tools",
+  "layer": "Core / Authority / Network / Godot / Scene / UI / Docs / Tools",
   "authority": "What authority boundary changed or was preserved",
   "clientDecisionAllowed": "No, or a narrow documented exception",
   "status": "completed / blocked / partial",

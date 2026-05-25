@@ -38,10 +38,13 @@ Authority rules:
 
 Files likely to inspect:
 
+- `README.md`
+- `project.godot`
 - `docs/README.md`
 - `docs/06_FEATURE_DESIGN.md`
 - `docs/features/Fxxx-kebab-case-title.md`
 - `docs/03_DEV_WORKFLOW.md` or the local architecture/testing source
+- `docs/04_PROJECT_STRUCTURE.md` or the local Godot structure source
 - `[project-specific code paths discovered from docs]`
 
 Expected implementation slices:
@@ -58,8 +61,8 @@ Tests to add/run:
 
 - Core/domain tests:
 - Config/data validation:
-- Engine edit/play mode tests:
-- Network host-client smoke:
+- Godot scene/runtime smoke:
+- Network host-client or multiplayer peer smoke:
 - UI interaction smoke:
 - Manual validation:
 

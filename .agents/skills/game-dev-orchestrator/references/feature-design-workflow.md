@@ -26,7 +26,7 @@ id: Fxxx
 title: Feature name
 status: Idea
 priority: P1
-layers: [Core, Authority, Network, Engine, UI, Presentation, Docs, Tools, Tests]
+layers: [Core, Authority, Network, Godot, Scene, UI, Presentation, Docs, Tools, Tests]
 authorityRisk: Medium
 next: Define the first verifiable slice
 summary: One sentence describing the problem solved and the boundary.
@@ -54,7 +54,7 @@ Entry -> Input -> Feedback -> Authoritative result -> Follow-up
 - Core / Domain / Rules:
 - Authority Runtime / Host / Server / Local Simulation:
 - Network / Adapter:
-- Engine / Scene:
+- Godot / Scene:
 - UI / Presentation:
 - Tools / Docs / Tests:
 
@@ -87,7 +87,7 @@ State who can request, who can adjudicate, who synchronizes, and who presents.
 
 - Core/unit:
 - Integration:
-- Engine/editor:
+- Godot/editor:
 - Network smoke:
 - Manual playtest:
 
