@@ -113,6 +113,8 @@ When project rules require logs after file changes:
 4. Treat generated JSON/HTML as outputs, not hand-edited truth.
 5. Commit locally only when the user or project rules explicitly require it; never push unless asked.
 
+When writing or updating development workflow / dev specification docs, state that Git commit messages should use Chinese. If a diff touches many files, split the work into multiple topic-focused commits instead of making one oversized commit.
+
 See [references/task-log-workflow.md](references/task-log-workflow.md).
 
 ## What not to do
