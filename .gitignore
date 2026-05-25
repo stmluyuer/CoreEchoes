@@ -1,3 +1,316 @@
-# Godot 4+ specific ignores
-.godot/
-/android/
+# =========================================================
+# Godot project .gitignore
+# 推荐：Godot 4.1+ 独立游戏项目
+#
+# 原则：
+# - 提交源码、场景、资源配置、导入配置
+# - 忽略 Godot 缓存、导出包、本地构建产物、IDE 私人配置、签名密钥
+# =========================================================
+
+
+# ---------------------------------------------------------
+# Godot generated / cache
+# ---------------------------------------------------------
+
+# Godot 4.x 项目缓存
+/.godot/
+
+# Godot 3.x 导入缓存；Godot 4 项目里通常没有，保留也安全
+/.import/
+
+# 自动生成的二进制翻译文件
+*.translation
+
+# Godot / 插件 / 临时文件
+*.tmp
+.nomedia
+
+# Godot 4.2+ Windows 上 GDExtension 可能生成的临时 DLL 副本
+~*.dll
+
+
+# ---------------------------------------------------------
+# Export presets / credentials
+# ---------------------------------------------------------
+
+# Godot 4.1+ 通常建议提交 export_presets.cfg，
+# 因为它记录导出平台、资源过滤、包名等团队共享配置。
+#
+# 但如果你使用 Godot 3.x 或 Godot 4.0，
+# export_presets.cfg 可能包含签名凭据，请取消下一行注释：
+# export_presets.cfg
+
+# 旧版或工具生成的导出凭据文件，建议不要提交
+export.cfg
+export_credentials.cfg
+
+
+# ---------------------------------------------------------
+# Godot Mono / C# generated files
+# ---------------------------------------------------------
+
+/.mono/
+data_*/
+mono_crash.*.json
+mono_crash.*.blob
+
+# C# / .NET build output，默认只忽略项目根目录的 bin/obj，
+# 避免误伤 addons/**/bin/ 里的插件二进制文件。
+/[Bb]in/
+/[Oo]bj/
+
+# Visual Studio local files
+.vs/
+*.user
+*.suo
+*.rsuser
+
+
+# ---------------------------------------------------------
+# IDE / editor local settings
+# ---------------------------------------------------------
+
+# VS Code：默认忽略个人配置，但允许提交团队共享任务/调试配置
+.vscode/*
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json
+!.vscode/settings.example.json
+
+# JetBrains / Rider / Fleet
+.idea/
+*.iml
+.fleet/
+
+# Editor history / swap files
+.history/
+*.swp
+*.swo
+*~
+
+
+# ---------------------------------------------------------
+# OS generated files
+# ---------------------------------------------------------
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Linux / KDE
+.directory
+
+
+# ---------------------------------------------------------
+# Exported builds / release artifacts
+# 建议在 Godot export preset 中统一输出到这些目录之一
+# ---------------------------------------------------------
+
+/export/
+/exports/
+/build/
+/builds/
+/dist/
+/release/
+/releases/
+/artifacts/
+/packages/
+
+/itch_build/
+/butler_build/
+/steam_build/
+/steam_depot/
+/web_export/
+/html5_export/
+
+
+# 常见误导出到项目根目录的文件
+/*.pck
+/*.zip
+/*.tar
+/*.tar.gz
+/*.tgz
+/*.7z
+/*.rar
+
+/*.exe
+/*.app
+/*.dmg
+/*.x86
+/*.x86_64
+/*.arm64
+
+/*.apk
+/*.aab
+/*.ipa
+
+/*.wasm
+/*.webmanifest
+
+/*.symbols
+/*.debug
+/*.dSYM
+
+
+# ---------------------------------------------------------
+# Android export / Gradle local files
+# 不要直接忽略整个 /android/，因为自定义 Android 模板可能需要提交。
+# ---------------------------------------------------------
+
+/android/build/.gradle/
+/android/build/build/
+/android/build/app/build/
+/android/build/app/.cxx/
+/android/build/local.properties
+
+# Android signing keys：不要提交
+*.keystore
+*.jks
+
+
+# ---------------------------------------------------------
+# iOS / macOS signing and Xcode local files
+# ---------------------------------------------------------
+
+/ios/build/
+DerivedData/
+*.xcuserstate
+*.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+*.xcarchive
+
+# Apple signing / provisioning：不要提交
+*.mobileprovision
+*.provisionprofile
+*.p8
+*.p12
+
+
+# ---------------------------------------------------------
+# Local run data / debug output
+# 适合独立游戏开发中本地测试产生的日志、截图、录屏、存档等
+# ---------------------------------------------------------
+
+/logs/
+/log/
+/crashes/
+/crash_dumps/
+/profiles/
+/profiler/
+
+/screenshots/
+/captures/
+/recordings/
+
+/save/
+/saves/
+/user_data/
+/userdata/
+
+/tmp/
+/temp/
+/assetstemp/
+/cache/
+/.cache/
+
+*.log
+*.trace
+*.prof
+
+
+# ---------------------------------------------------------
+# Secrets / local environment
+# ---------------------------------------------------------
+
+.env
+.env.*
+!.env.example
+
+/secrets/
+/secret/
+/private/
+
+*.secret
+*.secrets
+*.pem
+*.key
+*.crt
+*.csr
+
+credentials*.json
+service-account*.json
+
+
+# ---------------------------------------------------------
+# DCC / art tools backup files
+# 注意：不要忽略 .blend / .psd / .kra / .aseprite 等源文件本身。
+# 独立游戏项目中这些通常应该提交，或用 Git LFS 管理。
+# ---------------------------------------------------------
+
+*.blend1
+*.blend2
+*.blend@
+
+*.kra~
+*.psd~
+*.xcf~
+
+*.aseprite.bak
+*.aseprite~
+
+*.bak
+*.backup
+*.old
+*.orig
+*.rej
+
+
+# ---------------------------------------------------------
+# Tooling caches
+# ---------------------------------------------------------
+
+# Python tools, build scripts, localization scripts, etc.
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.mypy_cache/
+.pytest_cache/
+
+# Node tools, web build helpers, Steam/itch automation tools, etc.
+node_modules/
+.npm/
+.pnpm-store/
+
+
+# ---------------------------------------------------------
+# Native / GDExtension local build caches
+# 不要全局忽略 *.dll / *.so / *.dylib / *.obj，
+# 因为它们可能是插件或 3D 模型资源。
+# ---------------------------------------------------------
+
+.cmake/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+compile_commands.json
+
+.sconsign.dblite
+.sconsign*.dblite
+/.scons_cache/
+/scons_cache/
+
+/gdextension_build/
+/native/build/
+/native/cmake-build-*/
+/native/.build/

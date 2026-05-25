@@ -11,13 +11,13 @@ config_version=5
 [application]
 
 config/name="SandBox"
-run/main_scene="res://scenes/SimpleMcpScene.tscn"
+run/main_scene="res://scenes/simple_mcp_scene.tscn"
 config/features=PackedStringArray("4.6", "GL Compatibility")
 config/icon="res://icon.svg"
 
 [dotnet]
 
-project/assembly_name="sandbox"
+project/assembly_name="SandBox"
 
 [physics]
 
