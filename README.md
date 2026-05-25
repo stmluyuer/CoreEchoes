@@ -59,6 +59,11 @@
 |       +-- README.md
 |       +-- MVP_EXECUTION_ORDER.md
 |       +-- TEMPLATE_MILESTONE.md
++-- .agents/
+|   +-- skills/
+|       +-- game-dev-orchestrator/
+|       +-- game-feature-doc-writer/
+|       +-- game-task-log-manager/
 +-- icon.svg
 +-- README.md
 ```
@@ -87,6 +92,21 @@
 - 玩法规则、系统边界和任务记录可优先写入 `docs/`。
 - 新增场景、脚本、资源时，尽量保持命名清晰，避免使用临时文件名长期留在仓库中。
 - Godot 生成缓存、导出包、本地构建产物和私人 IDE 配置不应提交。
+
+## Skills 用法
+
+`.agents/skills/` 保存本项目给 AI 协作者使用的本地技能说明。它们用于规范开发流程、文档写法和交付记录，不替代 `README.md`、`docs/` 或 `project.godot` 中的项目事实。
+
+- `game-dev-orchestrator`：用于 Godot 任务编排、下一步任务推进、架构边界检查、实现切片、验证选择和交付整理。遇到“继续下一个任务”“实现某个功能”“检查边界”这类请求时优先使用。
+- `game-feature-doc-writer`：用于新功能设计、`docs/features/Fxxx-*.md` 编写或审查、验收标准、影响层和权威边界说明。涉及正式玩法、UI 流程、输入、资源、存档、网络或调试系统前，先用它把功能范围写清楚。
+- `game-task-log-manager`：用于任务日志、验证记录、变更摘要和交付报告。当前仓库尚未建立 `docs/tasks/logs/` 自动日志流程，因此文档类小改动只需在最终交付中说明改动和验证；后续引入日志工具后再用它维护结构化记录。
+
+使用原则：
+
+1. 每次任务先按 `docs/03_DEV_WORKFLOW.md` 的“AI 上下文读取顺序”读取最少必要文档。
+2. 只启用和当前任务直接相关的 skill，避免把通用模板当作项目规则。
+3. 玩法事实以 `docs/01_GAME_DESIGN.md` 为准；阶段、优先级和阻塞以 `docs/02_BACKLOG.md` 与 `docs/tasks/` 为准。
+4. 修改代码、场景、资源或配置后，交付时必须记录实际运行过的验证；没有运行 Godot 时说明原因。
 
 ## Game Jam 开始前可以准备的内容
 
