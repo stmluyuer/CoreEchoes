@@ -1,0 +1,54 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/menus/MainMenu.cs" id="1_menu"]
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 0
+offset_right = 640.0
+offset_bottom = 360.0
+color = Color(0.08, 0.1, 0.12, 1)
+
+[node name="TitleLabel" type="Label" parent="."]
+layout_mode = 0
+offset_left = 96.0
+offset_top = 72.0
+offset_right = 544.0
+offset_bottom = 124.0
+theme_override_font_sizes/font_size = 34
+text = "SandBox"
+horizontal_alignment = 1
+
+[node name="SubtitleLabel" type="Label" parent="."]
+layout_mode = 0
+offset_left = 96.0
+offset_top = 128.0
+offset_right = 544.0
+offset_bottom = 162.0
+text = "Main Menu"
+horizontal_alignment = 1
+
+[node name="StartButton" type="Button" parent="."]
+layout_mode = 0
+offset_left = 240.0
+offset_top = 206.0
+offset_right = 400.0
+offset_bottom = 254.0
+text = "Start"
+
+[node name="HintLabel" type="Label" parent="."]
+layout_mode = 0
+offset_left = 120.0
+offset_top = 284.0
+offset_right = 520.0
+offset_bottom = 314.0
+text = "Click Start to enter the game scene."
+horizontal_alignment = 1
