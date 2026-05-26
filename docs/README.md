@@ -2,6 +2,8 @@
 
 本目录记录当前 Godot .NET 项目的开发框架、功能设计和执行顺序。项目仍处于 Game Jam 正式开始前的预备阶段，文档以“轻量切片”为准：先准备工程基础和通用系统入口，等题目明确后再跑通首个可玩闭环，并逐步把确认下来的规则收进 Core。
 
+当前 O00 / F001 工程基础与文档基线、O01 / F002 输入系统已完成，下一项 P0 是 O02 / F003 场景切换；同时仍在补充 O08 / F009 导出检查文档。项目仍不预设正式玩法。
+
 ## 当前源文档
 
 - [00_PROJECT_BRIEF.md](./00_PROJECT_BRIEF.md)：项目定位、当前阶段、技术基线、允许准备和不做范围。
@@ -17,7 +19,7 @@
 ## 功能与任务
 
 - [features/README.md](./features/README.md)：功能文档目录说明和新增功能步骤。
-- [features/F001-project-baseline.md](./features/F001-project-baseline.md)：P0 工程基础与文档基线。
+- [features/F001-project-baseline.md](./features/F001-project-baseline.md)：P0 工程基础与文档基线，已完成。
 - [features/F002-input-system.md](./features/F002-input-system.md)：P0 输入系统。
 - [features/F003-scene-flow.md](./features/F003-scene-flow.md)：P0 场景切换。
 - [features/F004-ui-system.md](./features/F004-ui-system.md)：P0 UI 系统。
@@ -30,6 +32,9 @@
 - [tasks/README.md](./tasks/README.md)：任务目录说明。
 - [tasks/MVP_EXECUTION_ORDER.md](./tasks/MVP_EXECUTION_ORDER.md)：MVP 执行顺序。
 - [tasks/TEMPLATE_MILESTONE.md](./tasks/TEMPLATE_MILESTONE.md)：后续拆分具体里程碑时使用的模板。
+- [tasks/TEMPLATE_WORK_HANDOFF.md](./tasks/TEMPLATE_WORK_HANDOFF.md)：每次工作完成后的工作内容提交模板。
+- [tasks/TEMPLATE_TASK_LOG.json](./tasks/TEMPLATE_TASK_LOG.json)：每次文件变更后的结构化任务日志模板。
+- [tasks/logs/](./tasks/logs/)：按年月存放 `game-task-log-manager` 产出的任务日志源文件。
 
 ## 文档约定
 
@@ -40,3 +45,4 @@
 - 目录职责和命名进入 `04_PROJECT_STRUCTURE.md`。
 - UI、View、Presenter 只负责请求和展示，不直接裁定血量、资源、背包、任务、胜负等 Core 规则。
 - 当功能进入实现阶段，优先按最小可运行切片推进，并保留手动冒烟验证记录。
+- 每次工作完成后都要提交工作内容说明，并使用 `game-task-log-manager` 在 `docs/tasks/logs/YYYY/MM/*.json` 创建或更新任务日志；记录至少覆盖改动文件、验证结果、任务日志状态、Git 状态、剩余风险和下一步。

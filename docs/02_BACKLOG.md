@@ -20,11 +20,11 @@
 
 | 项 | 状态 | 说明 |
 |---|---|---|
-| 文档索引 | 进行中 | 补齐 `docs/README.md`、项目简报、Backlog、结构、工作流 |
-| 默认主场景 | 已有临时场景 | `res://scenes/simple_mcp_scene.tscn` 只用于运行验证 |
+| 文档索引 | 已完成 | `README.md`、`docs/README.md`、项目简报、Backlog、结构、工作流已和当前仓库对齐 |
+| 默认主场景 | 已验证 | `res://scenes/simple_mcp_scene.tscn` 只用于运行验证 |
 | 架构边界 | 草案 | 先采用 UI / Runtime / Core / Presentation 轻量边界 |
-| 功能设计入口 | 草案 | 以 `06_FEATURE_DESIGN.md` 和 `docs/features/` 维护 |
-| 执行顺序入口 | 草案 | 以 `docs/tasks/MVP_EXECUTION_ORDER.md` 维护 |
+| 功能设计入口 | 已建立 | 以 `06_FEATURE_DESIGN.md` 和 `docs/features/` 维护 |
+| 执行顺序入口 | 已建立 | 以 `docs/tasks/MVP_EXECUTION_ORDER.md` 维护 |
 
 ## P0：通用系统候选
 
@@ -32,15 +32,15 @@
 
 | 系统 | 当前优先级 | 状态 | 说明 |
 |---|---|---|---|
-| 工程基础与文档基线 | P0 | Ready | `features/F001-project-baseline.md` |
-| 输入系统 | P0 | Draft | `features/F002-input-system.md` |
+| 工程基础与文档基线 | P0 | Done | `features/F001-project-baseline.md` |
+| 输入系统 | P0 | Done | `features/F002-input-system.md` |
 | 场景切换 | P0 | Draft | `features/F003-scene-flow.md` |
 | UI 系统 | P0 | Draft | `features/F004-ui-system.md` |
 | 暂停流程 | P0 | Draft | `features/F005-pause-flow.md` |
-| 配置管理 | P1 | Draft | `features/F006-config-management.md` |
-| 音频系统 | P1 | Draft | `features/F007-audio-system.md` |
-| 资源组织 | P1 | Draft | `features/F008-resource-organization.md` |
-| 导出检查 | P1 | Draft | `features/F009-export-smoke.md` |
+| 配置管理 | P1 | Ready | `features/F006-config-management.md` 已明确默认字段、保存路径和敏感信息边界；未接 UI |
+| 音频系统 | P1 | Ready | `features/F007-audio-system.md` |
+| 资源组织 | P1 | Done | `features/F008-resource-organization.md` |
+| 导出检查 | P1 | In Progress | `features/F009-export-smoke.md` |
 
 ## P2：暂缓
 
@@ -54,10 +54,10 @@
 ## 当前推荐下一任务
 
 ```text
-O00 文档与项目基线
+O02 F003 场景切换
 ```
 
-理由：项目尚未正式启动，先补齐文档入口、边界和候选通用系统，避免开赛后缺少协作上下文。
+理由：O01 / F002 输入系统已完成。项目尚未正式启动，下一步继续准备通用场景切换边界，不进入正式玩法。
 
 ## 阻塞
 

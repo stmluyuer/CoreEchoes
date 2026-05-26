@@ -1,0 +1,163 @@
+{
+  "id": "2026-05-27-f002-input-system-done",
+  "date": "2026-05-27",
+  "status": "completed",
+  "source": "AI / Codex",
+  "request": "继续推进 O01 / F002 输入系统收尾到 Done。",
+  "scope": {
+    "summary": "完成 F002 输入系统：预留通用 InputMap，接入 Debug 输入适配，补充 C# 工程文件和输入冒烟验证，并将项目文档状态切到 Done。",
+    "related_feature": "docs/features/F002-input-system.md",
+    "related_milestone": "O01 F002 输入系统",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": false,
+      "input": true,
+      "scene": true,
+      "ui_presentation": false,
+      "assets_config": true,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "project.godot",
+      "summary": "新增 move_left、move_right、move_up、move_down、confirm、cancel、pause 通用 InputMap。"
+    },
+    {
+      "path": "game/input/InputActions.cs",
+      "summary": "集中定义通用输入动作名称。"
+    },
+    {
+      "path": "game/input/InputDebugAdapter.cs",
+      "summary": "把输入事件转换为 Debug 请求日志，并记录捕获请求数量用于验证。"
+    },
+    {
+      "path": "scenes/simple_mcp_scene.tscn",
+      "summary": "挂载 InputDebugAdapter 作为临时默认场景输入验证入口。"
+    },
+    {
+      "path": "tests/input/InputSmokeValidation.cs",
+      "summary": "新增输入冒烟验证，检查 7 个通用动作都有映射并生成 pressed / released 请求。"
+    },
+    {
+      "path": "tests/input/input_smoke_validation.tscn",
+      "summary": "新增 Godot 输入冒烟验证场景。"
+    },
+    {
+      "path": "SandBox.csproj",
+      "summary": "补充 Godot .NET C# 项目文件。"
+    },
+    {
+      "path": "SandBox.sln",
+      "summary": "补充 C# solution 文件。"
+    },
+    {
+      "path": "global.json",
+      "summary": "固定本机 .NET 8 SDK，避免默认 .NET 10 解析 Godot SDK 失败。"
+    },
+    {
+      "path": "docs/features/F002-input-system.md",
+      "summary": "记录实现和验证结果，状态更新为 Done。"
+    },
+    {
+      "path": "docs/02_BACKLOG.md",
+      "summary": "输入系统状态更新为 Done，当前推荐下一任务改为 O02 / F003 场景切换。"
+    },
+    {
+      "path": "docs/06_FEATURE_DESIGN.md",
+      "summary": "功能索引更新 F002 Done、F003 下一项。"
+    },
+    {
+      "path": "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "summary": "执行顺序更新 O01 Done、O02 Next，并记录 F002 验证证据。"
+    },
+    {
+      "path": "README.md / docs/README.md / docs/04_PROJECT_STRUCTURE.md",
+      "summary": "同步当前结构、F002 状态和新增 C# / tests 输入验证入口。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "low",
+    "notes": "输入层只记录请求日志和请求计数，不修改 PlayerView、GameState、资源、分数、场景切换或其他权威状态。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "dotnet build SandBox.csproj --no-restore",
+        "result": "passed",
+        "notes": "编译成功，0 errors；离线环境无法读取 NuGet 漏洞数据，保留 NU1900 warning。"
+      },
+      {
+        "command": "Godot MCP run_project scene=res://tests/input/input_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "输出 [InputSmokeValidation] Passed. requests=14，errors 为空。"
+      },
+      {
+        "command": "Godot MCP run_project scene=res://scenes/simple_mcp_scene.tscn",
+        "result": "passed",
+        "notes": "输出 [InputDebugAdapter] Ready. Listening for generic input requests.，errors 为空。"
+      },
+      {
+        "command": "rg -n \"Position|Translate|GameState|Health|score|ChangeScene|QueueFree|GetTree\\(\\)\\.ChangeScene\" game\\input",
+        "result": "passed",
+        "notes": "无匹配，未发现输入适配层直接改表现、规则状态或场景切换。"
+      }
+    ],
+    "manual_checks": [],
+    "not_run_reason": "未做真实键盘手动按键检查；已用 Godot 输入冒烟场景模拟 pressed / released 事件覆盖通用动作。"
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前尚未建立任务日志生成器或 AI changelog 生成工具。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "用户未要求 commit；当前工作区还包含与 F002 无关的既有改动，若提交应单独拆分 F002 范围。",
+    "included_files": [
+      "project.godot",
+      "scenes/simple_mcp_scene.tscn",
+      "game/input/InputActions.cs",
+      "game/input/InputDebugAdapter.cs",
+      "tests/input/InputSmokeValidation.cs",
+      "tests/input/input_smoke_validation.tscn",
+      "SandBox.csproj",
+      "SandBox.sln",
+      "global.json",
+      "docs/features/F002-input-system.md",
+      "docs/02_BACKLOG.md",
+      "docs/06_FEATURE_DESIGN.md",
+      "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "README.md",
+      "docs/README.md",
+      "docs/04_PROJECT_STRUCTURE.md",
+      "docs/features/F001-project-baseline.md",
+      "docs/tasks/logs/2026/05/2026-05-27-f002-input-system-done.json"
+    ],
+    "excluded_files": [
+      "AGENTS.md",
+      "assets/README.md",
+      "assets/third_party/sources.md",
+      "docs/03_DEV_WORKFLOW.md",
+      "docs/features/F006-config-management.md",
+      "docs/features/F007-audio-system.md",
+      "docs/features/F008-resource-organization.md",
+      "docs/features/F009-export-smoke.md",
+      "docs/tasks/README.md",
+      "docs/tasks/TEMPLATE_MILESTONE.md",
+      "docs/tasks/TEMPLATE_TASK_LOG.json",
+      "docs/tasks/TEMPLATE_WORK_HANDOFF.md",
+      "docs/tasks/logs/README.md",
+      "docs/tasks/logs/2026/05/2026-05-27-auto-commit-decision-docs.json",
+      "docs/tasks/logs/2026/05/2026-05-27-task-log-policy.json"
+    ],
+    "commit_message": "完成输入系统基础切片",
+    "committed": false
+  },
+  "risks": [
+    "真实键盘手动按键检查尚未执行；当前由 Godot 输入事件模拟验证替代。",
+    "当前工作区存在与 F002 无关的未提交改动，后续提交时需要拆分范围。"
+  ],
+  "followups": [
+    "进入 O02 / F003 场景切换，准备主菜单、游戏场景和最小场景切换边界。"
+  ]
+}

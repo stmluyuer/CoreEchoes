@@ -11,9 +11,9 @@
 
 | ID | 功能 | 状态 | 优先级 | 实现顺序 | 说明 |
 |---|---|---|---|---|---|
-| F001 | [工程基础与文档基线](./features/F001-project-baseline.md) | Ready | P0 | 先做 | 补齐文档入口、当前状态、目录职责、Backlog 和任务入口。 |
-| F002 | [输入系统](./features/F002-input-system.md) | Draft | P0 | 第二 | 预留通用 InputMap、输入请求和命令转换边界。 |
-| F003 | [场景切换](./features/F003-scene-flow.md) | Draft | P0 | 第三 | 主菜单、游戏场景、加载 / 过渡场景之间的最小切换。 |
+| F001 | [工程基础与文档基线](./features/F001-project-baseline.md) | Done | P0 | 已完成 | 补齐文档入口、当前状态、目录职责、Backlog 和任务入口。 |
+| F002 | [输入系统](./features/F002-input-system.md) | Done | P0 | 已完成 | 预留通用 InputMap、输入请求和命令转换边界。 |
+| F003 | [场景切换](./features/F003-scene-flow.md) | Draft | P0 | 下一项 | 主菜单、游戏场景、加载 / 过渡场景之间的最小切换。 |
 | F004 | [UI 系统](./features/F004-ui-system.md) | Draft | P0 | 第四 | 主菜单、HUD、暂停菜单、弹窗、Toast 和 Theme 的轻量骨架。 |
 | F005 | [暂停流程](./features/F005-pause-flow.md) | Draft | P0 | 第五 | 暂停、恢复、返回主菜单、退出游戏的 Runtime 统一入口。 |
 
@@ -23,10 +23,10 @@
 
 | ID | 功能 | 优先级 | 状态 | 说明 |
 |---|---|---|---|---|
-| F006 | [配置管理](./features/F006-config-management.md) | P1 | Draft | 音量、窗口模式、分辨率、语言等通用设置。 |
-| F007 | [音频系统](./features/F007-audio-system.md) | P1 | Draft | BGM、SFX、UI 音效播放入口和音量控制。 |
-| F008 | [资源组织](./features/F008-resource-organization.md) | P1 | Draft | 目录、命名、第三方资源和导入约定。 |
-| F009 | [导出检查](./features/F009-export-smoke.md) | P1 | Draft | 目标平台、导出模板、export preset 和本地冒烟。 |
+| F006 | [配置管理](./features/F006-config-management.md) | P1 | Ready | 已明确默认字段、保存路径和敏感信息边界；未接 UI。 |
+| F007 | [音频系统](./features/F007-audio-system.md) | P1 | Ready | BGM、SFX、UI 音效播放入口和音量控制。 |
+| F008 | [资源组织](./features/F008-resource-organization.md) | P1 | Done | 目录、命名、第三方资源和导入约定。 |
+| F009 | [导出检查](./features/F009-export-smoke.md) | P1 | In Progress | 导出前检查、目录规则和 Git 忽略规则；暂不做完整导出验证。 |
 
 ## 开赛后候选玩法链路
 

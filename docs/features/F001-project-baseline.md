@@ -2,7 +2,7 @@
 
 ## 元数据
 
-- 状态：Ready
+- 状态：Done
 - 优先级：P0
 - 适用阶段：Game Jam 前准备
 - 主要层：文档、项目配置、目录约定、协作流程
@@ -40,3 +40,10 @@
 - 检查 Markdown 链接。
 - 检查文档事实是否与当前仓库一致。
 - 不要求运行 Godot，除非修改 `project.godot` 或场景。
+
+## 完成记录
+
+- 已确认 `README.md`、`docs/README.md`、`02_BACKLOG.md`、`06_FEATURE_DESIGN.md` 和 `tasks/MVP_EXECUTION_ORDER.md` 与当前仓库状态一致。
+- 已确认当前仍处于 Game Jam 前准备阶段，不预设正式玩法。
+- 已用 Godot MCP 4.6.3 Mono 运行 `res://scenes/simple_mcp_scene.tscn`，输出无错误。
+- 后续已进入并完成 O01 / F002 输入系统。

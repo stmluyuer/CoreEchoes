@@ -5,15 +5,15 @@
 ## 优先顺序
 
 ```text
-O00 F001 工程基础与文档基线
--> O01 F002 输入系统
--> O02 F003 场景切换
+O00 F001 工程基础与文档基线 [Done]
+-> O01 F002 输入系统 [Done]
+-> O02 F003 场景切换 [Next]
 -> O03 F004 UI 系统
 -> O04 F005 暂停流程
--> O05 F006 配置管理
--> O06 F007 音频系统
--> O07 F008 资源组织
--> O08 F009 导出检查和本地冒烟准备
+-> O05 F006 配置管理 [Ready]
+-> O06 F007 音频系统 [Ready]
+-> O07 F008 资源组织 [Done]
+-> O08 F009 导出检查和本地冒烟准备 [In Progress]
 -> O09 题目公布后：Runtime + Core Tick
 -> O10 题目公布后：玩家输入命令
 -> O11 题目公布后：GameState -> PlayerView / HUD
@@ -24,6 +24,8 @@ O00 F001 工程基础与文档基线
 ```
 
 ## O00 F001 工程基础与文档基线
+
+状态：Done
 
 目标：
 
@@ -36,8 +38,11 @@ O00 F001 工程基础与文档基线
 - Markdown 链接指向真实文件。
 - 文档不预设正式玩法。
 - 文档中的当前场景、Godot 配置和目录与仓库一致。
+- 已用 Godot MCP 4.6.3 Mono 运行 `res://scenes/simple_mcp_scene.tscn`，输出无错误。
 
 ## O01 F002 输入系统
+
+状态：Done
 
 目标：
 
@@ -45,12 +50,24 @@ O00 F001 工程基础与文档基线
 - 明确 Input Adapter 只生成请求或命令，不直接改状态。
 - 后续玩法动作等题目明确后再补。
 
+当前进度：
+
+- 已接入键盘基础映射。
+- 已新增 Debug 输入适配脚本，输入触发时只输出请求日志。
+- 已挂到默认验证场景。
+- 已新增输入冒烟验证场景，覆盖 7 个通用动作的 pressed / released 请求。
+
 验证：
 
 - Godot 编辑器检查 InputMap。
 - 运行场景后手动确认通用动作能被捕获。
+- 已用 Godot MCP 运行 `res://tests/input/input_smoke_validation.tscn`，输出 `[InputSmokeValidation] Passed. requests=14`，errors 为空。
+- 已用 Godot MCP 运行 `res://scenes/simple_mcp_scene.tscn`，`InputDebugAdapter` 正常启动，errors 为空。
+- 已运行 `dotnet build SandBox.csproj --no-restore`，编译通过；离线环境保留 NuGet 漏洞数据 `NU1900` 警告。
 
 ## O02 F003 场景切换
+
+状态：Next
 
 目标：
 
@@ -91,17 +108,28 @@ O00 F001 工程基础与文档基线
 
 ## O05 F006 配置管理
 
+状态：Ready
+
 目标：
 
 - 明确音量、窗口模式、分辨率、语言等设置的后续读写位置。
 
+限制：
+
+- 只写默认字段、保存路径和敏感信息边界。
+- 不接设置 UI，不实现配置保存器。
+
 ## O06 F007 音频系统
+
+状态：Ready（文档完成，未实现播放器）
 
 目标：
 
 - 明确 BGM、SFX、UI 音效的播放入口和总线划分方向。
 
 ## O07 F008 资源组织
+
+状态：In Progress
 
 目标：
 
@@ -114,15 +142,18 @@ O00 F001 工程基础与文档基线
 
 ## O08 F009 导出检查和本地冒烟准备
 
+状态：In Progress
+
 目标：
 
 - 记录目标平台待定。
 - 后续确认导出模板和 export preset。
-- 建立本地导出包不提交的规则。
+- 建立导出前检查、目录规则和本地导出包不提交的规则。
 
 限制：
 
 - 题目和平台未定前不承诺正式发布流程。
+- 本轮只写导出前检查、目录规则和 Git 忽略规则，不做完整导出验证。
 
 ## 后续衔接
 

@@ -10,8 +10,10 @@
 
 - Godot 工程已初始化。
 - 默认运行场景为 `res://scenes/simple_mcp_scene.tscn`。
-- 当前场景只包含基础 `Node2D`、`Camera2D`、`Label` 和 `ColorRect`，用于确认项目可以正常打开和运行，不代表正式游戏内容。
+- 默认场景只包含基础 `Node2D`、`Camera2D`、`Label` 和 `ColorRect`，用于确认项目可以正常打开和运行，不代表正式游戏内容。
+- `scenes/mcp_complex_validation_scene.tscn` 是额外的 MCP 临时验证场景，同样不代表正式游戏内容。
 - `docs/` 目录中保留了游戏开发流程和工程治理相关文档，并已补齐预启动阶段的文档骨架与通用功能设计，后续可按项目复杂度选择参考。
+- O00 / F001 工程基础与文档基线、O01 / F002 输入系统已完成，下一项 P0 是 O02 / F003 场景切换；同时仍在补充 O08 / F009 导出检查文档。
 - 暂未建立正式的 gameplay、资源导入、存档、设置、测试或构建发布流程。
 
 ## 项目结构
@@ -19,13 +21,20 @@
 ```text
 .
 +-- project.godot
++-- SandBox.csproj
++-- SandBox.sln
++-- global.json
 +-- AGENTS.md
 +-- scenes/
 |   +-- simple_mcp_scene.tscn
+|   +-- mcp_complex_validation_scene.tscn
 +-- addons/
 |   +-- README.md
 +-- game/
 |   +-- README.md
+|   +-- input/
+|       +-- InputActions.cs
+|       +-- InputDebugAdapter.cs
 +-- assets/
 |   +-- README.md
 |   +-- third_party/
@@ -59,6 +68,14 @@
 |       +-- README.md
 |       +-- MVP_EXECUTION_ORDER.md
 |       +-- TEMPLATE_MILESTONE.md
+|       +-- TEMPLATE_WORK_HANDOFF.md
+|       +-- TEMPLATE_TASK_LOG.json
+|       +-- logs/
+|           +-- README.md
++-- tests/
+|   +-- input/
+|       +-- InputSmokeValidation.cs
+|       +-- input_smoke_validation.tscn
 +-- .agents/
 |   +-- skills/
 |       +-- game-dev-orchestrator/
@@ -68,13 +85,12 @@
 +-- README.md
 ```
 
-当前仓库采用 .NET/C# 轻量目录版：只保留入口场景、文档、插件占位、全局素材入口和未来玩法内容入口。更完整的 `autoload/`、`core/`、`ui/`、`resources/`、`tests/` 等结构暂不创建，等 Game Jam 题目和玩法边界明确后，再按 `docs/04_PROJECT_STRUCTURE.md` 的 C# 进阶版替换。
+当前仓库采用 .NET/C# 轻量目录版：只保留入口场景、文档、插件占位、全局素材入口、通用输入入口和最小验证入口。更完整的 `autoload/`、`core/`、`ui/`、`resources/` 等结构暂不创建，等 Game Jam 题目和玩法边界明确后，再按 `docs/04_PROJECT_STRUCTURE.md` 的 C# 进阶版替换。
 
 ## 环境
 
 - Godot：项目配置面向 Godot 4.x。
-- 仓库内可用 Godot 入口：`tools/godot`。
-- 仓库内可用 .NET 入口：`tools/dotnet/dotnet`。
+- 当前仓库不提交本地 `tools/` 目录；如需命令行验证，可使用本机 Godot 安装、Godot MCP，或在本地临时放置被 `.gitignore` 忽略的 `tools/godot` 与 `tools/dotnet/`。
 - 渲染方式：当前使用 `gl_compatibility`。
 - 物理引擎：当前配置为 Jolt Physics。
 
@@ -86,7 +102,7 @@
 2. 打开项目后运行主场景。
 3. 如果需要手动打开场景，选择 `scenes/simple_mcp_scene.tscn`。
 
-服务器或无图形界面环境可以使用 headless 模式运行默认场景。因为当前工程使用 Godot .NET / C#，需要把仓库内的 .NET SDK 加入 `DOTNET_ROOT` 和 `PATH`：
+服务器或无图形界面环境可以使用 headless 模式运行默认场景。因为当前工程使用 Godot .NET / C#，如果本地临时放置了 `tools/dotnet/`，需要把它加入 `DOTNET_ROOT` 和 `PATH`：
 
 ```bash
 env GODOT_SILENCE_ROOT_WARNING=1 \
@@ -115,7 +131,7 @@ env GODOT_SILENCE_ROOT_WARNING=1 \
 
 - `game-dev-orchestrator`：用于 Godot 任务编排、下一步任务推进、架构边界检查、实现切片、验证选择和交付整理。遇到“继续下一个任务”“实现某个功能”“检查边界”这类请求时优先使用。
 - `game-feature-doc-writer`：用于新功能设计、`docs/features/Fxxx-*.md` 编写或审查、验收标准、影响层和权威边界说明。涉及正式玩法、UI 流程、输入、资源、存档、网络或调试系统前，先用它把功能范围写清楚。
-- `game-task-log-manager`：用于任务日志、验证记录、变更摘要和交付报告。当前仓库尚未建立 `docs/tasks/logs/` 自动日志流程，因此文档类小改动只需在最终交付中说明改动和验证；后续引入日志工具后再用它维护结构化记录。
+- `game-task-log-manager`：用于任务日志、验证记录、变更摘要和交付报告。每次修改仓库文件后都要用它在 `docs/tasks/logs/YYYY/MM/*.json` 创建或更新结构化任务日志；当前尚未建立自动生成工具，因此生成物状态需在日志中明确记录。
 
 使用原则：
 
@@ -123,12 +139,13 @@ env GODOT_SILENCE_ROOT_WARNING=1 \
 2. 只启用和当前任务直接相关的 skill，避免把通用模板当作项目规则。
 3. 玩法事实以 `docs/01_GAME_DESIGN.md` 为准；阶段、优先级和阻塞以 `docs/02_BACKLOG.md` 与 `docs/tasks/` 为准。
 4. 修改代码、场景、资源或配置后，交付时必须记录实际运行过的验证；没有运行 Godot 时说明原因。
+5. 修改文档、代码、场景、资源、配置或工具后，交付时必须给出本次任务日志路径。
 
 ## Game Jam 开始前可以准备的内容
 
 开赛前可以准备通用系统和工程基础，但不应提前实现依赖题目或具体玩法的内容。
 
-- 输入系统：整理键盘、手柄、鼠标输入映射，预留移动、确认、取消、暂停等通用动作。
+- 输入系统：整理键盘、手柄、鼠标输入映射，预留移动、确认、取消、暂停等通用动作；当前已完成键盘基础映射、Debug 输入适配和输入冒烟验证。
 - UI 系统：准备基础 UI 根节点、菜单层级、弹窗、按钮样式、字体配置和可复用控件。
 - 音频系统：准备音乐、音效的播放入口，区分 BGM、SFX、UI 音效等总线或音量控制。
 - 场景切换：准备主菜单、游戏场景、加载或过渡场景之间的切换方式。
