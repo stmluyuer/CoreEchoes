@@ -2,7 +2,7 @@
 
 ## 元数据
 
-- 状态：Draft
+- 状态：In Progress
 - 优先级：P1
 - 适用阶段：Game Jam 前准备 / 提交前
 - 主要层：构建、导出、QA、文档
@@ -12,29 +12,86 @@
 ## 目标
 
 提前记录导出检查项，避免 Game Jam 最后阶段才发现导出模板、平台设置或本地冒烟问题。
+本轮只补充导出前检查、目录规则和 Git 忽略规则，不配置 `export_presets.cfg`，不生成导出包，也不做完整导出验证。
 
 ## 非目标
 
 - 不承诺正式发布流程。
 - 不配置未知平台的签名、证书或商店信息。
 - 不提交导出包。
+- 不在目标平台未定时创建正式 export preset。
+- 不执行完整导出、安装包签名、商店上传或 CI 发布。
 
-## 检查项
+## 导出前检查清单
 
-- 目标平台：待 Game Jam 要求确认。
-- Godot 导出模板：后续确认本机可用。
-- `export_presets.cfg`：后续决定是否提交，提交前检查敏感字段。
-- 导出目录：本地输出，不进入 Git。
-- 冒烟流程：启动、进入主菜单、进入游戏、暂停、退出。
+目标平台和提交规则确认前：
+
+- 目标平台：记录 Game Jam 官方要求的平台、架构、压缩格式和提交入口。
+- Godot 版本：确认本机 Godot 版本与项目配置兼容，优先用编辑器检查升级或导入提示。
+- 导出模板：确认对应 Godot 版本的导出模板已安装；未安装时只记录待办，不在本轮下载或配置。
+- 主场景：确认 `project.godot` 的默认运行场景仍是预期入口。
+- 渲染后端：确认目标平台支持当前 `gl_compatibility` 设置，若平台要求不同，单独开任务评估。
+- .NET 运行条件：确认目标平台支持 Godot .NET 导出，并记录本机 SDK / 模板缺口。
+- 第三方资源：确认正式进入导出的资源都有来源和授权记录，不把 `assetstemp/` 当作正式资源。
+- 调试内容：确认临时验证场景、Debug 日志、截图、录屏和本地存档不会被当作发布内容。
+- 敏感信息：检查证书、密钥、账号、签名路径、绝对本机路径和服务凭据没有进入待提交文件。
+
+配置 export preset 之前：
+
+- `export_presets.cfg` 是否提交：Godot 4.1+ 通常可提交团队共享导出配置，但提交前仍必须检查敏感字段；Godot 3.x / 4.0 或未知来源 preset 需要更谨慎。
+- `.godot/export_credentials.cfg`：视为本机敏感凭据文件，不提交。
+- 导出过滤：确认 `docs/`、`assetstemp/`、临时素材、日志、截图、录屏、构建缓存和工具目录不会进入正式包。
+- 输出路径：统一输出到项目根目录下被忽略的本地导出目录，不直接导出到 `assets/`、`game/`、`scenes/` 或 `docs/`。
+
+提交前：
+
+- 运行 `git status --short`，确认没有导出包、缓存、临时工具、签名凭据或本机路径配置。
+- 若新增或修改 `export_presets.cfg`，检查文件中没有密码、证书、密钥、平台账号、签名文件路径或个人绝对路径。
+- 若需要保留导出说明，只提交 Markdown 文档，不提交导出产物本身。
+
+## 导出目录规则
+
+- 推荐本地导出根目录：`exports/`。
+- 推荐按平台和构建类型分层：`exports/<platform>/<build_type>/`，例如 `exports/windows/debug/`、`exports/web/release/`。
+- 一次性平台包、压缩包和安装包统一放入 `exports/` 或 `builds/` 下，不放在项目根目录。
+- 临时 Web 导出可放入 `web_export/` 或 `html5_export/`，只用于本机检查。
+- Steam、itch.io、butler 等平台工具输出放入对应本地目录，例如 `steam_build/`、`steam_depot/`、`itch_build/` 或 `butler_build/`。
+- 不把导出目录放进 `assets/`、`resources/`、`game/`、`scenes/`、`addons/`、`docs/` 或 `tests/`。
+- 不在正式资源目录中存放 `.exe`、`.pck`、`.apk`、`.aab`、`.ipa`、`.wasm`、`.zip`、`.dmg`、`.app`、符号文件或调试转储。
+- 如果某个平台要求额外工程目录，例如自定义 Android 模板，需要单独说明哪些文件可提交，哪些本地构建缓存继续忽略。
+
+## Git 忽略规则
+
+当前 `.gitignore` 已覆盖以下导出相关规则：
+
+- 忽略 Godot 缓存：`/.godot/`、`/.import/`。
+- 忽略本地构建输出：`/export/`、`/exports/`、`/build/`、`/builds/`、`/dist/`、`/release/`、`/releases/`、`/artifacts/`、`/packages/`。
+- 忽略常见平台输出：`*.pck`、`*.zip`、`*.exe`、`*.app`、`*.dmg`、`*.apk`、`*.aab`、`*.ipa`、`*.wasm`、`*.symbols`、`*.debug`、`*.dSYM`。
+- 忽略平台发布工具输出：`/itch_build/`、`/butler_build/`、`/steam_build/`、`/steam_depot/`、`/web_export/`、`/html5_export/`。
+- 忽略 Android / Apple 签名材料：`*.keystore`、`*.jks`、`*.mobileprovision`、`*.provisionprofile`、`*.p8`、`*.p12`。
+- 忽略本地日志、截图、录屏、存档、工具和临时目录：`/logs/`、`/screenshots/`、`/captures/`、`/recordings/`、`/save/`、`/saves/`、`/tools/`、`/assetstemp/`、`/tmp/`。
+- 忽略通用密钥和环境文件：`.env`、`.env.*`、`*.pem`、`*.key`、`credentials*.json`、`service-account*.json`。
+
+`export_presets.cfg` 暂不默认忽略。后续创建该文件时按以下规则处理：
+
+- Godot 4.1+：可考虑提交，用于共享平台、资源过滤和包名等配置；提交前必须做敏感字段检查。
+- Godot 3.x / 4.0 或无法确认来源：如文件可能包含凭据，先不要提交，或在 `.gitignore` 中临时取消 `export_presets.cfg` 忽略注释。
+- 无论是否提交 preset，导出凭据、签名文件、密钥和个人绝对路径都不进入 Git。
 
 ## 验收标准
 
-1. Given 目标平台已确定，When 配置导出，Then export preset 可生成本地包。
-2. Given 导出包生成，When 启动，Then 能进入主流程。
-3. Given 准备提交，When 检查 Git，Then 导出包和敏感字段不被提交。
+1. Given 目标平台尚未确定，When 开始导出准备，Then 文档能说明哪些检查必须等平台确定后完成。
+2. Given 准备配置 export preset，When 查看本文档，Then 能找到导出目录、输出文件和敏感信息检查规则。
+3. Given 准备提交，When 检查 Git，Then 导出包、本地缓存、签名凭据和敏感字段不会被提交。
+4. Given 本轮任务完成，When 查看交付范围，Then 没有新增导出包、正式 preset 或完整导出验证承诺。
 
 ## 验证方式
 
-- 后续运行 Godot 导出。
-- 手动启动导出包。
-- 检查 Git 状态和 `export_presets.cfg` 内容。
+- 本轮验证：检查 Markdown 结构、路径和 `.gitignore` 规则是否与当前仓库一致。
+- 本轮不运行 Godot 导出，不手动启动导出包。
+- 后续目标平台明确后，再配置 export preset，并执行本地导出和启动冒烟。
+
+## 外部参考
+
+- Godot Exporting projects：导出模板、`export_presets.cfg` 和 `.godot/export_credentials.cfg` 的职责。
+- Godot Version control systems：Godot 项目的版本控制忽略建议与敏感凭据提醒。
