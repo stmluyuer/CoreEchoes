@@ -7,6 +7,9 @@
 ```text
 .
 +-- project.godot
++-- SandBox.csproj
++-- SandBox.sln
++-- global.json
 +-- icon.svg
 +-- README.md
 +-- AGENTS.md
@@ -16,6 +19,9 @@
 |   +-- README.md
 +-- game/
 |   +-- README.md
+|   +-- input/
+|       +-- InputActions.cs
+|       +-- InputDebugAdapter.cs
 +-- assets/
 |   +-- README.md
 |   +-- third_party/
@@ -26,6 +32,7 @@
 |   +-- .gdignore
 +-- scenes/
 |   +-- simple_mcp_scene.tscn
+|   +-- mcp_complex_validation_scene.tscn
 +-- docs/
 |   +-- README.md
 |   +-- 00_PROJECT_BRIEF.md
@@ -39,25 +46,31 @@
 |   +-- tasks/
 |   +-- 单机规则型游戏开发框架_Godot轻量切片版.md
 |   +-- 单机规则型游戏开发框架_Godot完整治理版.md
++-- tests/
+|   +-- input/
+|       +-- InputSmokeValidation.cs
+|       +-- input_smoke_validation.tscn
 +-- .agents/
 ```
 
-当前还没有正式 C# 脚本，因此暂不手动创建 `.csproj` / `.sln`。Godot 官方工作流是在创建首个 C# 脚本时生成 C# solution 和 project 文件；生成后应提交 `.csproj`、`.sln`，继续忽略 `.godot/` 下缓存。
+当前已有 F002 输入系统所需的通用 C# 脚本，并已补充 `SandBox.csproj`、`SandBox.sln` 和 `global.json`。这些属于源码配置，应随输入系统提交；`.godot/` 下缓存继续忽略。
 
 ## 当前目录职责
 
 | 路径 | 职责 | 说明 |
 |---|---|---|
 | `project.godot` | Godot 工程配置 | 当前启用 .NET 项目 assembly name `SandBox` |
-| `scenes/` | 入口或组合场景 | 当前只有运行验证场景 |
+| `scenes/` | 入口或组合场景 | 当前有默认运行验证场景和一个 MCP 临时验证场景 |
 | `addons/` | Godot 插件入口 | 当前没有正式插件，确认需要时再加入具体插件 |
-| `game/` | 正式玩法内容入口 | 当前不预设 `player/`、`enemies/`、`levels/` 等子目录 |
+| `game/` | 正式玩法内容入口 | 当前只包含通用输入适配入口，不预设 `player/`、`enemies/`、`levels/` 等子目录 |
+| `game/input/` | 通用输入映射常量和输入适配 | 只表达请求或命令，不直接裁定玩法状态 |
 | `assets/` | 全局共享素材入口 | 当前只保留第三方素材来源和授权记录位置 |
 | `assets/third_party/` | 第三方共享素材记录 | 进入正式仓库前必须记录来源和授权 |
 | `assetstemp/` | 本地临时素材收件箱 | 已被 `.gitignore` 忽略，用于直接放入下载或解压素材，等待 AI 协助筛选、改名、归档到正式位置 |
 | `docs/` | 项目文档 | 当前事实源和流程入口 |
 | `docs/features/` | 功能设计 | 描述功能目标、边界和验收 |
 | `docs/tasks/` | 执行顺序 | 描述任务顺序、切片和验证 |
+| `tests/input/` | 输入系统冒烟验证 | 当前用于验证通用 InputMap 和输入适配请求日志 |
 | `.agents/` | 本地 agent 技能和协作材料 | 不等同于游戏运行内容 |
 | `icon.svg` | Godot 默认图标 | 暂无正式品牌含义 |
 
@@ -71,15 +84,19 @@ assets/
   third_party/
     licenses/
 game/
+  input/
 scenes/
 docs/
+tests/
+  input/
 ```
 
 轻量版规则：
 
 - 不为尚未确定的玩法创建空目录。
 - 不提前创建 `autoload/`、`core/`、`ui/`、`resources/` 或 `tests/`。
-- 首个 C# 脚本出现后，再提交 Godot 生成的 `.csproj` 和 `.sln`。
+- 当前只保留已被 F002 使用的 `game/input/` 和 `tests/input/`；其他目录等真实功能需要时再创建。
+- 首个 C# 脚本已出现，`SandBox.csproj`、`SandBox.sln` 和 `global.json` 应作为源码配置保留。
 - 新资源进入正式仓库前，先确认是全局共享素材还是某个玩法对象的私有素材。
 - 临时下载、参考图、未筛选素材可以先放在本地 `assetstemp/`，不直接视为正式 `assets/` 内容。
 
