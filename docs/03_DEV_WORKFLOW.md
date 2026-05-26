@@ -160,6 +160,27 @@ Godot 官方文档提醒项目结构没有唯一标准，建议按项目工作�
 
 可用的 Godot 验证命令由本地安装决定。若命令行不可用，至少通过 Godot 编辑器打开项目并运行主场景；若无法运行，交付时明确记录阻塞原因。
 
+### 服务器 / 无图形界面验证
+
+服务器系统通常没有图形化界面，普通运行模式可能启动后立即退出。此时优先使用仓库内的 Godot 和 .NET SDK 以 headless 模式运行场景：
+
+```bash
+env GODOT_SILENCE_ROOT_WARNING=1 \
+  DOTNET_ROOT=/root/sandbox/tools/dotnet \
+  PATH=/root/sandbox/tools/dotnet:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+  XDG_DATA_HOME=/root/sandbox/.godot-xdg/data \
+  XDG_CONFIG_HOME=/root/sandbox/.godot-xdg/config \
+  XDG_CACHE_HOME=/root/sandbox/.godot-xdg/cache \
+  tools/godot --headless --path /root/sandbox res://scenes/simple_mcp_scene.tscn --quit-after 3
+```
+
+要点：
+
+- `DOTNET_ROOT` 指向 `tools/dotnet`。
+- `PATH` 需要包含 `tools/dotnet`，让 Godot .NET 能找到 `dotnet`。
+- `XDG_DATA_HOME`、`XDG_CONFIG_HOME` 和 `XDG_CACHE_HOME` 指向仓库内 `.godot-xdg/`，避免 Godot 在受限服务器环境中写入用户主目录失败。
+- 成功启动时至少应输出 Godot 引擎版本，并以退出码 `0` 结束。
+
 ## 人工冒烟清单
 
 UI 系统完成前后，至少保留以下人工检查点：

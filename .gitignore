@@ -218,6 +218,8 @@ DerivedData/
 /userdata/
 
 /tmp/
+/.godot-xdg/
+/tools/
 /temp/
 /assetstemp/
 /cache/

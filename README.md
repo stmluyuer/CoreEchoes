@@ -73,6 +73,8 @@
 ## 环境
 
 - Godot：项目配置面向 Godot 4.x。
+- 仓库内可用 Godot 入口：`tools/godot`。
+- 仓库内可用 .NET 入口：`tools/dotnet/dotnet`。
 - 渲染方式：当前使用 `gl_compatibility`。
 - 物理引擎：当前配置为 Jolt Physics。
 
@@ -83,6 +85,20 @@
 1. 使用 Godot 打开本仓库目录。
 2. 打开项目后运行主场景。
 3. 如果需要手动打开场景，选择 `scenes/simple_mcp_scene.tscn`。
+
+服务器或无图形界面环境可以使用 headless 模式运行默认场景。因为当前工程使用 Godot .NET / C#，需要把仓库内的 .NET SDK 加入 `DOTNET_ROOT` 和 `PATH`：
+
+```bash
+env GODOT_SILENCE_ROOT_WARNING=1 \
+  DOTNET_ROOT=/root/sandbox/tools/dotnet \
+  PATH=/root/sandbox/tools/dotnet:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+  XDG_DATA_HOME=/root/sandbox/.godot-xdg/data \
+  XDG_CONFIG_HOME=/root/sandbox/.godot-xdg/config \
+  XDG_CACHE_HOME=/root/sandbox/.godot-xdg/cache \
+  tools/godot --headless --path /root/sandbox res://scenes/simple_mcp_scene.tscn --quit-after 3
+```
+
+其中 `XDG_*` 目录指向仓库内 `.godot-xdg/`，用于避免服务器或受限沙箱环境下 Godot 尝试写入 `/root/.local/share` 失败。
 
 ## 开发约定
 
