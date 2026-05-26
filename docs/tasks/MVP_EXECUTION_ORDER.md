@@ -7,8 +7,8 @@
 ```text
 O00 F001 工程基础与文档基线 [Done]
 -> O01 F002 输入系统 [Done]
--> O02 F003 场景切换 [Next]
--> O03 F004 UI 系统
+-> O02 F003 场景切换 [Done]
+-> O03 F004 UI 系统 [Next]
 -> O04 F005 暂停流程
 -> O05 F006 配置管理 [Ready]
 -> O06 F007 音频系统 [Ready]
@@ -67,7 +67,7 @@ O00 F001 工程基础与文档基线 [Done]
 
 ## O02 F003 场景切换
 
-状态：Next
+状态：Done
 
 目标：
 
@@ -75,12 +75,22 @@ O00 F001 工程基础与文档基线 [Done]
 - 游戏中可以通过 Runtime / SceneRouter 返回主菜单。
 - 场景路径失败时有错误或日志。
 
+当前进度：
+
+- 已新增主菜单、游戏占位场景和 `SceneRouter`。
+- 已把默认主场景切到 `res://scenes/main_menu.tscn`。
+- 主菜单按钮请求进入游戏场景，游戏场景按钮请求返回主菜单。
+- 当前不接键盘快捷切换，避免和后续暂停 / UI 导航边界混淆。
+
 验证：
 
-- 手动运行主菜单到游戏场景。
-- 手动返回主菜单。
+- `dotnet build SandBox.csproj --no-restore`：通过；保留离线 `NU1900` 警告。
+- Godot MCP 运行 `res://tests/scene_flow/scene_flow_smoke_validation.tscn`：通过，errors 为空。
+- Godot MCP 运行默认主场景和 `res://scenes/game_scene.tscn`：均可启动，errors 为空。
 
 ## O03 F004 UI 系统
+
+状态：Next
 
 目标：
 

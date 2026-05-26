@@ -19,9 +19,16 @@
 |   +-- README.md
 +-- game/
 |   +-- README.md
+|   +-- runtime/
+|   |   +-- SceneRoute.cs
+|   |   +-- SceneRouter.cs
+|   |   +-- GameSceneController.cs
 |   +-- input/
 |       +-- InputActions.cs
 |       +-- InputDebugAdapter.cs
++-- ui/
+|   +-- menus/
+|       +-- MainMenu.cs
 +-- assets/
 |   +-- README.md
 |   +-- third_party/
@@ -33,6 +40,8 @@
 +-- scenes/
 |   +-- simple_mcp_scene.tscn
 |   +-- mcp_complex_validation_scene.tscn
+|   +-- main_menu.tscn
+|   +-- game_scene.tscn
 +-- docs/
 |   +-- README.md
 |   +-- 00_PROJECT_BRIEF.md
@@ -50,6 +59,9 @@
 |   +-- input/
 |       +-- InputSmokeValidation.cs
 |       +-- input_smoke_validation.tscn
+|   +-- scene_flow/
+|       +-- SceneFlowSmokeValidation.cs
+|       +-- scene_flow_smoke_validation.tscn
 +-- .agents/
 ```
 
@@ -60,10 +72,12 @@
 | 路径 | 职责 | 说明 |
 |---|---|---|
 | `project.godot` | Godot 工程配置 | 当前启用 .NET 项目 assembly name `SandBox` |
-| `scenes/` | 入口或组合场景 | 当前有默认运行验证场景和一个 MCP 临时验证场景 |
+| `scenes/` | 入口或组合场景 | 当前有主菜单、游戏占位场景、默认运行验证场景和一个 MCP 临时验证场景 |
 | `addons/` | Godot 插件入口 | 当前没有正式插件，确认需要时再加入具体插件 |
-| `game/` | 正式玩法内容入口 | 当前只包含通用输入适配入口，不预设 `player/`、`enemies/`、`levels/` 等子目录 |
+| `game/` | 正式玩法内容入口 | 当前包含通用输入适配和最小场景路由入口，不预设 `player/`、`enemies/`、`levels/` 等子目录 |
+| `game/runtime/` | 运行时调度入口 | 当前包含最小 `SceneRouter` 和游戏场景控制器；不承载 Core 规则 |
 | `game/input/` | 通用输入映射常量和输入适配 | 只表达请求或命令，不直接裁定玩法状态 |
+| `ui/` | UI 控制入口 | 当前只包含主菜单脚本，负责发起场景切换请求 |
 | `assets/` | 全局共享素材入口 | 当前只保留第三方素材来源和授权记录位置 |
 | `assets/third_party/` | 第三方共享素材记录 | 进入正式仓库前必须记录来源和授权 |
 | `assetstemp/` | 本地临时素材收件箱 | 已被 `.gitignore` 忽略，用于直接放入下载或解压素材，等待 AI 协助筛选、改名、归档到正式位置 |
@@ -71,6 +85,7 @@
 | `docs/features/` | 功能设计 | 描述功能目标、边界和验收 |
 | `docs/tasks/` | 执行顺序 | 描述任务顺序、切片和验证 |
 | `tests/input/` | 输入系统冒烟验证 | 当前用于验证通用 InputMap 和输入适配请求日志 |
+| `tests/scene_flow/` | 场景切换冒烟验证 | 当前用于验证场景路由路径、PackedScene 加载和关键按钮节点 |
 | `.agents/` | 本地 agent 技能和协作材料 | 不等同于游戏运行内容 |
 | `icon.svg` | Godot 默认图标 | 暂无正式品牌含义 |
 
@@ -84,18 +99,22 @@ assets/
   third_party/
     licenses/
 game/
+  runtime/
   input/
+ui/
+  menus/
 scenes/
 docs/
 tests/
   input/
+  scene_flow/
 ```
 
 轻量版规则：
 
 - 不为尚未确定的玩法创建空目录。
-- 不提前创建 `autoload/`、`core/`、`ui/`、`resources/` 或 `tests/`。
-- 当前只保留已被 F002 使用的 `game/input/` 和 `tests/input/`；其他目录等真实功能需要时再创建。
+- 不提前创建 `autoload/`、`core/` 或 `resources/`。
+- 当前只保留已被 F002 使用的 `game/input/`、已被 F003 使用的 `game/runtime/`、`ui/menus/` 和对应测试目录；其他目录等真实功能需要时再创建。
 - 首个 C# 脚本已出现，`SandBox.csproj`、`SandBox.sln` 和 `global.json` 应作为源码配置保留。
 - 新资源进入正式仓库前，先确认是全局共享素材还是某个玩法对象的私有素材。
 - 临时下载、参考图、未筛选素材可以先放在本地 `assetstemp/`，不直接视为正式 `assets/` 内容。

@@ -1,0 +1,200 @@
+{
+  "id": "2026-05-27-f003-scene-flow",
+  "date": "2026-05-27",
+  "status": "completed",
+  "source": "Codex",
+  "request": "进入 O02 / F003 场景切换，先做主菜单、游戏场景和最小切换边界，并参考 Godot 4.6 TSCN/UID 文件格式说明。",
+  "scope": {
+    "summary": "完成主菜单、游戏占位场景、最小 SceneRouter 边界、场景流冒烟验证，并把项目文档推进到 O03 / F004 UI 系统为下一项。",
+    "related_feature": "docs/features/F003-scene-flow.md",
+    "related_milestone": "docs/tasks/MVP_EXECUTION_ORDER.md#O02-F003-场景切换",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": true,
+      "input": false,
+      "scene": true,
+      "ui_presentation": true,
+      "assets_config": true,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "game/runtime/SceneRoute.cs",
+      "summary": "新增主菜单和游戏场景的轻量路由枚举。"
+    },
+    {
+      "path": "game/runtime/SceneRoute.cs.uid",
+      "summary": "Godot 为场景路由枚举脚本生成的资源 UID 文件。"
+    },
+    {
+      "path": "game/runtime/SceneRouter.cs",
+      "summary": "新增场景路径集中维护、PackedScene 存在性检查、开始游戏和返回主菜单切换入口。"
+    },
+    {
+      "path": "game/runtime/SceneRouter.cs.uid",
+      "summary": "Godot 为场景路由脚本生成的资源 UID 文件。"
+    },
+    {
+      "path": "ui/menus/MainMenu.cs",
+      "summary": "新增主菜单脚本，Start 按钮只向 SceneRouter 发起进入游戏场景请求。"
+    },
+    {
+      "path": "ui/menus/MainMenu.cs.uid",
+      "summary": "Godot 为主菜单脚本生成的资源 UID 文件。"
+    },
+    {
+      "path": "game/runtime/GameSceneController.cs",
+      "summary": "新增游戏占位场景控制脚本，返回按钮只向 SceneRouter 发起返回主菜单请求。"
+    },
+    {
+      "path": "game/runtime/GameSceneController.cs.uid",
+      "summary": "Godot 为游戏场景控制脚本生成的资源 UID 文件。"
+    },
+    {
+      "path": "scenes/main_menu.tscn",
+      "summary": "新增主菜单场景，包含标题、开始按钮和基础说明文本。"
+    },
+    {
+      "path": "scenes/game_scene.tscn",
+      "summary": "新增游戏占位场景，包含占位画面和返回主菜单按钮。"
+    },
+    {
+      "path": "project.godot",
+      "summary": "默认主场景从 simple_mcp_scene 切换为 main_menu。"
+    },
+    {
+      "path": "tests/scene_flow/SceneFlowSmokeValidation.cs",
+      "summary": "新增场景流冒烟验证，检查路由路径、PackedScene 加载、关键按钮节点和缺失路径拒绝。"
+    },
+    {
+      "path": "tests/scene_flow/SceneFlowSmokeValidation.cs.uid",
+      "summary": "Godot 为场景流验证脚本生成的资源 UID 文件。"
+    },
+    {
+      "path": "tests/scene_flow/scene_flow_smoke_validation.tscn",
+      "summary": "新增场景切换冒烟验证入口场景。"
+    },
+    {
+      "path": "README.md",
+      "summary": "更新默认主场景、当前状态、目录结构和运行说明。"
+    },
+    {
+      "path": "docs/README.md",
+      "summary": "更新文档索引的当前进度。"
+    },
+    {
+      "path": "docs/02_BACKLOG.md",
+      "summary": "将 F003 标记为 Done，并把推荐下一任务切到 O03 / F004。"
+    },
+    {
+      "path": "docs/04_PROJECT_STRUCTURE.md",
+      "summary": "更新当前结构、目录职责和轻量版入口。"
+    },
+    {
+      "path": "docs/06_FEATURE_DESIGN.md",
+      "summary": "将 F003 标记为 Done，并把 F004 标记为下一项。"
+    },
+    {
+      "path": "docs/features/F003-scene-flow.md",
+      "summary": "记录实现入口、TSCN/UID 处理方式和验证结果。"
+    },
+    {
+      "path": "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "summary": "将 O02 / F003 标记为 Done，补充验证记录，并将 O03 / F004 标记为 Next。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "low",
+    "notes": "本轮只实现 UI 请求和 Runtime 场景路由；未新增 Core 规则，未让 UI 裁定血量、资源、胜负或其他权威状态。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "dotnet build SandBox.csproj --no-restore",
+        "result": "passed",
+        "notes": "C# 编译通过；由于当前环境不能访问 https://api.nuget.org/v3/index.json，保留 NU1900 漏洞数据警告。"
+      },
+      {
+        "command": "Godot MCP run_project scene=res://tests/scene_flow/scene_flow_smoke_validation.tscn; get_debug_output",
+        "result": "passed",
+        "notes": "输出 [SceneFlowSmokeValidation] Passed.，errors 为空。"
+      },
+      {
+        "command": "Godot MCP run_project scene=<default main scene>; get_debug_output",
+        "result": "passed",
+        "notes": "默认启动 res://scenes/main_menu.tscn，输出 [MainMenu] Ready.，errors 为空。"
+      },
+      {
+        "command": "Godot MCP run_project scene=res://scenes/game_scene.tscn; get_debug_output",
+        "result": "passed",
+        "notes": "输出 [GameSceneController] Ready.，errors 为空。"
+      },
+      {
+        "command": "rg -n 'uid=\"uid://|invalid UID|Enter / Space|GrabFocus|O02 F003 场景切换 \\\\[Next\\\\]|F003.*Draft' scenes tests game ui docs README.md project.godot",
+        "result": "passed",
+        "notes": "未发现手写 uid 字段、无效 UID 文本、自动焦点/快捷切换残留，或旧的 F003 Next/Draft 状态。"
+      },
+      {
+        "command": "Get-Content -Raw -Encoding UTF8 docs/tasks/logs/2026/05/2026-05-27-f003-scene-flow.json | ConvertFrom-Json | Out-Null; Write-Output 'JSON OK'",
+        "result": "passed",
+        "notes": "任务日志 JSON 可被 PowerShell ConvertFrom-Json 解析。"
+      },
+      {
+        "command": "git diff --check",
+        "result": "passed",
+        "notes": "未发现空白错误。"
+      }
+    ],
+    "manual_checks": [
+      "检查 TSCN 没有保留手写 uid 字段；新增场景使用项目既有 res:// 文本路径 ext_resource 写法，脚本 .uid 文件由 Godot 生成，避免无效 UID 警告。",
+      "检查默认主场景启动不会因焦点或输入事件自动切换场景。"
+    ],
+    "not_run_reason": "未做真实鼠标点击人工操作；当前 Godot MCP 验证覆盖场景加载、脚本 Ready、路由路径和关键按钮节点。"
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库尚未建立任务日志生成器或索引刷新工具。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "用户未要求本轮创建 Git commit，且工作区已有本轮以外的 F002 任务日志修正未提交；本轮先保留为可审查工作区改动。",
+    "included_files": [
+      "README.md",
+      "project.godot",
+      "game/runtime/SceneRoute.cs",
+      "game/runtime/SceneRoute.cs.uid",
+      "game/runtime/SceneRouter.cs",
+      "game/runtime/SceneRouter.cs.uid",
+      "game/runtime/GameSceneController.cs",
+      "game/runtime/GameSceneController.cs.uid",
+      "ui/menus/MainMenu.cs",
+      "ui/menus/MainMenu.cs.uid",
+      "scenes/main_menu.tscn",
+      "scenes/game_scene.tscn",
+      "tests/scene_flow/SceneFlowSmokeValidation.cs",
+      "tests/scene_flow/SceneFlowSmokeValidation.cs.uid",
+      "tests/scene_flow/scene_flow_smoke_validation.tscn",
+      "docs/README.md",
+      "docs/02_BACKLOG.md",
+      "docs/04_PROJECT_STRUCTURE.md",
+      "docs/06_FEATURE_DESIGN.md",
+      "docs/features/F003-scene-flow.md",
+      "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "docs/tasks/logs/2026/05/2026-05-27-f003-scene-flow.json"
+    ],
+    "excluded_files": [
+      "docs/tasks/logs/2026/05/2026-05-27-f002-input-system-done.json"
+    ],
+    "commit_message": "",
+    "committed": false
+  },
+  "risks": [
+    "按钮点击本身尚未通过真实鼠标人工操作复核；Godot MCP 运行环境只验证加载、脚本和路由边界。",
+    "当前没有复杂加载界面或异步加载队列；这符合 F003 非目标，后续需要时再扩展。"
+  ],
+  "followups": [
+    "进入 O03 / F004 UI 系统，补 HUD、暂停菜单、弹层或 Theme 的轻量骨架。",
+    "如要提交本轮改动，需排除既有 F002 任务日志修正或单独处理。"
+  ]
+}
