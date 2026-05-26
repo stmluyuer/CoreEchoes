@@ -28,8 +28,16 @@
       "summary": "集中定义通用输入动作名称。"
     },
     {
+      "path": "game/input/InputActions.cs.uid",
+      "summary": "Godot 为输入动作脚本生成的资源 UID 文件。"
+    },
+    {
       "path": "game/input/InputDebugAdapter.cs",
       "summary": "把输入事件转换为 Debug 请求日志，并记录捕获请求数量用于验证。"
+    },
+    {
+      "path": "game/input/InputDebugAdapter.cs.uid",
+      "summary": "Godot 为输入适配脚本生成的资源 UID 文件。"
     },
     {
       "path": "scenes/simple_mcp_scene.tscn",
@@ -38,6 +46,10 @@
     {
       "path": "tests/input/InputSmokeValidation.cs",
       "summary": "新增输入冒烟验证，检查 7 个通用动作都有映射并生成 pressed / released 请求。"
+    },
+    {
+      "path": "tests/input/InputSmokeValidation.cs.uid",
+      "summary": "Godot 为输入冒烟验证脚本生成的资源 UID 文件。"
     },
     {
       "path": "tests/input/input_smoke_validation.tscn",
@@ -112,13 +124,16 @@
   },
   "commit_decision": {
     "decision": "hold",
-    "reason": "用户未要求 commit；当前工作区还包含与 F002 无关的既有改动，若提交应单独拆分 F002 范围。",
+    "reason": "本地流程已产生 F002 相关提交，但用户未明确要求继续 commit；本次日志修正保持未提交。",
     "included_files": [
       "project.godot",
       "scenes/simple_mcp_scene.tscn",
       "game/input/InputActions.cs",
+      "game/input/InputActions.cs.uid",
       "game/input/InputDebugAdapter.cs",
+      "game/input/InputDebugAdapter.cs.uid",
       "tests/input/InputSmokeValidation.cs",
+      "tests/input/InputSmokeValidation.cs.uid",
       "tests/input/input_smoke_validation.tscn",
       "SandBox.csproj",
       "SandBox.sln",
@@ -155,7 +170,7 @@
   },
   "risks": [
     "真实键盘手动按键检查尚未执行；当前由 Godot 输入事件模拟验证替代。",
-    "当前工作区存在与 F002 无关的未提交改动，后续提交时需要拆分范围。"
+    "本地分支已有未推送提交，且当前仍有一条任务日志修正未提交；推送或提交前需确认范围。"
   ],
   "followups": [
     "进入 O02 / F003 场景切换，准备主菜单、游戏场景和最小场景切换边界。"
