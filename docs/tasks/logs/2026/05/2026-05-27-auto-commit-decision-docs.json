@@ -1,0 +1,96 @@
+{
+  "id": "2026-05-27-auto-commit-decision-docs",
+  "date": "2026-05-27",
+  "status": "completed",
+  "source": "Codex",
+  "request": "根据修改内容自动判断是否应该 commit，并更新项目文档规则。",
+  "scope": {
+    "summary": "补充自动 commit 判断规则、交付模板字段、任务日志模板，并记录本次文档工作。",
+    "related_feature": "",
+    "related_milestone": "",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": false,
+      "input": false,
+      "scene": false,
+      "ui_presentation": false,
+      "assets_config": false,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "docs/03_DEV_WORKFLOW.md",
+      "summary": "新增自动 commit 判断流程、应该 commit / 暂不 commit / 拆分后 commit 的条件，以及提交前检查要求。"
+    },
+    {
+      "path": "docs/tasks/TEMPLATE_WORK_HANDOFF.md",
+      "summary": "在工作内容提交模板中加入 commit 判断、理由、纳入和排除文件字段。"
+    },
+    {
+      "path": "docs/tasks/README.md",
+      "summary": "补充每次工作后必须记录自动 commit 判断结论的维护规则。"
+    },
+    {
+      "path": "docs/tasks/TEMPLATE_TASK_LOG.json",
+      "summary": "新增结构化任务日志模板，补齐任务目录索引引用。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/05/2026-05-27-auto-commit-decision-docs.json",
+      "summary": "记录本次文档规则更新。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "low",
+    "notes": "仅修改开发流程和任务日志文档，不影响 Core、Runtime、场景或 UI 权威边界。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "rg -n \"自动 commit 判断|Commit 判断|commit_decision|TEMPLATE_TASK_LOG\" docs",
+        "result": "passed",
+        "notes": "确认自动 commit 判断规则、交付模板字段、任务日志模板引用和本次任务日志均可检索。"
+      },
+      {
+        "command": "Test-Path docs/tasks/TEMPLATE_TASK_LOG.json; Test-Path docs/tasks/logs/2026/05/2026-05-27-auto-commit-decision-docs.json",
+        "result": "passed",
+        "notes": "确认任务日志模板和本次任务日志文件存在。"
+      },
+      {
+        "command": "Get-Content -Raw -Encoding UTF8 docs\\tasks\\TEMPLATE_TASK_LOG.json | ConvertFrom-Json | Out-Null; Get-Content -Raw -Encoding UTF8 docs\\tasks\\logs\\2026\\05\\2026-05-27-auto-commit-decision-docs.json | ConvertFrom-Json | Out-Null; 'JSON OK'",
+        "result": "passed",
+        "notes": "确认新增 JSON 模板和本次任务日志可解析。"
+      }
+    ],
+    "manual_checks": [
+      "检查新增规则是否与现有不 push、不提交敏感信息、不混入用户改动的约定一致。"
+    ],
+    "not_run_reason": "未运行 Godot；本次只修改 Markdown 和 JSON 文档。"
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库尚未建立任务日志生成器或索引刷新工具。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "工作区已有多处本轮以外的未提交改动；本次先更新规则并记录判断，避免自动提交混入无关文件。",
+    "included_files": [
+      "docs/03_DEV_WORKFLOW.md",
+      "docs/tasks/TEMPLATE_WORK_HANDOFF.md",
+      "docs/tasks/README.md",
+      "docs/tasks/TEMPLATE_TASK_LOG.json",
+      "docs/tasks/logs/2026/05/2026-05-27-auto-commit-decision-docs.json"
+    ],
+    "excluded_files": [
+      "本次任务以外的既有脏工作区文件"
+    ],
+    "commit_message": "",
+    "committed": false
+  },
+  "risks": [
+    "当前没有 schema 校验器，任务日志模板只做轻量结构约定。"
+  ],
+  "followups": [
+    "后续可为 docs/tasks/logs 增加 JSON schema 和生成索引工具。"
+  ]
+}

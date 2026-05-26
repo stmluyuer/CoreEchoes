@@ -6,6 +6,9 @@
 
 - [MVP_EXECUTION_ORDER.md](./MVP_EXECUTION_ORDER.md)：当前推荐执行顺序。
 - [TEMPLATE_MILESTONE.md](./TEMPLATE_MILESTONE.md)：后续新增具体里程碑时使用的模板。
+- [TEMPLATE_WORK_HANDOFF.md](./TEMPLATE_WORK_HANDOFF.md)：每次工作完成后的工作内容提交模板。
+- [TEMPLATE_TASK_LOG.json](./TEMPLATE_TASK_LOG.json)：每次文件变更后的结构化任务日志模板。
+- [logs/](./logs/)：按年份和月份存放 `game-task-log-manager` 产出的任务日志源文件。
 
 ## 与其他文档的边界
 
@@ -44,6 +47,9 @@ Ready
 
 - 不在任务文件中复制完整玩法规则。
 - 不因为新增功能文档自动新增里程碑。
-- 文档变更只需要 Markdown 和链接检查。
-- 代码、场景、资源或配置变更需要记录验证命令或手动检查结果。
-- 当前尚未建立 `docs/tasks/logs/`，任务日志工具引入前不强制写 JSON 日志。
+- 文档变更需要 Markdown、路径和链接检查，并记录到任务日志。
+- 代码、场景、资源或配置变更需要记录验证命令或手动检查结果，并写入任务日志。
+- 每次工作完成后都要按 [TEMPLATE_WORK_HANDOFF.md](./TEMPLATE_WORK_HANDOFF.md) 的字段提交工作内容，并使用 `game-task-log-manager` 在 `docs/tasks/logs/YYYY/MM/*.json` 创建或更新一条结构化日志。
+- 每次工作完成后都要自动判断是否应该本地 commit，并把 `应该 commit`、`暂不 commit` 或 `拆分后 commit` 的结论写入任务日志和交付说明。
+- 小型文档改动可在最终交付中简化说明，但必须给出对应任务日志路径。
+- 当前尚未建立自动生成工具；后续若引入 AI changelog JSON / HTML / 索引生成器，源日志继续存放在 `docs/tasks/logs/`，生成物视为输出。

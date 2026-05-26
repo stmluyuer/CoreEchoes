@@ -1,0 +1,117 @@
+{
+  "id": "2026-05-27-task-log-policy",
+  "date": "2026-05-27",
+  "title": "建立每次工作后的任务日志规则",
+  "status": "Completed",
+  "actor": "Codex",
+  "task_refs": [
+    "docs/03_DEV_WORKFLOW.md",
+    "docs/tasks/README.md"
+  ],
+  "feature_refs": [],
+  "summary": "更新项目文档，明确每次修改仓库文件后都要使用 game-task-log-manager 创建或更新结构化任务日志，并新增项目内任务日志模板和日志目录说明。",
+  "changed_files": [
+    {
+      "path": "README.md",
+      "action": "Modify",
+      "note": "更新 Skills 用法，说明 game-task-log-manager 现在是每次文件变更后的必需日志流程。"
+    },
+    {
+      "path": "docs/README.md",
+      "action": "Modify",
+      "note": "把任务日志模板和 logs 目录加入文档索引，并更新每次工作后的记录约定。"
+    },
+    {
+      "path": "docs/03_DEV_WORKFLOW.md",
+      "action": "Modify",
+      "note": "将任务记录规则从临时交付说明升级为每次文件变更后必须写结构化 JSON 日志。"
+    },
+    {
+      "path": "docs/tasks/README.md",
+      "action": "Modify",
+      "note": "补充任务日志模板、logs 目录和维护规则。"
+    },
+    {
+      "path": "docs/tasks/TEMPLATE_WORK_HANDOFF.md",
+      "action": "Modify",
+      "note": "把交付模板中的任务记录状态改为记录任务日志路径和 game-task-log-manager 使用情况。"
+    },
+    {
+      "path": "docs/tasks/TEMPLATE_TASK_LOG.json",
+      "action": "Add",
+      "note": "新增与 game-task-log-manager 技能模板相近的项目任务日志模板。"
+    },
+    {
+      "path": "docs/tasks/logs/README.md",
+      "action": "Add",
+      "note": "新增任务日志目录说明。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/05/2026-05-27-task-log-policy.json",
+      "action": "Add",
+      "note": "记录本次文档规则更新。"
+    }
+  ],
+  "affected_layers": [
+    "Docs",
+    "Tools"
+  ],
+  "authority_impact": {
+    "level": "None",
+    "decision_layer": "N/A",
+    "client_requests_allowed": "N/A",
+    "boundary_notes": [
+      "本次只修改文档和日志模板，不改变 Core、Runtime、场景、UI 或玩法权威边界。"
+    ]
+  },
+  "validation": [
+    {
+      "command": "Get-Content -Raw -Encoding UTF8 docs\\README.md; Get-Content -Raw -Encoding UTF8 docs\\03_DEV_WORKFLOW.md; Get-Content -Raw -Encoding UTF8 docs\\tasks\\README.md; Get-Content -Raw -Encoding UTF8 docs\\tasks\\TEMPLATE_WORK_HANDOFF.md",
+      "working_directory": "L:\\GodotPorject\\sandbox",
+      "result": "Passed: 编辑前读取了相关 Markdown，按当前项目事实更新日志规则。",
+      "output_summary": "确认现有任务记录规则仍为临时规则，且项目尚未建立 docs/tasks/logs/。本次补齐了该目录和模板。",
+      "follow_up": ""
+    },
+    {
+      "command": "not run",
+      "working_directory": "L:\\GodotPorject\\sandbox",
+      "result": "Not run: 本次是文档和 JSON 模板更新，不涉及 Godot 场景、脚本、资源或项目配置变更。",
+      "output_summary": "",
+      "follow_up": "如后续变更场景、C#、资源或 project.godot，需要在对应日志中记录 Godot 或测试验证结果。"
+    },
+    {
+      "command": "Get-Content -Raw -Encoding UTF8 docs\\tasks\\TEMPLATE_TASK_LOG.json | ConvertFrom-Json | Out-Null; Get-Content -Raw -Encoding UTF8 docs\\tasks\\logs\\2026\\05\\2026-05-27-task-log-policy.json | ConvertFrom-Json | Out-Null; Write-Output 'JSON OK'",
+      "working_directory": "L:\\GodotPorject\\sandbox",
+      "result": "Passed: JSON 模板和本次任务日志都可以被 PowerShell ConvertFrom-Json 解析。",
+      "output_summary": "JSON OK",
+      "follow_up": ""
+    },
+    {
+      "command": "rg \"暂不强制|尚未建立 `docs/tasks/logs/`|后续引入日志工具\" README.md docs\\README.md docs\\03_DEV_WORKFLOW.md docs\\tasks\\README.md",
+      "working_directory": "L:\\GodotPorject\\sandbox",
+      "result": "Passed: 未找到旧的临时日志规则文案。",
+      "output_summary": "rg exit code 1, no matches.",
+      "follow_up": ""
+    }
+  ],
+  "generated_artifacts": [
+    {
+      "path": "docs/tasks/ai-change-log.json",
+      "status": "Not available",
+      "command": "",
+      "note": "当前项目尚未建立 AI changelog 生成器或索引生成工具。"
+    }
+  ],
+  "risks": [
+    "当前只有模板和人工 JSON 日志，还没有 schema 校验或生成器；后续日志字段一致性需要人工审查。"
+  ],
+  "follow_ups": [
+    "后续如任务日志数量增加，可补充 JSON Schema、验证脚本和 AI changelog 生成工具。"
+  ],
+  "commit": {
+    "status": "not requested",
+    "message": "",
+    "hash": "",
+    "notes": "用户未要求本次创建 Git commit。"
+  }
+}

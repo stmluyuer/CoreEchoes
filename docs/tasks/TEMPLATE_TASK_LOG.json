@@ -1,0 +1,56 @@
+{
+  "id": "YYYY-MM-DD-short-slug",
+  "date": "YYYY-MM-DD",
+  "status": "completed",
+  "source": "AI / Codex / Developer",
+  "request": "",
+  "scope": {
+    "summary": "",
+    "related_feature": "",
+    "related_milestone": "",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": false,
+      "input": false,
+      "scene": false,
+      "ui_presentation": false,
+      "assets_config": false,
+      "tools_docs": false
+    }
+  },
+  "changes": [
+    {
+      "path": "path/to/file",
+      "summary": ""
+    }
+  ],
+  "authority_boundary": {
+    "risk": "low",
+    "notes": ""
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "",
+        "result": "",
+        "notes": ""
+      }
+    ],
+    "manual_checks": [],
+    "not_run_reason": ""
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "No generator is available yet."
+  },
+  "commit_decision": {
+    "decision": "should_commit | hold | split",
+    "reason": "",
+    "included_files": [],
+    "excluded_files": [],
+    "commit_message": "",
+    "committed": false
+  },
+  "risks": [],
+  "followups": []
+}
