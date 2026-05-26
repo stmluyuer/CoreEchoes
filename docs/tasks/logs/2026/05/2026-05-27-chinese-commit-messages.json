@@ -1,0 +1,88 @@
+{
+  "id": "2026-05-27-chinese-commit-messages",
+  "date": "2026-05-27",
+  "status": "completed",
+  "source": "Codex",
+  "request": "将最近英文 commit 信息改为中文，并在文档中声明以后都使用中文 commit 信息。",
+  "scope": {
+    "summary": "把最近 3 个英文提交信息重写为中文，并强化开发流程中的中文提交信息约定。",
+    "related_feature": "",
+    "related_milestone": "",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": false,
+      "input": false,
+      "scene": false,
+      "ui_presentation": false,
+      "assets_config": false,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "docs/03_DEV_WORKFLOW.md",
+      "summary": "明确后续所有本地提交、补充提交和历史提交信息修正都必须使用中文。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/05/2026-05-27-chinese-commit-messages.json",
+      "summary": "记录本次提交信息规范调整和历史提交信息修正。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "low",
+    "notes": "本次只调整 Git 协作规范和提交信息，不影响 Runtime、场景、UI 或 Core 规则。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "Get-Content -Raw -Encoding UTF8 docs/tasks/logs/2026/05/2026-05-27-chinese-commit-messages.json | ConvertFrom-Json | Out-Null",
+        "result": "passed",
+        "notes": "任务日志 JSON 可被 PowerShell ConvertFrom-Json 解析。"
+      },
+      {
+        "command": "git log -4 --oneline",
+        "result": "passed",
+        "notes": "最近 3 个被重写的提交信息均为中文。"
+      }
+    ],
+    "manual_checks": [
+      "检查 docs/03_DEV_WORKFLOW.md 的 Git 约定已明确中文提交信息规则。"
+    ],
+    "not_run_reason": "文档和 Git 元数据变更，不需要运行 Godot 场景。"
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库尚未建立任务日志生成器或索引刷新工具。"
+  },
+  "commit_decision": {
+    "decision": "should_commit",
+    "reason": "用户明确要求修改提交信息并在文档中声明；本次文档和任务日志改动范围独立，适合单独提交。",
+    "included_files": [
+      "docs/03_DEV_WORKFLOW.md",
+      "docs/tasks/logs/2026/05/2026-05-27-chinese-commit-messages.json"
+    ],
+    "excluded_files": [
+      "game/runtime/GameSceneController.cs",
+      "scenes/game_scene.tscn",
+      "scenes/main_menu.tscn",
+      "tests/scene_flow/SceneFlowSmokeValidation.cs",
+      "ui/menus/MainMenu.cs",
+      "assets/third_party/licenses/franuka_rpg_ui_pack_license.txt",
+      "assets/ui/",
+      "tests/ui/",
+      "ui/common/",
+      "ui/hud/",
+      "ui/menus/PauseMenu.cs",
+      "ui/menus/PauseMenu.cs.uid",
+      "ui/menus/pause_menu.tscn"
+    ],
+    "commit_message": "记录中文提交信息规范",
+    "committed": true
+  },
+  "risks": [
+    "本地分支提交历史已重写；若这些英文提交此前已经推送到远端，后续推送需要按团队约定处理。"
+  ],
+  "followups": [
+    "后续所有本地 commit 信息保持中文。"
+  ]
+}
