@@ -1,0 +1,13 @@
+[gd_resource type="Theme" load_steps=3 format=3]
+
+[ext_resource type="FontFile" path="res://assets/ui/rpg_ui_pack/fantasy_rpg_text.ttf" id="1_text"]
+[ext_resource type="FontFile" path="res://assets/ui/rpg_ui_pack/fantasy_rpg_title.ttf" id="2_title"]
+
+[resource]
+default_font = ExtResource("1_text")
+default_font_size = 16
+Button/font_sizes/font_size = 16
+Label/font_sizes/font_size = 16
+TitleLabel/base_type = &"Label"
+TitleLabel/fonts/font = ExtResource("2_title")
+TitleLabel/font_sizes/font_size = 33

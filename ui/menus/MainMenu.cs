@@ -17,6 +17,7 @@ public partial class MainMenu : Control
         }
 
         _startButton.Pressed += RequestStartGame;
+        _startButton.GrabFocus();
         GD.Print("[MainMenu] Ready.");
     }
 

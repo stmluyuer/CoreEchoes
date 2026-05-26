@@ -8,8 +8,8 @@
 O00 F001 工程基础与文档基线 [Done]
 -> O01 F002 输入系统 [Done]
 -> O02 F003 场景切换 [Done]
--> O03 F004 UI 系统 [Next]
--> O04 F005 暂停流程
+-> O03 F004 UI 系统 [Done]
+-> O04 F005 暂停流程 [Next]
 -> O05 F006 配置管理 [Ready]
 -> O06 F007 音频系统 [Ready]
 -> O07 F008 资源组织 [Done]
@@ -90,7 +90,7 @@ O00 F001 工程基础与文档基线 [Done]
 
 ## O03 F004 UI 系统
 
-状态：Next
+状态：Done
 
 目标：
 
@@ -98,11 +98,21 @@ O00 F001 工程基础与文档基线 [Done]
 - UI 控件只发请求，不直接改权威状态。
 - 后续 Runtime / GameState 可以接入 `HudPresenter.apply_state(state, events)`。
 
+当前进度：
+
+- 已接入 Franuka RPG UI pack 的 2x 图集和两套像素字体作为占位素材，并记录来源和授权。
+- 主菜单引用占位 Theme、面板和按钮样式。
+- 游戏场景实例化 HUD 和暂停菜单。
+- HUD 提供只读状态显示、Toast、Modal 和暂停请求信号。
+- 暂停菜单提供恢复请求和返回主菜单请求信号；实际暂停调度留给 F005。
+- 已新增 UI 冒烟验证场景，覆盖资源加载、HUD 状态刷新、Modal 打开 / 关闭和 PauseMenu 打开 / 关闭。
+
 验证：
 
-- HUD 能显示 mock 或 Runtime 状态。
-- UI 不直接写 `GameState`。
-- `core/` 不引用 Godot UI 或具体场景类型。
+- `dotnet build SandBox.csproj --no-restore`：通过；离线环境保留 NuGet `NU1900` 警告。
+- Godot MCP 运行 `res://tests/ui/ui_smoke_validation.tscn`：通过，errors 为空。
+- Godot MCP 运行 `res://tests/scene_flow/scene_flow_smoke_validation.tscn`：通过，errors 为空。
+- Godot MCP 运行 `res://scenes/main_menu.tscn` 和 `res://scenes/game_scene.tscn`：均可启动，errors 为空。
 
 ## O04 F005 暂停流程
 

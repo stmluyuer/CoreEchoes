@@ -35,7 +35,7 @@
 | 工程基础与文档基线 | P0 | Done | `features/F001-project-baseline.md` |
 | 输入系统 | P0 | Done | `features/F002-input-system.md` |
 | 场景切换 | P0 | Done | `features/F003-scene-flow.md` |
-| UI 系统 | P0 | Draft | `features/F004-ui-system.md` |
+| UI 系统 | P0 | Done | `features/F004-ui-system.md` |
 | 暂停流程 | P0 | Draft | `features/F005-pause-flow.md` |
 | 配置管理 | P1 | Ready | `features/F006-config-management.md` 已明确默认字段、保存路径和敏感信息边界；未接 UI |
 | 音频系统 | P1 | Ready | `features/F007-audio-system.md` |
@@ -54,10 +54,10 @@
 ## 当前推荐下一任务
 
 ```text
-O03 F004 UI 系统
+O04 F005 暂停流程
 ```
 
-理由：O02 / F003 场景切换已完成。项目尚未正式启动，下一步继续准备通用 UI 骨架，不进入正式玩法。
+理由：O03 / F004 UI 系统已完成轻量骨架。项目尚未正式启动，下一步继续把暂停、恢复和返回主菜单交给 Runtime 统一调度，不进入正式玩法。
 
 ## 阻塞
 

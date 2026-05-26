@@ -1,0 +1,135 @@
+using Godot;
+
+public partial class HUD : Control
+{
+    [Signal]
+    public delegate void PauseRequestedEventHandler();
+
+    [Export]
+    public NodePath AreaLabelPath { get; set; } = "TopBar/Margin/HBox/AreaLabel";
+
+    [Export]
+    public NodePath ObjectiveLabelPath { get; set; } = "TopBar/Margin/HBox/ObjectiveLabel";
+
+    [Export]
+    public NodePath StatusLabelPath { get; set; } = "StatusPanel/Margin/StatusLabel";
+
+    [Export]
+    public NodePath ToastLabelPath { get; set; } = "ToastPanel/Margin/ToastLabel";
+
+    [Export]
+    public NodePath PauseButtonPath { get; set; } = "TopBar/Margin/HBox/PauseButton";
+
+    [Export]
+    public NodePath ModalOverlayPath { get; set; } = "ModalOverlay";
+
+    [Export]
+    public NodePath ModalTitlePath { get; set; } = "ModalOverlay/ModalPanel/Margin/VBox/ModalTitle";
+
+    [Export]
+    public NodePath ModalBodyPath { get; set; } = "ModalOverlay/ModalPanel/Margin/VBox/ModalBody";
+
+    [Export]
+    public NodePath ModalCloseButtonPath { get; set; } = "ModalOverlay/ModalPanel/Margin/VBox/CloseButton";
+
+    private Label _areaLabel;
+    private Label _objectiveLabel;
+    private Label _statusLabel;
+    private Label _toastLabel;
+    private Button _pauseButton;
+    private Control _modalOverlay;
+    private Label _modalTitle;
+    private Label _modalBody;
+    private Button _modalCloseButton;
+
+    public override void _Ready()
+    {
+        _areaLabel = GetRequiredNode<Label>(AreaLabelPath);
+        _objectiveLabel = GetRequiredNode<Label>(ObjectiveLabelPath);
+        _statusLabel = GetRequiredNode<Label>(StatusLabelPath);
+        _toastLabel = GetRequiredNode<Label>(ToastLabelPath);
+        _pauseButton = GetRequiredNode<Button>(PauseButtonPath);
+        _modalOverlay = GetRequiredNode<Control>(ModalOverlayPath);
+        _modalTitle = GetRequiredNode<Label>(ModalTitlePath);
+        _modalBody = GetRequiredNode<Label>(ModalBodyPath);
+        _modalCloseButton = GetRequiredNode<Button>(ModalCloseButtonPath);
+
+        _pauseButton.Pressed += () => EmitSignal(SignalName.PauseRequested);
+        _modalCloseButton.Pressed += CloseModal;
+        CloseModal();
+    }
+
+    public override void _UnhandledInput(InputEvent @event)
+    {
+        if (_modalOverlay is null || !_modalOverlay.Visible)
+        {
+            return;
+        }
+
+        if (@event.IsActionPressed(InputActions.Cancel))
+        {
+            CloseModal();
+            GetViewport().SetInputAsHandled();
+        }
+    }
+
+    public void ApplyMockState(string area, string objective, string status)
+    {
+        if (_areaLabel is null || _objectiveLabel is null || _statusLabel is null)
+        {
+            return;
+        }
+
+        _areaLabel.Text = area;
+        _objectiveLabel.Text = objective;
+        _statusLabel.Text = status;
+    }
+
+    public void ShowToast(string message)
+    {
+        if (_toastLabel is null)
+        {
+            return;
+        }
+
+        _toastLabel.Text = message;
+    }
+
+    public void ShowModal(string title, string body)
+    {
+        if (_modalOverlay is null || _modalTitle is null || _modalBody is null)
+        {
+            return;
+        }
+
+        _modalTitle.Text = title;
+        _modalBody.Text = body;
+        _modalOverlay.Visible = true;
+        _modalCloseButton?.GrabFocus();
+    }
+
+    public void CloseModal()
+    {
+        if (_modalOverlay is not null)
+        {
+            _modalOverlay.Visible = false;
+        }
+    }
+
+    public bool IsModalOpen()
+    {
+        return _modalOverlay?.Visible == true;
+    }
+
+    private T GetRequiredNode<T>(NodePath path)
+        where T : Node
+    {
+        var node = GetNodeOrNull<T>(path);
+        if (node is null)
+        {
+            GD.PushError($"[HUD] Missing {typeof(T).Name} at path: {path}");
+        }
+
+        return node;
+    }
+}

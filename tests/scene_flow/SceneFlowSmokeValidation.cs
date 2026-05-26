@@ -9,13 +9,21 @@ public partial class SceneFlowSmokeValidation : Node
         AssertMissingScenePathIsRejected();
 
         var mainMenu = Instantiate<MainMenu>(SceneRouter.MainMenuScenePath);
-        Assert(mainMenu.GetNodeOrNull<Button>("StartButton") is not null, "Main menu is missing StartButton.");
+        Assert(
+            mainMenu.GetNodeOrNull<Button>(mainMenu.StartButtonPath) is not null,
+            "Main menu is missing StartButton."
+        );
         mainMenu.QueueFree();
 
         var gameScene = Instantiate<GameSceneController>(SceneRouter.GameScenePath);
         Assert(
             gameScene.GetNodeOrNull<Button>("CanvasLayer/Overlay/ReturnToMenuButton") is not null,
             "Game scene is missing ReturnToMenuButton."
+        );
+        Assert(gameScene.GetNodeOrNull<HUD>("CanvasLayer/Overlay/HUD") is not null, "Game scene is missing HUD.");
+        Assert(
+            gameScene.GetNodeOrNull<PauseMenu>("CanvasLayer/Overlay/PauseMenu") is not null,
+            "Game scene is missing PauseMenu."
         );
         gameScene.QueueFree();
 

@@ -2,7 +2,7 @@
 
 ## 元数据
 
-- 状态：Draft
+- 状态：Done
 - 优先级：P0
 - 适用阶段：Game Jam 前准备 / 首个可玩切片
 - 主要层：UI、Presentation、Runtime Adapter
@@ -36,7 +36,7 @@ ui/
     default_theme.tres
 ```
 
-未进入实现前，不需要提前创建空目录。
+当前已按最小结构创建 HUD、暂停菜单、通用按钮脚本和默认 Theme；主菜单场景仍保留在 `scenes/main_menu.tscn` 作为当前主场景入口，并引用 `ui/menus/MainMenu.cs`。
 
 ## 边界
 
@@ -58,3 +58,19 @@ ui/
 - 手动冒烟：主菜单、HUD、暂停、返回。
 - 布局检查：常见 16:9、16:10、窄窗口。
 - 边界检查：UI 脚本不直接写 `GameState`。
+
+## 实现记录
+
+- `assets/ui/rpg_ui_pack/` 纳入 Franuka RPG UI pack 的 2x 图集和两套像素字体作为占位素材。
+- `ui/common/default_theme.tres` 统一接入占位字体，`GameButton.cs` 提供基础焦点和鼠标光标行为。
+- `ui/hud/hud.tscn` / `HUD.cs` 提供只读状态展示、Toast、弹窗和暂停请求信号。
+- `ui/menus/pause_menu.tscn` / `PauseMenu.cs` 提供暂停菜单显示、恢复请求和返回主菜单请求信号；实际暂停调度留给 F005。
+- `scenes/main_menu.tscn` 和 `scenes/game_scene.tscn` 已引用占位 UI 素材和 HUD / PauseMenu。
+- `tests/ui/ui_smoke_validation.tscn` 覆盖 HUD、弹窗、Toast、暂停菜单和资源路径加载。
+
+## 已验证
+
+- `dotnet build SandBox.csproj --no-restore`：通过；离线环境保留 NuGet `NU1900` 警告。
+- Godot MCP 运行 `res://tests/ui/ui_smoke_validation.tscn`：通过，输出 `[UiSmokeValidation] Passed.`，errors 为空。
+- Godot MCP 运行 `res://tests/scene_flow/scene_flow_smoke_validation.tscn`：通过，输出 `[SceneFlowSmokeValidation] Passed.`，errors 为空。
+- Godot MCP 运行 `res://scenes/main_menu.tscn` 和 `res://scenes/game_scene.tscn`：均可启动，errors 为空。

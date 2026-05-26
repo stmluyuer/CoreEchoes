@@ -1,0 +1,258 @@
+{
+  "id": "2026-05-27-f004-ui-system",
+  "date": "2026-05-27",
+  "status": "completed",
+  "source": "Codex",
+  "request": "开始 O03 / F004 UI 系统，并把 `assetstemp/RPG UI pack (by Franuka)` 中合适的素材放到项目正式位置作为占位 UI 素材。",
+  "scope": {
+    "summary": "完成 F004 轻量 UI 骨架：迁移 Franuka RPG UI pack 占位图集和字体，接入默认 Theme、主菜单样式、HUD、Toast、Modal、暂停菜单入口和 UI 冒烟验证，并把下一任务推进到 F005 暂停流程。",
+    "related_feature": "docs/features/F004-ui-system.md",
+    "related_milestone": "docs/tasks/MVP_EXECUTION_ORDER.md#O03-F004-UI-系统",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": true,
+      "input": false,
+      "scene": true,
+      "ui_presentation": true,
+      "assets_config": true,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "assets/ui/rpg_ui_pack/franuka_rpg_ui_2x.png",
+      "summary": "从临时素材包筛选 2x UI 图集作为主菜单、HUD、按钮和面板占位素材。"
+    },
+    {
+      "path": "assets/ui/rpg_ui_pack/franuka_rpg_ui_2x.png.import",
+      "summary": "Godot 为 UI 图集生成的导入配置。"
+    },
+    {
+      "path": "assets/ui/rpg_ui_pack/fantasy_rpg_text.ttf",
+      "summary": "迁移 Franuka 文本像素字体。"
+    },
+    {
+      "path": "assets/ui/rpg_ui_pack/fantasy_rpg_text.ttf.import",
+      "summary": "Godot 为文本字体生成的导入配置。"
+    },
+    {
+      "path": "assets/ui/rpg_ui_pack/fantasy_rpg_title.ttf",
+      "summary": "迁移 Franuka 标题像素字体。"
+    },
+    {
+      "path": "assets/ui/rpg_ui_pack/fantasy_rpg_title.ttf.import",
+      "summary": "Godot 为标题字体生成的导入配置。"
+    },
+    {
+      "path": "assets/third_party/licenses/franuka_rpg_ui_pack_license.txt",
+      "summary": "保留素材包授权和作者说明。"
+    },
+    {
+      "path": "assets/third_party/sources.md",
+      "summary": "记录 Franuka RPG UI pack 来源、授权、使用范围和仓库路径。"
+    },
+    {
+      "path": "assets/README.md",
+      "summary": "补充当前 UI 占位素材位置和授权索引。"
+    },
+    {
+      "path": "ui/common/default_theme.tres",
+      "summary": "新增默认 UI Theme，统一引用占位字体和标题字体。"
+    },
+    {
+      "path": "ui/common/GameButton.cs",
+      "summary": "新增通用按钮脚本，设置焦点和鼠标指针行为。"
+    },
+    {
+      "path": "ui/common/GameButton.cs.uid",
+      "summary": "Godot 为通用按钮脚本生成的资源 UID 文件。"
+    },
+    {
+      "path": "ui/hud/hud.tscn",
+      "summary": "新增 HUD 场景，包含顶部状态栏、状态面板、Toast 和 Modal。"
+    },
+    {
+      "path": "ui/hud/HUD.cs",
+      "summary": "新增 HUD 控制脚本，只刷新显示并发出暂停请求信号，Modal 可由取消动作关闭。"
+    },
+    {
+      "path": "ui/hud/HUD.cs.uid",
+      "summary": "Godot 为 HUD 脚本生成的资源 UID 文件。"
+    },
+    {
+      "path": "ui/menus/PauseMenu.cs",
+      "summary": "新增暂停菜单脚本，只发出恢复和返回主菜单请求。"
+    },
+    {
+      "path": "ui/menus/PauseMenu.cs.uid",
+      "summary": "Godot 为暂停菜单脚本生成的资源 UID 文件。"
+    },
+    {
+      "path": "ui/menus/pause_menu.tscn",
+      "summary": "新增暂停菜单场景，使用占位面板和按钮样式。"
+    },
+    {
+      "path": "ui/menus/MainMenu.cs",
+      "summary": "主菜单 Start 按钮 Ready 后获取焦点，保持只发起场景切换请求。"
+    },
+    {
+      "path": "scenes/main_menu.tscn",
+      "summary": "主菜单改为容器布局并引用默认 Theme、占位图集面板和按钮样式。"
+    },
+    {
+      "path": "game/runtime/GameSceneController.cs",
+      "summary": "游戏场景控制器接入 HUD 和 PauseMenu 信号，写入 mock 只读状态并继续通过 SceneRouter 返回主菜单。"
+    },
+    {
+      "path": "scenes/game_scene.tscn",
+      "summary": "游戏占位场景实例化 HUD 和 PauseMenu，并保留返回主菜单按钮。"
+    },
+    {
+      "path": "tests/ui/UiSmokeValidation.cs",
+      "summary": "新增 UI 冒烟验证，检查资源、HUD、Modal、Toast 和 PauseMenu。"
+    },
+    {
+      "path": "tests/ui/UiSmokeValidation.cs.uid",
+      "summary": "Godot 为 UI 冒烟验证脚本生成的资源 UID 文件。"
+    },
+    {
+      "path": "tests/ui/ui_smoke_validation.tscn",
+      "summary": "新增 UI 冒烟验证入口场景。"
+    },
+    {
+      "path": "tests/scene_flow/SceneFlowSmokeValidation.cs",
+      "summary": "场景流验证补充主菜单导出路径、HUD 和 PauseMenu 节点检查。"
+    },
+    {
+      "path": "README.md",
+      "summary": "更新当前进度、目录结构和轻量 UI 骨架说明。"
+    },
+    {
+      "path": "docs/README.md",
+      "summary": "更新文档索引当前进度，将下一项切到 F005 暂停流程。"
+    },
+    {
+      "path": "docs/02_BACKLOG.md",
+      "summary": "将 UI 系统标记为 Done，并把推荐下一任务切到 O04 / F005。"
+    },
+    {
+      "path": "docs/04_PROJECT_STRUCTURE.md",
+      "summary": "更新当前结构、目录职责和轻量版入口，纳入 UI 和占位素材目录。"
+    },
+    {
+      "path": "docs/06_FEATURE_DESIGN.md",
+      "summary": "将 F004 标记为 Done，并把 F005 标记为下一项。"
+    },
+    {
+      "path": "docs/features/F004-ui-system.md",
+      "summary": "记录 F004 实现内容和验证结果。"
+    },
+    {
+      "path": "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "summary": "将 O03 / F004 标记为 Done，补充实现进度与验证，并把 O04 / F005 标记为 Next。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/05/2026-05-27-f004-ui-system.json",
+      "summary": "新增本轮 F004 任务日志。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "medium",
+    "notes": "UI 只刷新 mock 状态、显示 Toast/Modal、发出暂停/恢复/返回主菜单请求；未新增 Core/GameState，未让 UI 裁定血量、资源、胜负、存档或其他规则结果。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "dotnet build SandBox.csproj --no-restore",
+        "result": "passed",
+        "notes": "C# 编译通过；由于当前环境不能访问 https://api.nuget.org/v3/index.json，保留 NU1900 漏洞数据警告。"
+      },
+      {
+        "command": "Godot MCP run_project scene=res://tests/ui/ui_smoke_validation.tscn; get_debug_output",
+        "result": "passed",
+        "notes": "输出 [UiSmokeValidation] Passed.，errors 为空。"
+      },
+      {
+        "command": "Godot MCP run_project scene=res://tests/scene_flow/scene_flow_smoke_validation.tscn; get_debug_output",
+        "result": "passed",
+        "notes": "输出 [SceneFlowSmokeValidation] Passed.，errors 为空。"
+      },
+      {
+        "command": "Godot MCP run_project scene=res://scenes/main_menu.tscn; get_debug_output",
+        "result": "passed",
+        "notes": "输出 [MainMenu] Ready.，errors 为空。"
+      },
+      {
+        "command": "Godot MCP run_project scene=res://scenes/game_scene.tscn; get_debug_output",
+        "result": "passed",
+        "notes": "输出 [GameSceneController] Ready.，errors 为空。"
+      },
+      {
+        "command": "rg -n 'F004.*Draft|O03 F004 UI 系统 \\\\[Next\\\\]|下一项 P0 是 O03|当前项目还没有确认要纳入正式仓库|当前只包含主菜单' README.md docs assets -g '!docs/tasks/logs/**'",
+        "result": "passed",
+        "notes": "未发现旧的 F004 Draft/Next、旧的下一任务描述或过期素材状态文本。"
+      }
+    ],
+    "manual_checks": [
+      "检查临时素材包授权：允许商业和非商业使用、允许编辑、不可原样再分发或转售，并要求保留作者链接；已记录来源与许可证文件。",
+      "检查正式资源目录只纳入 2x 图集、两套字体和许可证文件，未复制示例图、GIF 或临时素材目录中的 .import。"
+    ],
+    "not_run_reason": "尚未做真实鼠标点击、键盘取消键和多分辨率人工布局检查；当前验证覆盖编译、场景加载、关键节点、资源路径和 HUD/PauseMenu 基本行为。"
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库尚未建立任务日志生成器或索引刷新工具。"
+  },
+  "commit_decision": {
+    "decision": "should_commit",
+    "reason": "本轮是完整 F004 最小切片，已完成资源归档、UI 场景/脚本、文档更新、任务日志和可运行验证；适合按项目规则创建一个本地提交。",
+    "included_files": [
+      "README.md",
+      "assets/README.md",
+      "assets/third_party/sources.md",
+      "assets/third_party/licenses/franuka_rpg_ui_pack_license.txt",
+      "assets/ui/rpg_ui_pack/fantasy_rpg_text.ttf",
+      "assets/ui/rpg_ui_pack/fantasy_rpg_text.ttf.import",
+      "assets/ui/rpg_ui_pack/fantasy_rpg_title.ttf",
+      "assets/ui/rpg_ui_pack/fantasy_rpg_title.ttf.import",
+      "assets/ui/rpg_ui_pack/franuka_rpg_ui_2x.png",
+      "assets/ui/rpg_ui_pack/franuka_rpg_ui_2x.png.import",
+      "docs/02_BACKLOG.md",
+      "docs/04_PROJECT_STRUCTURE.md",
+      "docs/06_FEATURE_DESIGN.md",
+      "docs/README.md",
+      "docs/features/F004-ui-system.md",
+      "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "docs/tasks/logs/2026/05/2026-05-27-f004-ui-system.json",
+      "game/runtime/GameSceneController.cs",
+      "scenes/game_scene.tscn",
+      "scenes/main_menu.tscn",
+      "tests/scene_flow/SceneFlowSmokeValidation.cs",
+      "tests/ui/UiSmokeValidation.cs",
+      "tests/ui/UiSmokeValidation.cs.uid",
+      "tests/ui/ui_smoke_validation.tscn",
+      "ui/common/GameButton.cs",
+      "ui/common/GameButton.cs.uid",
+      "ui/common/default_theme.tres",
+      "ui/hud/HUD.cs",
+      "ui/hud/HUD.cs.uid",
+      "ui/hud/hud.tscn",
+      "ui/menus/MainMenu.cs",
+      "ui/menus/PauseMenu.cs",
+      "ui/menus/PauseMenu.cs.uid",
+      "ui/menus/pause_menu.tscn"
+    ],
+    "excluded_files": [],
+    "commit_message": "完成 UI 系统轻量骨架",
+    "committed": true
+  },
+  "risks": [
+    "真实键盘取消键关闭 Modal、鼠标点击暂停按钮和多分辨率布局尚未人工复核；当前由 Godot 冒烟验证覆盖基础行为。",
+    "暂停菜单目前只发出请求并显示/关闭，不设置 SceneTree.Paused；实际暂停调度留给 F005。",
+    "Franuka 素材要求添加作者 itch 页面和 / 或 Twitter/X 链接，后续发布说明或游戏内鸣谢需要保留署名。"
+  ],
+  "followups": [
+    "进入 O04 / F005 暂停流程，把暂停、恢复和返回主菜单交给 Runtime 统一调度。",
+    "后续接入真实 GameState / Presenter 时保持 HUD 只读显示，不让 UI 直接裁定规则结果。"
+  ]
+}

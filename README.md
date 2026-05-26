@@ -13,7 +13,7 @@
 - 主菜单可以进入 `res://scenes/game_scene.tscn`，游戏占位场景可以通过按钮返回主菜单；两者只作为通用场景切换边界，不代表正式游戏内容。
 - `scenes/mcp_complex_validation_scene.tscn` 是额外的 MCP 临时验证场景，同样不代表正式游戏内容。
 - `docs/` 目录中保留了游戏开发流程和工程治理相关文档，并已补齐预启动阶段的文档骨架与通用功能设计，后续可按项目复杂度选择参考。
-- O00 / F001 工程基础与文档基线、O01 / F002 输入系统、O02 / F003 场景切换已完成，下一项 P0 是 O03 / F004 UI 系统；同时仍在补充 O08 / F009 导出检查文档。
+- O00 / F001 工程基础与文档基线、O01 / F002 输入系统、O02 / F003 场景切换、O03 / F004 UI 系统已完成，下一项 P0 是 O04 / F005 暂停流程；同时仍在补充 O08 / F009 导出检查文档。
 - 暂未建立正式的 gameplay、资源导入、存档、设置、测试或构建发布流程。
 
 ## 项目结构
@@ -42,14 +42,25 @@
 |       +-- InputActions.cs
 |       +-- InputDebugAdapter.cs
 +-- ui/
+|   +-- common/
+|   |   +-- GameButton.cs
+|   |   +-- default_theme.tres
+|   +-- hud/
+|   |   +-- HUD.cs
+|   |   +-- hud.tscn
 |   +-- menus/
 |       +-- MainMenu.cs
+|       +-- PauseMenu.cs
+|       +-- pause_menu.tscn
 +-- assets/
 |   +-- README.md
+|   +-- ui/
+|   |   +-- rpg_ui_pack/
 |   +-- third_party/
 |       +-- sources.md
 |       +-- licenses/
 |           +-- README.md
+|           +-- franuka_rpg_ui_pack_license.txt
 +-- docs/
 |   +-- 单机规则型游戏开发框架_Godot轻量切片版.md
 |   +-- 单机规则型游戏开发框架_Godot完整治理版.md
@@ -88,6 +99,9 @@
 |   +-- scene_flow/
 |       +-- SceneFlowSmokeValidation.cs
 |       +-- scene_flow_smoke_validation.tscn
+|   +-- ui/
+|       +-- UiSmokeValidation.cs
+|       +-- ui_smoke_validation.tscn
 +-- .agents/
 |   +-- skills/
 |       +-- game-dev-orchestrator/
@@ -97,7 +111,7 @@
 +-- README.md
 ```
 
-当前仓库采用 .NET/C# 轻量目录版：只保留入口场景、文档、插件占位、全局素材入口、通用输入入口和最小验证入口。更完整的 `autoload/`、`core/`、`ui/`、`resources/` 等结构暂不创建，等 Game Jam 题目和玩法边界明确后，再按 `docs/04_PROJECT_STRUCTURE.md` 的 C# 进阶版替换。
+当前仓库采用 .NET/C# 轻量目录版：只保留入口场景、文档、插件占位、全局素材入口、通用输入入口、轻量 UI 骨架和最小验证入口。更完整的 `autoload/`、`core/`、`resources/` 等结构暂不创建，等 Game Jam 题目和玩法边界明确后，再按 `docs/04_PROJECT_STRUCTURE.md` 的 C# 进阶版替换。
 
 ## 环境
 

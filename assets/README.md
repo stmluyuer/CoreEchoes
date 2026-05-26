@@ -4,6 +4,10 @@
 
 角色、敌人、关卡等对象私有素材优先贴近对应 `game/` 子目录放置。只有字体、通用音频、shader、公共贴图、第三方共享素材等跨系统复用内容，才放到这里。
 
+## 当前素材
+
+- `ui/rpg_ui_pack/`：F004 UI 系统使用的 RPG UI 占位图集和像素字体，来源与授权见 [third_party/sources.md](./third_party/sources.md)。
+
 ## 归档规则
 
 - 正式资源文件和目录优先使用 `snake_case`。
