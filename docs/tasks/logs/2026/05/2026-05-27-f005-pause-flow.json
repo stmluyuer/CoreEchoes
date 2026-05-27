@@ -1,0 +1,179 @@
+{
+  "id": "2026-05-27-f005-pause-flow",
+  "date": "2026-05-27",
+  "status": "completed",
+  "source": "Codex",
+  "request": "按建议先提交注释切片，然后推进 O04 / F005 暂停流程。",
+  "scope": {
+    "summary": "完成 F005 暂停流程轻量切片：由 GameSceneController 统一维护暂停状态并切换 SceneTree.Paused，HUD 暂停按钮和 pause 输入只发请求，PauseMenu 在暂停时仍可处理恢复和返回主菜单，并新增暂停流程冒烟验证与文档状态更新。",
+    "related_feature": "docs/features/F005-pause-flow.md",
+    "related_milestone": "docs/tasks/MVP_EXECUTION_ORDER.md#O04-F005-暂停流程",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": true,
+      "input": true,
+      "scene": true,
+      "ui_presentation": true,
+      "assets_config": false,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "game/runtime/GameSceneController.cs",
+      "summary": "新增 IsPaused 状态、pause 输入处理、Runtime 暂停/恢复入口和返回主菜单前暂停状态清理。"
+    },
+    {
+      "path": "ui/hud/HUD.cs",
+      "summary": "设置 HUD 为暂停时仍可处理输入，保留 Modal 取消优先级。"
+    },
+    {
+      "path": "ui/menus/PauseMenu.cs",
+      "summary": "设置暂停菜单为暂停时仍可处理按钮和取消输入。"
+    },
+    {
+      "path": "tests/pause_flow/PauseFlowSmokeValidation.cs",
+      "summary": "新增暂停流程冒烟验证，覆盖 pause 输入暂停/恢复、菜单显示、SceneTree.Paused 和 HUD Modal 取消不恢复暂停。"
+    },
+    {
+      "path": "tests/pause_flow/pause_flow_smoke_validation.tscn",
+      "summary": "新增暂停流程冒烟验证入口场景。"
+    },
+    {
+      "path": "README.md",
+      "summary": "更新当前进度、测试目录结构和暂停流程说明。"
+    },
+    {
+      "path": "docs/README.md",
+      "summary": "更新文档索引当前进度和下一项候选。"
+    },
+    {
+      "path": "docs/00_PROJECT_BRIEF.md",
+      "summary": "更新暂停流程准备状态。"
+    },
+    {
+      "path": "docs/02_BACKLOG.md",
+      "summary": "将暂停流程标记为 Done，并把推荐下一任务切到 O05 / F006 配置管理。"
+    },
+    {
+      "path": "docs/04_PROJECT_STRUCTURE.md",
+      "summary": "补充 tests/pause_flow 目录职责和轻量结构。"
+    },
+    {
+      "path": "docs/06_FEATURE_DESIGN.md",
+      "summary": "将 F005 标记为 Done。"
+    },
+    {
+      "path": "docs/features/F005-pause-flow.md",
+      "summary": "记录 F005 当前进度、验收覆盖和验证方式。"
+    },
+    {
+      "path": "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "summary": "将 O04 / F005 标记为 Done，把 O05 / F006 标记为 Next，并记录验证结果。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/05/2026-05-27-f005-pause-flow.json",
+      "summary": "新增本轮 F005 任务日志。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "medium",
+    "notes": "暂停状态会影响 SceneTree 和输入处理，因此由当前 Runtime 边界 GameSceneController 统一调度；HUD 和 PauseMenu 只发请求或展示，不裁定任何 Core 规则。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "git commit -m \"补充代码注释风格说明\"",
+        "result": "passed",
+        "notes": "先提交上一轮注释切片，commit 为 a61d281；未纳入 `scenes/simple_mcp_scene.tscn` 和 `dotnet-install.sh`。"
+      },
+      {
+        "command": "env DOTNET_CLI_HOME=/root/sandbox/.dotnet-home DOTNET_ROOT=/root/sandbox/tools/dotnet /root/sandbox/tools/dotnet/dotnet restore SandBox.csproj",
+        "result": "passed",
+        "notes": "为本地验证恢复 Godot.NET.Sdk 依赖缓存。"
+      },
+      {
+        "command": "env DOTNET_CLI_HOME=/root/sandbox/.dotnet-home DOTNET_ROOT=/root/sandbox/tools/dotnet /root/sandbox/tools/dotnet/dotnet build SandBox.csproj --no-restore",
+        "result": "passed",
+        "notes": "C# 编译通过，0 warnings，0 errors。"
+      },
+      {
+        "command": "tools/godot --headless --path /root/sandbox res://tests/pause_flow/pause_flow_smoke_validation.tscn --quit-after 3",
+        "result": "passed",
+        "notes": "输出 [PauseFlowSmokeValidation] Passed.。"
+      },
+      {
+        "command": "tools/godot --headless --path /root/sandbox res://tests/ui/ui_smoke_validation.tscn --quit-after 3",
+        "result": "passed",
+        "notes": "输出 [UiSmokeValidation] Passed.。"
+      },
+      {
+        "command": "tools/godot --headless --path /root/sandbox res://tests/scene_flow/scene_flow_smoke_validation.tscn --quit-after 3",
+        "result": "passed",
+        "notes": "输出 [SceneFlowSmokeValidation] Passed.。"
+      },
+      {
+        "command": "tools/godot --headless --path /root/sandbox res://scenes/game_scene.tscn --quit-after 3",
+        "result": "passed",
+        "notes": "输出 [GameSceneController] Ready.。"
+      },
+      {
+        "command": "rg -n \"F005.*Draft|O04 F005 暂停流程 \\\\[Next\\\\]|下一项 P0 是 O04|暂停流程 \\\\| P0 \\\\| Draft|正式玩法、资源体系、已实现的 UI 流程|暂未建立正式的 gameplay、资源导入、存档、设置、测试\" README.md docs -g \"!docs/tasks/logs/**\"",
+        "result": "passed",
+        "notes": "未发现旧的 F005 Draft/Next 或过期状态描述。"
+      },
+      {
+        "command": "git diff --check",
+        "result": "passed",
+        "notes": "未发现 whitespace error。"
+      },
+      {
+        "command": "node -e \"JSON.parse(require('fs').readFileSync('docs/tasks/logs/2026/05/2026-05-27-f005-pause-flow.json','utf8'))\"",
+        "result": "passed",
+        "notes": "本任务日志 JSON 语法解析通过。"
+      }
+    ],
+    "manual_checks": [
+      "检查 Runtime、UI、Input 边界：输入和 HUD 只请求暂停，暂停状态由 GameSceneController 统一维护。",
+      "检查返回主菜单路径会先调用 SetPaused(false)，避免暂停状态泄漏到主菜单。"
+    ],
+    "not_run_reason": "尚未在图形化 Godot 编辑器中手动点击暂停菜单按钮；当前验证覆盖编译、headless 场景启动、暂停输入、恢复、菜单显示和 Modal 取消优先级。"
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库尚未建立任务日志生成器或索引刷新工具。"
+  },
+  "commit_decision": {
+    "decision": "should_commit",
+    "reason": "本轮 F005 是完整的最小暂停流程切片，包含代码、冒烟验证、文档和任务日志；可以只提交本任务相关文件，排除进入任务前已有的无关改动。",
+    "included_files": [
+      "README.md",
+      "docs/00_PROJECT_BRIEF.md",
+      "docs/02_BACKLOG.md",
+      "docs/04_PROJECT_STRUCTURE.md",
+      "docs/06_FEATURE_DESIGN.md",
+      "docs/README.md",
+      "docs/features/F005-pause-flow.md",
+      "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "docs/tasks/logs/2026/05/2026-05-27-f005-pause-flow.json",
+      "game/runtime/GameSceneController.cs",
+      "ui/hud/HUD.cs",
+      "ui/menus/PauseMenu.cs",
+      "tests/pause_flow/PauseFlowSmokeValidation.cs",
+      "tests/pause_flow/pause_flow_smoke_validation.tscn"
+    ],
+    "excluded_files": [
+      "scenes/simple_mcp_scene.tscn",
+      "dotnet-install.sh",
+      ".dotnet-home/"
+    ],
+    "commit_message": "完成暂停流程轻量切片",
+    "committed": true
+  },
+  "risks": [
+    "暂停菜单继续和返回主菜单按钮尚未经过图形化手动点击验证；headless 验证覆盖了 Runtime 状态和关键请求链路。"
+  ],
+  "followups": [
+    "下一个候选任务是 O05 / F006 配置管理。"
+  ]
+}

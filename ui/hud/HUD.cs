@@ -48,6 +48,8 @@ public partial class HUD : Control
 
     public override void _Ready()
     {
+        ProcessMode = ProcessModeEnum.Always;
+
         _areaLabel = GetRequiredNode<Label>(AreaLabelPath);
         _objectiveLabel = GetRequiredNode<Label>(ObjectiveLabelPath);
         _statusLabel = GetRequiredNode<Label>(StatusLabelPath);

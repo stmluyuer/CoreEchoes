@@ -70,6 +70,9 @@
 |   +-- input/
 |       +-- InputSmokeValidation.cs
 |       +-- input_smoke_validation.tscn
+|   +-- pause_flow/
+|       +-- PauseFlowSmokeValidation.cs
+|       +-- pause_flow_smoke_validation.tscn
 |   +-- scene_flow/
 |       +-- SceneFlowSmokeValidation.cs
 |       +-- scene_flow_smoke_validation.tscn
@@ -99,6 +102,7 @@
 | `docs/features/` | 功能设计 | 描述功能目标、边界和验收 |
 | `docs/tasks/` | 执行顺序 | 描述任务顺序、切片和验证 |
 | `tests/input/` | 输入系统冒烟验证 | 当前用于验证通用 InputMap 和输入适配请求日志 |
+| `tests/pause_flow/` | 暂停流程冒烟验证 | 当前用于验证 Runtime 暂停状态、暂停菜单显示和 Modal 取消优先级 |
 | `tests/scene_flow/` | 场景切换冒烟验证 | 当前用于验证场景路由路径、PackedScene 加载和关键按钮节点 |
 | `tests/ui/` | UI 系统冒烟验证 | 当前用于验证 HUD、弹窗、暂停菜单和占位 UI 资源路径 |
 | `.agents/` | 本地 agent 技能和协作材料 | 不等同于游戏运行内容 |
@@ -126,6 +130,7 @@ scenes/
 docs/
 tests/
   input/
+  pause_flow/
   scene_flow/
   ui/
 ```
@@ -134,7 +139,7 @@ tests/
 
 - 不为尚未确定的玩法创建空目录。
 - 不提前创建 `autoload/`、`core/` 或 `resources/`。
-- 当前只保留已被 F002 使用的 `game/input/`、已被 F003 使用的 `game/runtime/`、已被 F004 使用的 `ui/common/`、`ui/hud/`、`ui/menus/`、`assets/ui/rpg_ui_pack/` 和对应测试目录；其他目录等真实功能需要时再创建。
+- 当前只保留已被 F002 使用的 `game/input/`、已被 F003 / F005 使用的 `game/runtime/`、已被 F004 / F005 使用的 `ui/common/`、`ui/hud/`、`ui/menus/`、`assets/ui/rpg_ui_pack/` 和对应测试目录；其他目录等真实功能需要时再创建。
 - 首个 C# 脚本已出现，`SandBox.csproj`、`SandBox.sln` 和 `global.json` 应作为源码配置保留。
 - 新资源进入正式仓库前，先确认是全局共享素材还是某个玩法对象的私有素材。
 - 临时下载、参考图、未筛选素材可以先放在本地 `assetstemp/`，不直接视为正式 `assets/` 内容。

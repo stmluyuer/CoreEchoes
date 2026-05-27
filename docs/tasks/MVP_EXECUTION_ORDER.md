@@ -9,8 +9,8 @@ O00 F001 工程基础与文档基线 [Done]
 -> O01 F002 输入系统 [Done]
 -> O02 F003 场景切换 [Done]
 -> O03 F004 UI 系统 [Done]
--> O04 F005 暂停流程 [Next]
--> O05 F006 配置管理 [Ready]
+-> O04 F005 暂停流程 [Done]
+-> O05 F006 配置管理 [Next]
 -> O06 F007 音频系统 [Ready]
 -> O07 F008 资源组织 [Done]
 -> O08 F009 导出检查和本地冒烟准备 [In Progress]
@@ -116,10 +116,27 @@ O00 F001 工程基础与文档基线 [Done]
 
 ## O04 F005 暂停流程
 
+状态：Done
+
 目标：
 
 - 暂停、恢复、返回主菜单、退出游戏由 Runtime 统一调度。
 - 输入和 UI 只发暂停请求。
+
+当前进度：
+
+- `GameSceneController` 维护 `IsPaused`，统一切换 `SceneTree.Paused`。
+- HUD 暂停按钮和 `pause` 输入都进入 Runtime 暂停请求。
+- 暂停菜单恢复会清理暂停状态，返回主菜单前也会先解除暂停。
+- 已新增 `res://tests/pause_flow/pause_flow_smoke_validation.tscn`。
+
+验证：
+
+- `dotnet build SandBox.csproj --no-restore`：通过，0 warnings，0 errors。
+- headless 运行 `res://tests/pause_flow/pause_flow_smoke_validation.tscn`：通过。
+- headless 运行 `res://tests/ui/ui_smoke_validation.tscn`：通过。
+- headless 运行 `res://tests/scene_flow/scene_flow_smoke_validation.tscn`：通过。
+- headless 运行 `res://scenes/game_scene.tscn`：通过。
 
 限制：
 

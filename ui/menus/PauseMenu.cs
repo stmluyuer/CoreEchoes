@@ -23,6 +23,8 @@ public partial class PauseMenu : Control
 
     public override void _Ready()
     {
+        ProcessMode = ProcessModeEnum.Always;
+
         _resumeButton = GetRequiredNode<Button>(ResumeButtonPath);
         _mainMenuButton = GetRequiredNode<Button>(MainMenuButtonPath);
 

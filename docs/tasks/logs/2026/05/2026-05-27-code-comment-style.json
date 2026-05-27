@@ -134,8 +134,8 @@
     "notes": "当前仓库尚未建立任务日志生成器或索引刷新工具。"
   },
   "commit_decision": {
-    "decision": "hold",
-    "reason": "本次改动已完成并验证，但工作区存在进入任务前已有的 `scenes/simple_mcp_scene.tscn` 修改和未跟踪 `dotnet-install.sh`；同时包含仓库外记忆文件，当前不自动创建本地提交，避免混入无关状态。",
+    "decision": "should_commit",
+    "reason": "用户确认按建议推进后，已只提交本次注释和任务日志相关仓库文件；仓库外记忆文件已写入但不进入 Git，进入任务前已有的无关改动仍排除。",
     "included_files": [
       "game/input/InputActions.cs",
       "game/input/InputDebugAdapter.cs",
@@ -149,15 +149,15 @@
       "tests/input/InputSmokeValidation.cs",
       "tests/scene_flow/SceneFlowSmokeValidation.cs",
       "tests/ui/UiSmokeValidation.cs",
-      "docs/tasks/logs/2026/05/2026-05-27-code-comment-style.json",
-      "/root/.codex/memories/sandbox-code-comment-style.md"
+      "docs/tasks/logs/2026/05/2026-05-27-code-comment-style.json"
     ],
     "excluded_files": [
       "scenes/simple_mcp_scene.tscn",
-      "dotnet-install.sh"
+      "dotnet-install.sh",
+      "/root/.codex/memories/sandbox-code-comment-style.md"
     ],
     "commit_message": "补充代码注释风格说明",
-    "committed": false
+    "committed": true
   },
   "risks": [
     "headless editor 导入阶段出现 IDE messaging server socket 权限错误，但资源导入完成且后续场景冒烟验证通过。"

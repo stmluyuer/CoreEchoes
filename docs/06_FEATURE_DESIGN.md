@@ -15,7 +15,7 @@
 | F002 | [输入系统](./features/F002-input-system.md) | Done | P0 | 已完成 | 预留通用 InputMap、输入请求和命令转换边界。 |
 | F003 | [场景切换](./features/F003-scene-flow.md) | Done | P0 | 已完成 | 主菜单、游戏场景和最小返回边界已接入。 |
 | F004 | [UI 系统](./features/F004-ui-system.md) | Done | P0 | 已完成 | 主菜单、HUD、暂停菜单、弹窗、Toast 和 Theme 的轻量骨架。 |
-| F005 | [暂停流程](./features/F005-pause-flow.md) | Draft | P0 | 下一项 | 暂停、恢复、返回主菜单、退出游戏的 Runtime 统一入口。 |
+| F005 | [暂停流程](./features/F005-pause-flow.md) | Done | P0 | 已完成 | 暂停、恢复和返回主菜单前清理暂停状态已由 Runtime 统一调度。 |
 
 ## P1 候选通用系统
 

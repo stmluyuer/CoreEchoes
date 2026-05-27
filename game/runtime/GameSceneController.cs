@@ -19,8 +19,12 @@ public partial class GameSceneController : Node2D
     private HUD _hud;
     private PauseMenu _pauseMenu;
 
+    public bool IsPaused { get; private set; }
+
     public override void _Ready()
     {
+        ProcessMode = ProcessModeEnum.Always;
+
         _returnButton = GetNodeOrNull<Button>(ReturnButtonPath);
         if (_returnButton is null)
         {
@@ -44,7 +48,7 @@ public partial class GameSceneController : Node2D
             return;
         }
 
-        _hud.PauseRequested += RequestPauseMenu;
+        _hud.PauseRequested += RequestPause;
         _pauseMenu.ResumeRequested += RequestResume;
         _pauseMenu.MainMenuRequested += RequestMainMenu;
 
@@ -58,19 +62,69 @@ public partial class GameSceneController : Node2D
         GD.Print("[GameSceneController] Ready.");
     }
 
-    private void RequestPauseMenu()
+    public override void _UnhandledInput(InputEvent @event)
     {
-        _pauseMenu?.Open();
-        _hud?.ShowToast("Pause requested by UI.");
+        if (!@event.IsActionPressed(InputActions.Pause))
+        {
+            return;
+        }
+
+        if (_hud?.IsModalOpen() == true)
+        {
+            return;
+        }
+
+        if (IsPaused)
+        {
+            RequestResume();
+        }
+        else
+        {
+            RequestPause();
+        }
+
+        GetViewport().SetInputAsHandled();
     }
 
-    private void RequestResume()
+    public void RequestPause()
     {
-        _hud?.ShowToast("Resume requested by UI.");
+        SetPaused(true);
+    }
+
+    public void RequestResume()
+    {
+        SetPaused(false);
     }
 
     private void RequestMainMenu()
     {
+        SetPaused(false);
         SceneRouter.RequestMainMenu(this);
+    }
+
+    private void SetPaused(bool paused)
+    {
+        if (IsPaused == paused)
+        {
+            return;
+        }
+
+        IsPaused = paused;
+
+        var sceneTree = GetTree();
+        if (sceneTree is not null)
+        {
+            sceneTree.Paused = paused;
+        }
+
+        if (paused)
+        {
+            _pauseMenu?.Open();
+            _hud?.ShowToast("Game paused.");
+            return;
+        }
+
+        _pauseMenu?.Close();
+        _hud?.ShowToast("Game resumed.");
     }
 }
