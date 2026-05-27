@@ -1,0 +1,92 @@
+{
+  "id": "2026-05-27-screenshot-workflow-docs",
+  "date": "2026-05-27",
+  "status": "completed",
+  "source": "Codex",
+  "request": "把服务器启动项目并截图到本地的方式写进文档。",
+  "scope": {
+    "summary": "记录无图形界面服务器下使用 Xvfb + Mesa 软件渲染启动 Godot，并通过 Godot Viewport 直接保存 PNG 的截图验证流程；README 增加入口提示。",
+    "related_feature": "开发验证流程",
+    "related_milestone": "",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": false,
+      "input": false,
+      "scene": false,
+      "ui_presentation": false,
+      "assets_config": false,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "README.md",
+      "summary": "在运行说明后补充服务器截图验证入口，说明截图输出放在已忽略的 screenshots/。"
+    },
+    {
+      "path": "docs/03_DEV_WORKFLOW.md",
+      "summary": "新增“服务器截图验证”小节，记录依赖、临时 GDScript 截图脚本、xvfb-run 命令和注意事项。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/05/2026-05-27-screenshot-workflow-docs.json",
+      "summary": "新增本次文档更新任务日志。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "low",
+    "notes": "本次只更新开发验证文档，不改变 Godot 场景、脚本、资源或玩法规则。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "xvfb-run -a -s \"-screen 0 1280x720x24\" env GODOT_SILENCE_ROOT_WARNING=1 LIBGL_ALWAYS_SOFTWARE=1 DOTNET_ROOT=/root/sandbox/tools/dotnet PATH=/root/sandbox/tools/dotnet:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin XDG_DATA_HOME=/root/sandbox/.godot-xdg/data XDG_CONFIG_HOME=/root/sandbox/.godot-xdg/config XDG_CACHE_HOME=/root/sandbox/.godot-xdg/cache /root/sandbox/tools/godot --path /root/sandbox --script /tmp/capture_project_screenshot.gd",
+        "result": "passed",
+        "notes": "生成 /root/sandbox/screenshots/main_menu_2026-05-27.png；Godot 输出 [MainMenu] Ready. 和 Saved screenshot。"
+      },
+      {
+        "command": "identify screenshots/main_menu_2026-05-27.png",
+        "result": "passed",
+        "notes": "截图为 PNG 1152x648，大小约 16K。"
+      },
+      {
+        "command": "git diff --check",
+        "result": "passed",
+        "notes": "未发现 whitespace error。"
+      },
+      {
+        "command": "node -e \"JSON.parse(require('fs').readFileSync('docs/tasks/logs/2026/05/2026-05-27-screenshot-workflow-docs.json','utf8'))\"",
+        "result": "passed",
+        "notes": "本任务日志 JSON 语法解析通过。"
+      }
+    ],
+    "manual_checks": [
+      "检查文档中的截图命令与实际成功命令一致。",
+      "确认截图目录 screenshots/ 已在 .gitignore 中忽略，不作为正式资源提交。"
+    ],
+    "not_run_reason": ""
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库尚未建立任务日志生成器或索引刷新工具。"
+  },
+  "commit_decision": {
+    "decision": "should_commit",
+    "reason": "本次是独立文档切片，已完成路径和 JSON 检查；可只提交 README、开发工作流和本任务日志，排除已有无关改动与本地截图输出。",
+    "included_files": [
+      "README.md",
+      "docs/03_DEV_WORKFLOW.md",
+      "docs/tasks/logs/2026/05/2026-05-27-screenshot-workflow-docs.json"
+    ],
+    "excluded_files": [
+      "scenes/simple_mcp_scene.tscn",
+      "dotnet-install.sh",
+      "screenshots/"
+    ],
+    "commit_message": "记录服务器截图验证流程",
+    "committed": true
+  },
+  "risks": [
+    "不同 Linux 发行版的包名可能不同；文档中的安装命令记录的是当前 Alibaba Cloud Linux / dnf 环境的可用路径。"
+  ],
+  "followups": []
+}

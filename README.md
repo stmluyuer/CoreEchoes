@@ -145,6 +145,8 @@ env GODOT_SILENCE_ROOT_WARNING=1 \
 
 其中 `XDG_*` 目录指向仓库内 `.godot-xdg/`，用于避免服务器或受限沙箱环境下 Godot 尝试写入 `/root/.local/share` 失败。
 
+服务器环境需要截图时，优先参考 [docs/03_DEV_WORKFLOW.md](./docs/03_DEV_WORKFLOW.md) 的“服务器截图验证”流程：用 Xvfb + Mesa 软件渲染启动 Godot，再由 Godot Viewport 直接保存 PNG。截图输出放在已忽略的 `screenshots/`，不要作为正式资源提交。
+
 ## 开发约定
 
 - 开赛前保持项目结构简单，避免过早拆分大量目录。

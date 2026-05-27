@@ -183,6 +183,85 @@ env GODOT_SILENCE_ROOT_WARNING=1 \
 - `XDG_DATA_HOME`、`XDG_CONFIG_HOME` 和 `XDG_CACHE_HOME` 指向仓库内 `.godot-xdg/`，避免 Godot 在受限服务器环境中写入用户主目录失败。
 - 成功启动时至少应输出 Godot 引擎版本，并以退出码 `0` 结束。
 
+### 服务器截图验证
+
+无图形界面服务器需要确认实际画面时，不建议用外部截屏工具直接截 Xvfb 根窗口；它可能截到 Godot 启动画面或空黑屏。推荐做法是：
+
+1. 使用 Xvfb 提供虚拟显示。
+2. 使用 Mesa 软件渲染，设置 `LIBGL_ALWAYS_SOFTWARE=1`。
+3. 让 Godot 加载目标场景。
+4. 从 Godot Viewport 调用 `get_texture().get_image().save_png()` 保存截图。
+
+当前环境示例依赖：
+
+```bash
+dnf install -y xorg-x11-server-Xvfb ImageMagick mesa-dri-drivers mesa-libEGL mesa-libgbm
+```
+
+一次性截图脚本可放在 `/tmp/capture_project_screenshot.gd`，不要作为正式项目脚本提交：
+
+```gdscript
+extends SceneTree
+
+const SCENE_PATH := "res://scenes/main_menu.tscn"
+const OUTPUT_PATH := "/root/sandbox/screenshots/main_menu_2026-05-27.png"
+
+func _initialize() -> void:
+	root.size = Vector2i(1280, 720)
+
+	var packed_scene: PackedScene = ResourceLoader.load(SCENE_PATH, "PackedScene")
+	if packed_scene == null:
+		push_error("Could not load scene: %s" % SCENE_PATH)
+		quit(1)
+		return
+
+	var scene: Node = packed_scene.instantiate()
+	root.add_child(scene)
+	current_scene = scene
+	call_deferred("_capture_after_draw")
+
+func _capture_after_draw() -> void:
+	await process_frame
+	await process_frame
+	await process_frame
+
+	var image := root.get_texture().get_image()
+	var error := image.save_png(OUTPUT_PATH)
+	if error != OK:
+		push_error("Could not save screenshot: %s error=%s" % [OUTPUT_PATH, error])
+		quit(1)
+		return
+
+	print("Saved screenshot: %s" % OUTPUT_PATH)
+	quit(0)
+```
+
+运行命令：
+
+```bash
+xvfb-run -a -s "-screen 0 1280x720x24" \
+  env GODOT_SILENCE_ROOT_WARNING=1 \
+  LIBGL_ALWAYS_SOFTWARE=1 \
+  DOTNET_ROOT=/root/sandbox/tools/dotnet \
+  PATH=/root/sandbox/tools/dotnet:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+  XDG_DATA_HOME=/root/sandbox/.godot-xdg/data \
+  XDG_CONFIG_HOME=/root/sandbox/.godot-xdg/config \
+  XDG_CACHE_HOME=/root/sandbox/.godot-xdg/cache \
+  /root/sandbox/tools/godot --path /root/sandbox --script /tmp/capture_project_screenshot.gd
+```
+
+输出文件示例：
+
+```text
+/root/sandbox/screenshots/main_menu_2026-05-27.png
+```
+
+注意：
+
+- `screenshots/` 已在 `.gitignore` 中忽略，只用于本地视觉检查。
+- 服务器缺少音频库时可能出现 ALSA / PulseAudio 警告，Godot 会回退到 dummy audio；只做截图时通常可接受。
+- 若普通 `--headless` 模式保存 Viewport 图像得到空图，说明当前使用 dummy 渲染，应改用上面的 Xvfb + Mesa 软件渲染路径。
+
 ## 人工冒烟清单
 
 UI 系统完成前后，至少保留以下人工检查点：
