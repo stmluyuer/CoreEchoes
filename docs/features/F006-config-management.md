@@ -13,6 +13,8 @@
 
 明确通用设置的默认字段、保存路径和敏感信息边界，让后续实现配置读写时有稳定契约。第一版只记录用户偏好，不接 UI，不实现保存器，也不改变 `project.godot` 中的工程默认配置。
 
+说明：工程级默认分辨率自适应已由 `project.godot` 的 `display/window/stretch` 配置提供；本文件中的 `resolution_width` / `resolution_height` 仍只表示后续用户偏好保存契约。
+
 ## 非目标
 
 - 不接设置菜单、暂停菜单或其他 UI。
@@ -34,8 +36,8 @@
 | `sfx_volume` | number | `0.9` | `0.0` 到 `1.0`，越界时夹取 | 游戏音效音量偏好。 |
 | `ui_volume` | number | `0.8` | `0.0` 到 `1.0`，越界时夹取 | UI 音效音量偏好。 |
 | `window_mode` | string | `windowed` | `windowed`、`fullscreen`、`borderless_fullscreen` | 窗口模式偏好。 |
-| `resolution_width` | number | `1280` | 正整数；不支持时回退默认值 | 窗口宽度偏好。 |
-| `resolution_height` | number | `720` | 正整数；不支持时回退默认值 | 窗口高度偏好。 |
+| `resolution_width` | number | `1920` | 正整数；不支持时回退默认值 | 窗口宽度偏好。 |
+| `resolution_height` | number | `1080` | 正整数；不支持时回退默认值 | 窗口高度偏好。 |
 | `language` | string | `auto` | `auto` 或后续确认的语言码，如 `zh_CN`、`en` | 语言偏好；`auto` 表示使用系统或 Godot 默认语言。 |
 
 读取规则：

@@ -11,6 +11,7 @@
 - Godot 工程已初始化。
 - 默认运行场景为 `res://scenes/main_menu.tscn`。
 - 主菜单可以进入 `res://scenes/game_scene.tscn`，游戏占位场景可以通过按钮返回主菜单；两者只作为通用场景切换边界，不代表正式游戏内容。
+- 当前已配置 1920x1080 设计分辨率、最小窗口 640x360，以及 `canvas_items` / `expand` 拉伸策略；主菜单、HUD 和暂停菜单按锚点与容器做基础分辨率自适应。
 - `scenes/mcp_complex_validation_scene.tscn` 是额外的 MCP 临时验证场景，同样不代表正式游戏内容。
 - `docs/` 目录中保留了游戏开发流程和工程治理相关文档，并已补齐预启动阶段的文档骨架与通用功能设计，后续可按项目复杂度选择参考。
 - O00 / F001 工程基础与文档基线、O01 / F002 输入系统、O02 / F003 场景切换、O03 / F004 UI 系统、O04 / F005 暂停流程已完成；下一项候选是 O05 / F006 配置管理，同时仍在补充 O08 / F009 导出检查文档。
@@ -99,6 +100,9 @@
 |   +-- pause_flow/
 |       +-- PauseFlowSmokeValidation.cs
 |       +-- pause_flow_smoke_validation.tscn
+|   +-- resolution/
+|       +-- ResolutionSmokeValidation.cs
+|       +-- resolution_smoke_validation.tscn
 |   +-- scene_flow/
 |       +-- SceneFlowSmokeValidation.cs
 |       +-- scene_flow_smoke_validation.tscn

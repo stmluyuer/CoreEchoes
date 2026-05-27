@@ -1,0 +1,155 @@
+{
+  "id": "2026-05-27-resolution-adaptation",
+  "date": "2026-05-27",
+  "status": "completed",
+  "source": "Codex",
+  "request": "确认当前是否有分辨率适配，并补充分辨率自适应。",
+  "scope": {
+    "summary": "补充工程默认分辨率自适应：设置 1280x720 设计分辨率、640x360 最小窗口和 canvas_items / expand 拉伸策略；新增分辨率冒烟验证检查全局拉伸配置和主菜单、HUD、暂停菜单关键锚点；更新 UI、配置和结构文档。",
+    "related_feature": "docs/features/F004-ui-system.md",
+    "related_milestone": "",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": false,
+      "input": false,
+      "scene": true,
+      "ui_presentation": true,
+      "assets_config": true,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "project.godot",
+      "summary": "新增 display/window 默认视口、最小窗口和 canvas_items / expand 拉伸配置。"
+    },
+    {
+      "path": "tests/resolution/ResolutionSmokeValidation.cs",
+      "summary": "新增分辨率冒烟验证，检查 ProjectSettings 和关键 UI 节点锚点。"
+    },
+    {
+      "path": "tests/resolution/resolution_smoke_validation.tscn",
+      "summary": "新增分辨率冒烟验证入口场景。"
+    },
+    {
+      "path": "README.md",
+      "summary": "记录当前工程默认分辨率自适应状态，并补充 tests/resolution 目录。"
+    },
+    {
+      "path": "docs/03_DEV_WORKFLOW.md",
+      "summary": "在验证表中加入分辨率适配验证入口。"
+    },
+    {
+      "path": "docs/04_PROJECT_STRUCTURE.md",
+      "summary": "补充 tests/resolution 目录职责和轻量目录结构。"
+    },
+    {
+      "path": "docs/features/F004-ui-system.md",
+      "summary": "记录 UI 系统已接入工程默认拉伸策略和分辨率冒烟验证。"
+    },
+    {
+      "path": "docs/features/F006-config-management.md",
+      "summary": "说明工程默认分辨率自适应已在 project.godot 中配置，F006 仍只描述后续用户偏好保存契约。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/05/2026-05-27-resolution-adaptation.json",
+      "summary": "新增本次分辨率适配任务日志。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "low",
+    "notes": "本次只影响窗口显示配置、UI 锚点验证和文档，不改变 Core 规则、输入命令或玩法状态。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "env DOTNET_CLI_HOME=/root/sandbox/.dotnet-home DOTNET_ROOT=/root/sandbox/tools/dotnet /root/sandbox/tools/dotnet/dotnet restore SandBox.csproj",
+        "result": "passed",
+        "notes": "恢复 Godot.NET.Sdk 依赖缓存。"
+      },
+      {
+        "command": "env DOTNET_CLI_HOME=/root/sandbox/.dotnet-home DOTNET_ROOT=/root/sandbox/tools/dotnet /root/sandbox/tools/dotnet/dotnet build SandBox.csproj --no-restore",
+        "result": "passed",
+        "notes": "C# 编译通过，0 warnings，0 errors。"
+      },
+      {
+        "command": "tools/godot --headless --path /root/sandbox res://tests/resolution/resolution_smoke_validation.tscn --quit-after 3",
+        "result": "passed",
+        "notes": "输出 [ResolutionSmokeValidation] Passed.。"
+      },
+      {
+        "command": "tools/godot --headless --path /root/sandbox res://tests/ui/ui_smoke_validation.tscn --quit-after 3",
+        "result": "passed",
+        "notes": "输出 [UiSmokeValidation] Passed.。"
+      },
+      {
+        "command": "tools/godot --headless --path /root/sandbox res://tests/scene_flow/scene_flow_smoke_validation.tscn --quit-after 3",
+        "result": "passed",
+        "notes": "输出 [SceneFlowSmokeValidation] Passed.。"
+      },
+      {
+        "command": "tools/godot --headless --path /root/sandbox res://scenes/main_menu.tscn --quit-after 3",
+        "result": "passed",
+        "notes": "输出 [MainMenu] Ready.。"
+      },
+      {
+        "command": "tools/godot --headless --path /root/sandbox res://scenes/game_scene.tscn --quit-after 3",
+        "result": "passed",
+        "notes": "输出 [GameSceneController] Ready.。"
+      },
+      {
+        "command": "git diff --check",
+        "result": "passed",
+        "notes": "未发现 whitespace error。"
+      },
+      {
+        "command": "node -e \"JSON.parse(require('fs').readFileSync('docs/tasks/logs/2026/05/2026-05-27-resolution-adaptation.json','utf8'))\"",
+        "result": "passed",
+        "notes": "本任务日志 JSON 语法解析通过。"
+      },
+      {
+        "command": "git add project.godot tests/resolution/ResolutionSmokeValidation.cs tests/resolution/resolution_smoke_validation.tscn README.md docs/03_DEV_WORKFLOW.md docs/04_PROJECT_STRUCTURE.md docs/features/F004-ui-system.md docs/features/F006-config-management.md docs/tasks/logs/2026/05/2026-05-27-resolution-adaptation.json",
+        "result": "failed",
+        "notes": "当前沙箱内 Git 索引为只读，无法创建 `.git/index.lock`；本轮因此未能完成本地提交。"
+      }
+    ],
+    "manual_checks": [
+      "检查 `project.godot` 使用 `canvas_items` / `expand`，避免不同宽高比下强制黑边或拉伸变形。",
+      "检查 F006 文档仍只描述后续用户设置保存，不把本轮工程默认配置误写成设置菜单实现。"
+    ],
+    "not_run_reason": "尚未做图形化窗口拖拽人工检查；当前验证覆盖 ProjectSettings、关键 UI 锚点、编译和主要场景启动。"
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库尚未建立任务日志生成器或索引刷新工具。"
+  },
+  "commit_decision": {
+    "decision": "should_commit",
+    "reason": "用户随后要求将本地仓库推送到 GitHub；该分辨率适配切片随默认 1920x1080 调整一起形成本地提交后推送。",
+    "included_files": [
+      "project.godot",
+      "tests/resolution/ResolutionSmokeValidation.cs",
+      "tests/resolution/resolution_smoke_validation.tscn",
+      "README.md",
+      "docs/03_DEV_WORKFLOW.md",
+      "docs/04_PROJECT_STRUCTURE.md",
+      "docs/features/F004-ui-system.md",
+      "docs/features/F006-config-management.md",
+      "docs/tasks/logs/2026/05/2026-05-27-resolution-adaptation.json"
+    ],
+    "excluded_files": [
+      "scenes/simple_mcp_scene.tscn",
+      "dotnet-install.sh",
+      ".dotnet-home/"
+    ],
+    "commit_message": "补充分辨率自适应配置",
+    "committed": true
+  },
+  "risks": [
+    "该切片提供工程默认自适应和锚点验证，不包含用户可选分辨率设置、保存读取或完整设置菜单。",
+    "游戏占位场景中的世界占位矩形仍是临时 Node2D 内容；正式玩法场景需要在后续按摄像机/世界布局策略单独适配。"
+  ],
+  "followups": [
+    "后续 F006 可实现用户分辨率和窗口模式偏好的读取、校验、保存和应用。"
+  ]
+}

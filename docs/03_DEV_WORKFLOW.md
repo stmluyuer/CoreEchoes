@@ -154,6 +154,7 @@ Godot 官方文档提醒项目结构没有唯一标准，建议按项目工作�
 | `project.godot` | 用 Godot 4.x 打开项目，确认无升级或导入错误 |
 | 场景 | 运行对应场景，确认无加载错误、节点引用缺失或脚本错误 |
 | UI | 检查主菜单、HUD、暂停、弹层、Debug Panel 的显示和请求链路 |
+| 分辨率适配 | 检查 `display/window/stretch` 配置和关键 UI 锚点，运行 `res://tests/resolution/resolution_smoke_validation.tscn` |
 | Core 规则 | 运行未来 `tests/` 中的快速规则测试 |
 | Adapter / Presenter | 用 mock 状态确认输入转换和显示映射，不直接改 Core 状态 |
 | 导出 | 后续建立 export preset 后做目标平台本地冒烟 |
@@ -207,7 +208,7 @@ const SCENE_PATH := "res://scenes/main_menu.tscn"
 const OUTPUT_PATH := "/root/sandbox/screenshots/main_menu_2026-05-27.png"
 
 func _initialize() -> void:
-	root.size = Vector2i(1280, 720)
+	root.size = Vector2i(1920, 1080)
 
 	var packed_scene: PackedScene = ResourceLoader.load(SCENE_PATH, "PackedScene")
 	if packed_scene == null:
@@ -239,7 +240,7 @@ func _capture_after_draw() -> void:
 运行命令：
 
 ```bash
-xvfb-run -a -s "-screen 0 1280x720x24" \
+xvfb-run -a -s "-screen 0 1920x1080x24" \
   env GODOT_SILENCE_ROOT_WARNING=1 \
   LIBGL_ALWAYS_SOFTWARE=1 \
   DOTNET_ROOT=/root/sandbox/tools/dotnet \
