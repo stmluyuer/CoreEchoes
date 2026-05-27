@@ -1,0 +1,168 @@
+{
+  "id": "2026-05-27-code-comment-style",
+  "date": "2026-05-27",
+  "status": "completed",
+  "source": "Codex",
+  "request": "给代码添加合理的注释，并在开头说明代码职责，格式类似组件说明块；同时把这个操作写进记忆文件。",
+  "scope": {
+    "summary": "为现有 C# 脚本补充中文文件头职责说明，并在输入、场景路由、UI 请求和冒烟验证的关键边界处补少量行内注释；同时新增 Codex 记忆文件记录后续代码注释风格。",
+    "related_feature": "通用代码可读性维护",
+    "related_milestone": "",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": true,
+      "input": true,
+      "scene": false,
+      "ui_presentation": true,
+      "assets_config": false,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "game/input/InputActions.cs",
+      "summary": "补充输入动作名称集合的文件头说明。"
+    },
+    {
+      "path": "game/input/InputDebugAdapter.cs",
+      "summary": "补充输入调试适配器职责说明，并标注启动时检查 InputMap 的目的。"
+    },
+    {
+      "path": "game/runtime/GameSceneController.cs",
+      "summary": "补充游戏占位场景控制器职责说明，并标注 HUD mock 状态仍是占位运行态。"
+    },
+    {
+      "path": "game/runtime/SceneRoute.cs",
+      "summary": "补充场景路由枚举的语义入口说明。"
+    },
+    {
+      "path": "game/runtime/SceneRouter.cs",
+      "summary": "补充场景切换工具职责说明，并标注通过请求节点获取 SceneTree 的边界。"
+    },
+    {
+      "path": "ui/common/GameButton.cs",
+      "summary": "补充通用游戏按钮控件职责说明。"
+    },
+    {
+      "path": "ui/hud/HUD.cs",
+      "summary": "补充 HUD 占位控制器职责说明，并标注 Modal 消费取消输入的边界。"
+    },
+    {
+      "path": "ui/menus/MainMenu.cs",
+      "summary": "补充主菜单控制器职责说明。"
+    },
+    {
+      "path": "ui/menus/PauseMenu.cs",
+      "summary": "补充暂停菜单控制器职责说明，并标注仅在菜单打开时消费取消输入。"
+    },
+    {
+      "path": "tests/input/InputSmokeValidation.cs",
+      "summary": "补充输入冒烟验证说明，并标注直接构造动作事件的验证目的。"
+    },
+    {
+      "path": "tests/scene_flow/SceneFlowSmokeValidation.cs",
+      "summary": "补充场景流冒烟验证说明，并标注实例化场景时检查根节点类型。"
+    },
+    {
+      "path": "tests/ui/UiSmokeValidation.cs",
+      "summary": "补充 UI 冒烟验证说明，并标注只验证 UI 展示与请求链路。"
+    },
+    {
+      "path": "/root/.codex/memories/sandbox-code-comment-style.md",
+      "summary": "新增 Codex 记忆：后续在本项目修改或新增脚本时优先添加简洁中文文件头块注释。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/05/2026-05-27-code-comment-style.json",
+      "summary": "新增本次代码注释与记忆文件更新的任务日志。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "low",
+    "notes": "本次只修改注释和任务记录，不改变 Runtime、输入、UI 或测试行为；注释中继续强调 UI/输入只发请求或展示，不裁定正式玩法规则。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "git diff --check",
+        "result": "passed",
+        "notes": "未发现 whitespace error。"
+      },
+      {
+        "command": "env DOTNET_CLI_HOME=/root/sandbox/.dotnet-home DOTNET_ROOT=/root/sandbox/tools/dotnet /root/sandbox/tools/dotnet/dotnet restore SandBox.csproj",
+        "result": "passed",
+        "notes": "NuGet restore 成功生成本地 project.assets.json；该步骤用于后续编译验证。"
+      },
+      {
+        "command": "env DOTNET_CLI_HOME=/root/sandbox/.dotnet-home DOTNET_ROOT=/root/sandbox/tools/dotnet /root/sandbox/tools/dotnet/dotnet build SandBox.csproj --no-restore",
+        "result": "passed",
+        "notes": "C# 编译通过，0 warnings，0 errors。"
+      },
+      {
+        "command": "tools/godot --headless --editor --path /root/sandbox --quit",
+        "result": "passed_with_notes",
+        "notes": "完成资源扫描与 reimport；headless editor 尝试启动 IDE messaging server 时出现 sandbox socket 权限错误，但进程退出码为 0，导入缓存已生成。"
+      },
+      {
+        "command": "tools/godot --headless --path /root/sandbox res://tests/input/input_smoke_validation.tscn --quit-after 3",
+        "result": "passed",
+        "notes": "输出 [InputSmokeValidation] Passed. requests=14。"
+      },
+      {
+        "command": "tools/godot --headless --path /root/sandbox res://tests/scene_flow/scene_flow_smoke_validation.tscn --quit-after 3",
+        "result": "passed",
+        "notes": "输出 [SceneFlowSmokeValidation] Passed.。"
+      },
+      {
+        "command": "tools/godot --headless --path /root/sandbox res://tests/ui/ui_smoke_validation.tscn --quit-after 3",
+        "result": "passed",
+        "notes": "输出 [UiSmokeValidation] Passed.。"
+      },
+      {
+        "command": "node -e \"JSON.parse(require('fs').readFileSync('docs/tasks/logs/2026/05/2026-05-27-code-comment-style.json','utf8'))\"",
+        "result": "passed",
+        "notes": "本任务日志 JSON 语法解析通过；本环境无 jq。"
+      }
+    ],
+    "manual_checks": [
+      "检查新增注释只描述职责、挂载位置、调用边界和验证目的，没有改动可执行逻辑。",
+      "检查 `/root/.codex/memories/sandbox-code-comment-style.md` 已记录本项目后续代码注释风格。"
+    ],
+    "not_run_reason": ""
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库尚未建立任务日志生成器或索引刷新工具。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "本次改动已完成并验证，但工作区存在进入任务前已有的 `scenes/simple_mcp_scene.tscn` 修改和未跟踪 `dotnet-install.sh`；同时包含仓库外记忆文件，当前不自动创建本地提交，避免混入无关状态。",
+    "included_files": [
+      "game/input/InputActions.cs",
+      "game/input/InputDebugAdapter.cs",
+      "game/runtime/GameSceneController.cs",
+      "game/runtime/SceneRoute.cs",
+      "game/runtime/SceneRouter.cs",
+      "ui/common/GameButton.cs",
+      "ui/hud/HUD.cs",
+      "ui/menus/MainMenu.cs",
+      "ui/menus/PauseMenu.cs",
+      "tests/input/InputSmokeValidation.cs",
+      "tests/scene_flow/SceneFlowSmokeValidation.cs",
+      "tests/ui/UiSmokeValidation.cs",
+      "docs/tasks/logs/2026/05/2026-05-27-code-comment-style.json",
+      "/root/.codex/memories/sandbox-code-comment-style.md"
+    ],
+    "excluded_files": [
+      "scenes/simple_mcp_scene.tscn",
+      "dotnet-install.sh"
+    ],
+    "commit_message": "补充代码注释风格说明",
+    "committed": false
+  },
+  "risks": [
+    "headless editor 导入阶段出现 IDE messaging server socket 权限错误，但资源导入完成且后续场景冒烟验证通过。"
+  ],
+  "followups": [
+    "后续若要提交，建议只 stage 本日志列出的仓库内文件，排除已有无关改动。"
+  ]
+}

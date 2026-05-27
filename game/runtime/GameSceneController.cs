@@ -1,5 +1,9 @@
 using Godot;
 
+/**
+ * 游戏占位场景控制器。
+ * 挂在 game_scene 根节点上，连接 HUD、暂停菜单和返回主菜单按钮；只调度 UI 请求，不裁定正式玩法规则。
+ */
 public partial class GameSceneController : Node2D
 {
     [Export]
@@ -43,6 +47,8 @@ public partial class GameSceneController : Node2D
         _hud.PauseRequested += RequestPauseMenu;
         _pauseMenu.ResumeRequested += RequestResume;
         _pauseMenu.MainMenuRequested += RequestMainMenu;
+
+        // 当前项目尚未进入正式玩法阶段，这里只给 HUD 注入可验证的占位运行态文案。
         _hud.ApplyMockState(
             "Game Scene",
             "Waiting for Game Jam rules",

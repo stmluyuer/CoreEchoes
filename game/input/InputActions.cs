@@ -1,5 +1,9 @@
 using Godot;
 
+/**
+ * 通用输入动作名称集合。
+ * 保存 project.godot 中预启动阶段约定的动作名，供输入适配器和 UI/验证脚本共享。
+ */
 public static class InputActions
 {
     public static readonly StringName MoveLeft = "move_left";

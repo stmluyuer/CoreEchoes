@@ -1,5 +1,9 @@
 using Godot;
 
+/**
+ * 暂停菜单控制器。
+ * 挂在 pause_menu 根 Control 上，对外发出继续和返回主菜单请求，由上层场景控制器决定如何响应。
+ */
 public partial class PauseMenu : Control
 {
     [Signal]
@@ -34,6 +38,7 @@ public partial class PauseMenu : Control
             return;
         }
 
+        // 仅在菜单打开时消费取消输入，避免影响底层场景或其它 UI。
         if (@event.IsActionPressed(InputActions.Cancel))
         {
             RequestResume();

@@ -1,5 +1,9 @@
 using Godot;
 
+/**
+ * 游戏 HUD 占位控制器。
+ * 挂在 hud.tscn 根 Control 上，展示运行态文本、Toast、Modal，并把暂停按钮转换为请求信号。
+ */
 public partial class HUD : Control
 {
     [Signal]
@@ -66,6 +70,7 @@ public partial class HUD : Control
             return;
         }
 
+        // Modal 打开时优先关闭自身并消费取消输入，不把取消键继续传给暂停菜单。
         if (@event.IsActionPressed(InputActions.Cancel))
         {
             CloseModal();

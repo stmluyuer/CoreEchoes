@@ -1,5 +1,9 @@
 using Godot;
 
+/**
+ * 场景流冒烟验证入口。
+ * 挂在 scene_flow_smoke_validation 场景根节点上，确认路由路径、主菜单和游戏占位场景的关键节点可加载。
+ */
 public partial class SceneFlowSmokeValidation : Node
 {
     public override void _Ready()
@@ -47,6 +51,7 @@ public partial class SceneFlowSmokeValidation : Node
     private static T Instantiate<T>(string scenePath)
         where T : Node
     {
+        // 加载并实例化目标场景根节点，验证脚本绑定和根节点类型是否符合预期。
         var packedScene = ResourceLoader.Load<PackedScene>(scenePath);
         Assert(packedScene is not null, $"Could not load PackedScene: {scenePath}");
 

@@ -1,5 +1,9 @@
 using Godot;
 
+/**
+ * 主菜单控制器。
+ * 挂在 main_menu 根 Control 上，连接开始按钮并请求进入游戏占位场景；不保存玩法状态。
+ */
 public partial class MainMenu : Control
 {
     [Export]

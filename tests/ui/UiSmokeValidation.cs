@@ -1,5 +1,9 @@
 using Godot;
 
+/**
+ * UI 系统冒烟验证入口。
+ * 挂在 ui_smoke_validation 场景根节点上，确认 HUD、暂停菜单、主题和 UI 图集可加载并能完成基础交互。
+ */
 public partial class UiSmokeValidation : Node
 {
     private const string HudScenePath = "res://ui/hud/hud.tscn";
@@ -17,6 +21,8 @@ public partial class UiSmokeValidation : Node
 
         var hud = Instantiate<HUD>(HudScenePath);
         AddChild(hud);
+
+        // 只验证 UI 展示与请求链路，不在冒烟场景中模拟正式玩法裁定。
         hud.ApplyMockState("Test Area", "Read-only state", "No rule changes.");
         hud.ShowToast("Toast ready.");
         hud.ShowModal("Confirm", "Cancel closes this modal only.");
