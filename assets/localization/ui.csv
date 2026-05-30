@@ -1,0 +1,26 @@
+keys,en,zh_CN
+UI_MAIN_TITLE,SandBox,SandBox
+UI_MAIN_SUBTITLE,Main Menu,主菜单
+UI_MAIN_START,Start,开始
+UI_MAIN_LANGUAGE,Language: English,语言：中文
+UI_MAIN_HINT,Start requests the game scene.,开始会请求进入游戏场景。
+UI_GAME_SCENE_TITLE,Game Scene,游戏场景
+UI_GAME_SCENE_STATE,Placeholder runtime boundary. No gameplay rules are decided here.,占位运行时边界。这里不裁定玩法规则。
+UI_GAME_AREA,Game Scene,游戏场景
+UI_GAME_OBJECTIVE,Waiting for Game Jam rules,等待 Game Jam 规则
+UI_GAME_STATUS,HUD reads placeholder runtime state. UI does not decide gameplay results.,HUD 读取占位运行态。UI 不裁定玩法结果。
+UI_GAME_RETURN_MAIN_MENU,Main Menu,主菜单
+UI_HUD_AREA,Area,区域
+UI_HUD_OBJECTIVE,Objective,目标
+UI_HUD_STATUS,Runtime state appears here.,运行态会显示在这里。
+UI_HUD_TOAST,Toast,提示
+UI_HUD_PAUSE,Pause,暂停
+UI_HUD_MODAL_TITLE,Modal,弹窗
+UI_HUD_MODAL_BODY,Body,内容
+UI_HUD_CLOSE,Close,关闭
+UI_PAUSE_TITLE,Paused,已暂停
+UI_PAUSE_RESUME,Resume,继续
+UI_PAUSE_MAIN_MENU,Main Menu,主菜单
+UI_TOAST_READY,UI placeholder ready.,UI 占位已就绪。
+UI_TOAST_PAUSED,Game paused.,游戏已暂停。
+UI_TOAST_RESUMED,Game resumed.,游戏已继续。

@@ -89,7 +89,7 @@
 | Runtime | 当前未自动接入；后续只在启动或设置变更时读取偏好并分发应用请求。 |
 | Audio | 后续读取音量偏好并映射到 Master / BGM / SFX / UI 总线。 |
 | 窗口 | 后续读取窗口模式和分辨率偏好并应用到显示设置。 |
-| UI | 本切片不接 UI；后续设置菜单只能读写配置请求，不直接裁定规则。 |
+| UI | F006 本切片不接设置 UI；F010 已用主菜单语言按钮读写 `language` 偏好，后续完整设置菜单仍只能读写配置请求，不直接裁定规则。 |
 | 资源 / 配置 | 已实现 `user://settings.json` 和默认字段契约。 |
 
 ## 边界约束
@@ -124,7 +124,7 @@
 
 ## 实现交接提示
 
-1. 后续接设置 UI 前，先读本文件、[F007 音频系统](./F007-audio-system.md) 和 [F009 导出检查](./F009-export-smoke.md) 中的相关边界。
+1. 后续接完整设置 UI 前，先读本文件、[F010 多语言切换](./F010-localization.md)、[F007 音频系统](./F007-audio-system.md) 和 [F009 导出检查](./F009-export-smoke.md) 中的相关边界。
 2. 设置 UI 只能发出配置变更请求，不直接修改 Core 或 gameplay 存档。
-3. AudioManager、窗口和本地化系统只消费校验后的 `UserSettings`，不各自解析配置文件。
+3. AudioManager、窗口和本地化系统只消费校验后的 `UserSettings`；当前 F010 已由 `LocalizationService` 读取配置并应用 locale，不把语言偏好写入工程配置。
 4. 若新增配置字段，必须同步 `UserSettings.Default`、本文档、冒烟验证和任务日志。

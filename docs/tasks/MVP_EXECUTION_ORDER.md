@@ -11,6 +11,7 @@ O00 F001 工程基础与文档基线 [Done]
 -> O03 F004 UI 系统 [Done]
 -> O04 F005 暂停流程 [Done]
 -> O05 F006 配置管理 [Done]
+-> O05a F010 多语言切换 [Done]
 -> O06 F007 音频系统 [Next]
 -> O07 F008 资源组织 [Done]
 -> O08 F009 导出检查和本地冒烟准备 [In Progress]
@@ -169,6 +170,35 @@ O00 F001 工程基础与文档基线 [Done]
 - 不接设置 UI、暂停菜单或 AudioManager。
 - 不把用户配置写入 `project.godot` 或 `res://`。
 - 不处理 gameplay 存档、账号、云同步或敏感信息。
+
+## O05a F010 多语言切换
+
+状态：Done
+
+目标：
+
+- 基于 F006 的 `language` 字段补充中英文切换。
+- 使用 Godot `TranslationServer` 和 UTF-8 翻译表刷新主菜单、游戏占位场景、HUD 和暂停菜单的通用 UI 文案。
+
+当前进度：
+
+- 已新增 `assets/localization/ui.csv` 作为第一版 UI 翻译表。
+- 已新增 `LocalizationService` 和 `LocalizationKeys`，负责注册翻译、解析 `auto` / `zh_CN` / `en` 和缺 key 回退。
+- 主菜单已新增语言切换按钮，用户选择写回 `user://settings.json` 的 `language` 字段。
+- 游戏占位场景、HUD 和暂停菜单已接入本地化 key。
+- 已新增 `res://tests/localization/localization_smoke_validation.tscn`。
+
+验证：
+
+- `dotnet build SandBox.csproj --no-restore`：通过，0 warnings，0 errors。
+- Godot MCP 运行 `res://tests/localization/localization_smoke_validation.tscn`：通过，输出 `[LocalizationSmokeValidation] Passed.`，errors 为空。
+- Godot MCP 运行 `res://tests/ui/ui_smoke_validation.tscn`：通过，输出 `[UiSmokeValidation] Passed.`，errors 为空。
+- Godot MCP 运行 `res://scenes/main_menu.tscn` 和 `res://scenes/game_scene.tscn`：均可启动，errors 为空。
+
+限制：
+
+- 不新增正式剧情、玩法文本或完整设置菜单。
+- 不引入第三方本地化框架。
 
 ## O06 F007 音频系统
 

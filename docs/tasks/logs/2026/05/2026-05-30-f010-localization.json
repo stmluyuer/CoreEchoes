@@ -1,0 +1,202 @@
+{
+  "id": "2026-05-30-f010-localization",
+  "date": "2026-05-30",
+  "status": "completed",
+  "source": "Codex",
+  "request": "补充一个多语言 feature，支持中英文切换，并依靠配置管理里的 language 偏好。",
+  "scope": {
+    "summary": "完成 F010 多语言切换轻量切片：新增 Godot TranslationServer 接入、UTF-8 UI 翻译表、主菜单中英文切换按钮、配置 language 写回、HUD / 暂停菜单 / 游戏占位场景基础文案刷新，并同步功能文档、索引和目录说明。",
+    "related_feature": "docs/features/F010-localization.md",
+    "related_milestone": "docs/tasks/MVP_EXECUTION_ORDER.md#O05a-F010-多语言切换",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": true,
+      "input": false,
+      "scene": true,
+      "ui_presentation": true,
+      "assets_config": true,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "assets/localization/ui.csv",
+      "summary": "新增中英文 UI 翻译表，覆盖主菜单、游戏占位场景、HUD、暂停菜单和 Toast 占位文案。"
+    },
+    {
+      "path": "game/localization/LocalizationKeys.cs",
+      "summary": "新增 UI 本地化 key 常量，避免脚本和场景继续散落裸字符串。"
+    },
+    {
+      "path": "game/localization/LocalizationService.cs",
+      "summary": "新增 TranslationServer 接入层，从 CSV 注册 Translation，按 UserSettings.Language 解析 locale，提供语言切换和缺 key 回退。"
+    },
+    {
+      "path": "ui/menus/MainMenu.cs",
+      "summary": "启动时读取 UserSettingsStore 并应用语言；新增语言切换按钮逻辑，写回 user://settings.json 并刷新主菜单文案。"
+    },
+    {
+      "path": "scenes/main_menu.tscn",
+      "summary": "新增语言切换按钮，扩大主菜单面板；同时将开始按钮从内联 C# 脚本改为已有 GameButton 外部脚本，消除脚本绑定错误。"
+    },
+    {
+      "path": "game/runtime/GameSceneController.cs",
+      "summary": "游戏占位场景启动时应用配置语言，并用本地化 key 刷新场景标签、返回按钮、HUD 状态和暂停 Toast。"
+    },
+    {
+      "path": "ui/hud/HUD.cs",
+      "summary": "新增 RefreshStaticTexts，覆盖 HUD 默认标签、暂停按钮和 Modal 默认文案。"
+    },
+    {
+      "path": "ui/menus/PauseMenu.cs",
+      "summary": "新增 RefreshTexts，覆盖暂停标题、继续按钮和返回主菜单按钮。"
+    },
+    {
+      "path": "tests/localization/LocalizationSmokeValidation.cs",
+      "summary": "新增本地化冒烟验证，覆盖中文 / 英文 locale 应用、翻译 key 和显式语言切换逻辑。"
+    },
+    {
+      "path": "tests/localization/localization_smoke_validation.tscn",
+      "summary": "新增本地化冒烟验证入口场景。"
+    },
+    {
+      "path": "docs/features/F010-localization.md",
+      "summary": "新增 F010 多语言切换功能文档，记录目标、边界、数据配置、验收标准和验证方式。"
+    },
+    {
+      "path": "README.md",
+      "summary": "同步当前状态、目录结构和 Game Jam 前可准备内容中的多语言说明。"
+    },
+    {
+      "path": "docs/README.md",
+      "summary": "同步文档索引当前进度，并加入 F010 功能入口。"
+    },
+    {
+      "path": "docs/02_BACKLOG.md",
+      "summary": "补充多语言切换 Done 状态，并说明配置管理 language 偏好已由 F010 接入主菜单。"
+    },
+    {
+      "path": "docs/04_PROJECT_STRUCTURE.md",
+      "summary": "同步 game/localization、assets/localization 和 tests/localization 目录职责。"
+    },
+    {
+      "path": "docs/06_FEATURE_DESIGN.md",
+      "summary": "将 F010 加入 P1 候选通用系统并标记 Done。"
+    },
+    {
+      "path": "docs/features/F006-config-management.md",
+      "summary": "补充 F010 已消费 language 偏好的说明，保留完整设置 UI 仍未实现的边界。"
+    },
+    {
+      "path": "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "summary": "新增 O05a / F010 多语言切换记录、验证结果和限制。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/05/2026-05-30-f010-localization.json",
+      "summary": "新增本轮 F010 任务日志。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "low",
+    "notes": "多语言切换只处理用户偏好、翻译资源和 UI 展示，不进入 Core 规则，不裁定玩法结果，也不把语言偏好写入 project.godot 或 gameplay 存档。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "Web search: Godot TranslationServer / Internationalizing games / Importing translations official docs",
+        "result": "passed",
+        "notes": "确认 Godot 官方推荐通过 TranslationServer 管理翻译、set_locale 应用 locale，CSV 可作为翻译来源；本切片使用内置 TranslationServer，不引入第三方框架。"
+      },
+      {
+        "command": "dotnet build SandBox.csproj --no-restore",
+        "result": "failed_expected_red",
+        "notes": "新增本地化冒烟测试后先失败，错误为 LocalizationService 和 LocalizationKeys 未定义，用于确认 Red 步。"
+      },
+      {
+        "command": "dotnet build SandBox.csproj --no-restore",
+        "result": "passed",
+        "notes": "生产实现补齐后通过，0 warnings，0 errors。最终复跑也通过，0 warnings，0 errors。"
+      },
+      {
+        "command": "Godot MCP run_project: projectPath=L:/GodotPorject/sandbox, scene=res://tests/localization/localization_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "输出 [LocalizationSmokeValidation] Passed.，errors 为空。"
+      },
+      {
+        "command": "Godot MCP run_project: projectPath=L:/GodotPorject/sandbox, scene=res://tests/ui/ui_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "输出 [UiSmokeValidation] Passed.，errors 为空。"
+      },
+      {
+        "command": "Godot MCP run_project: projectPath=L:/GodotPorject/sandbox, scene=res://scenes/main_menu.tscn",
+        "result": "passed",
+        "notes": "修复 main_menu.tscn 内联 C# 按钮脚本后复跑通过，输出 [MainMenu] Ready.，errors 为空。"
+      },
+      {
+        "command": "Godot MCP run_project: projectPath=L:/GodotPorject/sandbox, scene=res://scenes/game_scene.tscn",
+        "result": "passed",
+        "notes": "输出 [GameSceneController] Ready.，errors 为空。"
+      },
+      {
+        "command": "Godot MCP run_project: projectPath=L:/GodotPorject/sandbox, scene=res://scenes/main_menu.tscn",
+        "result": "blocked",
+        "notes": "文档收尾后尝试再次运行主菜单时，MCP 提示本轮工具额度已达上限；未绕路重复同类验证。此前同一代码修复后主菜单已通过。"
+      },
+      {
+        "command": "git diff --check",
+        "result": "passed",
+        "notes": "无 whitespace error。"
+      }
+    ],
+    "manual_checks": [
+      "检查 F010 不新增正式玩法文本、剧情文本、完整设置菜单或第三方本地化框架。",
+      "检查 export_presets.cfg 仍为既有未提交差异，不属于本次多语言切换范围。"
+    ],
+    "not_run_reason": ""
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库尚未建立任务日志生成器或索引刷新工具；本次仅新增源日志 JSON。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "本次 F010 切片已完成并验证，但工作区存在此前未提交的 F006 / 文档改动和无关 export_presets.cfg 差异；用户本轮未明确要求提交，为避免混入历史改动，暂不自动 commit。",
+    "included_files": [
+      "README.md",
+      "assets/localization/ui.csv",
+      "docs/02_BACKLOG.md",
+      "docs/04_PROJECT_STRUCTURE.md",
+      "docs/06_FEATURE_DESIGN.md",
+      "docs/README.md",
+      "docs/features/F006-config-management.md",
+      "docs/features/F010-localization.md",
+      "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "docs/tasks/logs/2026/05/2026-05-30-f010-localization.json",
+      "game/localization/LocalizationKeys.cs",
+      "game/localization/LocalizationService.cs",
+      "game/runtime/GameSceneController.cs",
+      "scenes/main_menu.tscn",
+      "tests/localization/LocalizationSmokeValidation.cs",
+      "tests/localization/localization_smoke_validation.tscn",
+      "ui/hud/HUD.cs",
+      "ui/menus/MainMenu.cs",
+      "ui/menus/PauseMenu.cs"
+    ],
+    "excluded_files": [
+      "export_presets.cfg",
+      "本轮开始前已经存在的未提交 F006 / 文档基线改动中不属于 F010 的部分"
+    ],
+    "commit_message": "",
+    "committed": false
+  },
+  "risks": [
+    "第一版只覆盖中文和英文，且只本地化当前通用占位 UI；正式剧情、玩法文本和大量内容文本需要后续按功能扩展。",
+    "当前通过运行时读取 CSV 并注册 Translation；如果后续导出规则限制 CSV 原始文件，需要改为 Godot 导入生成的 .translation 资源或 gettext。",
+    "主菜单语言切换是临时入口，不等同于完整设置菜单。"
+  ],
+  "followups": [
+    "后续设置 UI 设计时，把语言切换迁入设置菜单或保留主菜单快捷入口的产品决策写入新功能文档。",
+    "如果正式文本量增加，评估从当前 CSV 轻量表升级到 gettext / PO 或翻译平台流程。",
+    "推进 F007 音频系统时同样只消费 UserSettings，不让音频系统自行解析 settings.json。"
+  ]
+}

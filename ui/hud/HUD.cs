@@ -60,8 +60,10 @@ public partial class HUD : Control
         _modalBody = GetRequiredNode<Label>(ModalBodyPath);
         _modalCloseButton = GetRequiredNode<Button>(ModalCloseButtonPath);
 
+        LocalizationService.EnsureTranslationsRegistered();
         _pauseButton.Pressed += () => EmitSignal(SignalName.PauseRequested);
         _modalCloseButton.Pressed += CloseModal;
+        RefreshStaticTexts();
         CloseModal();
     }
 
@@ -120,6 +122,49 @@ public partial class HUD : Control
         if (_modalOverlay is not null)
         {
             _modalOverlay.Visible = false;
+        }
+    }
+
+    public void RefreshStaticTexts()
+    {
+        if (_areaLabel is not null)
+        {
+            _areaLabel.Text = LocalizationService.Text(LocalizationKeys.HudArea);
+        }
+
+        if (_objectiveLabel is not null)
+        {
+            _objectiveLabel.Text = LocalizationService.Text(LocalizationKeys.HudObjective);
+        }
+
+        if (_statusLabel is not null)
+        {
+            _statusLabel.Text = LocalizationService.Text(LocalizationKeys.HudStatus);
+        }
+
+        if (_toastLabel is not null)
+        {
+            _toastLabel.Text = LocalizationService.Text(LocalizationKeys.HudToast);
+        }
+
+        if (_pauseButton is not null)
+        {
+            _pauseButton.Text = LocalizationService.Text(LocalizationKeys.HudPause);
+        }
+
+        if (_modalTitle is not null)
+        {
+            _modalTitle.Text = LocalizationService.Text(LocalizationKeys.HudModalTitle);
+        }
+
+        if (_modalBody is not null)
+        {
+            _modalBody.Text = LocalizationService.Text(LocalizationKeys.HudModalBody);
+        }
+
+        if (_modalCloseButton is not null)
+        {
+            _modalCloseButton.Text = LocalizationService.Text(LocalizationKeys.HudClose);
         }
     }
 

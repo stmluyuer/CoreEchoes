@@ -18,6 +18,10 @@ public partial class PauseMenu : Control
     [Export]
     public NodePath MainMenuButtonPath { get; set; } = "Dimmer/Panel/Margin/VBox/MainMenuButton";
 
+    [Export]
+    public NodePath TitleLabelPath { get; set; } = "Dimmer/Panel/Margin/VBox/TitleLabel";
+
+    private Label _titleLabel;
     private Button _resumeButton;
     private Button _mainMenuButton;
 
@@ -25,11 +29,14 @@ public partial class PauseMenu : Control
     {
         ProcessMode = ProcessModeEnum.Always;
 
+        LocalizationService.EnsureTranslationsRegistered();
+        _titleLabel = GetRequiredNode<Label>(TitleLabelPath);
         _resumeButton = GetRequiredNode<Button>(ResumeButtonPath);
         _mainMenuButton = GetRequiredNode<Button>(MainMenuButtonPath);
 
         _resumeButton.Pressed += RequestResume;
         _mainMenuButton.Pressed += () => EmitSignal(SignalName.MainMenuRequested);
+        RefreshTexts();
         Close();
     }
 
@@ -57,6 +64,24 @@ public partial class PauseMenu : Control
     public void Close()
     {
         Visible = false;
+    }
+
+    public void RefreshTexts()
+    {
+        if (_titleLabel is not null)
+        {
+            _titleLabel.Text = LocalizationService.Text(LocalizationKeys.PauseTitle);
+        }
+
+        if (_resumeButton is not null)
+        {
+            _resumeButton.Text = LocalizationService.Text(LocalizationKeys.PauseResume);
+        }
+
+        if (_mainMenuButton is not null)
+        {
+            _mainMenuButton.Text = LocalizationService.Text(LocalizationKeys.PauseMainMenu);
+        }
     }
 
     private void RequestResume()

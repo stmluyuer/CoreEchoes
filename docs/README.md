@@ -2,7 +2,7 @@
 
 本目录记录当前 Godot .NET 项目的开发框架、功能设计和执行顺序。项目仍处于 Game Jam 正式开始前的预备阶段，文档以“轻量切片”为准：先准备工程基础和通用系统入口，等题目明确后再跑通首个可玩闭环，并逐步把确认下来的规则收进 Core。
 
-当前 O00 / F001 工程基础与文档基线、O01 / F002 输入系统、O02 / F003 场景切换、O03 / F004 UI 系统、O04 / F005 暂停流程、O05 / F006 配置管理已完成；下一项候选是 O06 / F007 音频系统，同时仍需收口 O08 / F009 导出检查文档。项目仍不预设正式玩法。
+当前 O00 / F001 工程基础与文档基线、O01 / F002 输入系统、O02 / F003 场景切换、O03 / F004 UI 系统、O04 / F005 暂停流程、O05 / F006 配置管理和 F010 多语言切换已完成；下一项候选是 O06 / F007 音频系统，同时仍需收口 O08 / F009 导出检查文档。项目仍不预设正式玩法。
 
 ## 当前源文档
 
@@ -28,6 +28,7 @@
 - [features/F007-audio-system.md](./features/F007-audio-system.md)：P1 音频系统。
 - [features/F008-resource-organization.md](./features/F008-resource-organization.md)：P1 资源组织。
 - [features/F009-export-smoke.md](./features/F009-export-smoke.md)：P1 导出检查。
+- [features/F010-localization.md](./features/F010-localization.md)：P1 多语言切换。
 - [features/TEMPLATE-feature-design.md](./features/TEMPLATE-feature-design.md)：后续功能文档模板。
 - [tasks/README.md](./tasks/README.md)：任务目录说明。
 - [tasks/MVP_EXECUTION_ORDER.md](./tasks/MVP_EXECUTION_ORDER.md)：MVP 执行顺序。

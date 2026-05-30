@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://dlbvte6hget51" path="res://ui/menus/MainMenu.cs" id="1_menu"]
 [ext_resource type="Theme" path="res://ui/common/default_theme.tres" id="2_theme"]
 [ext_resource type="Texture2D" uid="uid://dnflawe2f4gsb" path="res://assets/ui/rpg_ui_pack/franuka_rpg_ui_2x.png" id="3_atlas"]
+[ext_resource type="Script" uid="uid://bwfv73eg0c2r" path="res://ui/common/GameButton.cs" id="4_button"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_panel"]
 content_margin_left = 20.0
@@ -28,23 +29,6 @@ texture_margin_left = 24.0
 texture_margin_top = 12.0
 texture_margin_right = 24.0
 texture_margin_bottom = 12.0
-
-[sub_resource type="CSharpScript" id="CSharpScript_bqqt6"]
-script/source = "using Godot;
-
-/**
- * 通用游戏按钮控件。
- * 挂在可交互 Button 节点上，统一键盘焦点和鼠标手型反馈，保持菜单按钮基础体验一致。
- */
-public partial class GameButton : Button
-{
-    public override void _Ready()
-    {
-        FocusMode = FocusModeEnum.All;
-        MouseDefaultCursorShape = CursorShape.PointingHand;
-    }
-}
-"
 
 [node name="MainMenu" type="Control" unique_id=1940725258]
 layout_mode = 3
@@ -74,9 +58,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -190.0
-offset_top = -126.0
+offset_top = -150.0
 offset_right = 190.0
-offset_bottom = 126.0
+offset_bottom = 150.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxTexture_panel")
@@ -112,7 +96,17 @@ theme_override_styles/normal = SubResource("StyleBoxTexture_button")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
 theme_override_styles/hover = SubResource("StyleBoxTexture_button")
 text = "Start"
-script = SubResource("CSharpScript_bqqt6")
+script = ExtResource("4_button")
+
+[node name="LanguageButton" type="Button" parent="CenterPanel/Margin/VBox"]
+custom_minimum_size = Vector2(200, 42)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/normal = SubResource("StyleBoxTexture_button")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
+theme_override_styles/hover = SubResource("StyleBoxTexture_button")
+text = "Language: English"
+script = ExtResource("4_button")
 
 [node name="HintLabel" type="Label" parent="CenterPanel/Margin/VBox" unique_id=1990408931]
 layout_mode = 2

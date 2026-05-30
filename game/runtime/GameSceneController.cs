@@ -15,15 +15,24 @@ public partial class GameSceneController : Node2D
     [Export]
     public NodePath PauseMenuPath { get; set; } = "CanvasLayer/Overlay/PauseMenu";
 
+    [Export]
+    public NodePath SceneLabelPath { get; set; } = "SceneLabel";
+
+    [Export]
+    public NodePath StateLabelPath { get; set; } = "StateLabel";
+
     private Button _returnButton;
     private HUD _hud;
     private PauseMenu _pauseMenu;
+    private Label _sceneLabel;
+    private Label _stateLabel;
 
     public bool IsPaused { get; private set; }
 
     public override void _Ready()
     {
         ProcessMode = ProcessModeEnum.Always;
+        LocalizationService.ApplySettings(UserSettingsStore.Load());
 
         _returnButton = GetNodeOrNull<Button>(ReturnButtonPath);
         if (_returnButton is null)
@@ -48,18 +57,42 @@ public partial class GameSceneController : Node2D
             return;
         }
 
+        _sceneLabel = GetNodeOrNull<Label>(SceneLabelPath);
+        _stateLabel = GetNodeOrNull<Label>(StateLabelPath);
+
         _hud.PauseRequested += RequestPause;
         _pauseMenu.ResumeRequested += RequestResume;
         _pauseMenu.MainMenuRequested += RequestMainMenu;
 
+        RefreshTexts();
+        GD.Print("[GameSceneController] Ready.");
+    }
+
+    private void RefreshTexts()
+    {
+        if (_returnButton is not null)
+        {
+            _returnButton.Text = LocalizationService.Text(LocalizationKeys.GameReturnMainMenu);
+        }
+
+        if (_sceneLabel is not null)
+        {
+            _sceneLabel.Text = LocalizationService.Text(LocalizationKeys.GameSceneTitle);
+        }
+
+        if (_stateLabel is not null)
+        {
+            _stateLabel.Text = LocalizationService.Text(LocalizationKeys.GameSceneState);
+        }
+
         // 当前项目尚未进入正式玩法阶段，这里只给 HUD 注入可验证的占位运行态文案。
         _hud.ApplyMockState(
-            "Game Scene",
-            "Waiting for Game Jam rules",
-            "HUD reads placeholder runtime state. UI does not decide gameplay results."
+            LocalizationService.Text(LocalizationKeys.GameArea),
+            LocalizationService.Text(LocalizationKeys.GameObjective),
+            LocalizationService.Text(LocalizationKeys.GameStatus)
         );
-        _hud.ShowToast("UI placeholder ready.");
-        GD.Print("[GameSceneController] Ready.");
+        _hud.ShowToast(LocalizationService.Text(LocalizationKeys.ToastReady));
+        _pauseMenu?.RefreshTexts();
     }
 
     public override void _UnhandledInput(InputEvent @event)
@@ -120,11 +153,11 @@ public partial class GameSceneController : Node2D
         if (paused)
         {
             _pauseMenu?.Open();
-            _hud?.ShowToast("Game paused.");
+            _hud?.ShowToast(LocalizationService.Text(LocalizationKeys.ToastPaused));
             return;
         }
 
         _pauseMenu?.Close();
-        _hud?.ShowToast("Game resumed.");
+        _hud?.ShowToast(LocalizationService.Text(LocalizationKeys.ToastResumed));
     }
 }

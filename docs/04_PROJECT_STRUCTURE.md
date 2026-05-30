@@ -26,6 +26,9 @@
 |   +-- config/
 |   |   +-- UserSettings.cs
 |   |   +-- UserSettingsStore.cs
+|   +-- localization/
+|   |   +-- LocalizationKeys.cs
+|   |   +-- LocalizationService.cs
 |   +-- input/
 |       +-- InputActions.cs
 |       +-- InputDebugAdapter.cs
@@ -44,6 +47,8 @@
 |   +-- README.md
 |   +-- ui/
 |   |   +-- rpg_ui_pack/
+|   +-- localization/
+|   |   +-- ui.csv
 |   +-- third_party/
 |       +-- sources.md
 |       +-- licenses/
@@ -76,6 +81,9 @@
 |   +-- config/
 |       +-- ConfigSmokeValidation.cs
 |       +-- config_smoke_validation.tscn
+|   +-- localization/
+|       +-- LocalizationSmokeValidation.cs
+|       +-- localization_smoke_validation.tscn
 |   +-- pause_flow/
 |       +-- PauseFlowSmokeValidation.cs
 |       +-- pause_flow_smoke_validation.tscn
@@ -100,12 +108,14 @@
 | `project.godot` | Godot 工程配置 | 当前启用 .NET 项目 assembly name `SandBox` |
 | `scenes/` | 入口或组合场景 | 当前有主菜单、游戏占位场景、默认运行验证场景和一个 MCP 临时验证场景 |
 | `addons/` | Godot 插件入口 | 当前没有正式插件，确认需要时再加入具体插件 |
-| `game/` | 正式玩法内容入口 | 当前包含通用输入适配、最小场景路由入口和用户配置入口，不预设 `player/`、`enemies/`、`levels/` 等子目录 |
+| `game/` | 正式玩法内容入口 | 当前包含通用输入适配、最小场景路由入口、用户配置入口和本地化入口，不预设 `player/`、`enemies/`、`levels/` 等子目录 |
 | `game/runtime/` | 运行时调度入口 | 当前包含最小 `SceneRouter` 和游戏场景控制器；不承载 Core 规则 |
 | `game/input/` | 通用输入映射常量和输入适配 | 只表达请求或命令，不直接裁定玩法状态 |
 | `game/config/` | 用户偏好配置入口 | 当前包含 `UserSettings` 和 `UserSettingsStore`；只处理 `user://settings.json`，不处理 gameplay 存档 |
+| `game/localization/` | 本地化接入入口 | 当前包含 UI 文案 key 和 `TranslationServer` 注册 / locale 应用逻辑；不承载正式剧情文本规则 |
 | `ui/` | UI 控制入口 | 当前包含主菜单脚本、HUD、暂停菜单、通用按钮和默认 Theme；只负责展示和发起请求 |
-| `assets/` | 全局共享素材入口 | 当前包含 F004 UI 占位图集、像素字体、第三方素材来源和授权记录 |
+| `assets/` | 全局共享素材入口 | 当前包含 F004 UI 占位图集、像素字体、F010 UI 翻译表、第三方素材来源和授权记录 |
+| `assets/localization/` | 本地化资源 | 当前保存 UTF-8 UI 翻译 CSV；新增文案时同步冒烟验证 |
 | `assets/third_party/` | 第三方共享素材记录 | 进入正式仓库前必须记录来源和授权 |
 | `assetstemp/` | 本地临时素材收件箱 | 已被 `.gitignore` 忽略，用于直接放入下载或解压素材，等待 AI 协助筛选、改名、归档到正式位置 |
 | `docs/` | 项目文档 | 当前事实源和流程入口 |
@@ -113,6 +123,7 @@
 | `docs/tasks/` | 执行顺序 | 描述任务顺序、切片和验证 |
 | `tests/input/` | 输入系统冒烟验证 | 当前用于验证通用 InputMap 和输入适配请求日志 |
 | `tests/config/` | 配置管理冒烟验证 | 当前用于验证默认用户偏好、JSON 校验、损坏文件回退和 `user://settings.json` 路径契约 |
+| `tests/localization/` | 本地化冒烟验证 | 当前用于验证翻译注册、locale 应用、中英文 key 和语言切换逻辑 |
 | `tests/pause_flow/` | 暂停流程冒烟验证 | 当前用于验证 Runtime 暂停状态、暂停菜单显示和 Modal 取消优先级 |
 | `tests/resolution/` | 分辨率适配冒烟验证 | 当前用于验证全局拉伸配置和关键 UI 锚点布局 |
 | `tests/scene_flow/` | 场景切换冒烟验证 | 当前用于验证场景路由路径、PackedScene 加载和关键按钮节点 |
@@ -129,12 +140,14 @@ addons/
 assets/
   ui/
     rpg_ui_pack/
+  localization/
   third_party/
     licenses/
 game/
   runtime/
   input/
   config/
+  localization/
 ui/
   common/
   hud/
@@ -144,6 +157,7 @@ docs/
 tests/
   input/
   config/
+  localization/
   pause_flow/
   resolution/
   scene_flow/
@@ -154,7 +168,7 @@ tests/
 
 - 不为尚未确定的玩法创建空目录。
 - 不提前创建 `autoload/`、`core/` 或 `resources/`。
-- 当前只保留已被 F002 使用的 `game/input/`、已被 F003 / F005 使用的 `game/runtime/`、已被 F006 使用的 `game/config/`、已被 F004 / F005 使用的 `ui/common/`、`ui/hud/`、`ui/menus/`、`assets/ui/rpg_ui_pack/` 和输入、配置、场景、UI、暂停、分辨率适配验证目录；其他目录等真实功能需要时再创建。
+- 当前只保留已被 F002 使用的 `game/input/`、已被 F003 / F005 使用的 `game/runtime/`、已被 F006 使用的 `game/config/`、已被 F010 使用的 `game/localization/` 与 `assets/localization/`、已被 F004 / F005 使用的 `ui/common/`、`ui/hud/`、`ui/menus/`、`assets/ui/rpg_ui_pack/` 和输入、配置、本地化、场景、UI、暂停、分辨率适配验证目录；其他目录等真实功能需要时再创建。
 - 首个 C# 脚本已出现，`SandBox.csproj`、`SandBox.sln` 和 `global.json` 应作为源码配置保留。
 - 新资源进入正式仓库前，先确认是全局共享素材还是某个玩法对象的私有素材。
 - 临时下载、参考图、未筛选素材可以先放在本地 `assetstemp/`，不直接视为正式 `assets/` 内容。
@@ -180,6 +194,7 @@ tests/
 | `scripts/runtime` | `game/runtime/` |
 | `scripts/input` | `game/input/` |
 | `scripts/config` | `game/config/` |
+| `scripts/localization` | `game/localization/` |
 | `scripts/presentation` | `game/presentation/` |
 | `scripts/debugging` | `game/debugging/` |
 | `scripts/ui` | `ui/` |

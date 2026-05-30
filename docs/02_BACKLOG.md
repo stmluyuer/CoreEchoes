@@ -37,10 +37,11 @@
 | 场景切换 | P0 | Done | `features/F003-scene-flow.md` |
 | UI 系统 | P0 | Done | `features/F004-ui-system.md` |
 | 暂停流程 | P0 | Done | `features/F005-pause-flow.md` |
-| 配置管理 | P1 | Done | `features/F006-config-management.md` 已完成默认字段、保存路径、JSON 校验、读写入口和冒烟验证；未接 UI |
+| 配置管理 | P1 | Done | `features/F006-config-management.md` 已完成默认字段、保存路径、JSON 校验、读写入口和冒烟验证；语言偏好已由 F010 接入主菜单，未接完整设置 UI |
 | 音频系统 | P1 | Ready | `features/F007-audio-system.md` |
 | 资源组织 | P1 | Done | `features/F008-resource-organization.md` |
 | 导出检查 | P1 | In Progress | `features/F009-export-smoke.md` |
+| 多语言切换 | P1 | Done | `features/F010-localization.md` 已完成中英文翻译表、配置驱动 locale 应用和主菜单语言切换 |
 
 ## P2：暂缓
 
