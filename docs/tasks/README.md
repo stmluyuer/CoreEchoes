@@ -6,8 +6,8 @@
 
 - [MVP_EXECUTION_ORDER.md](./MVP_EXECUTION_ORDER.md)：当前推荐执行顺序。
 - [TEMPLATE_MILESTONE.md](./TEMPLATE_MILESTONE.md)：后续新增具体里程碑时使用的模板。
-- [TEMPLATE_WORK_HANDOFF.md](./TEMPLATE_WORK_HANDOFF.md)：每次工作完成后的工作内容提交模板。
-- [TEMPLATE_TASK_LOG.json](./TEMPLATE_TASK_LOG.json)：每次文件变更后的结构化任务日志模板。
+- [TEMPLATE_WORK_HANDOFF.md](./TEMPLATE_WORK_HANDOFF.md)：重型流程或多人交接时使用的工作内容提交模板。
+- [TEMPLATE_TASK_LOG.json](./TEMPLATE_TASK_LOG.json)：值得追踪的工作切片所使用的结构化任务日志模板。
 - [logs/](./logs/)：按年份和月份存放 `game-task-log-manager` 产出的任务日志源文件。
 
 ## 与其他文档的边界
@@ -47,9 +47,9 @@ Ready
 
 - 不在任务文件中复制完整玩法规则。
 - 不因为新增功能文档自动新增里程碑。
-- 文档变更需要 Markdown、路径和链接检查，并记录到任务日志。
-- 代码、场景、资源或配置变更需要记录验证命令或手动检查结果，并写入任务日志。
-- 每次工作完成后都要按 [TEMPLATE_WORK_HANDOFF.md](./TEMPLATE_WORK_HANDOFF.md) 的字段提交工作内容，并使用 `game-task-log-manager` 在 `docs/tasks/logs/YYYY/MM/*.json` 创建或更新一条结构化日志。
-- 每次工作完成后都要自动判断是否应该本地 commit，并把 `应该 commit`、`暂不 commit` 或 `拆分后 commit` 的结论写入任务日志和交付说明。
-- 小型文档改动可在最终交付中简化说明，但必须给出对应任务日志路径。
+- 文档变更需要 Markdown、路径和链接检查；小型文案、typo 和说明整理不强制任务日志。
+- 代码、场景、资源或配置变更需要记录验证命令或手动检查结果；是否写入任务日志按 [docs/03_DEV_WORKFLOW.md](../03_DEV_WORKFLOW.md) 的风险分级决定。
+- 重型流程、多步里程碑、跨层架构调整、Core 规则、存档、导出、发布、第三方库、CI、回滚和热修复需要使用 `game-task-log-manager` 在 `docs/tasks/logs/YYYY/MM/*.json` 创建或更新结构化日志。
+- 只有形成完整可回退切片、用户要求提交或当前任务明确需要提交时，才判断是否本地 commit；默认不自动 commit，不自动 push。
+- 小型工作可在最终交付中简化说明，不强制使用 [TEMPLATE_WORK_HANDOFF.md](./TEMPLATE_WORK_HANDOFF.md)。
 - 当前尚未建立自动生成工具；后续若引入 AI changelog JSON / HTML / 索引生成器，源日志继续存放在 `docs/tasks/logs/`，生成物视为输出。

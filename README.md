@@ -181,7 +181,7 @@ env GODOT_SILENCE_ROOT_WARNING=1 \
 
 - `game-dev-orchestrator`：用于 Godot 任务编排、下一步任务推进、架构边界检查、实现切片、验证选择和交付整理。遇到“继续下一个任务”“实现某个功能”“检查边界”这类请求时优先使用。
 - `game-feature-doc-writer`：用于新功能设计、`docs/features/Fxxx-*.md` 编写或审查、验收标准、影响层和权威边界说明。涉及正式玩法、UI 流程、输入、资源、存档、网络或调试系统前，先用它把功能范围写清楚。
-- `game-task-log-manager`：用于任务日志、验证记录、变更摘要和交付报告。每次修改仓库文件后都要用它在 `docs/tasks/logs/YYYY/MM/*.json` 创建或更新结构化任务日志；当前尚未建立自动生成工具，因此生成物状态需在日志中明确记录。
+- `game-task-log-manager`：用于任务日志、验证记录、变更摘要和交付报告。只有值得追踪的工作切片才需要在 `docs/tasks/logs/YYYY/MM/*.json` 创建或更新结构化任务日志；当前尚未建立自动生成工具，若创建日志则需说明生成物状态。
 
 使用原则：
 
@@ -189,7 +189,7 @@ env GODOT_SILENCE_ROOT_WARNING=1 \
 2. 只启用和当前任务直接相关的 skill，避免把通用模板当作项目规则。
 3. 玩法事实以 `docs/01_GAME_DESIGN.md` 为准；阶段、优先级和阻塞以 `docs/02_BACKLOG.md` 与 `docs/tasks/` 为准。
 4. 修改代码、场景、资源或配置后，交付时必须记录实际运行过的验证；没有运行 Godot 时说明原因。
-5. 修改文档、代码、场景、资源、配置或工具后，交付时必须给出本次任务日志路径。
+5. 任务日志按 `docs/03_DEV_WORKFLOW.md` 的风险分级创建；小型问答、typo、文案和轻量文档整理不强制给出日志路径。
 
 ## Game Jam 开始前可以准备的内容
 
