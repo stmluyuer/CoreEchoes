@@ -164,7 +164,7 @@
       "export_presets.cfg"
     ],
     "commit_message": "完成配置管理轻量切片",
-    "committed": false
+    "committed": true
   },
   "risks": [
     "语言码第一版只允许 auto、zh_CN、en；正式本地化需求明确后需要扩展允许列表和测试。",
