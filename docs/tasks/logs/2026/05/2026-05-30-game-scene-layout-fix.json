@@ -1,0 +1,94 @@
+{
+  "id": "2026-05-30-game-scene-layout-fix",
+  "date": "2026-05-30",
+  "status": "completed",
+  "source": "Codex",
+  "request": "修正 game_scene 屏幕位置不对的问题。",
+  "scope": {
+    "summary": "恢复 game_scene 的占位世界相机中心并修正 HUD 全屏锚定，避免占位内容跑到右下、HUD/Toast 被推出屏幕。",
+    "related_feature": "F004-ui-system",
+    "related_milestone": "O03",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": false,
+      "input": false,
+      "scene": true,
+      "ui_presentation": true,
+      "assets_config": false,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "scenes/game_scene.tscn",
+      "summary": "恢复 Camera2D 的 640x360 占位世界中心位置，并让实例化 HUD 在 Overlay 下使用全屏锚定。"
+    },
+    {
+      "path": "ui/hud/hud.tscn",
+      "summary": "清除 HUD 根 Control 的错误偏移，保留全屏 anchors。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/05/2026-05-30-game-scene-layout-fix.json",
+      "summary": "记录 game_scene 布局修复、验证结果和剩余风险。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "low",
+    "notes": "仅调整场景和 UI 展示布局，不改变暂停、返回主菜单、输入或任何玩法规则裁定。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "Godot MCP run_project: projectPath=l:\\GodotPorject\\sandbox, scene=res://tests/resolution/resolution_smoke_validation.tscn",
+        "result": "passed_with_existing_errors",
+        "notes": "输出 [ResolutionSmokeValidation] Passed；仍出现已知的 res://scenes/main_menu.tscn::CSharpScript_bqqt6 关联 C# 类找不到错误，本次未处理 main_menu 脚本绑定。"
+      },
+      {
+        "command": "Godot MCP run_project: projectPath=l:\\GodotPorject\\sandbox, scene=res://scenes/game_scene.tscn",
+        "result": "passed",
+        "notes": "输出 [GameSceneController] Ready，errors 为空。"
+      },
+      {
+        "command": "Select-String -Path scenes\\game_scene.tscn,ui\\hud\\hud.tscn -Pattern 'position = Vector2\\(320, 180\\)','offset_left = -954','offset_top = -556','offset_left = -504','offset_top = 337'",
+        "result": "passed",
+        "notes": "仅匹配到 scenes\\game_scene.tscn 中的 position = Vector2(320, 180)，未再发现导致 HUD 偏移的旧负偏移值。"
+      }
+    ],
+    "manual_checks": [],
+    "not_run_reason": ""
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前项目未提供任务日志生成器或索引刷新工具；本次仅新增源日志 JSON。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "用户未要求本地提交；工作区已有其它未提交改动，本次不混合提交。",
+    "included_files": [
+      "scenes/game_scene.tscn",
+      "ui/hud/hud.tscn",
+      "docs/tasks/logs/2026/05/2026-05-30-game-scene-layout-fix.json"
+    ],
+    "excluded_files": [
+      "SandBox.csproj",
+      "SandBox.sln",
+      "project.godot",
+      "scenes/main_menu.tscn",
+      "ui/common/default_theme.tres",
+      "docs/tasks/logs/2026/05/2026-05-30-default-font-theme.json",
+      "tests/pause_flow/PauseFlowSmokeValidation.cs.uid",
+      "tests/resolution/ResolutionSmokeValidation.cs.uid",
+      "ui/theme/"
+    ],
+    "commit_message": "修复游戏场景布局位置",
+    "committed": false
+  },
+  "risks": [
+    "ui/hud/hud.tscn 和 scenes/game_scene.tscn 中存在 Godot 编辑器写入的 uid、属性排序和其它既有未提交差异；本次只针对位置错误做最小修正。",
+    "分辨率冒烟验证仍暴露 main_menu.tscn 的既有 C# 脚本绑定错误，可能影响主菜单实例化链路；game_scene 直接启动无错误。"
+  ],
+  "followups": [
+    "单独排查 res://scenes/main_menu.tscn::CSharpScript_bqqt6 的脚本绑定错误。",
+    "如需要更稳的截图验收，可补一个 Viewport 截图验证脚本，检查 HUD 和占位面板是否在 1920x1080 安全区域内。"
+  ]
+}

@@ -1,41 +1,10 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene format=3 uid="uid://cjgnj18yrticv"]
 
-[ext_resource type="Script" path="res://ui/hud/HUD.cs" id="1_hud"]
+[ext_resource type="Script" uid="uid://5ija8jeho7pr" path="res://ui/hud/HUD.cs" id="1_hud"]
 [ext_resource type="Theme" path="res://ui/common/default_theme.tres" id="2_theme"]
-[ext_resource type="Texture2D" path="res://assets/ui/rpg_ui_pack/franuka_rpg_ui_2x.png" id="3_atlas"]
-[ext_resource type="Script" path="res://ui/common/GameButton.cs" id="4_button"]
+[ext_resource type="Script" uid="uid://bwfv73eg0c2r" path="res://ui/common/GameButton.cs" id="4_button"]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_panel"]
-atlas = ExtResource("3_atlas")
-region = Rect2(0, 0, 96, 96)
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_panel"]
-texture = SubResource("AtlasTexture_panel")
-texture_margin_left = 20.0
-texture_margin_top = 20.0
-texture_margin_right = 20.0
-texture_margin_bottom = 20.0
-content_margin_left = 16.0
-content_margin_top = 12.0
-content_margin_right = 16.0
-content_margin_bottom = 12.0
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_button"]
-atlas = ExtResource("3_atlas")
-region = Rect2(0, 320, 192, 48)
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_button"]
-texture = SubResource("AtlasTexture_button")
-texture_margin_left = 24.0
-texture_margin_top = 12.0
-texture_margin_right = 24.0
-texture_margin_bottom = 12.0
-content_margin_left = 16.0
-content_margin_top = 8.0
-content_margin_right = 16.0
-content_margin_bottom = 8.0
-
-[node name="HUD" type="Control"]
+[node name="HUD" type="Control" unique_id=224179637]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -45,7 +14,7 @@ grow_vertical = 2
 theme = ExtResource("2_theme")
 script = ExtResource("1_hud")
 
-[node name="TopBar" type="PanelContainer" parent="."]
+[node name="TopBar" type="PanelContainer" parent="." unique_id=628140803]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
@@ -54,43 +23,39 @@ offset_top = 16.0
 offset_right = -16.0
 offset_bottom = 72.0
 grow_horizontal = 2
-theme_override_styles/panel = SubResource("StyleBoxTexture_panel")
 
-[node name="Margin" type="MarginContainer" parent="TopBar"]
+[node name="Margin" type="MarginContainer" parent="TopBar" unique_id=440217319]
 layout_mode = 2
 theme_override_constants/margin_left = 16
 theme_override_constants/margin_top = 10
 theme_override_constants/margin_right = 16
 theme_override_constants/margin_bottom = 10
 
-[node name="HBox" type="HBoxContainer" parent="TopBar/Margin"]
+[node name="HBox" type="HBoxContainer" parent="TopBar/Margin" unique_id=2132876992]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="AreaLabel" type="Label" parent="TopBar/Margin/HBox"]
+[node name="AreaLabel" type="Label" parent="TopBar/Margin/HBox" unique_id=13851880]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"TitleLabel"
 text = "Area"
 vertical_alignment = 1
 
-[node name="ObjectiveLabel" type="Label" parent="TopBar/Margin/HBox"]
+[node name="ObjectiveLabel" type="Label" parent="TopBar/Margin/HBox" unique_id=1755947392]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Objective"
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="PauseButton" type="Button" parent="TopBar/Margin/HBox"]
+[node name="PauseButton" type="Button" parent="TopBar/Margin/HBox" unique_id=977660468]
 custom_minimum_size = Vector2(128, 36)
 layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxTexture_button")
-theme_override_styles/hover = SubResource("StyleBoxTexture_button")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
 text = "Pause"
 script = ExtResource("4_button")
 
-[node name="StatusPanel" type="PanelContainer" parent="."]
+[node name="StatusPanel" type="PanelContainer" parent="." unique_id=1982785758]
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0
@@ -103,21 +68,20 @@ offset_right = -16.0
 offset_bottom = -16.0
 grow_horizontal = 0
 grow_vertical = 0
-theme_override_styles/panel = SubResource("StyleBoxTexture_panel")
 
-[node name="Margin" type="MarginContainer" parent="StatusPanel"]
+[node name="Margin" type="MarginContainer" parent="StatusPanel" unique_id=722432911]
 layout_mode = 2
 theme_override_constants/margin_left = 16
 theme_override_constants/margin_top = 12
 theme_override_constants/margin_right = 16
 theme_override_constants/margin_bottom = 12
 
-[node name="StatusLabel" type="Label" parent="StatusPanel/Margin"]
+[node name="StatusLabel" type="Label" parent="StatusPanel/Margin" unique_id=32011314]
 layout_mode = 2
 text = "Runtime state appears here."
 autowrap_mode = 3
 
-[node name="ToastPanel" type="PanelContainer" parent="."]
+[node name="ToastPanel" type="PanelContainer" parent="." unique_id=1579458379]
 layout_mode = 1
 anchors_preset = 7
 anchor_left = 0.5
@@ -125,28 +89,28 @@ anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = -176.0
-offset_top = -72.0
-offset_right = 176.0
+offset_top = -103.0
+offset_right = 267.0
 offset_bottom = -24.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_styles/panel = SubResource("StyleBoxTexture_panel")
 
-[node name="Margin" type="MarginContainer" parent="ToastPanel"]
+[node name="Margin" type="MarginContainer" parent="ToastPanel" unique_id=1299016774]
 layout_mode = 2
-theme_override_constants/margin_left = 16
+theme_override_constants/margin_left = 0
 theme_override_constants/margin_top = 8
 theme_override_constants/margin_right = 16
 theme_override_constants/margin_bottom = 8
 
-[node name="ToastLabel" type="Label" parent="ToastPanel/Margin"]
+[node name="ToastLabel" type="Label" parent="ToastPanel/Margin" unique_id=1300564894]
 layout_mode = 2
+theme_override_font_sizes/font_size = 32
 text = "Toast"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="ModalOverlay" type="Control" parent="."]
+[node name="ModalOverlay" type="Control" parent="." unique_id=407173041]
 visible = false
 layout_mode = 1
 anchors_preset = 15
@@ -154,9 +118,8 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 0
 
-[node name="Dimmer" type="ColorRect" parent="ModalOverlay"]
+[node name="Dimmer" type="ColorRect" parent="ModalOverlay" unique_id=1331849905]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -165,7 +128,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.05, 0.04, 0.06, 0.62)
 
-[node name="ModalPanel" type="PanelContainer" parent="ModalOverlay"]
+[node name="ModalPanel" type="PanelContainer" parent="ModalOverlay" unique_id=1607274037]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -178,26 +141,25 @@ offset_right = 200.0
 offset_bottom = 96.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxTexture_panel")
 
-[node name="Margin" type="MarginContainer" parent="ModalOverlay/ModalPanel"]
+[node name="Margin" type="MarginContainer" parent="ModalOverlay/ModalPanel" unique_id=214159603]
 layout_mode = 2
 theme_override_constants/margin_left = 24
 theme_override_constants/margin_top = 18
 theme_override_constants/margin_right = 24
 theme_override_constants/margin_bottom = 18
 
-[node name="VBox" type="VBoxContainer" parent="ModalOverlay/ModalPanel/Margin"]
+[node name="VBox" type="VBoxContainer" parent="ModalOverlay/ModalPanel/Margin" unique_id=1445070480]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="ModalTitle" type="Label" parent="ModalOverlay/ModalPanel/Margin/VBox"]
+[node name="ModalTitle" type="Label" parent="ModalOverlay/ModalPanel/Margin/VBox" unique_id=647120338]
 layout_mode = 2
 theme_type_variation = &"TitleLabel"
 text = "Modal"
 horizontal_alignment = 1
 
-[node name="ModalBody" type="Label" parent="ModalOverlay/ModalPanel/Margin/VBox"]
+[node name="ModalBody" type="Label" parent="ModalOverlay/ModalPanel/Margin/VBox" unique_id=1635760561]
 layout_mode = 2
 size_flags_vertical = 3
 text = "Body"
@@ -205,12 +167,9 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="CloseButton" type="Button" parent="ModalOverlay/ModalPanel/Margin/VBox"]
+[node name="CloseButton" type="Button" parent="ModalOverlay/ModalPanel/Margin/VBox" unique_id=370342135]
 custom_minimum_size = Vector2(144, 36)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_styles/normal = SubResource("StyleBoxTexture_button")
-theme_override_styles/hover = SubResource("StyleBoxTexture_button")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
 text = "Close"
 script = ExtResource("4_button")

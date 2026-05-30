@@ -1,0 +1,8 @@
+[gd_resource type="AtlasTexture" format=3 uid="uid://io354mjy4o37"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/rpg_ui/UI assets (1x).png" id="1_atlas"]
+
+[resource]
+atlas = ExtResource("1_atlas")
+region = Rect2(0, 0, 32, 32)
+filter_clip = true

@@ -1,42 +1,10 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene format=3 uid="uid://b1skhump201ju"]
 
-[ext_resource type="Script" path="res://ui/menus/PauseMenu.cs" id="1_pause"]
+[ext_resource type="Script" uid="uid://mlhwvws71uly" path="res://ui/menus/PauseMenu.cs" id="1_pause"]
 [ext_resource type="Theme" path="res://ui/common/default_theme.tres" id="2_theme"]
-[ext_resource type="Texture2D" path="res://assets/ui/rpg_ui_pack/franuka_rpg_ui_2x.png" id="3_atlas"]
-[ext_resource type="Script" path="res://ui/common/GameButton.cs" id="4_button"]
+[ext_resource type="Script" uid="uid://bwfv73eg0c2r" path="res://ui/common/GameButton.cs" id="4_button"]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_panel"]
-atlas = ExtResource("3_atlas")
-region = Rect2(0, 0, 96, 96)
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_panel"]
-texture = SubResource("AtlasTexture_panel")
-texture_margin_left = 20.0
-texture_margin_top = 20.0
-texture_margin_right = 20.0
-texture_margin_bottom = 20.0
-content_margin_left = 18.0
-content_margin_top = 14.0
-content_margin_right = 18.0
-content_margin_bottom = 14.0
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_button"]
-atlas = ExtResource("3_atlas")
-region = Rect2(0, 320, 192, 48)
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_button"]
-texture = SubResource("AtlasTexture_button")
-texture_margin_left = 24.0
-texture_margin_top = 12.0
-texture_margin_right = 24.0
-texture_margin_bottom = 12.0
-content_margin_left = 16.0
-content_margin_top = 8.0
-content_margin_right = 16.0
-content_margin_bottom = 8.0
-
-[node name="PauseMenu" type="Control"]
-visible = false
+[node name="PauseMenu" type="Control" unique_id=917476751]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -46,7 +14,7 @@ grow_vertical = 2
 theme = ExtResource("2_theme")
 script = ExtResource("1_pause")
 
-[node name="Dimmer" type="ColorRect" parent="."]
+[node name="Dimmer" type="ColorRect" parent="." unique_id=1101150999]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -55,7 +23,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.05, 0.04, 0.06, 0.68)
 
-[node name="Panel" type="PanelContainer" parent="Dimmer"]
+[node name="Panel" type="PanelContainer" parent="Dimmer" unique_id=1354919384]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -68,39 +36,32 @@ offset_right = 160.0
 offset_bottom = 112.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxTexture_panel")
 
-[node name="Margin" type="MarginContainer" parent="Dimmer/Panel"]
+[node name="Margin" type="MarginContainer" parent="Dimmer/Panel" unique_id=319933951]
 layout_mode = 2
 theme_override_constants/margin_left = 28
 theme_override_constants/margin_top = 22
 theme_override_constants/margin_right = 28
 theme_override_constants/margin_bottom = 22
 
-[node name="VBox" type="VBoxContainer" parent="Dimmer/Panel/Margin"]
+[node name="VBox" type="VBoxContainer" parent="Dimmer/Panel/Margin" unique_id=1575695485]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="TitleLabel" type="Label" parent="Dimmer/Panel/Margin/VBox"]
+[node name="TitleLabel" type="Label" parent="Dimmer/Panel/Margin/VBox" unique_id=809019931]
 layout_mode = 2
 theme_type_variation = &"TitleLabel"
 text = "Paused"
 horizontal_alignment = 1
 
-[node name="ResumeButton" type="Button" parent="Dimmer/Panel/Margin/VBox"]
+[node name="ResumeButton" type="Button" parent="Dimmer/Panel/Margin/VBox" unique_id=481656189]
 custom_minimum_size = Vector2(200, 40)
 layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxTexture_button")
-theme_override_styles/hover = SubResource("StyleBoxTexture_button")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
 text = "Resume"
 script = ExtResource("4_button")
 
-[node name="MainMenuButton" type="Button" parent="Dimmer/Panel/Margin/VBox"]
+[node name="MainMenuButton" type="Button" parent="Dimmer/Panel/Margin/VBox" unique_id=585665572]
 custom_minimum_size = Vector2(200, 40)
 layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxTexture_button")
-theme_override_styles/hover = SubResource("StyleBoxTexture_button")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
 text = "Main Menu"
 script = ExtResource("4_button")

@@ -1,41 +1,52 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene format=3 uid="uid://de1ewvrv7c0l4"]
 
-[ext_resource type="Script" path="res://ui/menus/MainMenu.cs" id="1_menu"]
+[ext_resource type="Script" uid="uid://dlbvte6hget51" path="res://ui/menus/MainMenu.cs" id="1_menu"]
 [ext_resource type="Theme" path="res://ui/common/default_theme.tres" id="2_theme"]
-[ext_resource type="Texture2D" path="res://assets/ui/rpg_ui_pack/franuka_rpg_ui_2x.png" id="3_atlas"]
-[ext_resource type="Script" path="res://ui/common/GameButton.cs" id="4_button"]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_panel"]
-atlas = ExtResource("3_atlas")
-region = Rect2(0, 0, 96, 96)
+[ext_resource type="Texture2D" uid="uid://dnflawe2f4gsb" path="res://assets/ui/rpg_ui_pack/franuka_rpg_ui_2x.png" id="3_atlas"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_panel"]
-texture = SubResource("AtlasTexture_panel")
-texture_margin_left = 20.0
-texture_margin_top = 20.0
-texture_margin_right = 20.0
-texture_margin_bottom = 20.0
 content_margin_left = 20.0
 content_margin_top = 16.0
 content_margin_right = 20.0
 content_margin_bottom = 16.0
+texture_margin_left = 20.0
+texture_margin_top = 20.0
+texture_margin_right = 20.0
+texture_margin_bottom = 20.0
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_button"]
 atlas = ExtResource("3_atlas")
-region = Rect2(0, 320, 192, 48)
+region = Rect2(0.2009697, 321.17053, 95.84604, 32.51413)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_button"]
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 8.0
 texture = SubResource("AtlasTexture_button")
 texture_margin_left = 24.0
 texture_margin_top = 12.0
 texture_margin_right = 24.0
 texture_margin_bottom = 12.0
-content_margin_left = 16.0
-content_margin_top = 8.0
-content_margin_right = 16.0
-content_margin_bottom = 8.0
 
-[node name="MainMenu" type="Control"]
+[sub_resource type="CSharpScript" id="CSharpScript_bqqt6"]
+script/source = "using Godot;
+
+/**
+ * 通用游戏按钮控件。
+ * 挂在可交互 Button 节点上，统一键盘焦点和鼠标手型反馈，保持菜单按钮基础体验一致。
+ */
+public partial class GameButton : Button
+{
+    public override void _Ready()
+    {
+        FocusMode = FocusModeEnum.All;
+        MouseDefaultCursorShape = CursorShape.PointingHand;
+    }
+}
+"
+
+[node name="MainMenu" type="Control" unique_id=1940725258]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -46,7 +57,7 @@ theme = ExtResource("2_theme")
 script = ExtResource("1_menu")
 StartButtonPath = NodePath("CenterPanel/Margin/VBox/StartButton")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="ColorRect" parent="." unique_id=6655308]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -55,7 +66,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.08, 0.09, 0.12, 1)
 
-[node name="CenterPanel" type="PanelContainer" parent="."]
+[node name="CenterPanel" type="PanelContainer" parent="." unique_id=1747565351]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -70,40 +81,40 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxTexture_panel")
 
-[node name="Margin" type="MarginContainer" parent="CenterPanel"]
+[node name="Margin" type="MarginContainer" parent="CenterPanel" unique_id=1524347326]
 layout_mode = 2
 theme_override_constants/margin_left = 28
 theme_override_constants/margin_top = 24
 theme_override_constants/margin_right = 28
 theme_override_constants/margin_bottom = 24
 
-[node name="VBox" type="VBoxContainer" parent="CenterPanel/Margin"]
+[node name="VBox" type="VBoxContainer" parent="CenterPanel/Margin" unique_id=1779014199]
 layout_mode = 2
 theme_override_constants/separation = 12
 alignment = 1
 
-[node name="TitleLabel" type="Label" parent="CenterPanel/Margin/VBox"]
+[node name="TitleLabel" type="Label" parent="CenterPanel/Margin/VBox" unique_id=1182985597]
 layout_mode = 2
 theme_type_variation = &"TitleLabel"
 text = "SandBox"
 horizontal_alignment = 1
 
-[node name="SubtitleLabel" type="Label" parent="CenterPanel/Margin/VBox"]
+[node name="SubtitleLabel" type="Label" parent="CenterPanel/Margin/VBox" unique_id=391340280]
 layout_mode = 2
 text = "Main Menu"
 horizontal_alignment = 1
 
-[node name="StartButton" type="Button" parent="CenterPanel/Margin/VBox"]
+[node name="StartButton" type="Button" parent="CenterPanel/Margin/VBox" unique_id=979513747]
 custom_minimum_size = Vector2(200, 42)
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_styles/normal = SubResource("StyleBoxTexture_button")
-theme_override_styles/hover = SubResource("StyleBoxTexture_button")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
+theme_override_styles/hover = SubResource("StyleBoxTexture_button")
 text = "Start"
-script = ExtResource("4_button")
+script = SubResource("CSharpScript_bqqt6")
 
-[node name="HintLabel" type="Label" parent="CenterPanel/Margin/VBox"]
+[node name="HintLabel" type="Label" parent="CenterPanel/Margin/VBox" unique_id=1990408931]
 layout_mode = 2
 text = "Start requests the game scene."
 horizontal_alignment = 1
