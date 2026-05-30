@@ -1,0 +1,95 @@
+{
+  "id": "2026-05-30-current-slice-commit-policy",
+  "date": "2026-05-30",
+  "status": "completed",
+  "source": "Codex",
+  "request": "只专注当前进行的工作提交，把这个工作规范写入项目相关文档。",
+  "scope": {
+    "summary": "补充当前工作切片提交规范：只处理、暂存和提交当前会话明确要求的文件；无关脏工作区和并行功能改动保持原样，不审查、不修复、不提交，除非直接阻塞当前任务。",
+    "related_feature": "docs/03_DEV_WORKFLOW.md",
+    "related_milestone": "协作与 Git 提交约定",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": false,
+      "input": false,
+      "scene": false,
+      "ui_presentation": false,
+      "assets_config": false,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "AGENTS.md",
+      "summary": "在协作约定中加入只专注当前会话工作切片、不处理无关改动的规则。"
+    },
+    {
+      "path": "docs/03_DEV_WORKFLOW.md",
+      "summary": "在 Git 提交约定、自动 commit 判断和提交前检查中明确只提交当前任务相关文件。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/05/2026-05-30-current-slice-commit-policy.json",
+      "summary": "记录本次文档规范变更、验证和提交决策。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "low",
+    "notes": "仅调整协作和 Git 提交规范，不影响 Runtime、UI、场景、配置或玩法规则。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "git status --short",
+        "result": "passed",
+        "notes": "确认工作区存在其他未提交改动；本次只处理 AGENTS.md、docs/03_DEV_WORKFLOW.md 和本任务日志。"
+      },
+      {
+        "command": "node -e \"JSON.parse(require('fs').readFileSync('docs/tasks/logs/2026/05/2026-05-30-current-slice-commit-policy.json','utf8')); console.log('ok')\"",
+        "result": "passed",
+        "notes": "本任务日志 JSON 语法解析通过。"
+      },
+      {
+        "command": "git diff --check -- AGENTS.md docs/03_DEV_WORKFLOW.md docs/tasks/logs/2026/05/2026-05-30-current-slice-commit-policy.json",
+        "result": "passed",
+        "notes": "本次文档切片未发现 whitespace error。"
+      }
+    ],
+    "manual_checks": [
+      "人工确认新增规则只约束当前任务提交边界，不要求清理或处理其他工作区改动。"
+    ],
+    "not_run_reason": "文档和任务日志变更，不涉及 Godot 场景、C# 编译或运行时行为。"
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库尚未建立任务日志生成器或索引刷新工具；本次仅新增源日志 JSON。"
+  },
+  "commit_decision": {
+    "decision": "should_commit",
+    "reason": "本次是独立文档规范切片，范围清晰且只包含当前用户请求相关文件；工作区其他改动保持未提交。",
+    "included_files": [
+      "AGENTS.md",
+      "docs/03_DEV_WORKFLOW.md",
+      "docs/tasks/logs/2026/05/2026-05-30-current-slice-commit-policy.json"
+    ],
+    "excluded_files": [
+      "docs/06_FEATURE_DESIGN.md",
+      "docs/README.md",
+      "export_presets.cfg",
+      "game/runtime/GameSceneController.cs",
+      "scenes/main_menu.tscn",
+      "ui/hud/HUD.cs",
+      "ui/menus/MainMenu.cs",
+      "ui/menus/PauseMenu.cs",
+      "assets/localization/",
+      "docs/features/F010-localization.md",
+      "game/localization/",
+      "tests/localization/"
+    ],
+    "commit_message": "明确当前工作切片提交规范",
+    "committed": true
+  },
+  "risks": [
+    "当前工作区仍存在其他未提交改动；按本次规则不处理、不提交。"
+  ],
+  "followups": []
+}
