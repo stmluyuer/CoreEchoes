@@ -14,8 +14,8 @@
 - 当前已配置 1920x1080 设计分辨率、最小窗口 640x360，以及 `canvas_items` / `expand` 拉伸策略；主菜单、HUD 和暂停菜单按锚点与容器做基础分辨率自适应。
 - `scenes/mcp_complex_validation_scene.tscn` 是额外的 MCP 临时验证场景，同样不代表正式游戏内容。
 - `docs/` 目录中保留了游戏开发流程和工程治理相关文档，并已补齐预启动阶段的文档骨架与通用功能设计，后续可按项目复杂度选择参考。
-- O00 / F001 工程基础与文档基线、O01 / F002 输入系统、O02 / F003 场景切换、O03 / F004 UI 系统、O04 / F005 暂停流程已完成；下一项候选是 O05 / F006 配置管理，同时仍在补充 O08 / F009 导出检查文档。
-- 暂未建立正式的 gameplay、资源导入、存档、设置、完整测试框架或构建发布流程。
+- O00 / F001 工程基础与文档基线、O01 / F002 输入系统、O02 / F003 场景切换、O03 / F004 UI 系统、O04 / F005 暂停流程、O05 / F006 配置管理已完成；下一项候选是 O06 / F007 音频系统，同时仍需收口 O08 / F009 导出检查文档。
+- 暂未建立正式的 gameplay、资源导入、存档、设置 UI、完整测试框架或构建发布流程。
 
 ## 项目结构
 
@@ -40,8 +40,11 @@
 |   |   +-- SceneRouter.cs
 |   |   +-- GameSceneController.cs
 |   +-- input/
-|       +-- InputActions.cs
-|       +-- InputDebugAdapter.cs
+|   |   +-- InputActions.cs
+|   |   +-- InputDebugAdapter.cs
+|   +-- config/
+|       +-- UserSettings.cs
+|       +-- UserSettingsStore.cs
 +-- ui/
 |   +-- common/
 |   |   +-- GameButton.cs
@@ -97,6 +100,9 @@
 |   +-- input/
 |       +-- InputSmokeValidation.cs
 |       +-- input_smoke_validation.tscn
+|   +-- config/
+|       +-- ConfigSmokeValidation.cs
+|       +-- config_smoke_validation.tscn
 |   +-- pause_flow/
 |       +-- PauseFlowSmokeValidation.cs
 |       +-- pause_flow_smoke_validation.tscn
@@ -185,7 +191,7 @@ env GODOT_SILENCE_ROOT_WARNING=1 \
 - 音频系统：准备音乐、音效的播放入口，区分 BGM、SFX、UI 音效等总线或音量控制。
 - 场景切换：准备主菜单、游戏场景、加载或过渡场景之间的切换方式。
 - 暂停流程：当前已由游戏场景 Runtime 边界统一处理暂停、恢复和返回主菜单前清理暂停状态。
-- 配置管理：准备音量、窗口模式、分辨率、语言等通用设置的读写方式。
+- 配置管理：当前已提供 `user://settings.json` 的默认字段、JSON 校验、读写入口和冒烟验证；尚未接设置 UI。
 - 资源组织：提前规划 `scenes/`、`game/`、`assets/`、`ui/`、`autoload/` 等目录，但等实际需要时再创建。
 - 导出检查：确认目标平台、导出模板和基础 export preset 是否可用，避免最后阶段才处理环境问题。
 - 文档入口：保持 `README.md` 和 `AGENTS.md` 更新，让后续开发能快速知道项目状态。

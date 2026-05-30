@@ -2,7 +2,7 @@
 
 ## 元数据
 
-- 状态：Ready
+- 状态：Done
 - 优先级：P1
 - 适用阶段：Game Jam 前准备 / 首个可玩切片
 - 主要层：配置、音频、窗口、本地化
@@ -11,14 +11,14 @@
 
 ## 目标
 
-明确通用设置的默认字段、保存路径和敏感信息边界，让后续实现配置读写时有稳定契约。第一版只记录用户偏好，不接 UI，不实现保存器，也不改变 `project.godot` 中的工程默认配置。
+明确通用设置的默认字段、保存路径和敏感信息边界，并提供最小 JSON 读写入口，让后续设置 UI、音频和窗口系统可以消费稳定契约。第一版只记录用户偏好，不接 UI，也不改变 `project.godot` 中的工程默认配置。
 
 说明：工程级默认分辨率自适应已由 `project.godot` 的 `display/window/stretch` 配置提供；本文件中的 `resolution_width` / `resolution_height` 仍只表示后续用户偏好保存契约。
 
 ## 非目标
 
 - 不接设置菜单、暂停菜单或其他 UI。
-- 不实现 `ConfigManager`、Autoload、文件读写代码或播放器联动。
+- 不实现 Autoload、设置界面、AudioManager 播放器联动或窗口模式实际应用。
 - 不做云同步、账号同步或平台设置同步。
 - 不做复杂迁移；只预留 `schema_version` 作为后续兼容入口。
 - 不保存敏感信息。
@@ -26,7 +26,7 @@
 
 ## 默认字段
 
-后续配置文件建议使用一个扁平 JSON 对象保存用户偏好。字段名使用 `snake_case`，便于和 Godot 资源、导出检查文档保持一致。
+配置文件使用一个扁平 JSON 对象保存用户偏好。字段名使用 `snake_case`，便于和 Godot 资源、导出检查文档保持一致。
 
 | 字段 | 类型 | 默认值 | 允许值 / 规则 | 用途 |
 |---|---|---|---|---|
@@ -38,7 +38,14 @@
 | `window_mode` | string | `windowed` | `windowed`、`fullscreen`、`borderless_fullscreen` | 窗口模式偏好。 |
 | `resolution_width` | number | `1920` | 正整数；不支持时回退默认值 | 窗口宽度偏好。 |
 | `resolution_height` | number | `1080` | 正整数；不支持时回退默认值 | 窗口高度偏好。 |
-| `language` | string | `auto` | `auto` 或后续确认的语言码，如 `zh_CN`、`en` | 语言偏好；`auto` 表示使用系统或 Godot 默认语言。 |
+| `language` | string | `auto` | 第一版允许 `auto`、`zh_CN`、`en`；未知值回退 `auto` | 语言偏好；`auto` 表示使用系统或 Godot 默认语言。 |
+
+## 当前实现
+
+- `game/config/UserSettings.cs`：保存默认字段、JSON 读取校验和 snake_case 序列化。
+- `game/config/UserSettingsStore.cs`：固定 `DefaultPath = "user://settings.json"`，提供 `Load()` 和 `Save()`。
+- `tests/config/config_smoke_validation.tscn`：配置管理冒烟验证入口。
+- `tests/config/ConfigSmokeValidation.cs`：覆盖默认值、缺失字段、非法字段、损坏 JSON 和序列化键名。
 
 读取规则：
 
@@ -53,7 +60,7 @@
 | 用途 | 路径 | Git 策略 | 说明 |
 |---|---|---|---|
 | 用户配置文件 | `user://settings.json` | 不提交 | Godot 用户数据目录下的本机偏好文件，随平台映射到系统用户目录。 |
-| 工程默认配置 | 本文档表格 | 提交文档 | 默认值先以文档为准；后续如创建 `Resource` 或代码常量，必须和本文档同步。 |
+| 工程默认配置 | `UserSettings.Default` 和本文档表格 | 提交源码和文档 | 默认值由代码执行，文档必须同步说明。 |
 | 玩法存档 | 待后续功能设计 | 不在本文件定义 | SaveGame 单独设计，不复用 `settings.json`。 |
 
 路径约束：
@@ -79,34 +86,34 @@
 | 层 | 影响 |
 |---|---|
 | Core / 规则 | 无。配置不决定玩法结果，不进入 Core 状态。 |
-| Runtime | 后续只在启动或设置变更时读取偏好并分发应用请求。 |
+| Runtime | 当前未自动接入；后续只在启动或设置变更时读取偏好并分发应用请求。 |
 | Audio | 后续读取音量偏好并映射到 Master / BGM / SFX / UI 总线。 |
 | 窗口 | 后续读取窗口模式和分辨率偏好并应用到显示设置。 |
 | UI | 本切片不接 UI；后续设置菜单只能读写配置请求，不直接裁定规则。 |
-| 资源 / 配置 | 约定 `user://settings.json` 和默认字段契约。 |
+| 资源 / 配置 | 已实现 `user://settings.json` 和默认字段契约。 |
 
 ## 边界约束
 
 - 配置管理只处理用户偏好，不处理正式 gameplay 存档。
-- 配置读取失败不应阻止项目启动，除非后续出现明确的安全要求。
+- 配置读取失败不应阻止项目启动，当前实现会回退 `UserSettings.Default`。
 - UI、输入和暂停流程只发出设置变更请求；实际读取、校验和保存由后续配置服务负责。
 - 音频、窗口和本地化系统只消费校验后的配置值，不直接解析配置文件。
 - 默认字段变化必须更新本文档和对应验收标准。
 
 ## 验收标准
 
-1. Given `user://settings.json` 不存在，When 后续实现读取配置，Then 使用本文档列出的默认字段和值启动。
-2. Given 配置文件缺少某个字段，When 后续实现读取配置，Then 缺失字段回退默认值，其他有效字段保持生效。
-3. Given 音量字段小于 `0.0` 或大于 `1.0`，When 后续实现读取配置，Then 音量被夹取到 `0.0` 到 `1.0` 范围内。
-4. Given `window_mode` 或语言字段是未知值，When 后续实现读取配置，Then 该字段回退默认值且启动流程不崩溃。
+1. Given `user://settings.json` 不存在，When 读取配置，Then 使用本文档列出的默认字段和值启动。
+2. Given 配置文件缺少某个字段，When 读取配置，Then 缺失字段回退默认值，其他有效字段保持生效。
+3. Given 音量字段小于 `0.0` 或大于 `1.0`，When 读取配置，Then 音量被夹取到 `0.0` 到 `1.0` 范围内。
+4. Given `window_mode` 或语言字段是未知值，When 读取配置，Then 该字段回退默认值且启动流程不崩溃。
 5. Given 准备提交配置相关改动，When 检查文件内容和 Git 状态，Then `settings.json`、API key、token、证书、账号和本机绝对路径不进入提交。
 6. Given 后续接入设置 UI，When 用户调整配置，Then UI 只发出变更请求，不直接修改 Core 或 gameplay 存档。
 
 ## 验证方式
 
+- `dotnet build SandBox.csproj --no-restore`：确认 C# 编译通过。
+- Godot MCP 运行 `res://tests/config/config_smoke_validation.tscn`：确认默认值、缺失字段、非法字段、损坏 JSON 和 snake_case 序列化通过。
 - 文档检查：确认默认字段、保存路径、敏感信息边界齐全，且不要求接 UI。
-- 链接检查：确认源文档路径存在。
-- 后续实现后再手动修改 `user://settings.json` 并重启验证。
 - 提交前检查 Git 状态，确认本机配置文件、密钥、证书、导出包和用户目录内容未被提交。
 
 ## 开放问题
@@ -117,7 +124,7 @@
 
 ## 实现交接提示
 
-1. 先读本文件、[F007 音频系统](./F007-audio-system.md) 和 [F009 导出检查](./F009-export-smoke.md) 中的相关边界。
-2. 只实现配置读写和校验时，优先围绕 `user://settings.json`、默认字段、缺失字段回退和敏感信息排除写最小切片。
-3. 不在同一切片里接设置菜单、暂停菜单、AudioManager 播放器或导出流程。
-4. 完成实现后报告：读写路径、默认值来源、损坏文件处理、敏感信息检查和实际验证方式。
+1. 后续接设置 UI 前，先读本文件、[F007 音频系统](./F007-audio-system.md) 和 [F009 导出检查](./F009-export-smoke.md) 中的相关边界。
+2. 设置 UI 只能发出配置变更请求，不直接修改 Core 或 gameplay 存档。
+3. AudioManager、窗口和本地化系统只消费校验后的 `UserSettings`，不各自解析配置文件。
+4. 若新增配置字段，必须同步 `UserSettings.Default`、本文档、冒烟验证和任务日志。

@@ -21,7 +21,7 @@
 | 项 | 状态 | 说明 |
 |---|---|---|
 | 文档索引 | 已完成 | `README.md`、`docs/README.md`、项目简报、Backlog、结构、工作流已和当前仓库对齐 |
-| 默认主场景 | 已验证 | `res://scenes/simple_mcp_scene.tscn` 只用于运行验证 |
+| 默认主场景 | 已验证 | `res://scenes/main_menu.tscn` 只用于通用流程验证 |
 | 架构边界 | 草案 | 先采用 UI / Runtime / Core / Presentation 轻量边界 |
 | 功能设计入口 | 已建立 | 以 `06_FEATURE_DESIGN.md` 和 `docs/features/` 维护 |
 | 执行顺序入口 | 已建立 | 以 `docs/tasks/MVP_EXECUTION_ORDER.md` 维护 |
@@ -37,7 +37,7 @@
 | 场景切换 | P0 | Done | `features/F003-scene-flow.md` |
 | UI 系统 | P0 | Done | `features/F004-ui-system.md` |
 | 暂停流程 | P0 | Done | `features/F005-pause-flow.md` |
-| 配置管理 | P1 | Ready | `features/F006-config-management.md` 已明确默认字段、保存路径和敏感信息边界；未接 UI |
+| 配置管理 | P1 | Done | `features/F006-config-management.md` 已完成默认字段、保存路径、JSON 校验、读写入口和冒烟验证；未接 UI |
 | 音频系统 | P1 | Ready | `features/F007-audio-system.md` |
 | 资源组织 | P1 | Done | `features/F008-resource-organization.md` |
 | 导出检查 | P1 | In Progress | `features/F009-export-smoke.md` |
@@ -54,10 +54,10 @@
 ## 当前推荐下一任务
 
 ```text
-O05 F006 配置管理
+O06 F007 音频系统
 ```
 
-理由：O04 / F005 暂停流程已完成轻量 Runtime 统一调度。项目尚未正式启动，下一步可以继续准备通用配置字段和后续设置入口，不进入正式玩法。
+理由：O05 / F006 配置管理已完成最小用户偏好契约和读写入口。项目尚未正式启动，下一步可以继续准备音频总线和 `AudioManager` 边界，不进入正式玩法。
 
 ## 阻塞
 

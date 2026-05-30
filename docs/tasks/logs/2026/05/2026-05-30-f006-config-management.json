@@ -1,0 +1,178 @@
+{
+  "id": "2026-05-30-f006-config-management",
+  "date": "2026-05-30",
+  "status": "completed",
+  "source": "Codex",
+  "request": "开始 O05 / F006 配置管理。",
+  "scope": {
+    "summary": "完成 F006 配置管理轻量切片：新增 user://settings.json 的用户偏好模型、JSON 校验和读写入口，覆盖默认值、缺失字段、非法字段、损坏 JSON 与 snake_case 序列化，并同步项目文档状态。",
+    "related_feature": "docs/features/F006-config-management.md",
+    "related_milestone": "docs/tasks/MVP_EXECUTION_ORDER.md#O05-F006-配置管理",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": false,
+      "input": false,
+      "scene": false,
+      "ui_presentation": false,
+      "assets_config": true,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "game/config/UserSettings.cs",
+      "summary": "新增用户偏好契约、默认字段、JSON 读取校验、音量夹取、枚举回退和 snake_case 序列化。"
+    },
+    {
+      "path": "game/config/UserSettingsStore.cs",
+      "summary": "新增 user://settings.json 的轻量 Load / Save 入口；文件缺失、打开失败或内容损坏时回退默认配置。"
+    },
+    {
+      "path": "tests/config/ConfigSmokeValidation.cs",
+      "summary": "新增配置冒烟验证，覆盖默认值、缺失字段、非法字段、损坏 JSON 和序列化键名。"
+    },
+    {
+      "path": "tests/config/config_smoke_validation.tscn",
+      "summary": "新增配置冒烟验证入口场景。"
+    },
+    {
+      "path": "README.md",
+      "summary": "更新当前进度、目录结构和配置管理说明。"
+    },
+    {
+      "path": "AGENTS.md",
+      "summary": "更新项目状态、默认主场景和当前目录事实。"
+    },
+    {
+      "path": "docs/00_PROJECT_BRIEF.md",
+      "summary": "同步默认主场景、轻量验证状态和配置管理完成状态。"
+    },
+    {
+      "path": "docs/02_BACKLOG.md",
+      "summary": "将配置管理标记为 Done，并把推荐下一任务切到 O06 / F007 音频系统。"
+    },
+    {
+      "path": "docs/03_DEV_WORKFLOW.md",
+      "summary": "同步当前默认主场景和 headless 验证命令示例。"
+    },
+    {
+      "path": "docs/04_PROJECT_STRUCTURE.md",
+      "summary": "补充 game/config 与 tests/config 的目录结构和职责。"
+    },
+    {
+      "path": "docs/06_FEATURE_DESIGN.md",
+      "summary": "将 F006 标记为 Done。"
+    },
+    {
+      "path": "docs/README.md",
+      "summary": "更新文档索引当前进度和下一项候选。"
+    },
+    {
+      "path": "docs/features/F006-config-management.md",
+      "summary": "记录当前实现、验证方式和后续交接边界。"
+    },
+    {
+      "path": "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "summary": "将 O05 / F006 标记为 Done，O06 / F007 标记为 Next，并记录验证结果。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/05/2026-05-30-f006-config-management.json",
+      "summary": "新增本轮 F006 任务日志。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "low",
+    "notes": "配置管理只处理本机公开用户偏好，不裁定玩法规则、不接 UI、不修改 Runtime 状态，也不处理 gameplay 存档。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "Web search: Godot 4 FileAccess / JSON / ConfigFile official docs",
+        "result": "passed",
+        "notes": "确认 Godot 官方提供 user:// 文件读写、JSON 序列化解析和 ConfigFile 配置方案；本项目因 F006 已约定 user://settings.json，选择 FileAccess + JSON。"
+      },
+      {
+        "command": "dotnet build SandBox.csproj --no-restore",
+        "result": "passed",
+        "notes": "C# 编译通过，0 warnings，0 errors。"
+      },
+      {
+        "command": "Godot MCP run_project: projectPath=L:/GodotPorject/sandbox, scene=res://tests/config/config_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "输出 [ConfigSmokeValidation] Passed.，errors 为空。"
+      },
+      {
+        "command": "Godot MCP run_project: projectPath=L:/GodotPorject/sandbox, scene=res://scenes/main_menu.tscn",
+        "result": "passed_with_existing_errors",
+        "notes": "项目可启动并输出 [MainMenu] Ready；仍有既有 res://scenes/main_menu.tscn::CSharpScript_bqqt6 找不到关联 C# 类错误，本次配置切片未处理。"
+      },
+      {
+        "command": "rg -n \"settings\\.json|API key|token|password|credential|secret|keystore|jks|p12|p8|C:|D:|L:|Users\" AGENTS.md README.md docs game tests .gitignore",
+        "result": "passed",
+        "notes": "仅发现配置路径、敏感信息禁止项、.gitignore 规则、本任务日志命令文本和旧任务日志中的工作目录记录；本次新增配置代码没有提交 settings.json、密钥、证书或本机绝对路径。"
+      },
+      {
+        "command": "node -e \"JSON.parse(require('fs').readFileSync('docs/tasks/logs/2026/05/2026-05-30-f006-config-management.json','utf8')); console.log('ok')\"",
+        "result": "passed",
+        "notes": "本任务日志 JSON 语法解析通过，输出 ok。"
+      },
+      {
+        "command": "git diff --check",
+        "result": "passed",
+        "notes": "未发现 whitespace error。"
+      },
+      {
+        "command": "rg -n 'F006.*Ready|O05 F006 配置管理 \\\\[Next\\\\]|配置管理 \\\\| P1 \\\\| Ready|默认主场景.*simple_mcp_scene|当前主场景仍是' README.md AGENTS.md docs -g '!docs/tasks/logs/**'",
+        "result": "passed",
+        "notes": "无输出，未发现 F006 Ready / O05 Next 或默认主场景旧描述残留。"
+      }
+    ],
+    "manual_checks": [
+      "检查 F006 边界：未接设置 UI、暂停菜单、AudioManager、窗口应用逻辑或 gameplay 存档。",
+      "检查 export_presets.cfg 在 Godot 启动后产生的无关导出路径差异已恢复，未纳入本切片。"
+    ],
+    "not_run_reason": ""
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库尚未建立任务日志生成器或索引刷新工具；本次仅新增源日志 JSON。"
+  },
+  "commit_decision": {
+    "decision": "should_commit",
+    "reason": "本轮 F006 已形成完整最小切片，包含代码、冒烟验证、文档状态和任务日志；改动范围可独立解释和回退，未纳入无关导出配置。",
+    "included_files": [
+      "AGENTS.md",
+      "README.md",
+      "docs/00_PROJECT_BRIEF.md",
+      "docs/02_BACKLOG.md",
+      "docs/03_DEV_WORKFLOW.md",
+      "docs/04_PROJECT_STRUCTURE.md",
+      "docs/06_FEATURE_DESIGN.md",
+      "docs/README.md",
+      "docs/features/F006-config-management.md",
+      "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "docs/tasks/logs/2026/05/2026-05-30-f006-config-management.json",
+      "game/config/UserSettings.cs",
+      "game/config/UserSettings.cs.uid",
+      "game/config/UserSettingsStore.cs",
+      "game/config/UserSettingsStore.cs.uid",
+      "tests/config/ConfigSmokeValidation.cs",
+      "tests/config/ConfigSmokeValidation.cs.uid",
+      "tests/config/config_smoke_validation.tscn"
+    ],
+    "excluded_files": [
+      "export_presets.cfg"
+    ],
+    "commit_message": "完成配置管理轻量切片",
+    "committed": false
+  },
+  "risks": [
+    "语言码第一版只允许 auto、zh_CN、en；正式本地化需求明确后需要扩展允许列表和测试。",
+    "当前只验证配置模型和读写入口，尚未把设置 UI、音频总线、窗口模式或本地化系统接入配置。",
+    "主菜单仍有既有 C# 脚本绑定错误 res://scenes/main_menu.tscn::CSharpScript_bqqt6，可能影响后续主菜单按钮脚本清理。"
+  ],
+  "followups": [
+    "推进 O06 / F007 音频系统时，让 AudioManager 只消费校验后的 UserSettings 音量值，不直接解析 settings.json。",
+    "单独排查 main_menu.tscn 中内联 CSharpScript_bqqt6 的脚本绑定错误。"
+  ]
+}

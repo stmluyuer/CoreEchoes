@@ -4,7 +4,7 @@
 
 ## 适用范围
 
-- 当前主场景仍是 `res://scenes/simple_mcp_scene.tscn`，只用于验证工程可打开和运行。
+- 当前主场景是 `res://scenes/main_menu.tscn`，只用于验证通用菜单、场景切换、UI、暂停和配置等工程基础。
 - 当前优先采用 [单机规则型游戏开发框架_Godot轻量切片版.md](./单机规则型游戏开发框架_Godot轻量切片版.md)。
 - 当前 P0 功能入口从已完成的 [features/F001-project-baseline.md](./features/F001-project-baseline.md) 开始，下一项按输入、场景、UI、暂停等通用系统推进。
 - 本文档只定义开发流程，不预设正式玩法、数值、关卡、资源体系或发布目标。
@@ -174,7 +174,7 @@ env GODOT_SILENCE_ROOT_WARNING=1 \
   XDG_DATA_HOME=/root/sandbox/.godot-xdg/data \
   XDG_CONFIG_HOME=/root/sandbox/.godot-xdg/config \
   XDG_CACHE_HOME=/root/sandbox/.godot-xdg/cache \
-  tools/godot --headless --path /root/sandbox res://scenes/simple_mcp_scene.tscn --quit-after 3
+  tools/godot --headless --path /root/sandbox res://scenes/main_menu.tscn --quit-after 3
 ```
 
 要点：

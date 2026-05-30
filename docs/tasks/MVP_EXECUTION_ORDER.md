@@ -10,8 +10,8 @@ O00 F001 工程基础与文档基线 [Done]
 -> O02 F003 场景切换 [Done]
 -> O03 F004 UI 系统 [Done]
 -> O04 F005 暂停流程 [Done]
--> O05 F006 配置管理 [Next]
--> O06 F007 音频系统 [Ready]
+-> O05 F006 配置管理 [Done]
+-> O06 F007 音频系统 [Next]
 -> O07 F008 资源组织 [Done]
 -> O08 F009 导出检查和本地冒烟准备 [In Progress]
 -> O09 题目公布后：Runtime + Core Tick
@@ -145,16 +145,30 @@ O00 F001 工程基础与文档基线 [Done]
 
 ## O05 F006 配置管理
 
-状态：Ready
+状态：Done
 
 目标：
 
-- 明确音量、窗口模式、分辨率、语言等设置的后续读写位置。
+- 明确并实现音量、窗口模式、分辨率、语言等用户偏好的最小读写契约。
+
+当前进度：
+
+- 已新增 `UserSettings`，集中保存 F006 默认字段、字段校验和 JSON 序列化。
+- 已新增 `UserSettingsStore`，固定使用 `user://settings.json` 作为用户偏好读写入口。
+- 配置文件不存在、字段缺失、字段类型错误、数值越界、枚举未知或 JSON 损坏时会回退默认值或夹取，不阻止项目启动。
+- 已新增 `res://tests/config/config_smoke_validation.tscn`，覆盖默认值、缺失字段、非法字段、损坏 JSON 和 snake_case 序列化。
+
+验证：
+
+- `dotnet build SandBox.csproj --no-restore`：通过，0 warnings，0 errors。
+- Godot MCP 运行 `res://tests/config/config_smoke_validation.tscn`：通过，输出 `[ConfigSmokeValidation] Passed.`，errors 为空。
+- Godot MCP 运行 `res://scenes/main_menu.tscn`：可启动并输出 `[MainMenu] Ready.`；仍有既有 `main_menu.tscn::CSharpScript_bqqt6` 脚本绑定错误，本次未处理。
 
 限制：
 
-- 只写默认字段、保存路径和敏感信息边界。
-- 不接设置 UI，不实现配置保存器。
+- 不接设置 UI、暂停菜单或 AudioManager。
+- 不把用户配置写入 `project.godot` 或 `res://`。
+- 不处理 gameplay 存档、账号、云同步或敏感信息。
 
 ## O06 F007 音频系统
 
