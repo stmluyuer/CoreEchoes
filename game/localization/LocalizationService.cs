@@ -4,11 +4,16 @@ using Godot;
 
 /**
  * Godot TranslationServer 的轻量接入层。
- * 负责从 CSV 注册翻译、按配置解析 locale，并给 UI 提供缺 key 安全回退。
+ * 负责注册导入后的 Translation 资源、按配置解析 locale，并给 UI 提供缺 key 安全回退。
  */
 public static class LocalizationService
 {
-    public const string TranslationsCsvPath = "res://assets/localization/ui.csv";
+    public static readonly string[] TranslationResourcePaths =
+    {
+        "res://assets/localization/ui.en.translation",
+        "res://assets/localization/ui.zh_CN.translation",
+    };
+
     public const string AutoLanguage = "auto";
     public const string ChineseLanguage = "zh_CN";
     public const string EnglishLanguage = "en";
@@ -37,9 +42,15 @@ public static class LocalizationService
             return;
         }
 
-        var translations = LoadTranslationsFromCsv(TranslationsCsvPath);
-        foreach (var translation in translations)
+        foreach (var path in TranslationResourcePaths)
         {
+            var translation = ResourceLoader.Load<Translation>(path);
+            if (translation is null)
+            {
+                GD.PushError($"[LocalizationService] Could not load Translation resource: {path}");
+                continue;
+            }
+
             TranslationServer.AddTranslation(translation);
         }
 
@@ -71,60 +82,5 @@ public static class LocalizationService
 
         var translated = TranslationServer.Translate(new StringName(key)).ToString();
         return string.IsNullOrWhiteSpace(translated) ? key : translated;
-    }
-
-    private static List<Translation> LoadTranslationsFromCsv(string path)
-    {
-        var file = FileAccess.Open(path, FileAccess.ModeFlags.Read);
-        if (file is null)
-        {
-            GD.PushError($"[LocalizationService] Could not open translations CSV: {path}");
-            return new List<Translation>();
-        }
-
-        using (file)
-        {
-            var header = file.GetCsvLine();
-            if (header.Length < 2 || header[0] != "keys")
-            {
-                GD.PushError($"[LocalizationService] Invalid translations CSV header: {path}");
-                return new List<Translation>();
-            }
-
-            var translationsByLocale = new Dictionary<string, Translation>(StringComparer.Ordinal);
-            for (var index = 1; index < header.Length; index++)
-            {
-                var locale = header[index];
-                if (!ExplicitLanguages.Contains(locale))
-                {
-                    continue;
-                }
-
-                translationsByLocale[locale] = new Translation { Locale = locale };
-            }
-
-            while (!file.EofReached())
-            {
-                var row = file.GetCsvLine();
-                if (row.Length == 0 || string.IsNullOrWhiteSpace(row[0]))
-                {
-                    continue;
-                }
-
-                var key = row[0];
-                for (var index = 1; index < header.Length && index < row.Length; index++)
-                {
-                    var locale = header[index];
-                    if (!translationsByLocale.TryGetValue(locale, out var translation))
-                    {
-                        continue;
-                    }
-
-                    translation.AddMessage(new StringName(key), new StringName(row[index]));
-                }
-            }
-
-            return new List<Translation>(translationsByLocale.Values);
-        }
     }
 }

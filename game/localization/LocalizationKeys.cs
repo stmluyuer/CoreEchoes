@@ -7,8 +7,21 @@ public static class LocalizationKeys
     public const string MainMenuTitle = "UI_MAIN_TITLE";
     public const string MainMenuSubtitle = "UI_MAIN_SUBTITLE";
     public const string MainMenuStart = "UI_MAIN_START";
-    public const string MainMenuLanguage = "UI_MAIN_LANGUAGE";
+    public const string MainMenuOptions = "UI_MAIN_OPTIONS";
+    public const string MainMenuQuit = "UI_MAIN_QUIT";
     public const string MainMenuHint = "UI_MAIN_HINT";
+
+    public const string OptionsTitle = "UI_OPTIONS_TITLE";
+    public const string OptionsClose = "UI_OPTIONS_CLOSE";
+    public const string OptionsSettings = "UI_OPTIONS_SETTINGS";
+    public const string OptionsControls = "UI_OPTIONS_CONTROLS";
+    public const string OptionsDisplay = "UI_OPTIONS_DISPLAY";
+    public const string OptionsCredits = "UI_OPTIONS_CREDITS";
+    public const string OptionsPlaceholder = "UI_OPTIONS_PLACEHOLDER";
+    public const string SettingsLanguageTitle = "UI_SETTINGS_LANGUAGE_TITLE";
+    public const string LanguageAuto = "UI_LANGUAGE_AUTO";
+    public const string LanguageChinese = "UI_LANGUAGE_CHINESE";
+    public const string LanguageEnglish = "UI_LANGUAGE_ENGLISH";
 
     public const string GameSceneTitle = "UI_GAME_SCENE_TITLE";
     public const string GameSceneState = "UI_GAME_SCENE_STATE";

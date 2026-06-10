@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tests/ui/MainMenuOptionsSmokeValidation.cs" id="1_options_smoke"]
+
+[node name="MainMenuOptionsSmokeValidation" type="Node"]
+script = ExtResource("1_options_smoke")

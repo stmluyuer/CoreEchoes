@@ -20,6 +20,7 @@
 
 # 自动生成的二进制翻译文件
 *.translation
+!assets/localization/*.translation
 
 # Godot / 插件 / 临时文件
 *.tmp
@@ -316,3 +317,5 @@ compile_commands.json
 /native/build/
 /native/cmake-build-*/
 /native/.build/
+docs/团队协作表模板.xlsx
+docs/项目.xlsx

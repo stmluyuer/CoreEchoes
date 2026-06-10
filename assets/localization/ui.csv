@@ -2,8 +2,20 @@ keys,en,zh_CN
 UI_MAIN_TITLE,SandBox,SandBox
 UI_MAIN_SUBTITLE,Main Menu,主菜单
 UI_MAIN_START,Start,开始
-UI_MAIN_LANGUAGE,Language: English,语言：中文
+UI_MAIN_OPTIONS,Options,选项
+UI_MAIN_QUIT,Quit Game,退出游戏
 UI_MAIN_HINT,Start requests the game scene.,开始会请求进入游戏场景。
+UI_OPTIONS_TITLE,Options,选项
+UI_OPTIONS_CLOSE,Close,关闭
+UI_OPTIONS_SETTINGS,Settings,设置
+UI_OPTIONS_CONTROLS,Controls,控制
+UI_OPTIONS_DISPLAY,Display,显示
+UI_OPTIONS_CREDITS,Credits,开发人员名单
+UI_OPTIONS_PLACEHOLDER,Coming later.,后续补充。
+UI_SETTINGS_LANGUAGE_TITLE,Language,语言
+UI_LANGUAGE_AUTO,Auto,自动
+UI_LANGUAGE_CHINESE,Simplified Chinese,简体中文
+UI_LANGUAGE_ENGLISH,English,English
 UI_GAME_SCENE_TITLE,Game Scene,游戏场景
 UI_GAME_SCENE_STATE,Placeholder runtime boundary. No gameplay rules are decided here.,占位运行时边界。这里不裁定玩法规则。
 UI_GAME_AREA,Game Scene,游戏场景

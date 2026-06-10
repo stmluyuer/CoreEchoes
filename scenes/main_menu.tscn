@@ -5,11 +5,16 @@
 [ext_resource type="Texture2D" uid="uid://dnflawe2f4gsb" path="res://assets/ui/rpg_ui_pack/franuka_rpg_ui_2x.png" id="3_atlas"]
 [ext_resource type="Script" uid="uid://bwfv73eg0c2r" path="res://ui/common/GameButton.cs" id="4_button"]
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_wu84c"]
+atlas = ExtResource("3_atlas")
+region = Rect2(12.866722, 11.248875, 70.68292, 72.37932)
+
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_panel"]
 content_margin_left = 20.0
 content_margin_top = 16.0
 content_margin_right = 20.0
 content_margin_bottom = 16.0
+texture = SubResource("AtlasTexture_wu84c")
 texture_margin_left = 20.0
 texture_margin_top = 20.0
 texture_margin_right = 20.0
@@ -39,7 +44,6 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("2_theme")
 script = ExtResource("1_menu")
-StartButtonPath = NodePath("CenterPanel/Margin/VBox/StartButton")
 
 [node name="Background" type="ColorRect" parent="." unique_id=6655308]
 layout_mode = 1
@@ -58,9 +62,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -190.0
-offset_top = -150.0
+offset_top = -170.0
 offset_right = 190.0
-offset_bottom = 150.0
+offset_bottom = 170.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxTexture_panel")
@@ -98,14 +102,24 @@ theme_override_styles/hover = SubResource("StyleBoxTexture_button")
 text = "Start"
 script = ExtResource("4_button")
 
-[node name="LanguageButton" type="Button" parent="CenterPanel/Margin/VBox"]
+[node name="OptionsButton" type="Button" parent="CenterPanel/Margin/VBox" unique_id=369109501]
 custom_minimum_size = Vector2(200, 42)
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_styles/normal = SubResource("StyleBoxTexture_button")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
 theme_override_styles/hover = SubResource("StyleBoxTexture_button")
-text = "Language: English"
+text = "Options"
+script = ExtResource("4_button")
+
+[node name="QuitButton" type="Button" parent="CenterPanel/Margin/VBox" unique_id=2115966689]
+custom_minimum_size = Vector2(200, 42)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/normal = SubResource("StyleBoxTexture_button")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
+theme_override_styles/hover = SubResource("StyleBoxTexture_button")
+text = "Quit Game"
 script = ExtResource("4_button")
 
 [node name="HintLabel" type="Label" parent="CenterPanel/Margin/VBox" unique_id=1990408931]
@@ -113,3 +127,554 @@ layout_mode = 2
 text = "Start requests the game scene."
 horizontal_alignment = 1
 autowrap_mode = 3
+
+[node name="OptionsPanel" type="PanelContainer" parent="." unique_id=830271575]
+custom_minimum_size = Vector2(360, 430)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -180.0
+offset_top = -215.0
+offset_right = 180.0
+offset_bottom = 215.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="OptionsPanel" unique_id=1031844346]
+layout_mode = 2
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 26
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 30
+
+[node name="VBox" type="VBoxContainer" parent="OptionsPanel/Margin" unique_id=1732958241]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Header" type="HBoxContainer" parent="OptionsPanel/Margin/VBox" unique_id=24910540]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="DragHandle" type="Label" parent="OptionsPanel/Margin/VBox/Header" unique_id=705187497]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 0
+theme_type_variation = &"TitleLabel"
+text = "Options"
+horizontal_alignment = 1
+
+[node name="CloseButton" type="Button" parent="OptionsPanel/Margin/VBox/Header" unique_id=868211658]
+custom_minimum_size = Vector2(54, 48)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxTexture_button")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
+theme_override_styles/hover = SubResource("StyleBoxTexture_button")
+text = "X"
+script = ExtResource("4_button")
+
+[node name="Body" type="HBoxContainer" parent="OptionsPanel/Margin/VBox" unique_id=686676284]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 28
+
+[node name="CategoryList" type="VBoxContainer" parent="OptionsPanel/Margin/VBox/Body" unique_id=411403499]
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="SettingsButton" type="Button" parent="OptionsPanel/Margin/VBox/Body/CategoryList" unique_id=947588056]
+custom_minimum_size = Vector2(220, 44)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/normal = SubResource("StyleBoxTexture_button")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
+theme_override_styles/hover = SubResource("StyleBoxTexture_button")
+text = "Settings"
+script = ExtResource("4_button")
+
+[node name="ControlsButton" type="Button" parent="OptionsPanel/Margin/VBox/Body/CategoryList" unique_id=1474889440]
+custom_minimum_size = Vector2(220, 44)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/normal = SubResource("StyleBoxTexture_button")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
+theme_override_styles/hover = SubResource("StyleBoxTexture_button")
+text = "Controls"
+script = ExtResource("4_button")
+
+[node name="DisplayButton" type="Button" parent="OptionsPanel/Margin/VBox/Body/CategoryList" unique_id=1566626870]
+custom_minimum_size = Vector2(220, 44)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/normal = SubResource("StyleBoxTexture_button")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
+theme_override_styles/hover = SubResource("StyleBoxTexture_button")
+text = "Display"
+script = ExtResource("4_button")
+
+[node name="LanguageButton" type="Button" parent="OptionsPanel/Margin/VBox/Body/CategoryList"]
+custom_minimum_size = Vector2(220, 44)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/normal = SubResource("StyleBoxTexture_button")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
+theme_override_styles/hover = SubResource("StyleBoxTexture_button")
+text = "Language"
+script = ExtResource("4_button")
+
+[node name="CreditsButton" type="Button" parent="OptionsPanel/Margin/VBox/Body/CategoryList" unique_id=1003542614]
+custom_minimum_size = Vector2(220, 44)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/normal = SubResource("StyleBoxTexture_button")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
+theme_override_styles/hover = SubResource("StyleBoxTexture_button")
+text = "Credits"
+script = ExtResource("4_button")
+
+[node name="PageStack" type="MarginContainer" parent="OptionsPanel/Margin/VBox/Body" unique_id=227517105]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 8
+
+[node name="LanguagePage" type="VBoxContainer" parent="OptionsPanel/Margin/VBox/Body/PageStack" unique_id=1565195213]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="LanguageTitle" type="Label" parent="OptionsPanel/Margin/VBox/Body/PageStack/LanguagePage" unique_id=1032033814]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "Language"
+horizontal_alignment = 1
+
+[node name="LanguageChoices" type="VBoxContainer" parent="OptionsPanel/Margin/VBox/Body/PageStack/LanguagePage" unique_id=1185388714]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="AutoLanguageButton" type="Button" parent="OptionsPanel/Margin/VBox/Body/PageStack/LanguagePage/LanguageChoices" unique_id=1244628550]
+custom_minimum_size = Vector2(260, 44)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/normal = SubResource("StyleBoxTexture_button")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
+theme_override_styles/hover = SubResource("StyleBoxTexture_button")
+text = "Auto"
+script = ExtResource("4_button")
+
+[node name="ChineseLanguageButton" type="Button" parent="OptionsPanel/Margin/VBox/Body/PageStack/LanguagePage/LanguageChoices" unique_id=332305694]
+custom_minimum_size = Vector2(260, 44)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/normal = SubResource("StyleBoxTexture_button")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
+theme_override_styles/hover = SubResource("StyleBoxTexture_button")
+text = "Simplified Chinese"
+script = ExtResource("4_button")
+
+[node name="EnglishLanguageButton" type="Button" parent="OptionsPanel/Margin/VBox/Body/PageStack/LanguagePage/LanguageChoices" unique_id=1865193287]
+custom_minimum_size = Vector2(260, 44)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/normal = SubResource("StyleBoxTexture_button")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
+theme_override_styles/hover = SubResource("StyleBoxTexture_button")
+text = "English"
+script = ExtResource("4_button")
+
+[node name="ControlsPage" type="VBoxContainer" parent="OptionsPanel/Margin/VBox/Body/PageStack" unique_id=1147850813]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="PageTitle" type="Label" parent="OptionsPanel/Margin/VBox/Body/PageStack/ControlsPage" unique_id=398485510]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "Controls"
+horizontal_alignment = 1
+
+[node name="PlaceholderLabel" type="Label" parent="OptionsPanel/Margin/VBox/Body/PageStack/ControlsPage" unique_id=641702597]
+layout_mode = 2
+text = "Coming later."
+horizontal_alignment = 1
+
+[node name="DisplayPage" type="VBoxContainer" parent="OptionsPanel/Margin/VBox/Body/PageStack" unique_id=1610002622]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="PageTitle" type="Label" parent="OptionsPanel/Margin/VBox/Body/PageStack/DisplayPage" unique_id=370722205]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "Display"
+horizontal_alignment = 1
+
+[node name="PlaceholderLabel" type="Label" parent="OptionsPanel/Margin/VBox/Body/PageStack/DisplayPage" unique_id=639489583]
+layout_mode = 2
+text = "Coming later."
+horizontal_alignment = 1
+
+[node name="CreditsPage" type="VBoxContainer" parent="OptionsPanel/Margin/VBox/Body/PageStack" unique_id=933896350]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="PageTitle" type="Label" parent="OptionsPanel/Margin/VBox/Body/PageStack/CreditsPage" unique_id=1587714988]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "Credits"
+horizontal_alignment = 1
+
+[node name="PlaceholderLabel" type="Label" parent="OptionsPanel/Margin/VBox/Body/PageStack/CreditsPage" unique_id=1792098228]
+layout_mode = 2
+text = "Coming later."
+horizontal_alignment = 1
+
+[node name="SettingsPanel" type="PanelContainer" parent="."]
+visible = false
+custom_minimum_size = Vector2(420, 260)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -120.0
+offset_top = -130.0
+offset_right = 300.0
+offset_bottom = 130.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_panel")
+
+[node name="Margin" type="MarginContainer" parent="SettingsPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 28
+
+[node name="VBox" type="VBoxContainer" parent="SettingsPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 22
+
+[node name="Header" type="HBoxContainer" parent="SettingsPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="DragHandle" type="Label" parent="SettingsPanel/Margin/VBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 0
+theme_type_variation = &"TitleLabel"
+text = "Settings"
+horizontal_alignment = 1
+
+[node name="CloseButton" type="Button" parent="SettingsPanel/Margin/VBox/Header"]
+custom_minimum_size = Vector2(54, 48)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxTexture_button")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
+theme_override_styles/hover = SubResource("StyleBoxTexture_button")
+text = "X"
+script = ExtResource("4_button")
+
+[node name="Body" type="VBoxContainer" parent="SettingsPanel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="PlaceholderLabel" type="Label" parent="SettingsPanel/Margin/VBox/Body"]
+layout_mode = 2
+text = "Coming later."
+horizontal_alignment = 1
+
+[node name="LanguagePanel" type="PanelContainer" parent="."]
+visible = false
+custom_minimum_size = Vector2(460, 390)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -40.0
+offset_top = -195.0
+offset_right = 420.0
+offset_bottom = 195.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_panel")
+
+[node name="Margin" type="MarginContainer" parent="LanguagePanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 28
+
+[node name="VBox" type="VBoxContainer" parent="LanguagePanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 22
+
+[node name="Header" type="HBoxContainer" parent="LanguagePanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="DragHandle" type="Label" parent="LanguagePanel/Margin/VBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 0
+theme_type_variation = &"TitleLabel"
+text = "Language"
+horizontal_alignment = 1
+
+[node name="CloseButton" type="Button" parent="LanguagePanel/Margin/VBox/Header"]
+custom_minimum_size = Vector2(54, 48)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxTexture_button")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
+theme_override_styles/hover = SubResource("StyleBoxTexture_button")
+text = "X"
+script = ExtResource("4_button")
+
+[node name="Body" type="VBoxContainer" parent="LanguagePanel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="LanguageChoices" type="VBoxContainer" parent="LanguagePanel/Margin/VBox/Body"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="AutoLanguageButton" type="Button" parent="LanguagePanel/Margin/VBox/Body/LanguageChoices"]
+custom_minimum_size = Vector2(260, 44)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/normal = SubResource("StyleBoxTexture_button")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
+theme_override_styles/hover = SubResource("StyleBoxTexture_button")
+text = "Auto"
+script = ExtResource("4_button")
+
+[node name="ChineseLanguageButton" type="Button" parent="LanguagePanel/Margin/VBox/Body/LanguageChoices"]
+custom_minimum_size = Vector2(260, 44)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/normal = SubResource("StyleBoxTexture_button")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
+theme_override_styles/hover = SubResource("StyleBoxTexture_button")
+text = "Simplified Chinese"
+script = ExtResource("4_button")
+
+[node name="EnglishLanguageButton" type="Button" parent="LanguagePanel/Margin/VBox/Body/LanguageChoices"]
+custom_minimum_size = Vector2(260, 44)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/normal = SubResource("StyleBoxTexture_button")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
+theme_override_styles/hover = SubResource("StyleBoxTexture_button")
+text = "English"
+script = ExtResource("4_button")
+
+[node name="ControlsPanel" type="PanelContainer" parent="."]
+visible = false
+custom_minimum_size = Vector2(420, 260)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -120.0
+offset_top = -130.0
+offset_right = 300.0
+offset_bottom = 130.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_panel")
+
+[node name="Margin" type="MarginContainer" parent="ControlsPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 28
+
+[node name="VBox" type="VBoxContainer" parent="ControlsPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 22
+
+[node name="Header" type="HBoxContainer" parent="ControlsPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="DragHandle" type="Label" parent="ControlsPanel/Margin/VBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 0
+theme_type_variation = &"TitleLabel"
+text = "Controls"
+horizontal_alignment = 1
+
+[node name="CloseButton" type="Button" parent="ControlsPanel/Margin/VBox/Header"]
+custom_minimum_size = Vector2(54, 48)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxTexture_button")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
+theme_override_styles/hover = SubResource("StyleBoxTexture_button")
+text = "X"
+script = ExtResource("4_button")
+
+[node name="Body" type="VBoxContainer" parent="ControlsPanel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+alignment = 1
+
+[node name="PlaceholderLabel" type="Label" parent="ControlsPanel/Margin/VBox/Body"]
+layout_mode = 2
+text = "Coming later."
+horizontal_alignment = 1
+
+[node name="DisplayPanel" type="PanelContainer" parent="."]
+visible = false
+custom_minimum_size = Vector2(420, 260)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -120.0
+offset_top = -130.0
+offset_right = 300.0
+offset_bottom = 130.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_panel")
+
+[node name="Margin" type="MarginContainer" parent="DisplayPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 28
+
+[node name="VBox" type="VBoxContainer" parent="DisplayPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 22
+
+[node name="Header" type="HBoxContainer" parent="DisplayPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="DragHandle" type="Label" parent="DisplayPanel/Margin/VBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 0
+theme_type_variation = &"TitleLabel"
+text = "Display"
+horizontal_alignment = 1
+
+[node name="CloseButton" type="Button" parent="DisplayPanel/Margin/VBox/Header"]
+custom_minimum_size = Vector2(54, 48)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxTexture_button")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
+theme_override_styles/hover = SubResource("StyleBoxTexture_button")
+text = "X"
+script = ExtResource("4_button")
+
+[node name="Body" type="VBoxContainer" parent="DisplayPanel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+alignment = 1
+
+[node name="PlaceholderLabel" type="Label" parent="DisplayPanel/Margin/VBox/Body"]
+layout_mode = 2
+text = "Coming later."
+horizontal_alignment = 1
+
+[node name="CreditsPanel" type="PanelContainer" parent="."]
+visible = false
+custom_minimum_size = Vector2(420, 260)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -120.0
+offset_top = -130.0
+offset_right = 300.0
+offset_bottom = 130.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_panel")
+
+[node name="Margin" type="MarginContainer" parent="CreditsPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 28
+
+[node name="VBox" type="VBoxContainer" parent="CreditsPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 22
+
+[node name="Header" type="HBoxContainer" parent="CreditsPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="DragHandle" type="Label" parent="CreditsPanel/Margin/VBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 0
+theme_type_variation = &"TitleLabel"
+text = "Credits"
+horizontal_alignment = 1
+
+[node name="CloseButton" type="Button" parent="CreditsPanel/Margin/VBox/Header"]
+custom_minimum_size = Vector2(54, 48)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxTexture_button")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
+theme_override_styles/hover = SubResource("StyleBoxTexture_button")
+text = "X"
+script = ExtResource("4_button")
+
+[node name="Body" type="VBoxContainer" parent="CreditsPanel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+alignment = 1
+
+[node name="PlaceholderLabel" type="Label" parent="CreditsPanel/Margin/VBox/Body"]
+layout_mode = 2
+text = "Coming later."
+horizontal_alignment = 1
