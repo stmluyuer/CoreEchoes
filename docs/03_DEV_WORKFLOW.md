@@ -4,9 +4,9 @@
 
 ## 适用范围
 
-- 当前主场景是 `res://scenes/main_menu.tscn`，只用于验证通用菜单、场景切换、UI、暂停和配置等工程基础。
+- 当前主场景是 `res://scenes/main_menu.tscn`，只用于验证通用菜单、场景切换、UI、暂停、配置和本地化等工程基础。
 - 当前优先采用 [单机规则型游戏开发框架_Godot轻量切片版.md](./单机规则型游戏开发框架_Godot轻量切片版.md)。
-- 当前 P0 功能入口从已完成的 [features/F001-project-baseline.md](./features/F001-project-baseline.md) 开始，下一项按输入、场景、UI、暂停等通用系统推进。
+- 当前已完成 F001 到 F006、F008、F010 和 F011；F007 音频系统是下一项通用系统候选，F009 导出检查仍需本地冒烟收口。
 - 本文档只定义开发流程，不预设正式玩法、数值、关卡、资源体系或发布目标。
 
 ## AI 上下文读取顺序
@@ -54,8 +54,10 @@ scenes/
   main_menu.tscn
   game_scene.tscn
 game/
-  systems/
-core/
+  runtime/
+  input/
+  config/
+  localization/
 ui/
 resources/
 tests/
@@ -66,8 +68,8 @@ tests/
 | 目录 | 职责 | 边界 |
 |---|---|---|
 | `core/` | 纯规则、状态、命令、事件、Simulation、基础接口和工具 | 不引用具体 Godot 场景、UI 或对象私有资源 |
-| `game/` | 玩家、敌人、道具、关卡和玩法系统 | 不存放全局插件或导出产物 |
-| `ui/` | 菜单、HUD、弹层、Toast、Debug Panel 控制 | 只发请求和显示结果 |
+| `game/` | 当前通用 runtime、input、config 和 localization 入口；后续再承接玩家、敌人、道具、关卡和玩法系统 | 不存放全局插件或导出产物 |
+| `ui/` | 菜单、HUD、弹层、Toast、Theme 和通用控件；Debug Panel 尚未实现 | 只发请求和显示结果 |
 | `autoload/` | 跨场景常驻服务入口 | 不承载对象私有逻辑或临时玩法规则 |
 | `resources/` | Theme、配置和可复用数据资源 | 不存放本地导出产物 |
 | `tests/` | 规则测试、调试场景和冒烟验证 | 不作为正式玩法入口 |
@@ -152,18 +154,18 @@ Godot 官方文档提醒项目结构没有唯一标准，建议按项目工作�
 
 ## 测试与验证
 
-当前项目还没有正式测试框架。验证按变更类型选择最窄可用方式：
+当前项目还没有完整测试框架，但已有多组 Godot 场景级轻量冒烟验证。验证按变更类型选择最窄可用方式：
 
 | 变更类型 | 推荐验证 |
 |---|---|
 | 文档 | 检查 Markdown 结构、路径、链接和项目事实一致性 |
 | `project.godot` | 用 Godot 4.x 打开项目，确认无升级或导入错误 |
 | 场景 | 运行对应场景，确认无加载错误、节点引用缺失或脚本错误 |
-| UI | 检查主菜单、HUD、暂停、弹层、Debug Panel 的显示和请求链路 |
+| UI | 检查主菜单、HUD、暂停、弹层、Toast 的显示和请求链路；Debug Panel 等实现后再纳入 |
 | 分辨率适配 | 检查 `display/window/stretch` 配置和关键 UI 锚点，运行 `res://tests/resolution/resolution_smoke_validation.tscn` |
 | Core 规则 | 运行未来 `tests/` 中的快速规则测试 |
 | Adapter / Presenter | 用 mock 状态确认输入转换和显示映射，不直接改 Core 状态 |
-| 导出 | 后续建立 export preset 后做目标平台本地冒烟 |
+| 导出 | 当前已有 Windows Desktop preset；提交前检查敏感字段，目标平台明确后运行本地导出和启动冒烟 |
 
 可用的 Godot 验证命令由本地安装决定。若命令行不可用，至少通过 Godot 编辑器打开项目并运行主场景；若无法运行，交付时明确记录阻塞原因。
 
@@ -275,9 +277,10 @@ UI 系统完成前后，至少保留以下人工检查点：
 
 - 项目能打开并运行默认主场景。
 - 主菜单可以进入游戏场景。
+- 主菜单选项面板可以打开、切换设置 / 控制 / 显示 / 开发人员名单占位页并关闭。
 - 游戏中 HUD 有稳定占位或状态显示。
 - 暂停菜单可以打开、继续和返回。
-- Toast / Modal / Debug Panel 不阻塞基础流程。
+- Toast / Modal 不阻塞基础流程；Debug Panel 尚未实现，等对应功能开始后再检查。
 - UI 请求不会直接改写 `GameState`。
 
 ## Git 与文件提交约定

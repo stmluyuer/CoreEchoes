@@ -51,9 +51,9 @@ main_menu.tscn
 
 - 已新增 `game/runtime/SceneRoute.cs` 和 `game/runtime/SceneRouter.cs`，集中维护 `res://scenes/main_menu.tscn` 与 `res://scenes/game_scene.tscn` 的路由和缺失路径检查。
 - 已新增 `ui/menus/MainMenu.cs`，主菜单按钮只请求 `SceneRouter.RequestStartGame(this)`，不直接裁定玩法状态。
-- 已新增 `game/runtime/GameSceneController.cs`，游戏占位场景按钮只请求 `SceneRouter.RequestMainMenu(this)`。
+- 已新增 `game/runtime/GameSceneController.cs`，游戏占位场景按钮只请求 `SceneRouter.RequestMainMenu(this)`；当前控制器还负责占位角色移动、HUD 文案注入、暂停请求调度和返回主菜单前清理暂停状态。
 - 已新增 `scenes/main_menu.tscn` 和 `scenes/game_scene.tscn`，并把 `project.godot` 默认主场景改为主菜单。
-- 已新增 `tests/scene_flow/scene_flow_smoke_validation.tscn` 和 `tests/scene_flow/SceneFlowSmokeValidation.cs`，验证路由路径、PackedScene 加载、关键按钮节点和缺失路径拒绝。
+- 已新增 `tests/scene_flow/scene_flow_smoke_validation.tscn` 和 `tests/scene_flow/SceneFlowSmokeValidation.cs`，验证路由路径、PackedScene 加载、关键按钮节点、背景 / 角色贴图、占位角色移动和缺失路径拒绝。
 - TSCN 保持 Godot 4.6 `format=3`，外部脚本资源使用项目现有的 `res://` 文本路径写法；脚本 `.uid` 文件由 Godot 4.6.3 运行后生成，没有在 TSCN 中保留手写 UID，避免无效 UID 警告。
 
 ## 验证记录

@@ -49,7 +49,7 @@ Ready
 - 不因为新增功能文档自动新增里程碑。
 - 文档变更需要 Markdown、路径和链接检查；小型文案、typo 和说明整理不强制任务日志。
 - 代码、场景、资源或配置变更需要记录验证命令或手动检查结果；是否写入任务日志按 [docs/03_DEV_WORKFLOW.md](../03_DEV_WORKFLOW.md) 的风险分级决定。
-- 重型流程、多步里程碑、跨层架构调整、Core 规则、存档、导出、发布、第三方库、CI、回滚和热修复需要使用 `game-task-log-manager` 在 `docs/tasks/logs/YYYY/MM/*.json` 创建或更新结构化日志。
+- 正式功能文档、流程文档、代码、场景、资源、配置、重型流程、多步里程碑、跨层架构调整、Core 规则、存档、导出、发布、第三方库、CI、回滚和热修复，建议或需要按风险使用 `game-task-log-manager` 在 `docs/tasks/logs/YYYY/MM/*.json` 创建或更新结构化日志。
 - 只有形成完整可回退切片、用户要求提交或当前任务明确需要提交时，才判断是否本地 commit；默认不自动 commit，不自动 push。
 - 小型工作可在最终交付中简化说明，不强制使用 [TEMPLATE_WORK_HANDOFF.md](./TEMPLATE_WORK_HANDOFF.md)。
-- 当前尚未建立自动生成工具；后续若引入 AI changelog JSON / HTML / 索引生成器，源日志继续存放在 `docs/tasks/logs/`，生成物视为输出。
+- 当前尚未建立可复跑的自动生成工具；`ai-change-log.json` 和 `AI_CHANGELOG.html` 若存在，视为历史生成物或临时输出，不作为当前权威状态源。后续若恢复 AI changelog 生成流程，应先补工具说明、输入源、运行命令和生成物校验方式。

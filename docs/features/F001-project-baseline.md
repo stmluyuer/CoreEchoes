@@ -17,7 +17,7 @@
 
 - 不实现正式玩法。
 - 不提前创建大量空目录。
-- 不承诺导出平台、发布流程或测试框架。
+- 不承诺正式发布流程、完整测试框架或最终目标平台。
 
 ## 影响层
 
@@ -25,7 +25,7 @@
 |---|---|
 | 文档 | 补齐索引、简报、Backlog、结构、工作流、功能和任务入口 |
 | 项目配置 | 保持 `project.godot` 当前可运行状态 |
-| 场景 | 继续保留 `simple_mcp_scene.tscn` 作为临时运行验证 |
+| 场景 | 默认主场景为 `res://scenes/main_menu.tscn`，`simple_mcp_scene.tscn` 继续作为临时输入验证场景 |
 | 工具 | 暂不引入自动化工具，先保留验证建议 |
 
 ## 验收标准
@@ -46,4 +46,4 @@
 - 已确认 `README.md`、`docs/README.md`、`02_BACKLOG.md`、`06_FEATURE_DESIGN.md` 和 `tasks/MVP_EXECUTION_ORDER.md` 与当前仓库状态一致。
 - 已确认当前仍处于 Game Jam 前准备阶段，不预设正式玩法。
 - 已用 Godot MCP 4.6.3 Mono 运行 `res://scenes/simple_mcp_scene.tscn`，输出无错误。
-- 后续已进入并完成 O01 / F002 输入系统。
+- 后续已进入并完成 O01 / F002 输入系统、O02 / F003 场景切换、O03 / F004 UI 系统、O04 / F005 暂停流程、O05 / F006 配置管理、O05a / F010 多语言切换和 O07 / F008 资源组织。

@@ -1,0 +1,102 @@
+{
+  "id": "2026-06-07-character-scene-move-test",
+  "date": "2026-06-07",
+  "status": "completed",
+  "source": "Codex",
+  "request": "把角色图放到场景图里，测试移动角色图，不需要动画。",
+  "scope": {
+    "summary": "在游戏占位场景中接入场景背景与角色立绘，并添加临时 Sprite2D 移动测试逻辑。",
+    "related_feature": "临时场景 / 资源 / 输入展示切片",
+    "related_milestone": "",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": true,
+      "input": true,
+      "scene": true,
+      "ui_presentation": true,
+      "assets_config": true,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "game/runtime/GameSceneController.cs",
+      "summary": "新增可导出的角色 Sprite 路径、移动速度、边界和基于 move_* 输入动作的临时移动逻辑。"
+    },
+    {
+      "path": "scenes/game_scene.tscn",
+      "summary": "将场景图作为全屏背景 Sprite2D，角色图作为可移动 Sprite2D，并隐藏旧占位说明文本。"
+    },
+    {
+      "path": "tests/scene_flow/SceneFlowSmokeValidation.cs",
+      "summary": "补充背景 / 角色贴图节点检查，并模拟 move_right 输入验证角色可移动。"
+    },
+    {
+      "path": "ui/IMG_1463.PNG",
+      "summary": "作为本次场景背景引用；文件已存在于工作区。"
+    },
+    {
+      "path": "ui/IMG_1465.PNG",
+      "summary": "作为本次角色立绘引用；文件已存在于工作区。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "low",
+    "notes": "移动逻辑只改变显示节点位置，用于临时测试手感；不裁定血量、资源、胜负或其它 Core 规则。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "dotnet build SandBox.sln --no-restore",
+        "result": "passed",
+        "notes": "构建成功，0 个警告，0 个错误。"
+      },
+      {
+        "command": "Godot MCP run_project scene=res://tests/scene_flow/scene_flow_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "输出 [SceneFlowSmokeValidation] Passed；包含背景 / 角色贴图检查和 move_right 移动断言。"
+      },
+      {
+        "command": "Godot MCP run_project scene=res://scenes/game_scene.tscn",
+        "result": "passed",
+        "notes": "输出 [GameSceneController] Ready；Godot errors 为空。"
+      }
+    ],
+    "manual_checks": [],
+    "not_run_reason": ""
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库未提供可用的任务日志生成器；未手工修改 AI changelog 生成物。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "用户未要求本地 commit；工作区已有其它未提交改动，本次只完成当前切片。",
+    "included_files": [
+      "game/runtime/GameSceneController.cs",
+      "scenes/game_scene.tscn",
+      "tests/scene_flow/SceneFlowSmokeValidation.cs",
+      "docs/tasks/logs/2026/06/2026-06-07-character-scene-move-test.json"
+    ],
+    "excluded_files": [
+      "docs/02_BACKLOG.md",
+      "docs/README.md",
+      "ui/hud/hud.tscn",
+      "docs/COLLABORATION.md",
+      "docs/GAME_JAM_EVENT.md",
+      "docs/tasks/AI_CHANGELOG.html",
+      "docs/tasks/ai-change-log.json",
+      "docs/团队协作表模板.xlsx",
+      "docs/项目.xlsx"
+    ],
+    "commit_message": "",
+    "committed": false
+  },
+  "risks": [
+    "角色移动手感和最终缩放位置仍需在编辑器或运行窗口中人工体验后微调。",
+    "当前素材暂放在 ui/ 目录；如果后续作为正式资源，应迁移到更合适的 assets 或 game 私有资源目录并确认来源授权记录。"
+  ],
+  "followups": [
+    "运行 game_scene 后用 WASD 或方向键移动角色，按实际观感调整 CharacterMoveSpeed、CharacterBoundsMin、CharacterBoundsMax 和 CharacterSprite 的 scale / position。"
+  ]
+}

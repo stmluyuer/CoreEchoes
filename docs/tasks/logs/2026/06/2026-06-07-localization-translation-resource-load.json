@@ -1,0 +1,95 @@
+{
+  "id": "2026-06-07-localization-translation-resource-load",
+  "date": "2026-06-07",
+  "status": "completed",
+  "source": "Codex",
+  "request": "将多语言运行时加载方式改为方案 1：加载 Godot 导入生成的 .translation 资源，避免导出包缺少原始 CSV。",
+  "scope": {
+    "summary": "修复本地化服务在导出包中尝试打开原始 ui.csv 导致的启动错误，改为加载 Godot 导入后的 Translation 资源。",
+    "related_feature": "docs/features/F010-localization.md",
+    "related_milestone": "",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": true,
+      "input": false,
+      "scene": false,
+      "ui_presentation": true,
+      "assets_config": true,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "game/localization/LocalizationService.cs",
+      "summary": "移除运行时 CSV 解析路径，改为通过 ResourceLoader 加载 ui.en.translation 和 ui.zh_CN.translation 后注册到 TranslationServer。"
+    },
+    {
+      "path": "tests/localization/LocalizationSmokeValidation.cs",
+      "summary": "补充导入后的 .translation 资源可加载断言，保留中英文 locale 与缺 key 回退验证。"
+    },
+    {
+      "path": "docs/features/F010-localization.md",
+      "summary": "说明 CSV 是翻译源文件，运行时加载导入生成的 .translation 资源。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "low",
+    "notes": "本次只影响 UI 文案资源加载与展示，不进入 Core 规则或 gameplay 裁定。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "dotnet build SandBox.sln --no-restore",
+        "result": "failed before fix, passed after fix",
+        "notes": "红灯阶段因 LocalizationService 缺少 TranslationResourcePaths 失败；实现后构建成功，0 个警告，0 个错误。"
+      },
+      {
+        "command": "Godot MCP run_project scene=res://tests/localization/localization_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "输出 [LocalizationSmokeValidation] Passed；Godot errors 为空。"
+      },
+      {
+        "command": "Godot MCP run_project scene=res://scenes/main_menu.tscn",
+        "result": "passed",
+        "notes": "输出 [MainMenu] Ready；未再出现 Could not open translations CSV 错误，Godot errors 为空。"
+      }
+    ],
+    "manual_checks": [],
+    "not_run_reason": "未重新导出 Windows 包；当前环境未发现可直接调用的 godot CLI，Godot MCP 可运行项目但不提供导出命令。"
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库未提供可用的任务日志生成器；未手工修改 AI changelog 生成物。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "用户未要求本地 commit；工作区已有其它未提交改动，本次只完成当前本地化修复切片。",
+    "included_files": [
+      "game/localization/LocalizationService.cs",
+      "tests/localization/LocalizationSmokeValidation.cs",
+      "docs/features/F010-localization.md",
+      "docs/tasks/logs/2026/06/2026-06-07-localization-translation-resource-load.json"
+    ],
+    "excluded_files": [
+      "docs/02_BACKLOG.md",
+      "docs/README.md",
+      "export_presets.cfg",
+      "game/runtime/GameSceneController.cs",
+      "scenes/game_scene.tscn",
+      "tests/scene_flow/SceneFlowSmokeValidation.cs",
+      "ui/hud/hud.tscn",
+      "ui/IMG_1463.PNG",
+      "ui/IMG_1465.PNG"
+    ],
+    "commit_message": "",
+    "committed": false
+  },
+  "risks": [
+    "尚未重新导出并运行新的 Windows 包；导出后仍建议运行一次 Build/SandBox.exe 确认嵌入资源加载正常。",
+    "新增或修改 CSV 后，需要确保 Godot 重新导入并更新对应 .translation 文件。"
+  ],
+  "followups": [
+    "重新导出 Windows Desktop 包后运行主菜单，确认启动日志没有本地化资源加载错误。",
+    "后续 F009 导出检查可加入多语言导出包冒烟项。"
+  ]
+}

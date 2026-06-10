@@ -7,6 +7,7 @@
 ```text
 .
 +-- project.godot
++-- export_presets.cfg
 +-- SandBox.csproj
 +-- SandBox.sln
 +-- global.json
@@ -33,6 +34,9 @@
 |       +-- InputActions.cs
 |       +-- InputDebugAdapter.cs
 +-- ui/
+|   +-- 9DC6F7B87411BDE1A5012D31CC4D349C.png
+|   +-- IMG_1463.PNG
+|   +-- IMG_1465.PNG
 |   +-- common/
 |   |   +-- GameButton.cs
 |   |   +-- default_theme.tres
@@ -43,6 +47,10 @@
 |       +-- MainMenu.cs
 |       +-- PauseMenu.cs
 |       +-- pause_menu.tscn
+|   +-- theme/
+|       +-- textures/
+|           +-- rpg_panel_box_atlas.tres
+|           +-- rpg_panel_box_style.tres
 +-- assets/
 |   +-- README.md
 |   +-- ui/
@@ -70,6 +78,10 @@
 |   +-- 04_PROJECT_STRUCTURE.md
 |   +-- 05_DEBUG_CONSOLE_DESIGN.md
 |   +-- 06_FEATURE_DESIGN.md
+|   +-- COLLABORATION.md
+|   +-- GAME_JAM_EVENT.md
+|   +-- 团队协作表模板.xlsx
+|   +-- 项目.xlsx
 |   +-- features/
 |   +-- tasks/
 |   +-- 单机规则型游戏开发框架_Godot轻量切片版.md
@@ -96,6 +108,8 @@
 |   +-- ui/
 |       +-- UiSmokeValidation.cs
 |       +-- ui_smoke_validation.tscn
+|       +-- MainMenuOptionsSmokeValidation.cs
+|       +-- main_menu_options_smoke_validation.tscn
 +-- .agents/
 ```
 
@@ -106,6 +120,7 @@
 | 路径 | 职责 | 说明 |
 |---|---|---|
 | `project.godot` | Godot 工程配置 | 当前启用 .NET 项目 assembly name `SandBox` |
+| `export_presets.cfg` | Godot 导出预设 | 当前有 Windows Desktop 基础 preset；提交前必须检查敏感字段，导出包不提交 |
 | `scenes/` | 入口或组合场景 | 当前有主菜单、游戏占位场景、默认运行验证场景和一个 MCP 临时验证场景 |
 | `addons/` | Godot 插件入口 | 当前没有正式插件，确认需要时再加入具体插件 |
 | `game/` | 正式玩法内容入口 | 当前包含通用输入适配、最小场景路由入口、用户配置入口和本地化入口，不预设 `player/`、`enemies/`、`levels/` 等子目录 |
@@ -113,8 +128,8 @@
 | `game/input/` | 通用输入映射常量和输入适配 | 只表达请求或命令，不直接裁定玩法状态 |
 | `game/config/` | 用户偏好配置入口 | 当前包含 `UserSettings` 和 `UserSettingsStore`；只处理 `user://settings.json`，不处理 gameplay 存档 |
 | `game/localization/` | 本地化接入入口 | 当前包含 UI 文案 key 和 `TranslationServer` 注册 / locale 应用逻辑；不承载正式剧情文本规则 |
-| `ui/` | UI 控制入口 | 当前包含主菜单脚本、HUD、暂停菜单、通用按钮和默认 Theme；只负责展示和发起请求 |
-| `assets/` | 全局共享素材入口 | 当前包含 F004 UI 占位图集、像素字体、F010 UI 翻译表、第三方素材来源和授权记录 |
+| `ui/` | UI 控制和当前表现入口 | 当前包含主菜单脚本、HUD、暂停菜单、通用按钮、默认 Theme、面板样式资源，以及当前游戏占位场景引用的临时 PNG 表现素材；只负责展示和发起请求 |
+| `assets/` | 全局共享素材入口 | 当前包含 F004 UI 占位图集、像素字体、F010 UI 翻译 CSV、第三方素材来源和授权记录；Godot 导入生成的 `.translation` 属于导入产物 |
 | `assets/localization/` | 本地化资源 | 当前保存 UTF-8 UI 翻译 CSV；新增文案时同步冒烟验证 |
 | `assets/third_party/` | 第三方共享素材记录 | 进入正式仓库前必须记录来源和授权 |
 | `assetstemp/` | 本地临时素材收件箱 | 已被 `.gitignore` 忽略，用于直接放入下载或解压素材，等待 AI 协助筛选、改名、归档到正式位置 |
@@ -127,9 +142,10 @@
 | `tests/pause_flow/` | 暂停流程冒烟验证 | 当前用于验证 Runtime 暂停状态、暂停菜单显示和 Modal 取消优先级 |
 | `tests/resolution/` | 分辨率适配冒烟验证 | 当前用于验证全局拉伸配置和关键 UI 锚点布局 |
 | `tests/scene_flow/` | 场景切换冒烟验证 | 当前用于验证场景路由路径、PackedScene 加载和关键按钮节点 |
-| `tests/ui/` | UI 系统冒烟验证 | 当前用于验证 HUD、弹窗、暂停菜单和占位 UI 资源路径 |
+| `tests/ui/` | UI 系统冒烟验证 | 当前用于验证 HUD、弹窗、暂停菜单、主菜单选项面板和占位 UI 资源路径 |
 | `.agents/` | 本地 agent 技能和协作材料 | 不等同于游戏运行内容 |
 | `icon.svg` | Godot 默认图标 | 暂无正式品牌含义 |
+| `Build/` | 本地导出输出目录 | 当前由 Windows Desktop preset 指向；不作为正式源码或资源提交，后续需确认 `.gitignore` 在大小写敏感环境中覆盖该路径 |
 
 ## 当前轻量版
 
@@ -152,6 +168,7 @@ ui/
   common/
   hud/
   menus/
+  theme/
 scenes/
 docs/
 tests/
@@ -162,15 +179,17 @@ tests/
   resolution/
   scene_flow/
   ui/
+    main_menu_options_smoke_validation.tscn
 ```
 
 轻量版规则：
 
 - 不为尚未确定的玩法创建空目录。
 - 不提前创建 `autoload/`、`core/` 或 `resources/`。
-- 当前只保留已被 F002 使用的 `game/input/`、已被 F003 / F005 使用的 `game/runtime/`、已被 F006 使用的 `game/config/`、已被 F010 使用的 `game/localization/` 与 `assets/localization/`、已被 F004 / F005 使用的 `ui/common/`、`ui/hud/`、`ui/menus/`、`assets/ui/rpg_ui_pack/` 和输入、配置、本地化、场景、UI、暂停、分辨率适配验证目录；其他目录等真实功能需要时再创建。
+- 当前只保留已被 F002 使用的 `game/input/`、已被 F003 / F005 使用的 `game/runtime/`、已被 F006 使用的 `game/config/`、已被 F010 使用的 `game/localization/` 与 `assets/localization/`、已被 F004 / F005 使用的 `ui/common/`、`ui/hud/`、`ui/menus/`、`ui/theme/`、`assets/ui/rpg_ui_pack/` 和输入、配置、本地化、场景、UI、暂停、分辨率适配验证目录；其他目录等真实功能需要时再创建。
 - 首个 C# 脚本已出现，`SandBox.csproj`、`SandBox.sln` 和 `global.json` 应作为源码配置保留。
-- 新资源进入正式仓库前，先确认是全局共享素材还是某个玩法对象的私有素材。
+- 新资源进入正式仓库前，先确认是全局共享素材、UI / 表现占位素材，还是某个玩法对象的私有素材。
+- 当前 `ui/` 顶层 PNG 是游戏占位场景的临时表现验证素材；若后续继续使用，需要改为稳定命名、确认来源 / 授权并按 F008 规则归档。
 - 临时下载、参考图、未筛选素材可以先放在本地 `assetstemp/`，不直接视为正式 `assets/` 内容。
 
 ## 临时素材整理流程
@@ -378,7 +397,7 @@ obj/
 *.log
 ```
 
-`.csproj`、`.sln`、`.editorconfig` 和必要的 `Directory.Build.props` 应作为源码配置提交。`export_presets.cfg` 是否提交需按后续发布策略决定；提交前必须检查是否包含证书、密钥、账号或平台签名路径。
+`.csproj`、`.sln`、`.editorconfig` 和必要的 `Directory.Build.props` 应作为源码配置提交。当前 `export_presets.cfg` 已保存 Windows Desktop 基础 preset；提交前必须检查是否包含证书、密钥、账号、平台签名路径或个人绝对路径。
 
 ## 结构调整规则
 

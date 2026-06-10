@@ -12,15 +12,35 @@
 ## 目标
 
 提前记录导出检查项，避免 Game Jam 最后阶段才发现导出模板、平台设置或本地冒烟问题。
-本轮只补充导出前检查、目录规则和 Git 忽略规则，不配置 `export_presets.cfg`，不生成导出包，也不做完整导出验证。
+当前仓库已有 Windows Desktop 基础 `export_presets.cfg`，本功能仍处于 In Progress：已记录导出前检查、目录规则和 Git 忽略规则，但尚未确认本机导出模板、执行完整导出或启动导出包冒烟。
 
 ## 非目标
 
 - 不承诺正式发布流程。
 - 不配置未知平台的签名、证书或商店信息。
 - 不提交导出包。
-- 不在目标平台未定时创建正式 export preset。
+- 不在目标平台未定时创建签名、商店、移动端或 Web 等正式发布 preset。
 - 不执行完整导出、安装包签名、商店上传或 CI 发布。
+
+## 当前实现状态
+
+已知：
+
+- 已有 `export_presets.cfg`，包含一个 `Windows Desktop` preset。
+- 当前 preset 输出路径为 `Build/SandBox.zip`，`runnable=true`，`export_filter="all_resources"`，`binary_format/embed_pck=true`。
+- 当前 preset 未配置自定义模板、签名、公司名、产品名、账号、证书、密钥或个人绝对路径。
+
+未验证：
+
+- 尚未运行 Godot 导出命令。
+- 尚未确认本机 Godot 导出模板安装状态。
+- 尚未启动导出包做本地冒烟。
+
+风险：
+
+- 当前 preset 仍需在提交前复查敏感字段。
+- 当前输出目录是 `Build/`；如果后续在大小写敏感环境中协作，需要确认 `.gitignore` 明确覆盖该路径，或统一改到已忽略的 `exports/` / `builds/`。
+- `export_filter="all_resources"` 会把 `res://` 下所有资源纳入导出候选；正式提交前需要确认临时验证场景、占位素材和文档是否符合提交平台要求。
 
 ## 导出前检查清单
 
@@ -42,6 +62,13 @@
 - `.godot/export_credentials.cfg`：视为本机敏感凭据文件，不提交。
 - 导出过滤：确认 `docs/`、`assetstemp/`、临时素材、日志、截图、录屏、构建缓存和工具目录不会进入正式包。
 - 输出路径：统一输出到项目根目录下被忽略的本地导出目录，不直接导出到 `assets/`、`game/`、`scenes/` 或 `docs/`。
+
+当前 Windows Desktop preset 已存在时：
+
+- 复查 `export_presets.cfg`，确认没有证书、密钥、平台账号、签名文件路径、SSH 私有配置或个人绝对路径。
+- 复查输出路径，确认导出结果仍落在本地构建目录，且导出包不会被提交。
+- 如果需要调整输出目录，优先使用已明确忽略的 `exports/` 或 `builds/`；若继续使用当前 `Build/`，需要同步确认 `.gitignore` 对大小写敏感环境的覆盖。
+- 在目标平台确认前，不把当前 Windows Desktop preset 解释为最终发布承诺。
 
 提交前：
 
@@ -72,7 +99,7 @@
 - 忽略本地日志、截图、录屏、存档、工具和临时目录：`/logs/`、`/screenshots/`、`/captures/`、`/recordings/`、`/save/`、`/saves/`、`/tools/`、`/assetstemp/`、`/tmp/`。
 - 忽略通用密钥和环境文件：`.env`、`.env.*`、`*.pem`、`*.key`、`credentials*.json`、`service-account*.json`。
 
-`export_presets.cfg` 暂不默认忽略。后续创建该文件时按以下规则处理：
+`export_presets.cfg` 暂不默认忽略。当前已创建该文件，后续按以下规则处理：
 
 - Godot 4.1+：可考虑提交，用于共享平台、资源过滤和包名等配置；提交前必须做敏感字段检查。
 - Godot 3.x / 4.0 或无法确认来源：如文件可能包含凭据，先不要提交，或在 `.gitignore` 中临时取消 `export_presets.cfg` 忽略注释。
@@ -83,13 +110,14 @@
 1. Given 目标平台尚未确定，When 开始导出准备，Then 文档能说明哪些检查必须等平台确定后完成。
 2. Given 准备配置 export preset，When 查看本文档，Then 能找到导出目录、输出文件和敏感信息检查规则。
 3. Given 准备提交，When 检查 Git，Then 导出包、本地缓存、签名凭据和敏感字段不会被提交。
-4. Given 本轮任务完成，When 查看交付范围，Then 没有新增导出包、正式 preset 或完整导出验证承诺。
+4. Given 当前 Windows Desktop preset 已存在，When 查看交付范围，Then 能区分“已有基础 preset”和“尚未完成正式导出验证”。
+5. Given 准备正式导出，When 执行导出前检查，Then 已确认导出模板、输出目录、敏感字段和第三方资源授权。
 
 ## 验证方式
 
-- 本轮验证：检查 Markdown 结构、路径和 `.gitignore` 规则是否与当前仓库一致。
-- 本轮不运行 Godot 导出，不手动启动导出包。
-- 后续目标平台明确后，再配置 export preset，并执行本地导出和启动冒烟。
+- 当前验证：检查 Markdown 结构、路径、`export_presets.cfg` 和 `.gitignore` 规则是否与当前仓库一致。
+- 当前不声明已运行 Godot 导出，不声明已手动启动导出包。
+- 后续目标平台或本机导出模板明确后，再执行本地导出和启动冒烟。
 
 ## 外部参考
 

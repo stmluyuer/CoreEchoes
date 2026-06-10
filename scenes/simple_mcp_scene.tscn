@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://dvp6kl0nrxcof"]
 
-[ext_resource type="Script" path="res://game/input/InputDebugAdapter.cs" id="1_input"]
+[ext_resource type="Script" uid="uid://di3thyoixqtjr" path="res://game/input/InputDebugAdapter.cs" id="1_input"]
 
 [node name="root" type="Node2D" unique_id=1710857389]
 script = ExtResource("1_input")

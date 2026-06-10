@@ -66,7 +66,7 @@
 
 ## 完成记录
 
-当前项目尚未建立任务日志工具。完成后先按 [TEMPLATE_WORK_HANDOFF.md](./TEMPLATE_WORK_HANDOFF.md) 提交工作内容，并在交付说明或本节记录：
+当前项目已有结构化任务日志模板，但尚未建立自动生成工具。完成后先按 [TEMPLATE_WORK_HANDOFF.md](./TEMPLATE_WORK_HANDOFF.md) 提交工作内容，并按风险决定是否在 `docs/tasks/logs/YYYY/MM/*.json` 创建或更新日志；交付说明或本节至少记录：
 
 - 改动文件。
 - 验证命令或手动检查。

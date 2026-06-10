@@ -2,6 +2,8 @@
 
 本文档定义预启动阶段的最小调试能力。当前不做完整调试控制台，只为后续 Runtime、Input、Core、UI 接入时预留可观察入口。
 
+当前仓库尚未实现 Debug Panel。已有的 HUD Toast、Modal 和输入 Debug 日志只用于验证 UI / Input / Runtime 边界，不等同于本文设计的完整调试面板。
+
 ## 定位
 
 Debug 系统用于原型期快速确认：
@@ -22,7 +24,7 @@ Debug 系统用于原型期快速确认：
 
 ## 最小 UI
 
-第一版可作为 `F004 UI 系统` 的 Debug Panel：
+第一版可在后续调试功能中作为 Debug Panel，不再追溯要求 F004 已实现：
 
 ```text
 DebugPanel
@@ -115,7 +117,7 @@ summary
 ## 验收标准
 
 1. Debug Panel 可以打开和关闭。
-2. Debug Panel 不阻塞主流程输入和暂停流程。
+2. 后续 Debug Panel 实现后，不阻塞主流程输入和暂停流程。
 3. Debug Panel 不直接修改 `GameState`。
 4. Runtime 快照缺失时，面板显示空状态而不报错。
 5. 高频日志可关闭，避免每帧生成大量字符串。

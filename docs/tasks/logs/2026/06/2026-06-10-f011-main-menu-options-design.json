@@ -1,0 +1,89 @@
+{
+  "id": "2026-06-10-f011-main-menu-options-design",
+  "date": "2026-06-10",
+  "status": "completed",
+  "source": "Codex",
+  "request": "根据参考图先为主菜单选项入口写一个 feature：主菜单包含开始游戏、选项、退出游戏；选项页包含设置、控制、显示、开发人员名单；右上角有 X 关闭；视觉先复用现有资源并描述目标风格。",
+  "scope": {
+    "summary": "新增 F011 主菜单选项入口功能设计草案，明确主菜单首屏、选项面板、右上角关闭、设置分类中的语言偏好、占位分类边界、验收标准和后续实现交接。",
+    "related_feature": "docs/features/F011-main-menu-options.md",
+    "related_milestone": "",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": true,
+      "input": false,
+      "scene": true,
+      "ui_presentation": true,
+      "assets_config": true,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "docs/features/F011-main-menu-options.md",
+      "summary": "新增主菜单选项入口功能文档，记录目标、非目标、影响层、用户流程、UI/UX 方向、数据配置、验收标准、验证方式、开放问题和实现交接提示。"
+    },
+    {
+      "path": "docs/06_FEATURE_DESIGN.md",
+      "summary": "将 F011 加入 P1 候选通用系统索引并标记 Draft。"
+    },
+    {
+      "path": "docs/README.md",
+      "summary": "在文档索引中加入 F011 主菜单选项入口。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/06/2026-06-10-f011-main-menu-options-design.json",
+      "summary": "记录本次只完成设计文档、不修改场景实现的任务日志。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "low",
+    "notes": "本次仅新增 UI / 配置相关功能设计。主菜单和选项菜单只请求导航、退出应用和语言偏好变更，不裁定 gameplay 结果，不进入 Core 规则。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "Get-Content -Raw -Encoding UTF8 docs/features/F011-main-menu-options.md",
+        "result": "passed",
+        "notes": "确认新增功能文档可用 UTF-8 读取，内容覆盖用户已确认的 1A / 2A / 3A 和右上角 X 关闭要求。"
+      },
+      {
+        "command": "Get-Content -Raw -Encoding UTF8 docs/06_FEATURE_DESIGN.md",
+        "result": "passed",
+        "notes": "确认 F011 已加入功能索引。"
+      }
+    ],
+    "manual_checks": [
+      "检查本次只写 feature 文档，没有修改 Godot 场景、脚本、资源或配置。",
+      "检查 F011 未预设正式玩法和正式美术主题，只把参考图转化为暗色菜单方向与结构要求。"
+    ],
+    "not_run_reason": "本次是文档设计切片，未修改可运行场景或 C# 代码，因此未运行 Godot / dotnet 验证。"
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库尚未建立任务日志生成器或功能索引生成器；本次手动维护源 Markdown 和任务日志 JSON。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "用户要求先写 feature，未要求本地提交；本次保持为工作区改动。",
+    "included_files": [
+      "docs/features/F011-main-menu-options.md",
+      "docs/06_FEATURE_DESIGN.md",
+      "docs/README.md",
+      "docs/tasks/logs/2026/06/2026-06-10-f011-main-menu-options-design.json"
+    ],
+    "excluded_files": [],
+    "commit_message": "",
+    "committed": false
+  },
+  "risks": [
+    "语言控件最终形式仍需实现前确认；文档当前建议使用循环按钮覆盖 auto、zh_CN、en。",
+    "控制、显示、开发人员名单第一版是占位还是禁用入口仍是开放问题。",
+    "退出游戏在 Web、移动等平台的行为后续可能需要平台差异处理。"
+  ],
+  "followups": [
+    "实现 F011 前确认语言控件形式和占位分类交互。",
+    "实现时补充主菜单新增文案的本地化 key 与 UI 冒烟验证。",
+    "正式视觉方向确定后，可单独拆分主菜单视觉、背景、动效和音效任务。"
+  ]
+}

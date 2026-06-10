@@ -1,0 +1,206 @@
+{
+  "id": "2026-06-10-f011-main-menu-options-implementation",
+  "date": "2026-06-10",
+  "status": "completed",
+  "source": "Codex",
+  "request": "实现 F011 主菜单选项入口：语言以独立小页面形式呈现，控制 / 显示 / 开发人员名单进入占位小页面，并让这些小页面支持拖拽。",
+  "scope": {
+    "summary": "完成主菜单选项入口实现：主菜单新增选项和退出按钮，选项主面板只列分类；点击设置另开设置小面板，再点击语言另开语言小面板，语言使用自动 / 简体中文 / English 三个按钮；控制 / 显示 / 开发人员名单各自另开占位小面板，并补充 F011 冒烟验证与文档收口。",
+    "related_feature": "docs/features/F011-main-menu-options.md",
+    "related_milestone": "docs/tasks/MVP_EXECUTION_ORDER.md#O05b-F011-主菜单选项入口",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": true,
+      "input": false,
+      "scene": true,
+      "ui_presentation": true,
+      "assets_config": true,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "scenes/main_menu.tscn",
+      "summary": "主菜单首屏改为开始游戏、选项、退出游戏；新增可拖拽选项主面板、设置小面板、语言小面板和控制 / 显示 / 开发人员名单占位小面板。"
+    },
+    {
+      "path": "ui/menus/MainMenu.cs",
+      "summary": "接入选项主面板打开 / 关闭、二级小面板打开 / 关闭、标题栏拖拽、语言偏好保存、退出游戏请求和当前 UI 文案刷新。"
+    },
+    {
+      "path": "game/localization/LocalizationKeys.cs",
+      "summary": "新增主菜单选项、退出、选项分类、语言按钮和占位页本地化 key。"
+    },
+    {
+      "path": "assets/localization/ui.csv",
+      "summary": "补充 F011 新增 UI 文案的中英文翻译。"
+    },
+    {
+      "path": "tests/ui/MainMenuOptionsSmokeValidation.cs",
+      "summary": "新增 F011 专项冒烟验证，覆盖选项主面板打开 / 关闭、设置小面板、语言小面板、占位小面板、语言按钮和拖拽把手输入接收。"
+    },
+    {
+      "path": "tests/ui/MainMenuOptionsSmokeValidation.cs.uid",
+      "summary": "Godot 为新增 C# 验证脚本生成的 UID 资源标识。"
+    },
+    {
+      "path": "tests/ui/main_menu_options_smoke_validation.tscn",
+      "summary": "新增 F011 专项冒烟验证场景。"
+    },
+    {
+      "path": "tests/localization/LocalizationSmokeValidation.cs",
+      "summary": "补充 F011 新增本地化 key 的中英文断言。"
+    },
+    {
+      "path": "docs/features/F011-main-menu-options.md",
+      "summary": "将 F011 从 Draft 收口到 Done，记录实现、验证和剩余风险。"
+    },
+    {
+      "path": "docs/06_FEATURE_DESIGN.md",
+      "summary": "将 F011 索引状态改为 Done，并同步 F006 语言偏好已迁入设置页。"
+    },
+    {
+      "path": "docs/02_BACKLOG.md",
+      "summary": "将主菜单选项入口更新为 Done。"
+    },
+    {
+      "path": "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "summary": "将 O05b / F011 更新为 Done，并记录已实现内容。"
+    },
+    {
+      "path": "README.md",
+      "summary": "同步当前状态和 Game Jam 前可准备内容中的主菜单选项与语言设置说明。"
+    },
+    {
+      "path": "docs/README.md",
+      "summary": "同步当前功能完成状态。"
+    },
+    {
+      "path": "docs/features/F006-config-management.md",
+      "summary": "同步语言偏好已由 F011 迁入设置页的配置边界。"
+    },
+    {
+      "path": "docs/features/F010-localization.md",
+      "summary": "同步语言按钮现在位于主菜单选项的设置页。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/06/2026-06-10-f011-main-menu-options-implementation.json",
+      "summary": "记录本次 F011 实现任务日志。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "low",
+    "notes": "本次只处理主菜单导航、UI 展示、用户语言偏好和退出请求，不进入 Core 规则，不裁定 gameplay 结果，不写 gameplay 存档或 project.godot。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "Godot MCP run_project: res://tests/ui/main_menu_options_smoke_validation.tscn before implementation",
+        "result": "failed_expected_red",
+        "notes": "新增测试场景后先因新 C# 脚本尚未编译无法实例化；dotnet build 后进入目标验证路径。"
+      },
+      {
+        "command": "dotnet build SandBox.csproj --no-restore",
+        "result": "passed",
+        "notes": "最终编译通过，0 warnings，0 errors。"
+      },
+      {
+        "command": "Godot MCP run_project: res://tests/ui/main_menu_options_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "输出 [MainMenuOptionsSmokeValidation] Passed.，errors 为空。"
+      },
+      {
+        "command": "Godot MCP run_project: res://tests/ui/ui_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "输出 [UiSmokeValidation] Passed.，errors 为空。"
+      },
+      {
+        "command": "Godot MCP run_project: res://scenes/main_menu.tscn",
+        "result": "passed",
+        "notes": "输出 [MainMenu] Ready.，errors 为空。"
+      },
+      {
+        "command": "Godot MCP run_project: res://tests/localization/localization_smoke_validation.tscn",
+        "result": "not_captured",
+        "notes": "场景快速退出后 MCP 未保留可读取输出，无法记录通过或失败；本次不将其计为通过。"
+      }
+    ],
+    "manual_checks": [
+      "检查 F011 不新增正式玩法、控制改键、显示设置、音频设置或正式鸣谢系统。",
+      "检查语言偏好继续写入 user://settings.json，不写入 project.godot 或 gameplay 存档。",
+      "检查拖拽实现限制在 Viewport 内，避免选项面板被拖出屏幕。"
+    ],
+    "not_run_reason": ""
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库存在 docs/tasks/ai-change-log.json 和 HTML 等生成物，但本轮未运行生成器；源任务日志已手写记录。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "用户要求实现功能但未要求本地提交；工作区还存在本轮外的并行未提交 / 未跟踪文件，暂不自动 commit。",
+    "included_files": [
+      "README.md",
+      "assets/localization/ui.csv",
+      "docs/02_BACKLOG.md",
+      "docs/06_FEATURE_DESIGN.md",
+      "docs/README.md",
+      "docs/features/F006-config-management.md",
+      "docs/features/F010-localization.md",
+      "docs/features/F011-main-menu-options.md",
+      "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "docs/tasks/logs/2026/06/2026-06-10-f011-main-menu-options-implementation.json",
+      "game/localization/LocalizationKeys.cs",
+      "scenes/main_menu.tscn",
+      "tests/localization/LocalizationSmokeValidation.cs",
+      "tests/ui/MainMenuOptionsSmokeValidation.cs",
+      "tests/ui/MainMenuOptionsSmokeValidation.cs.uid",
+      "tests/ui/main_menu_options_smoke_validation.tscn",
+      "ui/menus/MainMenu.cs"
+    ],
+    "excluded_files": [
+      "本轮开始前已存在或并行产生的无关未提交 / 未跟踪文件"
+    ],
+    "commit_message": "",
+    "committed": false
+  },
+  "risks": [
+    "控制、显示和开发人员名单仍是占位页，不代表完整设置系统已完成。",
+    "退出游戏当前按桌面本地运行处理；Web、移动或 itch 平台行为后续可能需要差异化。",
+    "本地化冒烟场景本轮未取得 MCP 可读输出，新增 key 的翻译断言已写入测试，但仍建议后续用本地 Godot 命令行或编辑器复查一次。"
+  ],
+  "followups": [
+    "扩展控制、显示和开发人员名单时，优先替换 F011 占位页并补对应验收。",
+    "后续正式视觉确定后，可单独拆分主菜单背景、标题字效、按钮动效和音效任务。",
+    "若需要设置页支持更多配置字段，先更新 F006 或新增对应功能文档。"
+  ],
+  "fixups": [
+    {
+      "date": "2026-06-10",
+      "summary": "修复选项内按钮点击无响应问题：MainMenu.cs 已切到独立 SettingsPanel / LanguagePanel / ControlsPanel / DisplayPanel / CreditsPanel 路径，但 scenes/main_menu.tscn 仍缺少这些节点，导致 _Ready 阶段节点引用为空并阻断后续按钮连接。本次补齐独立小面板节点，并隐藏旧 PageStack。",
+      "validation": [
+        "dotnet build SandBox.csproj --no-restore：通过，0 warnings，0 errors。",
+        "Godot MCP 运行 res://tests/ui/main_menu_options_smoke_validation.tscn：通过，输出 [MainMenuOptionsSmokeValidation] Passed.，errors 为空。",
+        "Godot MCP 运行 res://scenes/main_menu.tscn：通过，输出 [MainMenu] Ready.，errors 为空。"
+      ]
+    },
+    {
+      "date": "2026-06-10",
+      "summary": "继续修复场景结构不一致：确认 main_menu.tscn 仍只包含旧 PageStack，缺少脚本要求的独立小面板节点。本次将 SettingsPanel、LanguagePanel、ControlsPanel、DisplayPanel 和 CreditsPanel 补入场景，并将旧 PageStack 隐藏，恢复选项内按钮点击链路。",
+      "validation": [
+        "dotnet build SandBox.csproj --no-restore：通过，0 warnings，0 errors。",
+        "Godot MCP 运行 res://tests/ui/main_menu_options_smoke_validation.tscn：通过，输出 [MainMenuOptionsSmokeValidation] Passed.，errors 为空。",
+        "Godot MCP 运行 res://scenes/main_menu.tscn：通过，输出 [MainMenu] Ready.，errors 为空。"
+      ]
+    },
+    {
+      "date": "2026-06-10",
+      "summary": "按反馈调整选项主面板：将语言从设置小面板移到选项主面板，位置放在显示和开发人员名单之间；设置小面板改为占位内容；选项主面板宽度从 720 收窄到 360，使其更像纯菜单列表。",
+      "validation": [
+        "dotnet build SandBox.csproj --no-restore：通过，0 warnings，0 errors。",
+        "Godot MCP 运行 res://tests/ui/main_menu_options_smoke_validation.tscn：通过，输出 [MainMenuOptionsSmokeValidation] Passed.，errors 为空。",
+        "Godot MCP 运行 res://scenes/main_menu.tscn：通过，输出 [MainMenu] Ready.，errors 为空。"
+      ]
+    }
+  ]
+}

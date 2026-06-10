@@ -11,7 +11,7 @@
 
 ## 目标
 
-补充轻量多语言入口，让项目可以在中文和英文之间切换，并把用户选择保存到配置管理已有的 `language` 字段。第一版覆盖主菜单、游戏占位场景、HUD 和暂停菜单中的通用占位文案，证明后续正式 UI 可以沿用同一套本地化链路。
+补充轻量多语言入口，让项目可以在自动、中文和英文之间切换，并把用户选择保存到配置管理已有的 `language` 字段。第一版覆盖主菜单、选项面板、游戏占位场景、HUD 和暂停菜单中的通用占位文案，证明后续正式 UI 可以沿用同一套本地化链路。
 
 ## 非目标
 
@@ -28,9 +28,19 @@
 | Core / 规则 | 无。语言不进入规则状态。 |
 | Runtime | 游戏占位场景启动时应用已保存语言，并把占位状态文本交给 UI 展示。 |
 | Input | 无新增输入动作。 |
-| Presentation / UI | 主菜单、HUD、暂停菜单和游戏占位场景刷新可见文案；主菜单提供中英文切换按钮。 |
+| Presentation / UI | 主菜单、选项面板、HUD、暂停菜单和游戏占位场景刷新可见文案；主菜单选项面板提供语言设置。 |
 | 资源 / 配置 | 新增 UTF-8 CSV 翻译表；复用 `UserSettings.Language` 和 `UserSettingsStore` 保存偏好。 |
 | 工具 / 文档 | 新增本功能文档和本地化冒烟验证入口。 |
+
+## 职责边界
+
+| 文档 / 功能 | 职责 |
+|---|---|
+| [F006 配置管理](./F006-config-management.md) | 定义 `UserSettings.Language`、允许值、默认值和 `user://settings.json` 读写契约。 |
+| F010 多语言切换 | 注册翻译资源、解析 locale、提供本地化 key 和缺 key 回退。 |
+| [F011 主菜单选项入口](./F011-main-menu-options.md) | 提供主菜单选项面板里的语言设置 UI，把用户选择写回 F006 配置。 |
+
+后续完整设置菜单、字幕、字体回退或剧情文本管线应单独扩展对应功能文档，不把 UI 入口、配置契约和本地化服务混在一个文件里维护。
 
 ## 用户流程或开发流程
 
@@ -40,7 +50,7 @@
 -> 根据 language 解析目标 locale
 -> 注册翻译表并调用 TranslationServer.SetLocale
 -> UI 使用本地化 key 刷新文案
--> 用户点击语言按钮
+-> 用户打开主菜单选项面板并选择语言
 -> 写回 UserSettings.Language
 -> 重新应用 locale 并刷新当前 UI
 ```
@@ -58,22 +68,25 @@
 - 配置字段：复用 `user://settings.json` 中的 `language`。
 - 默认值：`auto`，当前解析规则为系统语言以 `zh` 开头时使用 `zh_CN`，否则使用 `en`。
 - 支持值：`auto`、`zh_CN`、`en`，与 F006 保持一致。
-- 翻译资源：`assets/localization/ui.csv`，首列为 key，后续列为 Godot locale。
+- 翻译源文件：`assets/localization/ui.csv`，首列为 key，后续列为 Godot locale。
+- 运行时资源：Godot 导入 CSV 后生成的 `assets/localization/ui.en.translation` 和 `assets/localization/ui.zh_CN.translation`；当前 `LocalizationService` 运行时加载 `.translation` 资源。`.translation` 属于 Godot 导入产物，运行或导出前需要确保项目已完成导入。
 
 ## 验收标准
 
 1. Given `UserSettings.Language` 为 `zh_CN`，When 应用本地化设置，Then `TranslationServer` 使用中文 locale，主菜单开始按钮显示中文。
 2. Given `UserSettings.Language` 为 `en`，When 应用本地化设置，Then `TranslationServer` 使用英文 locale，主菜单开始按钮显示英文。
 3. Given `UserSettings.Language` 为 `auto`，When 当前系统语言不在中文范围，Then 回退为英文；系统语言是中文时解析为 `zh_CN`。
-4. Given 用户在主菜单点击语言按钮，When 保存配置成功或失败，Then 当前 UI 都先刷新为新语言；保存失败时输出错误但不阻断界面。
+4. Given 用户在主菜单选项的设置页点击语言按钮，When 保存配置成功或失败，Then 当前 UI 都先刷新为新语言；保存失败时输出错误但不阻断界面。
 5. Given 进入游戏占位场景或打开暂停菜单，When 当前 locale 已设置，Then HUD、返回按钮、暂停菜单等占位文案使用同一套翻译 key。
 6. Given 翻译表缺失某个 key，When UI 请求该 key，Then 显示 key 本身而不是抛出异常。
 
 ## 验证方式
 
 - `dotnet build SandBox.csproj --no-restore`：确认 C# 编译通过。
-- Godot MCP 运行 `res://tests/localization/localization_smoke_validation.tscn`：确认翻译注册、locale 应用、中文 / 英文 key 和语言切换逻辑。
+- Godot MCP 运行 `res://tests/localization/localization_smoke_validation.tscn`：确认导入后的 `.translation` 资源可加载、翻译注册、locale 应用、中文 / 英文 key 和语言切换逻辑。
+- 新机器或清理导入缓存后，先用 Godot 打开项目或运行一次导入流程，避免 `.translation` 尚未生成导致验证失败。
 - Godot MCP 运行 `res://tests/ui/ui_smoke_validation.tscn`：确认 HUD、暂停菜单在本地化后仍能实例化和基础交互。
+- Godot MCP 运行 `res://tests/ui/main_menu_options_smoke_validation.tscn`：确认选项面板语言设置、自动 / 中文 / 英文按钮和占位分类基础交互。
 - Godot MCP 运行 `res://scenes/main_menu.tscn`：确认主菜单启动时能应用配置语言。
 
 ## 开放问题
@@ -85,5 +98,5 @@
 
 1. 先读本文件、F004 和 F006。
 2. 保持本地化服务只处理翻译资源、locale 解析和配置偏好，不进入 Core 规则。
-3. 主菜单语言按钮只保存 `UserSettings.Language`，不修改工程默认配置。
+3. 主菜单选项的设置页语言按钮只保存 `UserSettings.Language`，不修改工程默认配置。
 4. 新增 UI 文案时同步更新 `assets/localization/ui.csv` 和本地化冒烟验证。

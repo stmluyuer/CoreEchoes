@@ -12,6 +12,7 @@ O00 F001 工程基础与文档基线 [Done]
 -> O04 F005 暂停流程 [Done]
 -> O05 F006 配置管理 [Done]
 -> O05a F010 多语言切换 [Done]
+-> O05b F011 主菜单选项入口 [Done]
 -> O06 F007 音频系统 [Next]
 -> O07 F008 资源组织 [Done]
 -> O08 F009 导出检查和本地冒烟准备 [In Progress]
@@ -163,7 +164,7 @@ O00 F001 工程基础与文档基线 [Done]
 
 - `dotnet build SandBox.csproj --no-restore`：通过，0 warnings，0 errors。
 - Godot MCP 运行 `res://tests/config/config_smoke_validation.tscn`：通过，输出 `[ConfigSmokeValidation] Passed.`，errors 为空。
-- Godot MCP 运行 `res://scenes/main_menu.tscn`：可启动并输出 `[MainMenu] Ready.`；仍有既有 `main_menu.tscn::CSharpScript_bqqt6` 脚本绑定错误，本次未处理。
+- Godot MCP 运行 `res://scenes/main_menu.tscn`：可启动并输出 `[MainMenu] Ready.`。
 
 限制：
 
@@ -200,6 +201,25 @@ O00 F001 工程基础与文档基线 [Done]
 - 不新增正式剧情、玩法文本或完整设置菜单。
 - 不引入第三方本地化框架。
 
+## O05b F011 主菜单选项入口
+
+状态：Done
+
+目标：
+
+- 已将当前主菜单独立语言按钮迁入主菜单选项的设置页。
+- 已实现开始游戏、选项、退出游戏，以及设置、控制、显示、开发人员名单分类。
+
+当前进度：
+
+- 已实现 `scenes/main_menu.tscn` 和 `ui/menus/MainMenu.cs` 中的选项主面板、设置小面板、语言小面板、占位小面板和拖拽标题栏。
+- 已新增 `tests/ui/main_menu_options_smoke_validation.tscn` 覆盖 F011 基础交互。
+
+限制：
+
+- 不把 F011 当作完整设置系统；控制、显示和开发人员名单仍是占位页。
+- 不在本切片扩大到完整控制改键、显示设置、音频设置或正式鸣谢系统。
+
 ## O06 F007 音频系统
 
 状态：Ready（文档完成，未实现播放器）
@@ -210,11 +230,18 @@ O00 F001 工程基础与文档基线 [Done]
 
 ## O07 F008 资源组织
 
-状态：In Progress
+状态：Done
 
 目标：
 
 - 明确资源目录、命名和第三方资源放置规则。
+- 记录当前 UI 占位素材、本地化 CSV 和临时表现素材的归档边界。
+
+当前进度：
+
+- 已建立 `assets/README.md`、`assets/third_party/sources.md` 和第三方许可证目录。
+- 已记录 Franuka RPG UI pack 来源和授权。
+- 已在 F008 中明确 `assets/localization/ui.csv`、`ui/theme/textures/` 和 `ui/` 顶层临时 PNG 的当前状态。
 
 限制：
 
@@ -228,13 +255,14 @@ O00 F001 工程基础与文档基线 [Done]
 目标：
 
 - 记录目标平台待定。
-- 后续确认导出模板和 export preset。
+- 当前已有 Windows Desktop 基础 `export_presets.cfg`，后续确认导出模板和目标平台。
 - 建立导出前检查、目录规则和本地导出包不提交的规则。
+- 执行本地导出和导出包启动冒烟后，再把 F009 收口为 Done。
 
 限制：
 
 - 题目和平台未定前不承诺正式发布流程。
-- 本轮只写导出前检查、目录规则和 Git 忽略规则，不做完整导出验证。
+- 当前不声明已完成完整导出验证。
 
 ## 后续衔接
 

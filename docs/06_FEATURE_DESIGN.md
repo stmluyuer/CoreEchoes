@@ -7,6 +7,8 @@
 - `In Progress`：正在实现。
 - `Done`：已实现并通过对应验证。
 
+本文件是功能状态的权威索引；`README.md`、`docs/README.md` 和 `02_BACKLOG.md` 只写摘要或下一步，不重复维护完整验收记录。执行顺序仍以 [tasks/MVP_EXECUTION_ORDER.md](./tasks/MVP_EXECUTION_ORDER.md) 为准。
+
 ## P0 优先功能
 
 | ID | 功能 | 状态 | 优先级 | 实现顺序 | 说明 |
@@ -23,11 +25,12 @@
 
 | ID | 功能 | 优先级 | 状态 | 说明 |
 |---|---|---|---|---|
-| F006 | [配置管理](./features/F006-config-management.md) | P1 | Done | 已完成默认字段、`user://settings.json` 读写入口、JSON 校验和冒烟验证；语言偏好已由 F010 接入主菜单，未接完整设置 UI。 |
+| F006 | [配置管理](./features/F006-config-management.md) | P1 | Done | 已完成默认字段、`user://settings.json` 读写入口、JSON 校验和冒烟验证；语言偏好已由 F011 迁入主菜单选项的设置页。 |
 | F007 | [音频系统](./features/F007-audio-system.md) | P1 | Ready | BGM、SFX、UI 音效播放入口和音量控制。 |
 | F008 | [资源组织](./features/F008-resource-organization.md) | P1 | Done | 目录、命名、第三方资源和导入约定。 |
-| F009 | [导出检查](./features/F009-export-smoke.md) | P1 | In Progress | 导出前检查、目录规则和 Git 忽略规则；暂不做完整导出验证。 |
+| F009 | [导出检查](./features/F009-export-smoke.md) | P1 | In Progress | 已有 Windows Desktop 基础 preset；仍需敏感字段复查、导出模板确认和本地导出包启动冒烟。 |
 | F010 | [多语言切换](./features/F010-localization.md) | P1 | Done | 基于配置管理的中英文切换和基础 UI 文案本地化。 |
+| F011 | [主菜单选项入口](./features/F011-main-menu-options.md) | P1 | Done | 主菜单新增可拖拽选项入口，设置分类承载语言偏好，并为控制、显示和开发人员名单提供占位页面。 |
 
 ## 开赛后候选玩法链路
 

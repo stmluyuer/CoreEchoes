@@ -11,7 +11,7 @@
 
 ## 目标
 
-准备轻量 UI 骨架：主菜单、HUD、暂停菜单、弹窗、Toast、基础 Theme 和后续 Debug Panel 落点。
+准备轻量 UI 骨架：主菜单、HUD、暂停菜单、弹窗、Toast、基础 Theme 和后续 Debug Panel 落点。当前已实现前述 UI 骨架，Debug Panel 仍是后续调试功能入口。
 
 ## 非目标
 
@@ -65,7 +65,7 @@ ui/
 - `ui/common/default_theme.tres` 统一接入占位字体，`GameButton.cs` 提供基础焦点和鼠标光标行为。
 - `ui/hud/hud.tscn` / `HUD.cs` 提供只读状态展示、Toast、弹窗和暂停请求信号。
 - `ui/menus/pause_menu.tscn` / `PauseMenu.cs` 提供暂停菜单显示、恢复请求和返回主菜单请求信号；实际暂停调度留给 F005。
-- `scenes/main_menu.tscn` 和 `scenes/game_scene.tscn` 已引用占位 UI 素材和 HUD / PauseMenu。
+- `scenes/main_menu.tscn` 和 `scenes/game_scene.tscn` 已引用占位 UI 素材、HUD / PauseMenu 和当前临时表现素材。
 - `tests/ui/ui_smoke_validation.tscn` 覆盖 HUD、弹窗、Toast、暂停菜单和资源路径加载。
 - `project.godot` 已配置 1920x1080 设计分辨率、640x360 最小窗口，以及 `canvas_items` / `expand` 拉伸策略；`tests/resolution/resolution_smoke_validation.tscn` 覆盖关键 UI 锚点。
 

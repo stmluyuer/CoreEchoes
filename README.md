@@ -2,7 +2,7 @@
 
 这是一个 Game Jam 尚未开始前准备使用的 Godot 项目仓库。
 
-当前还没有 Game Jam 题目、正式玩法、正式资源体系或发布配置。仓库主要用于提前准备 Godot 工程基础文件、通用菜单 / HUD / 暂停流程，以及开赛后可能会参考的项目组织文档。
+当前还没有 Game Jam 题目、正式玩法、正式资源体系或完整发布配置。仓库主要用于提前准备 Godot 工程基础文件、通用菜单 / HUD / 暂停流程、基础导出检查入口，以及开赛后可能会参考的项目组织文档。
 
 在 Game Jam 正式开始前，不在这里预设具体游戏主题、核心机制或美术方向。
 
@@ -10,18 +10,19 @@
 
 - Godot 工程已初始化。
 - 默认运行场景为 `res://scenes/main_menu.tscn`。
-- 主菜单可以进入 `res://scenes/game_scene.tscn`，游戏占位场景可以通过按钮返回主菜单；两者只作为通用场景切换边界，不代表正式游戏内容。
+- 主菜单可以进入 `res://scenes/game_scene.tscn`，游戏占位场景可以通过按钮返回主菜单；游戏场景当前带有背景图、可移动占位角色、HUD 和暂停菜单，只作为通用流程与表现验证，不代表正式游戏内容。
 - 当前已配置 1920x1080 设计分辨率、最小窗口 640x360，以及 `canvas_items` / `expand` 拉伸策略；主菜单、HUD 和暂停菜单按锚点与容器做基础分辨率自适应。
 - `scenes/mcp_complex_validation_scene.tscn` 是额外的 MCP 临时验证场景，同样不代表正式游戏内容。
 - `docs/` 目录中保留了游戏开发流程和工程治理相关文档，并已补齐预启动阶段的文档骨架与通用功能设计，后续可按项目复杂度选择参考。
-- O00 / F001 工程基础与文档基线、O01 / F002 输入系统、O02 / F003 场景切换、O03 / F004 UI 系统、O04 / F005 暂停流程、O05 / F006 配置管理和 F010 多语言切换已完成；下一项候选是 O06 / F007 音频系统，同时仍需收口 O08 / F009 导出检查文档。
-- 暂未建立正式的 gameplay、资源导入、存档、设置 UI、完整测试框架或构建发布流程。
+- O00 / F001 工程基础与文档基线、O01 / F002 输入系统、O02 / F003 场景切换、O03 / F004 UI 系统、O04 / F005 暂停流程、O05 / F006 配置管理、O05a / F010 多语言切换、O05b / F011 主菜单选项入口和 O07 / F008 资源组织已完成；下一项候选是 O06 / F007 音频系统，同时需要收口 O08 / F009 Windows Desktop 导出预设与本地导出冒烟。
+- 暂未建立正式的 gameplay、存档、完整设置 UI 内容、完整测试框架、构建发布流水线或正式资源体系。
 
 ## 项目结构
 
 ```text
 .
 +-- project.godot
++-- export_presets.cfg
 +-- SandBox.csproj
 +-- SandBox.sln
 +-- global.json
@@ -49,6 +50,9 @@
 |       +-- LocalizationKeys.cs
 |       +-- LocalizationService.cs
 +-- ui/
+|   +-- 9DC6F7B87411BDE1A5012D31CC4D349C.png
+|   +-- IMG_1463.PNG
+|   +-- IMG_1465.PNG
 |   +-- common/
 |   |   +-- GameButton.cs
 |   |   +-- default_theme.tres
@@ -59,6 +63,10 @@
 |       +-- MainMenu.cs
 |       +-- PauseMenu.cs
 |       +-- pause_menu.tscn
+|   +-- theme/
+|       +-- textures/
+|           +-- rpg_panel_box_atlas.tres
+|           +-- rpg_panel_box_style.tres
 +-- assets/
 |   +-- README.md
 |   +-- ui/
@@ -81,6 +89,10 @@
 |   +-- 04_PROJECT_STRUCTURE.md
 |   +-- 05_DEBUG_CONSOLE_DESIGN.md
 |   +-- 06_FEATURE_DESIGN.md
+|   +-- COLLABORATION.md
+|   +-- GAME_JAM_EVENT.md
+|   +-- 团队协作表模板.xlsx
+|   +-- 项目.xlsx
 |   +-- features/
 |   |   +-- README.md
 |   |   +-- F001-project-baseline.md
@@ -93,6 +105,7 @@
 |   |   +-- F008-resource-organization.md
 |   |   +-- F009-export-smoke.md
 |   |   +-- F010-localization.md
+|   |   +-- F011-main-menu-options.md
 |   |   +-- TEMPLATE-feature-design.md
 |   +-- tasks/
 |       +-- README.md
@@ -124,6 +137,8 @@
 |   +-- ui/
 |       +-- UiSmokeValidation.cs
 |       +-- ui_smoke_validation.tscn
+|       +-- MainMenuOptionsSmokeValidation.cs
+|       +-- main_menu_options_smoke_validation.tscn
 +-- .agents/
 |   +-- skills/
 |       +-- game-dev-orchestrator/
@@ -133,7 +148,7 @@
 +-- README.md
 ```
 
-当前仓库采用 .NET/C# 轻量目录版：只保留入口场景、文档、插件占位、全局素材入口、通用输入入口、轻量 UI 骨架和最小验证入口。更完整的 `autoload/`、`core/`、`resources/` 等结构暂不创建，等 Game Jam 题目和玩法边界明确后，再按 `docs/04_PROJECT_STRUCTURE.md` 的 C# 进阶版替换。
+当前仓库采用 .NET/C# 轻量目录版：只保留入口场景、文档、插件占位、全局素材入口、通用输入 / 配置 / 本地化入口、轻量 UI 骨架和最小验证入口。更完整的 `autoload/`、`core/`、`resources/` 等结构暂不创建，等 Game Jam 题目和玩法边界明确后，再按 `docs/04_PROJECT_STRUCTURE.md` 的 C# 进阶版替换。
 
 ## 环境
 
@@ -141,6 +156,7 @@
 - 当前仓库不提交本地 `tools/` 目录；如需命令行验证，可使用本机 Godot 安装、Godot MCP，或在本地临时放置被 `.gitignore` 忽略的 `tools/godot` 与 `tools/dotnet/`。
 - 渲染方式：当前使用 `gl_compatibility`。
 - 物理引擎：当前配置为 Jolt Physics。
+- 导出预设：当前已有 `Windows Desktop` preset，输出路径为 `Build/SandBox.zip`；尚未完成正式导出和导出包启动冒烟。
 
 如果本地 Godot 版本和项目配置不一致，优先通过 Godot 编辑器打开项目并查看导入或升级提示，不建议直接手改 `project.godot` 中不熟悉的配置项。
 
@@ -200,10 +216,10 @@ env GODOT_SILENCE_ROOT_WARNING=1 \
 - 音频系统：准备音乐、音效的播放入口，区分 BGM、SFX、UI 音效等总线或音量控制。
 - 场景切换：准备主菜单、游戏场景、加载或过渡场景之间的切换方式。
 - 暂停流程：当前已由游戏场景 Runtime 边界统一处理暂停、恢复和返回主菜单前清理暂停状态。
-- 配置管理：当前已提供 `user://settings.json` 的默认字段、JSON 校验、读写入口和冒烟验证；语言偏好已由多语言切换接入主菜单，尚未接完整设置 UI。
-- 多语言切换：当前已提供中英文 UI 翻译表、`TranslationServer` 接入和主菜单语言切换；后续正式文本按功能需要再扩展。
+- 配置管理：当前已提供 `user://settings.json` 的默认字段、JSON 校验、读写入口和冒烟验证；语言偏好已由主菜单选项的设置页接入。
+- 多语言切换：当前已提供中英文 UI 翻译表、`TranslationServer` 接入和设置页语言切换；Godot 导入后的 `.translation` 资源用于运行时加载，后续正式文本按功能需要再扩展。
 - 资源组织：提前规划 `scenes/`、`game/`、`assets/`、`ui/`、`autoload/` 等目录，但等实际需要时再创建。
-- 导出检查：确认目标平台、导出模板和基础 export preset 是否可用，避免最后阶段才处理环境问题。
+- 导出检查：当前已有 Windows Desktop 基础 preset；后续仍需确认导出模板、目标平台、输出目录忽略规则和导出包启动冒烟。
 - 文档入口：保持 `README.md` 和 `AGENTS.md` 更新，让后续开发能快速知道项目状态。
 
 ## Game Jam 开始后可补充内容
