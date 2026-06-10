@@ -29,6 +29,10 @@ public partial class SceneFlowSmokeValidation : Node
             gameScene.GetNodeOrNull<PauseMenu>("CanvasLayer/Overlay/PauseMenu") is not null,
             "Game scene is missing PauseMenu."
         );
+        AssertSpriteTexture(gameScene, "SceneBackground", "Game scene background texture is missing.");
+        AssertSpriteTexture(gameScene, "CharacterSprite", "Game scene character texture is missing.");
+        AddChild(gameScene);
+        AssertCharacterCanMove(gameScene);
         gameScene.QueueFree();
 
         GD.Print("[SceneFlowSmokeValidation] Passed.");
@@ -58,6 +62,35 @@ public partial class SceneFlowSmokeValidation : Node
         var instance = packedScene.Instantiate();
         Assert(instance is T, $"Scene root at {scenePath} should be {typeof(T).Name}, got {instance.GetType().Name}.");
         return (T)instance;
+    }
+
+    private static void AssertSpriteTexture(Node scene, NodePath spritePath, string message)
+    {
+        var sprite = scene.GetNodeOrNull<Sprite2D>(spritePath);
+        Assert(sprite?.Texture is not null, message);
+    }
+
+    private static void AssertCharacterCanMove(GameSceneController gameScene)
+    {
+        var character = gameScene.GetNodeOrNull<Sprite2D>("CharacterSprite");
+        Assert(character is not null, "Game scene character sprite is missing.");
+
+        var initialPosition = character.Position;
+        Input.ActionPress(InputActions.MoveRight);
+        try
+        {
+            gameScene._Process(1.0);
+        }
+        finally
+        {
+            Input.ActionRelease(InputActions.MoveRight);
+        }
+
+        Assert(character.Position.X > initialPosition.X, "Character should move right when move_right is pressed.");
+        Assert(
+            Mathf.IsEqualApprox(character.Position.Y, initialPosition.Y),
+            "Character should not move vertically during a move_right-only input."
+        );
     }
 
     private static void Assert(bool condition, string message)

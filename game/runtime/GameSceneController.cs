@@ -21,11 +21,24 @@ public partial class GameSceneController : Node2D
     [Export]
     public NodePath StateLabelPath { get; set; } = "StateLabel";
 
+    [Export]
+    public NodePath CharacterSpritePath { get; set; } = "CharacterSprite";
+
+    [Export]
+    public float CharacterMoveSpeed { get; set; } = 420.0f;
+
+    [Export]
+    public Vector2 CharacterBoundsMin { get; set; } = new(120.0f, 180.0f);
+
+    [Export]
+    public Vector2 CharacterBoundsMax { get; set; } = new(1800.0f, 980.0f);
+
     private Button _returnButton;
     private HUD _hud;
     private PauseMenu _pauseMenu;
     private Label _sceneLabel;
     private Label _stateLabel;
+    private Node2D _characterSprite;
 
     public bool IsPaused { get; private set; }
 
@@ -59,6 +72,11 @@ public partial class GameSceneController : Node2D
 
         _sceneLabel = GetNodeOrNull<Label>(SceneLabelPath);
         _stateLabel = GetNodeOrNull<Label>(StateLabelPath);
+        _characterSprite = GetNodeOrNull<Node2D>(CharacterSpritePath);
+        if (_characterSprite is null)
+        {
+            GD.PushWarning($"[GameSceneController] Missing movable character at path: {CharacterSpritePath}");
+        }
 
         _hud.PauseRequested += RequestPause;
         _pauseMenu.ResumeRequested += RequestResume;
@@ -66,6 +84,30 @@ public partial class GameSceneController : Node2D
 
         RefreshTexts();
         GD.Print("[GameSceneController] Ready.");
+    }
+
+    public override void _Process(double delta)
+    {
+        if (IsPaused || _characterSprite is null)
+        {
+            return;
+        }
+
+        var direction = Input.GetVector(
+            InputActions.MoveLeft,
+            InputActions.MoveRight,
+            InputActions.MoveUp,
+            InputActions.MoveDown
+        );
+        if (direction == Vector2.Zero)
+        {
+            return;
+        }
+
+        var nextPosition = _characterSprite.Position + direction * CharacterMoveSpeed * (float)delta;
+        nextPosition.X = Mathf.Clamp(nextPosition.X, CharacterBoundsMin.X, CharacterBoundsMax.X);
+        nextPosition.Y = Mathf.Clamp(nextPosition.Y, CharacterBoundsMin.Y, CharacterBoundsMax.Y);
+        _characterSprite.Position = nextPosition;
     }
 
     private void RefreshTexts()
