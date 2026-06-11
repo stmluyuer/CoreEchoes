@@ -22,6 +22,20 @@ public static class LocalizationKeys
     public const string LanguageAuto = "UI_LANGUAGE_AUTO";
     public const string LanguageChinese = "UI_LANGUAGE_CHINESE";
     public const string LanguageEnglish = "UI_LANGUAGE_ENGLISH";
+    public const string SettingsAudioMaster = "UI_SETTINGS_AUDIO_MASTER";
+    public const string SettingsAudioBgm = "UI_SETTINGS_AUDIO_BGM";
+    public const string SettingsAudioSfx = "UI_SETTINGS_AUDIO_SFX";
+    public const string SettingsAudioUi = "UI_SETTINGS_AUDIO_UI";
+    public const string SettingsDisplayMode = "UI_SETTINGS_DISPLAY_MODE";
+    public const string SettingsDisplayWindowed = "UI_SETTINGS_DISPLAY_WINDOWED";
+    public const string SettingsDisplayFullscreen = "UI_SETTINGS_DISPLAY_FULLSCREEN";
+    public const string SettingsDisplayBorderlessFullscreen = "UI_SETTINGS_DISPLAY_BORDERLESS_FULLSCREEN";
+    public const string SettingsDisplayResolution = "UI_SETTINGS_DISPLAY_RESOLUTION";
+    public const string SettingsDisplayResolution1920 = "UI_SETTINGS_DISPLAY_RESOLUTION_1920";
+    public const string SettingsDisplayResolution1280 = "UI_SETTINGS_DISPLAY_RESOLUTION_1280";
+    public const string SettingsDisplayCurrentResolution = "UI_SETTINGS_DISPLAY_CURRENT_RESOLUTION";
+    public const string SettingsSaved = "UI_SETTINGS_SAVED";
+    public const string SettingsSaveFailed = "UI_SETTINGS_SAVE_FAILED";
 
     public const string GameSceneTitle = "UI_GAME_SCENE_TITLE";
     public const string GameSceneState = "UI_GAME_SCENE_STATE";

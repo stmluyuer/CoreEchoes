@@ -1,0 +1,173 @@
+{
+  "id": "2026-06-12-f007-test-audio-assets",
+  "date": "2026-06-12",
+  "status": "completed",
+  "source": "AI / Codex",
+  "request": "生成几个简短的音频放到游戏里用于测试",
+  "scope": {
+    "summary": "为 F007 音频系统补充自制占位测试音频，并接入 AudioManager 与主菜单交互播放链路。",
+    "related_feature": "F007-audio-system",
+    "related_milestone": "O06 F007 音频系统",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": true,
+      "input": false,
+      "scene": false,
+      "ui_presentation": true,
+      "assets_config": true,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "assets/audio/music/main_menu_loop.wav",
+      "summary": "新增自制 6 秒占位菜单 BGM。"
+    },
+    {
+      "path": "assets/audio/music/main_menu_loop.wav.import",
+      "summary": "Godot 为测试 BGM 生成的导入配置。"
+    },
+    {
+      "path": "assets/audio/sfx/placeholder_hit.wav",
+      "summary": "新增自制占位 SFX，用于测试 SFX 总线。"
+    },
+    {
+      "path": "assets/audio/sfx/placeholder_hit.wav.import",
+      "summary": "Godot 为占位 SFX 生成的导入配置。"
+    },
+    {
+      "path": "assets/audio/sfx/ui/ui_confirm.wav",
+      "summary": "新增自制 UI 确认音效。"
+    },
+    {
+      "path": "assets/audio/sfx/ui/ui_confirm.wav.import",
+      "summary": "Godot 为 UI 确认音效生成的导入配置。"
+    },
+    {
+      "path": "assets/audio/sfx/ui/ui_cancel.wav",
+      "summary": "新增自制 UI 取消音效。"
+    },
+    {
+      "path": "assets/audio/sfx/ui/ui_cancel.wav.import",
+      "summary": "Godot 为 UI 取消音效生成的导入配置。"
+    },
+    {
+      "path": "game/audio/AudioManager.cs",
+      "summary": "新增测试音频 ID 到 WAV 路径的映射，并创建 BGM / SFX / UI 播放器实际播放资源。"
+    },
+    {
+      "path": "ui/menus/MainMenu.cs",
+      "summary": "主菜单启动播放测试 BGM，按钮和关闭操作播放 UI 音效，SFX 音量调整时播放占位 SFX。"
+    },
+    {
+      "path": "tests/audio/AudioSmokeValidation.cs",
+      "summary": "更新音频冒烟验证，要求已配置测试音频能成功加载播放，未知 ID 仍安全跳过。"
+    },
+    {
+      "path": "tests/ui/MainMenuOptionsSmokeValidation.cs",
+      "summary": "保持主菜单选项验证与当前语言无关，并覆盖音频接入后设置流程仍可运行。"
+    },
+    {
+      "path": "assets/README.md",
+      "summary": "记录自制占位测试音频的用途和替换规则。"
+    },
+    {
+      "path": "docs/00_PROJECT_BRIEF.md",
+      "summary": "同步预启动阶段音频系统已包含自制占位测试音频。"
+    },
+    {
+      "path": "docs/features/F007-audio-system.md",
+      "summary": "补充占位测试音频资源路径、播放验收和非正式素材边界。"
+    },
+    {
+      "path": "docs/PRE_JAM_PREP_CHECKLIST.md",
+      "summary": "同步 F007 已生成并接入测试音频的状态，修正推荐下一步。"
+    },
+    {
+      "path": "README.md",
+      "summary": "更新项目状态和目录树中的音频资源说明。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "low",
+    "notes": "新增音频只作为表现层反馈和音量测试；Core / Runtime 规则不引用音频资源，也不根据播放结果裁定状态。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "dotnet build SandBox.csproj --no-restore",
+        "result": "passed",
+        "notes": "编译通过，0 warnings，0 errors。"
+      },
+      {
+        "command": "Godot MCP run_project scene=res://tests/audio/audio_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "输出 [AudioSmokeValidation] Passed.，errors 为空；未知 ID 诊断作为普通输出记录。"
+      },
+      {
+        "command": "Godot MCP run_project scene=res://tests/ui/main_menu_options_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "输出 [MainMenuOptionsSmokeValidation] Passed.，errors 为空。"
+      },
+      {
+        "command": "Godot MCP run_project scene=res://scenes/main_menu.tscn",
+        "result": "passed",
+        "notes": "默认主菜单启动，输出 [MainMenu] Ready.，errors 为空。"
+      }
+    ],
+    "manual_checks": [
+      "确认新增 WAV 为本地程序合成的占位测试素材，不使用第三方素材。",
+      "确认新增音频资源位于 F008 建议的 assets/audio/music、assets/audio/sfx 和 assets/audio/sfx/ui 路径。"
+    ],
+    "not_run_reason": ""
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库没有可用任务日志生成器；未手动刷新 ai-change-log.json 或 AI_CHANGELOG.html。Godot 已在运行验证时生成 WAV 的 .import 文件。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "用户未要求 commit，且工作区存在本次任务之外的并行改动。",
+    "included_files": [
+      "README.md",
+      "assets/README.md",
+      "assets/audio/music/main_menu_loop.wav",
+      "assets/audio/music/main_menu_loop.wav.import",
+      "assets/audio/sfx/placeholder_hit.wav",
+      "assets/audio/sfx/placeholder_hit.wav.import",
+      "assets/audio/sfx/ui/ui_cancel.wav",
+      "assets/audio/sfx/ui/ui_cancel.wav.import",
+      "assets/audio/sfx/ui/ui_confirm.wav",
+      "assets/audio/sfx/ui/ui_confirm.wav.import",
+      "docs/00_PROJECT_BRIEF.md",
+      "docs/PRE_JAM_PREP_CHECKLIST.md",
+      "docs/features/F007-audio-system.md",
+      "docs/tasks/logs/2026/06/2026-06-12-f007-test-audio-assets.json",
+      "game/audio/AudioManager.cs",
+      "tests/audio/AudioSmokeValidation.cs",
+      "tests/ui/MainMenuOptionsSmokeValidation.cs",
+      "ui/menus/MainMenu.cs"
+    ],
+    "excluded_files": [
+      "build-windows.bat",
+      "docs/features/F009-export-smoke.md",
+      "docs/features/F011-main-menu-options.md",
+      "docs/tasks/logs/2026/06/2026-06-11-main-menu-cancel-close.json",
+      "docs/tasks/logs/2026/06/2026-06-11-windows-export-scripts.json",
+      "export_presets.cfg",
+      "scripts/"
+    ],
+    "commit_message": "",
+    "committed": false
+  },
+  "risks": [
+    "当前 WAV 是测试占位声音，不代表最终游戏风格和混音质量。",
+    "BGM 只有 6 秒，用于测试播放和音量链路；正式 BGM 仍需后续替换。",
+    "同一工作区存在其他未提交改动，后续提交时需要只 stage 本切片相关文件。"
+  ],
+  "followups": [
+    "正式音频素材出现后，按 F008 登记来源并替换当前占位 WAV。",
+    "如果需要更平滑的菜单音乐体验，后续再单独实现 BGM 淡入淡出或播放器池。",
+    "继续收口 O08 / F009 Windows Desktop 导出检查和本地冒烟。"
+  ]
+}

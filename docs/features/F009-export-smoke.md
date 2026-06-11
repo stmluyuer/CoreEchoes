@@ -29,6 +29,9 @@
 - 已有 `export_presets.cfg`，包含一个 `Windows Desktop` preset。
 - 当前 preset 输出路径为 `Build/SandBox.zip`，`runnable=true`，`export_filter="all_resources"`，`binary_format/embed_pck=true`。
 - 当前 preset 未配置自定义模板、签名、公司名、产品名、账号、证书、密钥或个人绝对路径。
+- 已新增本地 Windows 导出脚本：`scripts/export-windows.ps1` 负责按 `debug` / `release` 调用 Godot CLI，根目录 `build-windows.bat` 只作为便捷入口。
+- 脚本会按 `-Godot` 参数、`GODOT_BIN` 环境变量、PATH 中的 `godot` / `godot.exe`、项目本地 `tools/` 目录和本机默认候选路径顺序解析 Godot 可执行文件；找不到时输出明确修复方式。
+- 脚本默认输出到 `exports/windows/debug/SandBox.exe` 或 `exports/windows/release/SandBox.exe`，不改变现有 preset 内的默认 `Build/SandBox.zip` 配置。
 
 未验证：
 
@@ -80,6 +83,7 @@
 
 - 推荐本地导出根目录：`exports/`。
 - 推荐按平台和构建类型分层：`exports/<platform>/<build_type>/`，例如 `exports/windows/debug/`、`exports/web/release/`。
+- Windows 本地脚本默认使用 `exports/windows/debug/` 和 `exports/windows/release/`；命令行参数可覆盖输出根目录。
 - 一次性平台包、压缩包和安装包统一放入 `exports/` 或 `builds/` 下，不放在项目根目录。
 - 临时 Web 导出可放入 `web_export/` 或 `html5_export/`，只用于本机检查。
 - Steam、itch.io、butler 等平台工具输出放入对应本地目录，例如 `steam_build/`、`steam_depot/`、`itch_build/` 或 `butler_build/`。
@@ -116,7 +120,7 @@
 ## 验证方式
 
 - 当前验证：检查 Markdown 结构、路径、`export_presets.cfg` 和 `.gitignore` 规则是否与当前仓库一致。
-- 当前不声明已运行 Godot 导出，不声明已手动启动导出包。
+- 当前不声明已运行 Godot 导出，不声明已手动启动导出包；本地脚本先以 PowerShell 语法检查和文本检查为最低验证。
 - 后续目标平台或本机导出模板明确后，再执行本地导出和启动冒烟。
 
 ## 外部参考

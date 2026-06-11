@@ -2,7 +2,7 @@
 
 本目录记录当前 Godot .NET 项目的开发框架、功能设计和执行顺序。项目仍处于 Game Jam 正式开始前的预备阶段，文档以“轻量切片”为准：先准备工程基础和通用系统入口，等题目明确后再跑通首个可玩闭环，并逐步把确认下来的规则收进 Core。
 
-当前 O00 / F001 工程基础与文档基线、O01 / F002 输入系统、O02 / F003 场景切换、O03 / F004 UI 系统、O04 / F005 暂停流程、O05 / F006 配置管理、O05a / F010 多语言切换、O05b / F011 主菜单选项入口和 O07 / F008 资源组织已完成；下一项候选是 O06 / F007 音频系统，同时仍需收口 O08 / F009 Windows Desktop 导出预设与本地导出冒烟。项目仍不预设正式玩法。
+当前 O00 / F001 工程基础与文档基线、O01 / F002 输入系统、O02 / F003 场景切换、O03 / F004 UI 系统、O04 / F005 暂停流程、O05 / F006 配置管理、O05a / F010 多语言切换、O05b / F011 主菜单选项入口、O06 / F007 音频系统和 O07 / F008 资源组织已完成；下一项候选是收口 O08 / F009 Windows Desktop 导出预设与本地导出冒烟。项目仍不预设正式玩法。
 
 状态源约定：
 
@@ -19,6 +19,7 @@
 - [04_PROJECT_STRUCTURE.md](./04_PROJECT_STRUCTURE.md)：当前 C# 轻量目录、后续推荐结构和命名约定。
 - [05_DEBUG_CONSOLE_DESIGN.md](./05_DEBUG_CONSOLE_DESIGN.md)：Debug 面板、日志和运行时快照的轻量设计。
 - [06_FEATURE_DESIGN.md](./06_FEATURE_DESIGN.md)：功能设计索引。
+- [PRE_JAM_PREP_CHECKLIST.md](./PRE_JAM_PREP_CHECKLIST.md)：Game Jam 题目公布前还能继续准备的工程、协作和导出清单。
 - [GAME_JAM_EVENT.md](./GAME_JAM_EVENT.md)：赛事流程、参赛作品要求和当前项目约束。
 - [COLLABORATION.md](./COLLABORATION.md)：团队在线协作文档与仓库正式文档的同步边界。
 - [团队协作表模板.xlsx](./团队协作表模板.xlsx)：可导入腾讯文档的团队协作表初版模板。

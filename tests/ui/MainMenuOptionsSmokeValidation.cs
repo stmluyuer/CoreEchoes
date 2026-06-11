@@ -2,7 +2,7 @@ using Godot;
 
 /**
  * F011 主菜单选项入口冒烟验证。
- * 覆盖主菜单选项面板、二级小面板、语言小面板和关闭行为；不验证玩法规则。
+ * 覆盖主菜单选项面板、设置小面板、语言小面板、显示设置和关闭行为；不验证玩法规则。
  */
 public partial class MainMenuOptionsSmokeValidation : Node
 {
@@ -10,6 +10,11 @@ public partial class MainMenuOptionsSmokeValidation : Node
 
     public override async void _Ready()
     {
+        var originalSettings = UserSettingsStore.Load();
+        var originalWindowMode = DisplayServer.WindowGetMode();
+        var originalBorderless = DisplayServer.WindowGetFlag(DisplayServer.WindowFlags.Borderless);
+        var originalWindowSize = DisplayServer.WindowGetSize();
+        UserSettingsStore.Save(UserSettings.Default with { Language = LocalizationService.EnglishLanguage });
         var mainMenu = Instantiate<MainMenu>(MainMenuScenePath);
         AddChild(mainMenu);
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
@@ -30,6 +35,35 @@ public partial class MainMenuOptionsSmokeValidation : Node
         var controlsPanel = GetRequired<Control>(mainMenu, "ControlsPanel");
         var displayPanel = GetRequired<Control>(mainMenu, "DisplayPanel");
         var creditsPanel = GetRequired<Control>(mainMenu, "CreditsPanel");
+        var windowedModeButton = GetRequired<Button>(
+            mainMenu,
+            "DisplayPanel/Margin/VBox/Body/DisplayRows/WindowModeRows/WindowedModeButton"
+        );
+        var fullscreenModeButton = GetRequired<Button>(
+            mainMenu,
+            "DisplayPanel/Margin/VBox/Body/DisplayRows/WindowModeRows/FullscreenModeButton"
+        );
+        var borderlessModeButton = GetRequired<Button>(
+            mainMenu,
+            "DisplayPanel/Margin/VBox/Body/DisplayRows/WindowModeRows/BorderlessFullscreenModeButton"
+        );
+        var resolution1280Button = GetRequired<Button>(
+            mainMenu,
+            "DisplayPanel/Margin/VBox/Body/DisplayRows/ResolutionRows/Resolution1280x720Button"
+        );
+        var currentResolutionButton = GetRequired<Button>(
+            mainMenu,
+            "DisplayPanel/Margin/VBox/Body/DisplayRows/ResolutionRows/CurrentResolutionButton"
+        );
+        var displayStatusLabel = GetRequired<Label>(mainMenu, "DisplayPanel/Margin/VBox/Body/DisplayStatusLabel");
+        var bgmVolumeSlider = GetRequired<HSlider>(
+            mainMenu,
+            "SettingsPanel/Margin/VBox/Body/AudioVolumeRows/BgmVolumeRow/BgmVolumeSlider"
+        );
+        var bgmVolumeValueLabel = GetRequired<Label>(
+            mainMenu,
+            "SettingsPanel/Margin/VBox/Body/AudioVolumeRows/BgmVolumeRow/BgmVolumeValueLabel"
+        );
         var autoButton = GetRequired<Button>(mainMenu, "LanguagePanel/Margin/VBox/Body/LanguageChoices/AutoLanguageButton");
         var chineseButton = GetRequired<Button>(mainMenu, "LanguagePanel/Margin/VBox/Body/LanguageChoices/ChineseLanguageButton");
         var englishButton = GetRequired<Button>(mainMenu, "LanguagePanel/Margin/VBox/Body/LanguageChoices/EnglishLanguageButton");
@@ -53,15 +87,54 @@ public partial class MainMenuOptionsSmokeValidation : Node
         settingsButton.EmitSignal(Button.SignalName.Pressed);
         Assert(settingsPanel.Visible, "Settings button should open a separate settings panel.");
         Assert(!languagePanel.Visible, "Settings panel should not immediately open language choices.");
+        bgmVolumeSlider.Value = 0.35f;
+        Assert(bgmVolumeValueLabel.Text == "35%", "Changing BGM volume should refresh the visible percent label.");
+        AssertBusVolume(AudioManager.BgmBusName, 0.35f);
+
+        PressCancel(mainMenu);
+        Assert(optionsPanel.Visible, "Cancel should keep the options panel open when closing a child panel.");
+        Assert(!settingsPanel.Visible, "Cancel should close the active settings panel first.");
 
         languageButton.EmitSignal(Button.SignalName.Pressed);
         Assert(languagePanel.Visible, "Options language button should open a separate language panel.");
+
+        PressCancel(mainMenu);
+        Assert(optionsPanel.Visible, "Cancel should keep options open after closing language choices.");
+        Assert(!languagePanel.Visible, "Cancel should close the active language panel.");
+
+        languageButton.EmitSignal(Button.SignalName.Pressed);
+        Assert(languagePanel.Visible, "Language panel should reopen after cancel closes it.");
 
         controlsButton.EmitSignal(Button.SignalName.Pressed);
         Assert(controlsPanel.Visible, "Controls button should open a separate controls placeholder panel.");
 
         displayButton.EmitSignal(Button.SignalName.Pressed);
         Assert(displayPanel.Visible, "Display button should open a separate display placeholder panel.");
+        Assert(!string.IsNullOrWhiteSpace(windowedModeButton.Text), "Display panel should expose a windowed mode choice.");
+        Assert(!string.IsNullOrWhiteSpace(fullscreenModeButton.Text), "Display panel should expose a fullscreen mode choice.");
+        Assert(
+            !string.IsNullOrWhiteSpace(borderlessModeButton.Text),
+            "Display panel should expose a borderless fullscreen mode choice."
+        );
+        windowedModeButton.EmitSignal(Button.SignalName.Pressed);
+        Assert(DisplayServer.WindowGetMode() == DisplayServer.WindowMode.Windowed, "Windowed button should apply windowed mode.");
+        resolution1280Button.EmitSignal(Button.SignalName.Pressed);
+        Assert(
+            DisplayServer.WindowGetSize() == new Vector2I(1280, 720),
+            "1280x720 button should apply the saved window resolution."
+        );
+        Assert(displayStatusLabel.Text.Length > 0, "Display changes should refresh the visible status label.");
+        var savedDisplaySettings = UserSettingsStore.Load();
+        Assert(savedDisplaySettings.WindowMode == "windowed", "Display mode should save to user settings.");
+        Assert(savedDisplaySettings.ResolutionWidth == 1280, "Resolution width should save to user settings.");
+        Assert(savedDisplaySettings.ResolutionHeight == 720, "Resolution height should save to user settings.");
+        currentResolutionButton.EmitSignal(Button.SignalName.Pressed);
+        var savedCurrentResolutionSettings = UserSettingsStore.Load();
+        Assert(
+            savedCurrentResolutionSettings.ResolutionWidth == 1280
+                && savedCurrentResolutionSettings.ResolutionHeight == 720,
+            "Current resolution button should preserve the current applied window size."
+        );
 
         creditsButton.EmitSignal(Button.SignalName.Pressed);
         Assert(creditsPanel.Visible, "Credits button should open a separate credits placeholder panel.");
@@ -81,6 +154,15 @@ public partial class MainMenuOptionsSmokeValidation : Node
         Assert(!languagePanel.Visible, "Closing options should hide the language panel.");
         Assert(!controlsPanel.Visible, "Closing options should hide the controls panel.");
 
+        optionsButton.EmitSignal(Button.SignalName.Pressed);
+        PressCancel(mainMenu);
+        Assert(!optionsPanel.Visible, "Cancel should close the options panel when no child panel is open.");
+
+        UserSettingsStore.Save(originalSettings);
+        AudioManager.ApplySettingsToBuses(originalSettings);
+        DisplayServer.WindowSetMode(originalWindowMode);
+        DisplayServer.WindowSetFlag(DisplayServer.WindowFlags.Borderless, originalBorderless);
+        DisplayServer.WindowSetSize(originalWindowSize);
         mainMenu.QueueFree();
         GD.Print("[MainMenuOptionsSmokeValidation] Passed.");
     }
@@ -102,6 +184,23 @@ public partial class MainMenuOptionsSmokeValidation : Node
         var node = root.GetNodeOrNull<T>(path);
         Assert(node is not null, $"Missing {typeof(T).Name} at {path}.");
         return node;
+    }
+
+    private static void PressCancel(MainMenu mainMenu)
+    {
+        mainMenu._UnhandledInput(new InputEventAction { Action = InputActions.Cancel, Pressed = true });
+    }
+
+    private static void AssertBusVolume(string busName, float expectedLinearVolume)
+    {
+        var busIndex = AudioServer.GetBusIndex(busName);
+        Assert(busIndex >= 0, $"{busName} bus should exist.");
+
+        var actualLinearVolume = Mathf.DbToLinear(AudioServer.GetBusVolumeDb(busIndex));
+        Assert(
+            Mathf.IsEqualApprox(actualLinearVolume, expectedLinearVolume),
+            $"{busName} bus volume should match the settings slider."
+        );
     }
 
     private static void Assert(bool condition, string message)

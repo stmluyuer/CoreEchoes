@@ -8,6 +8,9 @@
 
 - `ui/rpg_ui_pack/`：F004 UI 系统使用的 RPG UI 占位图集和像素字体，来源与授权见 [third_party/sources.md](./third_party/sources.md)。
 - `localization/ui.csv`：F010 多语言切换使用的 UI 翻译表。Godot 导入生成的 `.translation` 属于导入产物，运行本地化验证前需要确保项目已导入。
+- `audio/music/main_menu_loop.wav`：F007 音频系统使用的自制占位测试 BGM，用于验证 BGM 总线和音量。
+- `audio/sfx/placeholder_hit.wav`：F007 音频系统使用的自制占位测试 SFX。
+- `audio/sfx/ui/ui_confirm.wav`、`audio/sfx/ui/ui_cancel.wav`：F007 音频系统使用的自制占位测试 UI 音效。
 
 ## 归档规则
 
@@ -17,6 +20,7 @@
 - 需要保留许可证全文时，放入 `third_party/licenses/`，并让文件名能对应到来源记录。
 - 下载缓存、参考图、解压包和未筛选素材先放本地忽略的 `assetstemp/`，不要直接放入本目录。
 - Godot 生成的 `.import` 文件应和源资源一起提交；`.godot/` 缓存、导出包和本地构建产物不放入本目录。
+- 自制占位音频可以直接放入 `assets/audio/`；如果替换为第三方或外部生成素材，必须补充来源和授权记录。
 - 当前 `res://scenes/game_scene.tscn` 引用的顶层 `ui/*.PNG` 是临时占位表现素材，不归入本目录；若后续继续作为正式资源使用，需要按 F008 规则改名、归档并记录来源。
 
 更多资源边界见 [../docs/features/F008-resource-organization.md](../docs/features/F008-resource-organization.md)。

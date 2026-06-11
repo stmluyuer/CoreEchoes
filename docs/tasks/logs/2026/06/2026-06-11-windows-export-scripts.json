@@ -1,0 +1,110 @@
+{
+  "id": "2026-06-11-windows-export-scripts",
+  "date": "2026-06-11",
+  "status": "completed",
+  "source": "Codex",
+  "request": "按确认方案为 Windows 打包增加 PowerShell 主脚本和 bat 便捷入口，支持 debug / release 输出到 exports/windows/。",
+  "scope": {
+    "summary": "新增 Windows 本地导出脚本：PowerShell 脚本负责调用 Godot CLI 的 debug / release 导出流程，bat 只作为便捷入口；同步 F009 文档记录脚本状态、默认输出目录和未完成的真实导出验证。",
+    "related_feature": "docs/features/F009-export-smoke.md",
+    "related_milestone": "docs/tasks/MVP_EXECUTION_ORDER.md#O08-F009-Windows-Desktop-导出检查",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": false,
+      "input": false,
+      "scene": false,
+      "ui_presentation": false,
+      "assets_config": true,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "scripts/export-windows.ps1",
+      "summary": "新增 Windows 导出主脚本，支持 -Mode debug / release、-Godot、-Preset、-OutputRoot、-AppName 和 -SkipBuildSolutions 参数，默认导出到 exports/windows/<mode>/SandBox.exe。"
+    },
+    {
+      "path": "build-windows.bat",
+      "summary": "新增根目录便捷入口，转发全部参数到 scripts/export-windows.ps1，并保留脚本退出码。"
+    },
+    {
+      "path": "docs/features/F009-export-smoke.md",
+      "summary": "同步记录 Windows 导出脚本、默认 exports/windows/debug 与 exports/windows/release 输出目录，以及当前仍未执行真实导出和启动冒烟。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/06/2026-06-11-windows-export-scripts.json",
+      "summary": "记录本次导出工具切片的变更范围、验证结果和剩余风险。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "low",
+    "notes": "本次只新增本地导出工具和导出检查文档，不改变 Core 规则、场景运行逻辑、UI 流程、资源导入规则或 export_presets.cfg。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "$tokens = $null; $errors = $null; [System.Management.Automation.Language.Parser]::ParseFile('scripts/export-windows.ps1', [ref]$tokens, [ref]$errors) | Out-Null; if ($errors.Count -gt 0) { $errors | ForEach-Object { $_.Message }; exit 1 } else { Write-Output 'PowerShell syntax OK' }",
+        "result": "passed",
+        "notes": "PowerShell parser 返回 PowerShell syntax OK。"
+      },
+      {
+        "command": "git diff --check -- build-windows.bat scripts/export-windows.ps1 docs/features/F009-export-smoke.md",
+        "result": "passed",
+        "notes": "命令无输出，未发现本次相关文件的空白错误。"
+      },
+      {
+        "command": "rg -n \"[ \\\\t]+$\" build-windows.bat scripts/export-windows.ps1 docs/features/F009-export-smoke.md docs/tasks/logs/2026/06/2026-06-11-windows-export-scripts.json",
+        "result": "passed",
+        "notes": "输出 No trailing whitespace found，覆盖本次新增的未跟踪脚本和任务日志文件。"
+      },
+      {
+        "command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts\\export-windows.ps1 -Mode debug",
+        "result": "failed_expected_preflight",
+        "notes": "当前环境未配置 Godot CLI，脚本已输出清晰修复方式，并以退出码 1 结束；不再暴露 PowerShell CommandNotFoundException。"
+      }
+    ],
+    "manual_checks": [
+      "检查脚本默认输出目录落在已被 .gitignore 忽略的 exports/windows/debug 和 exports/windows/release 下。",
+      "检查 bat 入口只转发参数并传递退出码，不复制导出逻辑。"
+    ],
+    "not_run_reason": "本轮只落地打包脚本和文档，未执行 Godot 真实导出；后续需在本机导出模板确认可用后运行 debug / release 导出并启动产物冒烟。"
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库没有可复跑的 AI changelog 生成器说明；未手工维护 docs/tasks/ai-change-log.json 或 HTML。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "用户要求实现脚本但未要求本地提交；工作区已有多项本轮外未提交 / 未跟踪改动，暂不自动 commit。",
+    "included_files": [
+      "build-windows.bat",
+      "scripts/export-windows.ps1",
+      "docs/features/F009-export-smoke.md",
+      "docs/tasks/logs/2026/06/2026-06-11-windows-export-scripts.json"
+    ],
+    "excluded_files": [
+      "本轮开始前已存在或并行产生的其他未提交 / 未跟踪文件"
+    ],
+    "commit_message": "",
+    "committed": false
+  },
+  "risks": [
+    "尚未运行 Godot CLI 真实导出，无法确认本机导出模板、.NET 导出链路或输出 exe 启动状态。",
+    "现有 export_presets.cfg 内仍保留 Build/SandBox.zip 作为 preset 默认输出路径；脚本通过命令行输出路径覆盖到 exports/windows/<mode>/。"
+  ],
+  "followups": [
+    "确认 Godot 导出模板可用后运行 .\\build-windows.bat -Mode debug 和 .\\build-windows.bat -Mode release。",
+    "导出成功后启动 exports/windows/debug/SandBox.exe 或 release 产物做本地冒烟，并把结果补入 F009 或本任务日志。"
+  ],
+  "fixups": [
+    {
+      "date": "2026-06-12",
+      "summary": "修复 Godot CLI 未加入 PATH 时的脚本体验：export-windows.ps1 现在会先按 -Godot、GODOT_BIN、PATH、tools/ 顺序解析 Godot 可执行文件；找不到时输出明确修复方式并干净退出。",
+      "validation": [
+        "PowerShell parser 检查 scripts/export-windows.ps1：通过，输出 PowerShell syntax OK。",
+        "powershell -NoProfile -ExecutionPolicy Bypass -File scripts\\export-windows.ps1 -Mode debug：按预期失败于预检，输出 Godot executable was not found 和四种修复方式。",
+        "rg 行尾空白检查：通过，输出 No trailing whitespace found。"
+      ]
+    }
+  ]
+}

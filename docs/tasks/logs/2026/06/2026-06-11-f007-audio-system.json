@@ -1,0 +1,203 @@
+{
+  "id": "2026-06-11-f007-audio-system",
+  "date": "2026-06-11",
+  "status": "completed",
+  "source": "AI / Codex",
+  "request": "完善 F007 音频系统实现",
+  "scope": {
+    "summary": "完成 F007 最小音频系统：音频总线、AudioManager Autoload、F006 音量配置应用、主菜单音量滑杆和冒烟验证。",
+    "related_feature": "F007-audio-system",
+    "related_milestone": "O06 F007 音频系统",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": true,
+      "input": false,
+      "scene": true,
+      "ui_presentation": true,
+      "assets_config": true,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "default_bus_layout.tres",
+      "summary": "新增 Master / BGM / SFX / UI 的轻量音频总线布局。"
+    },
+    {
+      "path": "project.godot",
+      "summary": "注册 AudioManager Autoload。"
+    },
+    {
+      "path": "game/audio/AudioManager.cs",
+      "summary": "新增音频表现层服务，确保总线存在，应用 UserSettings 音量，并记录 BGM / SFX / UI 播放请求。"
+    },
+    {
+      "path": "game/audio/AudioManager.cs.uid",
+      "summary": "Godot 为新增 AudioManager 脚本生成的资源 UID。"
+    },
+    {
+      "path": "ui/menus/MainMenu.cs",
+      "summary": "设置面板接入 Master / BGM / SFX / UI 音量滑杆，写回用户配置并立即应用到总线。"
+    },
+    {
+      "path": "scenes/main_menu.tscn",
+      "summary": "将设置面板占位内容替换为四个音量滑杆与百分比显示。"
+    },
+    {
+      "path": "game/localization/LocalizationKeys.cs",
+      "summary": "新增音频设置 UI 本地化 key。"
+    },
+    {
+      "path": "assets/localization/ui.csv",
+      "summary": "新增音频设置中英文文案。"
+    },
+    {
+      "path": "assets/localization/ui.en.translation",
+      "summary": "Godot 导入刷新英文翻译资源。"
+    },
+    {
+      "path": "assets/localization/ui.zh_CN.translation",
+      "summary": "Godot 导入刷新中文翻译资源。"
+    },
+    {
+      "path": "tests/audio/AudioSmokeValidation.cs",
+      "summary": "新增 F007 冒烟验证，覆盖总线、音量映射、缺资源诊断和请求分类。"
+    },
+    {
+      "path": "tests/audio/AudioSmokeValidation.cs.uid",
+      "summary": "Godot 为新增音频冒烟脚本生成的资源 UID。"
+    },
+    {
+      "path": "tests/audio/audio_smoke_validation.tscn",
+      "summary": "新增音频冒烟验证场景。"
+    },
+    {
+      "path": "tests/ui/MainMenuOptionsSmokeValidation.cs",
+      "summary": "扩展主菜单选项冒烟验证，覆盖 BGM 音量滑杆写入和总线应用。"
+    },
+    {
+      "path": "docs/features/F007-audio-system.md",
+      "summary": "将 F007 更新为 Done，并记录当前实现、验收和验证方式。"
+    },
+    {
+      "path": "docs/02_BACKLOG.md",
+      "summary": "更新音频系统状态和推荐下一任务摘要。"
+    },
+    {
+      "path": "docs/00_PROJECT_BRIEF.md",
+      "summary": "更新 Game Jam 前可准备内容中的音频系统当前状态。"
+    },
+    {
+      "path": "docs/03_DEV_WORKFLOW.md",
+      "summary": "同步当前已完成功能摘要，移除 F007 作为下一候选的旧描述。"
+    },
+    {
+      "path": "docs/06_FEATURE_DESIGN.md",
+      "summary": "更新 F007 功能索引状态。"
+    },
+    {
+      "path": "docs/README.md",
+      "summary": "更新文档索引中的当前完成状态。"
+    },
+    {
+      "path": "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "summary": "更新 O06/F007 的完成状态、实现进度、验证和限制。"
+    },
+    {
+      "path": "docs/PRE_JAM_PREP_CHECKLIST.md",
+      "summary": "将预启动清单中的 F007 条目改为已完成，并把下一优先项前移到 F009。"
+    },
+    {
+      "path": "README.md",
+      "summary": "更新项目状态、目录树和 Game Jam 前准备清单中的音频系统说明。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "low",
+    "notes": "AudioManager 只处理表现层音频总线、配置应用和播放意图记录；Core / Runtime 规则不引用音频资源，也不受播放成功与否影响。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "dotnet build SandBox.csproj --no-restore",
+        "result": "passed",
+        "notes": "编译通过，0 warnings，0 errors。"
+      },
+      {
+        "command": "Godot MCP run_project scene=res://tests/audio/audio_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "输出 [AudioSmokeValidation] Passed.，errors 为空；缺资源诊断作为普通输出记录。"
+      },
+      {
+        "command": "Godot MCP run_project scene=res://tests/ui/main_menu_options_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "输出 [MainMenuOptionsSmokeValidation] Passed.，errors 为空。"
+      },
+      {
+        "command": "Godot MCP run_project scene=res://scenes/main_menu.tscn",
+        "result": "passed",
+        "notes": "默认主菜单启动，输出 [MainMenu] Ready.，errors 为空。"
+      }
+    ],
+    "manual_checks": [
+      "复查 diff，确认本次 F007 不引入正式音频素材、播放器池或 Core 规则依赖。",
+      "确认工作区存在并行的 F009 / 导出脚本相关改动，本日志未将其纳入 F007 范围。"
+    ],
+    "not_run_reason": ""
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库没有可用任务日志生成器；未手动刷新 ai-change-log.json 或 AI_CHANGELOG.html。Godot 已在运行验证时刷新本地化 .translation 导入资源。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "用户未要求 commit，且工作区存在本次任务之外的并行改动。",
+    "included_files": [
+      "README.md",
+      "assets/localization/ui.csv",
+      "assets/localization/ui.en.translation",
+      "assets/localization/ui.zh_CN.translation",
+      "default_bus_layout.tres",
+      "docs/00_PROJECT_BRIEF.md",
+      "docs/02_BACKLOG.md",
+      "docs/03_DEV_WORKFLOW.md",
+      "docs/06_FEATURE_DESIGN.md",
+      "docs/PRE_JAM_PREP_CHECKLIST.md",
+      "docs/README.md",
+      "docs/features/F007-audio-system.md",
+      "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "docs/tasks/logs/2026/06/2026-06-11-f007-audio-system.json",
+      "game/audio/AudioManager.cs",
+      "game/audio/AudioManager.cs.uid",
+      "game/localization/LocalizationKeys.cs",
+      "project.godot",
+      "scenes/main_menu.tscn",
+      "tests/audio/AudioSmokeValidation.cs",
+      "tests/audio/AudioSmokeValidation.cs.uid",
+      "tests/audio/audio_smoke_validation.tscn",
+      "tests/ui/MainMenuOptionsSmokeValidation.cs",
+      "ui/menus/MainMenu.cs"
+    ],
+    "excluded_files": [
+      "build-windows.bat",
+      "docs/features/F009-export-smoke.md",
+      "docs/features/F011-main-menu-options.md",
+      "docs/tasks/logs/2026/06/2026-06-11-main-menu-cancel-close.json",
+      "docs/tasks/logs/2026/06/2026-06-11-windows-export-scripts.json",
+      "export_presets.cfg",
+      "scripts/"
+    ],
+    "commit_message": "",
+    "committed": false
+  },
+  "risks": [
+    "当前没有正式音频资源，因此 BGM / SFX / UI 请求只记录诊断并跳过播放。",
+    "主菜单设置页会保存音量偏好到 user://settings.json；这是用户偏好配置，不进入 res:// 或 Core 状态。",
+    "同一工作区存在其他未提交改动，后续提交时需要只 stage F007 相关文件。"
+  ],
+  "followups": [
+    "正式音频素材出现后，按 F008 资源组织登记来源并接入资源映射。",
+    "如需要淡入淡出、播放器池或更多总线，另开功能切片并同步冒烟验证。",
+    "下一项工程候选是收口 O08 / F009 Windows Desktop 导出检查和本地冒烟。"
+  ]
+}

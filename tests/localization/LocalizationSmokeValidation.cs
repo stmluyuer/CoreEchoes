@@ -16,6 +16,11 @@ public partial class LocalizationSmokeValidation : Node
         Assert(LocalizationService.Text(LocalizationKeys.MainMenuStart) == "开始", "Start button should translate to Chinese.");
         Assert(LocalizationService.Text(LocalizationKeys.OptionsTitle) == "选项", "Options title should translate to Chinese.");
         Assert(LocalizationService.Text(LocalizationKeys.LanguageChinese) == "简体中文", "Chinese language choice should translate to Chinese.");
+        Assert(LocalizationService.Text(LocalizationKeys.SettingsDisplayWindowed) == "窗口", "Windowed mode should translate to Chinese.");
+        Assert(
+            LocalizationService.Text(LocalizationKeys.SettingsDisplayBorderlessFullscreen) == "无边框全屏",
+            "Borderless fullscreen mode should translate to Chinese."
+        );
 
         var enSettings = UserSettings.Default with { Language = "en" };
         var enLocale = LocalizationService.ApplySettings(enSettings);
@@ -25,6 +30,11 @@ public partial class LocalizationSmokeValidation : Node
         Assert(
             LocalizationService.Text(LocalizationKeys.LanguageChinese) == "Simplified Chinese",
             "Chinese language choice should translate to English."
+        );
+        Assert(LocalizationService.Text(LocalizationKeys.SettingsDisplayWindowed) == "Windowed", "Windowed mode should translate to English.");
+        Assert(
+            LocalizationService.Text(LocalizationKeys.SettingsDisplayBorderlessFullscreen) == "Borderless Fullscreen",
+            "Borderless fullscreen mode should translate to English."
         );
 
         var nextFromEnglish = LocalizationService.GetNextExplicitLanguage(enSettings);

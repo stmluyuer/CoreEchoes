@@ -41,7 +41,7 @@
 | UI 系统 | P0 | Done | `features/F004-ui-system.md` |
 | 暂停流程 | P0 | Done | `features/F005-pause-flow.md` |
 | 配置管理 | P1 | Done | `features/F006-config-management.md` 已完成默认字段、保存路径、JSON 校验、读写入口和冒烟验证；语言偏好已由 F011 迁入主菜单选项的设置页 |
-| 音频系统 | P1 | Ready | `features/F007-audio-system.md` |
+| 音频系统 | P1 | Done | `features/F007-audio-system.md` 已完成总线、AudioManager、配置音量应用、主菜单音量滑杆和冒烟验证 |
 | 资源组织 | P1 | Done | `features/F008-resource-organization.md` |
 | 导出检查 | P1 | In Progress | `features/F009-export-smoke.md` |
 | 多语言切换 | P1 | Done | `features/F010-localization.md` 已完成中英文翻译表、配置驱动 locale 应用和主菜单语言切换 |
@@ -60,11 +60,10 @@
 
 ```text
 协作准备：创建腾讯文档团队协作表，并按 docs/COLLABORATION.md 建立页面。
-工程功能：O06 F007 音频系统。
 导出收口：O08 F009 Windows Desktop preset 敏感字段复查和本地导出冒烟。
 ```
 
-理由：如果团队已经开始共同编辑和分工，优先把在线协作文档建起来，可以降低需求、反馈和进度流转风险；如果当前仍是单人准备工程基础，则继续推进 O06 / F007 音频系统，或收口 O08 / F009 的导出 preset 检查与本地冒烟，不进入正式玩法。
+理由：如果团队已经开始共同编辑和分工，优先把在线协作文档建起来，可以降低需求、反馈和进度流转风险；如果当前仍是单人准备工程基础，则收口 O08 / F009 的导出 preset 检查与本地冒烟，不进入正式玩法。
 
 ## 阻塞
 

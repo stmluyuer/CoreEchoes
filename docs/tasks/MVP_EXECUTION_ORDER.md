@@ -13,7 +13,7 @@ O00 F001 工程基础与文档基线 [Done]
 -> O05 F006 配置管理 [Done]
 -> O05a F010 多语言切换 [Done]
 -> O05b F011 主菜单选项入口 [Done]
--> O06 F007 音频系统 [Next]
+-> O06 F007 音频系统 [Done]
 -> O07 F008 资源组织 [Done]
 -> O08 F009 导出检查和本地冒烟准备 [In Progress]
 -> O09 题目公布后：Runtime + Core Tick
@@ -222,11 +222,29 @@ O00 F001 工程基础与文档基线 [Done]
 
 ## O06 F007 音频系统
 
-状态：Ready（文档完成，未实现播放器）
+状态：Done
 
 目标：
 
 - 明确 BGM、SFX、UI 音效的播放入口和总线划分方向。
+
+当前进度：
+
+- 已新增 `default_bus_layout.tres`，包含 `Master`、`BGM`、`SFX`、`UI` 总线。
+- 已新增 `AudioManager` Autoload，启动时应用 F006 音量配置，并提供 BGM / SFX / UI 请求入口。
+- 主菜单设置面板已接入 Master / BGM / SFX / UI 四个音量滑杆，调整后写回 `user://settings.json` 并立即应用。
+- 已新增 `res://tests/audio/audio_smoke_validation.tscn`。
+
+验证：
+
+- `dotnet build SandBox.csproj --no-restore`：通过。
+- Godot MCP 运行 `res://tests/audio/audio_smoke_validation.tscn`：通过。
+- Godot MCP 运行 `res://tests/ui/main_menu_options_smoke_validation.tscn`：通过。
+
+限制：
+
+- 不制作正式音乐和音效。
+- 当前播放请求只记录分类、ID 和目标总线；缺少正式资源时记录诊断并跳过播放。
 
 ## O07 F008 资源组织
 

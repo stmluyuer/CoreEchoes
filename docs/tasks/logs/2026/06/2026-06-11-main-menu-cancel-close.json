@@ -1,0 +1,94 @@
+{
+  "id": "2026-06-11-main-menu-cancel-close",
+  "date": "2026-06-11",
+  "status": "completed",
+  "source": "Codex",
+  "request": "完善 ESC 功能，检查当前缺口并补齐合理的取消键行为。",
+  "scope": {
+    "summary": "补齐主菜单选项弹层的 cancel / ESC 关闭路径，并用冒烟验证覆盖二级面板优先关闭与选项主面板关闭行为。",
+    "related_feature": "docs/features/F011-main-menu-options.md",
+    "related_milestone": "",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": false,
+      "input": true,
+      "scene": false,
+      "ui_presentation": true,
+      "assets_config": false,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "ui/menus/MainMenu.cs",
+      "summary": "新增 _UnhandledInput cancel 处理，按最上层二级面板到选项主面板的顺序关闭菜单，并在未打开面板时不消费输入。"
+    },
+    {
+      "path": "tests/ui/MainMenuOptionsSmokeValidation.cs",
+      "summary": "补充 ESC / cancel 冒烟断言，覆盖关闭设置面板、语言面板和选项主面板。"
+    },
+    {
+      "path": "docs/features/F011-main-menu-options.md",
+      "summary": "更新输入边界、验收标准和实现记录，说明 cancel / ESC 已接入主菜单选项弹层关闭。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/06/2026-06-11-main-menu-cancel-close.json",
+      "summary": "记录本次 UI 输入行为修复、验证结果和未提交状态。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "low",
+    "notes": "本次只调整 UI 层对通用取消键的解释，不触碰 Core 规则、场景切换裁定、配置保存契约或正式玩法状态。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "dotnet build SandBox.csproj --no-restore",
+        "result": "passed",
+        "notes": "C# 编译通过，0 warnings，0 errors。"
+      },
+      {
+        "command": "Godot MCP run_project scene=res://tests/ui/main_menu_options_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "输出 [MainMenuOptionsSmokeValidation] Passed.，errors 为空。"
+      },
+      {
+        "command": "Godot MCP run_project scene=res://tests/pause_flow/pause_flow_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "输出 [PauseFlowSmokeValidation] Passed.，errors 为空。"
+      },
+      {
+        "command": "Godot MCP run_project scene=res://tests/ui/ui_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "输出 [UiSmokeValidation] Passed.，errors 为空。"
+      }
+    ],
+    "manual_checks": [],
+    "not_run_reason": ""
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库尚未建立可复跑的任务日志生成器或 AI changelog 生成流程，未刷新派生物。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "用户未要求本地 commit；本次只保留工作区改动并报告验证结果。",
+    "included_files": [
+      "ui/menus/MainMenu.cs",
+      "tests/ui/MainMenuOptionsSmokeValidation.cs",
+      "docs/features/F011-main-menu-options.md",
+      "docs/tasks/logs/2026/06/2026-06-11-main-menu-cancel-close.json"
+    ],
+    "excluded_files": [
+      "scenes/main_menu.tscn"
+    ],
+    "commit_message": "完善主菜单 ESC 关闭行为",
+    "committed": false
+  },
+  "risks": [
+    "未做人工手柄 / 键盘导航手感检查；当前仅通过场景级冒烟验证确认行为链路。"
+  ],
+  "followups": [
+    "后续实现真实设置页或更多弹层时，继续复用同一 cancel 层级关闭策略，并补对应冒烟断言。"
+  ]
+}

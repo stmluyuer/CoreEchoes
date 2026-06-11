@@ -14,7 +14,7 @@
 - 当前已配置 1920x1080 设计分辨率、最小窗口 640x360，以及 `canvas_items` / `expand` 拉伸策略；主菜单、HUD 和暂停菜单按锚点与容器做基础分辨率自适应。
 - `scenes/mcp_complex_validation_scene.tscn` 是额外的 MCP 临时验证场景，同样不代表正式游戏内容。
 - `docs/` 目录中保留了游戏开发流程和工程治理相关文档，并已补齐预启动阶段的文档骨架与通用功能设计，后续可按项目复杂度选择参考。
-- O00 / F001 工程基础与文档基线、O01 / F002 输入系统、O02 / F003 场景切换、O03 / F004 UI 系统、O04 / F005 暂停流程、O05 / F006 配置管理、O05a / F010 多语言切换、O05b / F011 主菜单选项入口和 O07 / F008 资源组织已完成；下一项候选是 O06 / F007 音频系统，同时需要收口 O08 / F009 Windows Desktop 导出预设与本地导出冒烟。
+- O00 / F001 工程基础与文档基线、O01 / F002 输入系统、O02 / F003 场景切换、O03 / F004 UI 系统、O04 / F005 暂停流程、O05 / F006 配置管理、O05a / F010 多语言切换、O05b / F011 主菜单选项入口、O06 / F007 音频系统和 O07 / F008 资源组织已完成；下一项候选是收口 O08 / F009 Windows Desktop 导出预设与本地导出冒烟。
 - 暂未建立正式的 gameplay、存档、完整设置 UI 内容、完整测试框架、构建发布流水线或正式资源体系。
 
 ## 项目结构
@@ -23,6 +23,7 @@
 .
 +-- project.godot
 +-- export_presets.cfg
++-- default_bus_layout.tres
 +-- SandBox.csproj
 +-- SandBox.sln
 +-- global.json
@@ -44,11 +45,13 @@
 |   |   +-- InputActions.cs
 |   |   +-- InputDebugAdapter.cs
 |   +-- config/
-|       +-- UserSettings.cs
-|       +-- UserSettingsStore.cs
+|   |   +-- UserSettings.cs
+|   |   +-- UserSettingsStore.cs
 |   +-- localization/
-|       +-- LocalizationKeys.cs
-|       +-- LocalizationService.cs
+|   |   +-- LocalizationKeys.cs
+|   |   +-- LocalizationService.cs
+|   +-- audio/
+|       +-- AudioManager.cs
 +-- ui/
 |   +-- 9DC6F7B87411BDE1A5012D31CC4D349C.png
 |   +-- IMG_1463.PNG
@@ -73,6 +76,9 @@
 |   |   +-- rpg_ui_pack/
 |   +-- localization/
 |   |   +-- ui.csv
+|   +-- audio/
+|   |   +-- music/
+|   |   +-- sfx/
 |   +-- third_party/
 |       +-- sources.md
 |       +-- licenses/
@@ -116,6 +122,9 @@
 |       +-- logs/
 |           +-- README.md
 +-- tests/
+|   +-- audio/
+|       +-- AudioSmokeValidation.cs
+|       +-- audio_smoke_validation.tscn
 |   +-- input/
 |       +-- InputSmokeValidation.cs
 |       +-- input_smoke_validation.tscn
@@ -213,7 +222,7 @@ env GODOT_SILENCE_ROOT_WARNING=1 \
 
 - 输入系统：整理键盘、手柄、鼠标输入映射，预留移动、确认、取消、暂停等通用动作；当前已完成键盘基础映射、Debug 输入适配和输入冒烟验证。
 - UI 系统：准备基础 UI 根节点、菜单层级、弹窗、按钮样式、字体配置和可复用控件。
-- 音频系统：准备音乐、音效的播放入口，区分 BGM、SFX、UI 音效等总线或音量控制。
+- 音频系统：已准备 Master / BGM / SFX / UI 总线、最小 `AudioManager`、主菜单音量滑杆和自制占位测试音频；正式音乐、音效和播放器池等题目明确后再接入。
 - 场景切换：准备主菜单、游戏场景、加载或过渡场景之间的切换方式。
 - 暂停流程：当前已由游戏场景 Runtime 边界统一处理暂停、恢复和返回主菜单前清理暂停状态。
 - 配置管理：当前已提供 `user://settings.json` 的默认字段、JSON 校验、读写入口和冒烟验证；语言偏好已由主菜单选项的设置页接入。
