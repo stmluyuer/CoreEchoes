@@ -411,17 +411,17 @@ alignment = 1
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="MasterVolumeRow" type="HBoxContainer" parent="SettingsPanel/Margin/VBox/Body/AudioVolumeRows"]
+[node name="MasterVolumeRow" type="HBoxContainer" parent="SettingsPanel/Margin/VBox/Body/AudioVolumeRows" unique_id=1481019380]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="MasterVolumeLabel" type="Label" parent="SettingsPanel/Margin/VBox/Body/AudioVolumeRows/MasterVolumeRow"]
+[node name="MasterVolumeLabel" type="Label" parent="SettingsPanel/Margin/VBox/Body/AudioVolumeRows/MasterVolumeRow" unique_id=857286115]
 custom_minimum_size = Vector2(130, 0)
 layout_mode = 2
 text = "Master Volume"
 vertical_alignment = 1
 
-[node name="MasterVolumeSlider" type="HSlider" parent="SettingsPanel/Margin/VBox/Body/AudioVolumeRows/MasterVolumeRow"]
+[node name="MasterVolumeSlider" type="HSlider" parent="SettingsPanel/Margin/VBox/Body/AudioVolumeRows/MasterVolumeRow" unique_id=2059830749]
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -429,24 +429,24 @@ max_value = 1.0
 step = 0.05
 value = 1.0
 
-[node name="MasterVolumeValueLabel" type="Label" parent="SettingsPanel/Margin/VBox/Body/AudioVolumeRows/MasterVolumeRow"]
+[node name="MasterVolumeValueLabel" type="Label" parent="SettingsPanel/Margin/VBox/Body/AudioVolumeRows/MasterVolumeRow" unique_id=1181094804]
 custom_minimum_size = Vector2(52, 0)
 layout_mode = 2
 text = "100%"
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="BgmVolumeRow" type="HBoxContainer" parent="SettingsPanel/Margin/VBox/Body/AudioVolumeRows"]
+[node name="BgmVolumeRow" type="HBoxContainer" parent="SettingsPanel/Margin/VBox/Body/AudioVolumeRows" unique_id=1503634612]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="BgmVolumeLabel" type="Label" parent="SettingsPanel/Margin/VBox/Body/AudioVolumeRows/BgmVolumeRow"]
+[node name="BgmVolumeLabel" type="Label" parent="SettingsPanel/Margin/VBox/Body/AudioVolumeRows/BgmVolumeRow" unique_id=396905732]
 custom_minimum_size = Vector2(130, 0)
 layout_mode = 2
 text = "BGM Volume"
 vertical_alignment = 1
 
-[node name="BgmVolumeSlider" type="HSlider" parent="SettingsPanel/Margin/VBox/Body/AudioVolumeRows/BgmVolumeRow"]
+[node name="BgmVolumeSlider" type="HSlider" parent="SettingsPanel/Margin/VBox/Body/AudioVolumeRows/BgmVolumeRow" unique_id=912679042]
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -454,24 +454,24 @@ max_value = 1.0
 step = 0.05
 value = 0.8
 
-[node name="BgmVolumeValueLabel" type="Label" parent="SettingsPanel/Margin/VBox/Body/AudioVolumeRows/BgmVolumeRow"]
+[node name="BgmVolumeValueLabel" type="Label" parent="SettingsPanel/Margin/VBox/Body/AudioVolumeRows/BgmVolumeRow" unique_id=614506696]
 custom_minimum_size = Vector2(52, 0)
 layout_mode = 2
 text = "80%"
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="SfxVolumeRow" type="HBoxContainer" parent="SettingsPanel/Margin/VBox/Body/AudioVolumeRows"]
+[node name="SfxVolumeRow" type="HBoxContainer" parent="SettingsPanel/Margin/VBox/Body/AudioVolumeRows" unique_id=1896038473]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="SfxVolumeLabel" type="Label" parent="SettingsPanel/Margin/VBox/Body/AudioVolumeRows/SfxVolumeRow"]
+[node name="SfxVolumeLabel" type="Label" parent="SettingsPanel/Margin/VBox/Body/AudioVolumeRows/SfxVolumeRow" unique_id=733040504]
 custom_minimum_size = Vector2(130, 0)
 layout_mode = 2
 text = "SFX Volume"
 vertical_alignment = 1
 
-[node name="SfxVolumeSlider" type="HSlider" parent="SettingsPanel/Margin/VBox/Body/AudioVolumeRows/SfxVolumeRow"]
+[node name="SfxVolumeSlider" type="HSlider" parent="SettingsPanel/Margin/VBox/Body/AudioVolumeRows/SfxVolumeRow" unique_id=503947281]
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -479,24 +479,24 @@ max_value = 1.0
 step = 0.05
 value = 0.9
 
-[node name="SfxVolumeValueLabel" type="Label" parent="SettingsPanel/Margin/VBox/Body/AudioVolumeRows/SfxVolumeRow"]
+[node name="SfxVolumeValueLabel" type="Label" parent="SettingsPanel/Margin/VBox/Body/AudioVolumeRows/SfxVolumeRow" unique_id=372860177]
 custom_minimum_size = Vector2(52, 0)
 layout_mode = 2
 text = "90%"
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="UiVolumeRow" type="HBoxContainer" parent="SettingsPanel/Margin/VBox/Body/AudioVolumeRows"]
+[node name="UiVolumeRow" type="HBoxContainer" parent="SettingsPanel/Margin/VBox/Body/AudioVolumeRows" unique_id=1826776475]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="UiVolumeLabel" type="Label" parent="SettingsPanel/Margin/VBox/Body/AudioVolumeRows/UiVolumeRow"]
+[node name="UiVolumeLabel" type="Label" parent="SettingsPanel/Margin/VBox/Body/AudioVolumeRows/UiVolumeRow" unique_id=736800029]
 custom_minimum_size = Vector2(130, 0)
 layout_mode = 2
 text = "UI Volume"
 vertical_alignment = 1
 
-[node name="UiVolumeSlider" type="HSlider" parent="SettingsPanel/Margin/VBox/Body/AudioVolumeRows/UiVolumeRow"]
+[node name="UiVolumeSlider" type="HSlider" parent="SettingsPanel/Margin/VBox/Body/AudioVolumeRows/UiVolumeRow" unique_id=993652544]
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -504,7 +504,7 @@ max_value = 1.0
 step = 0.05
 value = 0.8
 
-[node name="UiVolumeValueLabel" type="Label" parent="SettingsPanel/Margin/VBox/Body/AudioVolumeRows/UiVolumeRow"]
+[node name="UiVolumeValueLabel" type="Label" parent="SettingsPanel/Margin/VBox/Body/AudioVolumeRows/UiVolumeRow" unique_id=1281282114]
 custom_minimum_size = Vector2(52, 0)
 layout_mode = 2
 text = "80%"
@@ -715,21 +715,21 @@ size_flags_vertical = 3
 theme_override_constants/separation = 16
 alignment = 1
 
-[node name="DisplayRows" type="VBoxContainer" parent="DisplayPanel/Margin/VBox/Body"]
+[node name="DisplayRows" type="VBoxContainer" parent="DisplayPanel/Margin/VBox/Body" unique_id=32001468]
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="DisplayModeLabel" type="Label" parent="DisplayPanel/Margin/VBox/Body/DisplayRows"]
+[node name="DisplayModeLabel" type="Label" parent="DisplayPanel/Margin/VBox/Body/DisplayRows" unique_id=719351248]
 layout_mode = 2
 text = "Window Mode"
 
-[node name="WindowModeRows" type="GridContainer" parent="DisplayPanel/Margin/VBox/Body/DisplayRows"]
+[node name="WindowModeRows" type="GridContainer" parent="DisplayPanel/Margin/VBox/Body/DisplayRows" unique_id=331903897]
 layout_mode = 2
 theme_override_constants/h_separation = 10
 theme_override_constants/v_separation = 10
 columns = 2
 
-[node name="WindowedModeButton" type="Button" parent="DisplayPanel/Margin/VBox/Body/DisplayRows/WindowModeRows"]
+[node name="WindowedModeButton" type="Button" parent="DisplayPanel/Margin/VBox/Body/DisplayRows/WindowModeRows" unique_id=1013509391]
 custom_minimum_size = Vector2(230, 44)
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxTexture_button")
@@ -738,7 +738,7 @@ theme_override_styles/hover = SubResource("StyleBoxTexture_button")
 text = "Windowed"
 script = ExtResource("4_button")
 
-[node name="FullscreenModeButton" type="Button" parent="DisplayPanel/Margin/VBox/Body/DisplayRows/WindowModeRows"]
+[node name="FullscreenModeButton" type="Button" parent="DisplayPanel/Margin/VBox/Body/DisplayRows/WindowModeRows" unique_id=1292515091]
 custom_minimum_size = Vector2(230, 44)
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxTexture_button")
@@ -747,7 +747,7 @@ theme_override_styles/hover = SubResource("StyleBoxTexture_button")
 text = "Fullscreen"
 script = ExtResource("4_button")
 
-[node name="BorderlessFullscreenModeButton" type="Button" parent="DisplayPanel/Margin/VBox/Body/DisplayRows/WindowModeRows"]
+[node name="BorderlessFullscreenModeButton" type="Button" parent="DisplayPanel/Margin/VBox/Body/DisplayRows/WindowModeRows" unique_id=669624510]
 custom_minimum_size = Vector2(230, 44)
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxTexture_button")
@@ -756,17 +756,17 @@ theme_override_styles/hover = SubResource("StyleBoxTexture_button")
 text = "Borderless"
 script = ExtResource("4_button")
 
-[node name="DisplayResolutionLabel" type="Label" parent="DisplayPanel/Margin/VBox/Body/DisplayRows"]
+[node name="DisplayResolutionLabel" type="Label" parent="DisplayPanel/Margin/VBox/Body/DisplayRows" unique_id=1858435103]
 layout_mode = 2
 text = "Resolution"
 
-[node name="ResolutionRows" type="GridContainer" parent="DisplayPanel/Margin/VBox/Body/DisplayRows"]
+[node name="ResolutionRows" type="GridContainer" parent="DisplayPanel/Margin/VBox/Body/DisplayRows" unique_id=407632606]
 layout_mode = 2
 theme_override_constants/h_separation = 10
 theme_override_constants/v_separation = 10
 columns = 2
 
-[node name="Resolution1920x1080Button" type="Button" parent="DisplayPanel/Margin/VBox/Body/DisplayRows/ResolutionRows"]
+[node name="Resolution1920x1080Button" type="Button" parent="DisplayPanel/Margin/VBox/Body/DisplayRows/ResolutionRows" unique_id=1059208422]
 custom_minimum_size = Vector2(230, 44)
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxTexture_button")
@@ -775,7 +775,7 @@ theme_override_styles/hover = SubResource("StyleBoxTexture_button")
 text = "1920x1080"
 script = ExtResource("4_button")
 
-[node name="Resolution1280x720Button" type="Button" parent="DisplayPanel/Margin/VBox/Body/DisplayRows/ResolutionRows"]
+[node name="Resolution1280x720Button" type="Button" parent="DisplayPanel/Margin/VBox/Body/DisplayRows/ResolutionRows" unique_id=537747657]
 custom_minimum_size = Vector2(230, 44)
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxTexture_button")
@@ -784,7 +784,7 @@ theme_override_styles/hover = SubResource("StyleBoxTexture_button")
 text = "1280x720"
 script = ExtResource("4_button")
 
-[node name="CurrentResolutionButton" type="Button" parent="DisplayPanel/Margin/VBox/Body/DisplayRows/ResolutionRows"]
+[node name="CurrentResolutionButton" type="Button" parent="DisplayPanel/Margin/VBox/Body/DisplayRows/ResolutionRows" unique_id=1409788707]
 custom_minimum_size = Vector2(230, 44)
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxTexture_button")
@@ -795,7 +795,6 @@ script = ExtResource("4_button")
 
 [node name="DisplayStatusLabel" type="Label" parent="DisplayPanel/Margin/VBox/Body" unique_id=857559472]
 layout_mode = 2
-text = ""
 horizontal_alignment = 1
 autowrap_mode = 3
 
