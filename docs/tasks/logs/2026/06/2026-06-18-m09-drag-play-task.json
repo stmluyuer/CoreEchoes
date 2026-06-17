@@ -1,0 +1,81 @@
+{
+  "id": "2026-06-18-m09-drag-play-task",
+  "date": "2026-06-18",
+  "status": "completed",
+  "source": "Codex",
+  "request": "在 M09 中加入一个基础版拖拽打出任务；用户选择 1A，只更新 M09 任务文档，不写代码。",
+  "scope": {
+    "summary": "将 M09 / F012 的任务切片调整为新增 T09.6 基础版拖拽打出，并把原 T09.6 收口、文档和交付记录顺延为 T09.7；明确拖拽打出只影响 UI / Presentation 与验证场景，不改变 Core / Runtime 的权威规则边界。",
+    "related_feature": "F012",
+    "related_milestone": "M09",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": false,
+      "input": false,
+      "scene": false,
+      "ui_presentation": false,
+      "assets_config": false,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "docs/tasks/M09-card-combat-core.md",
+      "summary": "新增 T09.6 基础版拖拽打出，记录目标、范围、边界、验收和验证；将原收口任务改为 T09.7，并同步缺口、验证总计划和不允许顺手做内容。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/06/2026-06-18-m09-drag-play-task.json",
+      "summary": "记录本次 M09 任务切片调整、验证和后续事项。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "low",
+    "notes": "本次只修改任务文档和任务日志，不修改 Core、Runtime、输入、场景、UI 脚本、资源或项目配置；新增任务明确基础拖拽打出最终仍通过 CombatRuntime.PlayCard 转发到 Core 裁定。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "Select-String -Path docs/tasks/M09-card-combat-core.md -Pattern 'T09.6 基础版拖拽打出','T09.7 收口'",
+        "result": "passed",
+        "notes": "确认 M09 中存在新的 T09.6 拖拽打出任务和顺延后的 T09.7 收口任务。"
+      },
+      {
+        "command": "Select-String -Path docs/tasks/M09-card-combat-core.md -Pattern 'CombatRuntime.PlayCard','不修改 Core 出牌规则','不让 UI 根据拖拽结果直接扣血'",
+        "result": "passed",
+        "notes": "确认新增任务写明拖拽 UI 只表达请求，最终接受或拒绝来自 Core / Runtime 链路。"
+      }
+    ],
+    "manual_checks": [
+      "确认新增 T09.6 不要求修改 Core 规则、卡牌效果、行动点、伤害、冻结、敌人行动或胜负裁定。",
+      "确认 T09.6 只要求基础拖拽、释放、回弹、拒绝反馈和快照刷新，不追求正式手牌扇形、曲线箭头、动画队列或音效。",
+      "确认原收口任务没有丢失，只从 T09.6 顺延为 T09.7。"
+    ],
+    "not_run_reason": "本次为任务文档和任务日志变更，未修改 Godot 场景、C# 代码、资源导入、项目配置或导出配置；未运行 Godot / dotnet。"
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库没有可用的任务日志生成器；docs/tasks/ai-change-log.json 和 AI_CHANGELOG.html 未手工刷新。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "用户未要求本地 commit；本次只调整 M09 任务文档和新增日志。",
+    "included_files": [
+      "docs/tasks/M09-card-combat-core.md",
+      "docs/tasks/logs/2026/06/2026-06-18-m09-drag-play-task.json"
+    ],
+    "excluded_files": [
+      "工作区中任何与本次 M09 拖拽任务拆分无关的未提交改动"
+    ],
+    "commit_message": "",
+    "committed": false
+  },
+  "risks": [
+    "T09.6 只是任务定义，基础版拖拽打出尚未实现。",
+    "M09-card-combat-core.md 当前在 Git 状态中仍是未跟踪文件；后续提交时需要确认是否与前序 M09 文档拆分一起纳入。"
+  ],
+  "followups": [
+    "按 T09.6 实现基础版拖拽打出：拖动手牌、释放到敌人、Runtime 转发、Core 拒绝回弹。",
+    "实现后运行 Core 测试、C# 构建和 Godot 最小战斗场景冒烟。",
+    "T09.6 完成后继续 T09.7 收口并同步 F012 状态。"
+  ]
+}

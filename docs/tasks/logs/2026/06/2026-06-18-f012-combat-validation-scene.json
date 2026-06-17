@@ -1,0 +1,131 @@
+{
+  "id": "2026-06-18-f012-combat-validation-scene",
+  "date": "2026-06-18",
+  "status": "completed",
+  "source": "Codex",
+  "request": "继续 M09 / F012 卡牌战斗核心，推进 T09.5 最小战斗场景与 UI 冒烟。",
+  "scope": {
+    "summary": "实现 F012 / M09 的 T09.5 最小战斗验证场景：通过 CombatRuntime 展示玩家状态、手牌、卡牌占位立绘、敌人状态、敌人意图和 Core 拒绝反馈，并提供场景冒烟入口。修复动态 Control 未正确铺满导致的空屏问题，并完成 Godot MCP 场景复跑和截图检查。",
+    "related_feature": "F012",
+    "related_milestone": "O09 / M09 / T09.5",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": true,
+      "input": false,
+      "scene": true,
+      "ui_presentation": true,
+      "assets_config": false,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "game/combat/CombatValidationController.cs",
+      "summary": "新增最小战斗验证场景控制器，构建可滚动 UI，显示玩家生命、护盾、行动点、手牌卡图、牌堆计数、敌人生命、冻结和意图，并把出牌/结束回合请求转发给 CombatRuntime；使用运行时锚点 API 修复空屏。"
+    },
+    {
+      "path": "scenes/combat_validation_scene.tscn",
+      "summary": "新增最小战斗验证场景，根节点挂载 CombatValidationController。"
+    },
+    {
+      "path": "tests/combat/CombatSceneSmokeValidation.cs",
+      "summary": "新增 Godot 场景冒烟入口，加载验证场景，断言状态文本、手牌按钮、手牌卡图、合法出牌、非法目标反馈和结束回合刷新，并保存 1920x1080 / 640x360 截图；截图前刷新响应式布局。"
+    },
+    {
+      "path": "tests/combat/combat_scene_smoke_validation.tscn",
+      "summary": "新增用于运行 CombatSceneSmokeValidation 的测试场景，根节点使用 Control 以稳定承载 UI 截图。"
+    },
+    {
+      "path": "docs/tasks/M09-card-combat-core.md",
+      "summary": "更新 M09 当前状态和完成记录，标记 T09.5 Godot 场景复跑与截图检查已补验。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/06/2026-06-18-f012-combat-validation-scene.json",
+      "summary": "记录本次最小战斗验证场景切片、验证证据、空屏修复、风险和后续事项。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "medium",
+    "notes": "CombatValidationController 只展示 CombatRuntime 快照、Core 事件和拒绝原因，并发送 PlayCard / EndTurn 请求；伤害、行动点、抽弃牌、护盾、冻结、敌人行动和胜负仍由 Core 通过 Runtime 裁定。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "dotnet build SandBox.csproj",
+        "result": "failed as expected before implementation",
+        "notes": "Red 阶段失败，错误为缺少 CombatValidationController；随后补齐最小验证场景控制器。"
+      },
+      {
+        "command": "dotnet build SandBox.csproj",
+        "result": "passed",
+        "notes": "主项目编译成功，0 warnings，0 errors；输出到 .godot/mono/temp/bin/Debug/SandBox.dll。"
+      },
+      {
+        "command": "dotnet run --project tests\\core\\SandBox.CoreTests.csproj",
+        "result": "passed",
+        "notes": "输出 [CoreTests] Passed，确认 F012 Core 与 Runtime 既有验证仍通过。"
+      },
+      {
+        "command": "Godot MCP run_project scene=res://tests/combat/combat_scene_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "本轮复跑成功，输出 [CombatSceneSmokeValidation] Passed.，errors 为空；断言每张手牌都有卡图节点，生成 screenshots/combat_validation_1920x1080.png 和 screenshots/combat_validation_640x360.png。"
+      },
+      {
+        "command": "Godot MCP run_project scene=res://scenes/combat_validation_scene.tscn",
+        "result": "passed",
+        "notes": "直接运行最小战斗验证场景，无脚本错误或资源加载错误，errors 为空。"
+      },
+      {
+        "command": "git diff --check",
+        "result": "passed",
+        "notes": "未发现空白错误；仅提示既有 SandBox.csproj CRLF/LF 归一化警告。"
+      }
+    ],
+    "manual_checks": [
+      "确认 CombatValidationController 没有直接修改 Core 状态，只调用 CombatRuntime.StartDefaultCombat / PlayCard / EndTurn。",
+      "确认 UI 文本和按钮展示来自 CombatSnapshot / CombatEvent / CombatRejectionReason。",
+      "确认本切片未接入主菜单、正式战斗 HUD、热值、P 键、低语、音效或动画。",
+      "查看 screenshots/combat_validation_1920x1080.png，确认画面不再空屏，玩家状态、手牌卡图、敌人状态和反馈可见。",
+      "查看 screenshots/combat_validation_640x360.png，确认画面不再空屏，基础信息和手牌卡图可见；当前验证 UI 在小尺寸下较紧凑。"
+    ],
+    "not_run_reason": ""
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库没有可用的任务日志生成器；docs/tasks/ai-change-log.json 和 AI_CHANGELOG.html 未手工刷新。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "用户要求继续任务但未要求本地 commit；T09.5 已补跑 Godot 场景验证，仍保持未提交状态等待用户决定。",
+    "included_files": [
+      "game/combat/CombatValidationController.cs",
+      "scenes/combat_validation_scene.tscn",
+      "tests/combat/CombatSceneSmokeValidation.cs",
+      "tests/combat/combat_scene_smoke_validation.tscn",
+      "docs/tasks/M09-card-combat-core.md",
+      "docs/tasks/logs/2026/06/2026-06-18-f012-combat-validation-scene.json"
+    ],
+    "excluded_files": [
+      "AGENTS.md",
+      "docs/README.md",
+      "docs/TEMPLATE_CSHARP_COMMENT_STYLE.md",
+      "assets/ui/placeholders/",
+      "工作区中本轮未修改但已存在的 F012 Core、Runtime 与占位资源相关未提交改动",
+      "screenshots/",
+      "Build/、.godot/、bin/、obj/ 等本地生成物"
+    ],
+    "commit_message": "添加卡牌战斗最小验证场景",
+    "committed": false
+  },
+  "risks": [
+    "验证场景尚未接入主菜单或开始游戏，只能作为直接运行的测试/验证入口。",
+    "当前 UI 是最小验证版，不是 F018 正式战斗 HUD；布局、美术、低语反馈、音效和动画仍需后续实现。",
+    "640x360 下基础信息可见但较紧凑，正式 UI 需要在 F018 重新设计小屏布局。",
+    "卡牌名称暂用英文显示文本，后续正式 UI 应接入本地化 key。"
+  ],
+  "followups": [
+    "进入 T09.6 收口，更新 F012 / Backlog / 执行顺序中的实现状态和剩余债务。",
+    "后续决定是否将主菜单开始游戏临时接到 combat_validation_scene，或等待 F018 正式战斗 UI。",
+    "F018 正式 UI 需要重新处理小屏布局、本地化文本、低语反馈、音效和动画。"
+  ]
+}

@@ -137,6 +137,8 @@ F009 可在玩法主线中并行收口，但正式提交前必须完成导出模
 
 状态：Ready
 
+任务拆分：[M09-card-combat-core.md](./M09-card-combat-core.md)
+
 目标：
 
 - 建立最小 Core 战斗状态。

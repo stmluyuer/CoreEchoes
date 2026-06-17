@@ -1,0 +1,107 @@
+{
+  "id": "2026-06-18-f012-runtime-adapter",
+  "date": "2026-06-18",
+  "status": "completed",
+  "source": "Codex",
+  "request": "继续 M09 / F012 卡牌战斗核心，推进 T09.4 Runtime 最小接入。",
+  "scope": {
+    "summary": "完成 F012 / M09 的 T09.4：新增最小 CombatRuntime，支持开始默认战斗、转发出牌请求、转发结束回合请求、暴露 Core 结算事件和可供 UI 读取的状态快照。",
+    "related_feature": "F012",
+    "related_milestone": "O09 / M09 / T09.4",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": true,
+      "input": false,
+      "scene": false,
+      "ui_presentation": false,
+      "assets_config": false,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "game/combat/CombatRuntime.cs",
+      "summary": "新增最小战斗运行时包装，持有 Core 战斗状态，调用 CombatStarter / CombatResolver，并映射玩家、手牌、敌人和牌堆计数快照。"
+    },
+    {
+      "path": "tests/core/SandBox.CoreTests.csproj",
+      "summary": "让纯 .NET 验证项目同时编译 game/combat/**/*.cs，用于测试不依赖 Godot Node 的 Runtime 适配层。"
+    },
+    {
+      "path": "tests/core/Program.cs",
+      "summary": "新增 Runtime 适配测试，覆盖默认战斗快照、出牌请求转发、结束回合请求转发和拒绝原因透传。"
+    },
+    {
+      "path": "docs/tasks/M09-card-combat-core.md",
+      "summary": "更新 M09 当前状态和完成记录，标记 T09.4 已完成并记录验证命令、剩余风险和建议提交信息。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/06/2026-06-18-f012-runtime-adapter.json",
+      "summary": "记录本次 Runtime 最小接入切片、验证证据、风险和后续事项。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "high",
+    "notes": "Runtime 只负责开始战斗、转发 PlayCard / EndTurn 请求、返回 Core 事件和映射状态快照；卡牌效果、敌人行动、抽弃牌、行动点、护盾、冻结和胜负仍全部由 Core 裁定。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "dotnet run --project tests\\core\\SandBox.CoreTests.csproj",
+        "result": "failed as expected before implementation",
+        "notes": "Red 阶段失败，错误为缺少 EarthcoreEchoes.Game.Combat / CombatRuntime。"
+      },
+      {
+        "command": "dotnet run --project tests\\core\\SandBox.CoreTests.csproj",
+        "result": "passed",
+        "notes": "最终输出 [CoreTests] Passed，覆盖 Core 初始化、出牌、回合推进、胜负判定和 Runtime 转发 / 快照。"
+      },
+      {
+        "command": "dotnet build SandBox.csproj",
+        "result": "passed",
+        "notes": "主项目编译成功，0 warnings，0 errors；输出到 .godot/mono/temp/bin/Debug/SandBox.dll。"
+      }
+    ],
+    "manual_checks": [
+      "确认 game/combat/CombatRuntime.cs 未继承 Godot Node，也未引用 Godot 命名空间或 Godot 类型。",
+      "确认 CombatRuntime 不重复实现卡牌效果、敌人行动或胜负规则，只调用 Core 并映射快照。",
+      "确认 T09.4 未修改主菜单、场景、UI、输入映射、热值阶段、P 键、商店、事件、Boss 或结局。"
+    ],
+    "not_run_reason": "本切片未新增 Godot 场景或可视化 UI，未运行 Godot 编辑器/场景冒烟；这些留到 T09.5 最小战斗场景与 UI 冒烟验证。"
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库没有可用的任务日志生成器；docs/tasks/ai-change-log.json 和 AI_CHANGELOG.html 未手工刷新。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "用户要求继续任务但未要求本地 commit；本次只完成 T09.4 工作切片并保留未提交改动。",
+    "included_files": [
+      "game/combat/CombatRuntime.cs",
+      "tests/core/SandBox.CoreTests.csproj",
+      "tests/core/Program.cs",
+      "docs/tasks/M09-card-combat-core.md",
+      "docs/tasks/logs/2026/06/2026-06-18-f012-runtime-adapter.json"
+    ],
+    "excluded_files": [
+      "AGENTS.md",
+      "docs/README.md",
+      "docs/TEMPLATE_CSHARP_COMMENT_STYLE.md",
+      "assets/ui/placeholders/",
+      "工作区中本轮未修改但已存在的 F012 Core 与美术占位相关未提交改动",
+      "Build/、.godot/、bin/、obj/ 等本地生成物"
+    ],
+    "commit_message": "接入卡牌战斗最小运行时",
+    "committed": false
+  },
+  "risks": [
+    "Runtime 仍未接入 Godot 场景、主菜单或输入适配，玩家还不能通过开始游戏体验战斗。",
+    "状态快照目前只覆盖 T09.5 最小 UI 所需字段，后续热值、地心印记、克制回响和更多敌人意图需要随 F013/F014/F016 扩展。",
+    "SnapshotChanged 事件目前只有 Runtime 内存通知，尚未绑定 Presenter 或 Godot Control。"
+  ],
+  "followups": [
+    "进入 T09.5：新增最小战斗验证场景和 UI，用 CombatRuntime 显示玩家状态、手牌、敌人状态，并支持出牌和结束回合按钮。",
+    "T09.5 需要运行 Godot 场景冒烟，并人工检查 1920x1080 与 640x360 下基础布局不重叠。",
+    "T09.5 完成后再决定是否将主菜单开始游戏临时指向最小战斗验证场景。"
+  ]
+}

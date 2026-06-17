@@ -1,0 +1,97 @@
+{
+  "id": "2026-06-18-f012-task-split",
+  "date": "2026-06-18",
+  "status": "completed",
+  "source": "Codex",
+  "request": "使用 game-dev-orchestrator 开始拆分 docs/features/F012-card-combat-core.md 的 task。",
+  "scope": {
+    "summary": "为 O09 / F012 卡牌战斗核心新增 M09 里程碑任务拆分文档，按 Core 初始化、出牌规则、回合胜负、Runtime 接入、最小 UI 冒烟和收口记录拆成可验证切片，并在任务入口和 MVP 执行顺序中挂载链接。",
+    "related_feature": "F012",
+    "related_milestone": "O09 / M09",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": false,
+      "input": false,
+      "scene": false,
+      "ui_presentation": false,
+      "assets_config": false,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "docs/tasks/M09-card-combat-core.md",
+      "summary": "新增 F012 卡牌战斗核心里程碑任务拆分，记录目标、前置条件、影响层、权威边界、T09.1-T09.6 切片、第一执行切片提示、验证总计划和禁止顺手做内容。"
+    },
+    {
+      "path": "docs/tasks/README.md",
+      "summary": "将 M09 任务文件加入当前任务入口，并在当前执行主线中把 F012 指向 M09 拆分文档。"
+    },
+    {
+      "path": "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "summary": "在 O09 / F012 卡牌战斗核心段落增加 M09 任务拆分链接。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/06/2026-06-18-f012-task-split.json",
+      "summary": "记录本次 F012 任务拆分、验证和后续事项。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "medium",
+    "notes": "本次只修改任务文档和任务日志，不实现 Core 规则、Runtime、输入、场景或 UI；文档明确 F012 后续实现必须由 Core 裁定抽牌、出牌、行动点、伤害、护盾、冻结、敌人行动和胜负，UI 与场景只发送请求和展示结果。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "Test-Path docs/tasks/M09-card-combat-core.md; Test-Path docs/features/F012-card-combat-core.md; Test-Path docs/01_GAME_DESIGN.md; Test-Path docs/03_DEV_WORKFLOW.md; Test-Path docs/04_PROJECT_STRUCTURE.md",
+        "result": "passed",
+        "notes": "相关任务、功能和源文档路径均返回 True。"
+      },
+      {
+        "command": "rg \"\\[[^\\]]+\\]\\(([^)]+)\\)\" docs/tasks/M09-card-combat-core.md docs/tasks/README.md docs/tasks/MVP_EXECUTION_ORDER.md",
+        "result": "passed",
+        "notes": "人工查看输出中的新增 Markdown 链接，M09、F012 和现有任务入口路径均指向仓库内已存在文件。"
+      },
+      {
+        "command": "git -c core.excludesfile= diff --check -- docs/tasks/M09-card-combat-core.md docs/tasks/README.md docs/tasks/MVP_EXECUTION_ORDER.md",
+        "result": "passed",
+        "notes": "无输出，未发现已跟踪文档补丁中的行尾空格或空白错误。"
+      }
+    ],
+    "manual_checks": [
+      "对照 docs/features/F012-card-combat-core.md，将 F012 验收拆成 Core 初始化、出牌规则、回合胜负、Runtime 接入、最小 UI 冒烟和收口记录六个切片。",
+      "确认 M09 不把 F013 热值、F014 P 键、商店、事件、Boss、结局或正式战斗表现纳入 F012 首批实现范围。",
+      "确认 M09 权威边界要求 UI / 场景只请求和展示，Core 裁定规则结果。"
+    ],
+    "not_run_reason": "本次为任务文档和任务日志变更，未修改 Godot 场景、C# 代码、资源导入、项目配置或导出配置；未运行 Godot / dotnet。"
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库没有可用的任务日志生成器；docs/tasks/ai-change-log.json 和 AI_CHANGELOG.html 未手工刷新。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "用户未要求本地 commit，且本次仅完成任务拆分文档与日志记录。",
+    "included_files": [
+      "docs/tasks/M09-card-combat-core.md",
+      "docs/tasks/README.md",
+      "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "docs/tasks/logs/2026/06/2026-06-18-f012-task-split.json"
+    ],
+    "excluded_files": [
+      "工作区中任何与 F012 任务拆分无关的未提交改动"
+    ],
+    "commit_message": "",
+    "committed": false
+  },
+  "risks": [
+    "M09 是执行拆分，不代表 F012 Core、Runtime 或战斗 UI 已经实现。",
+    "T09.1 开始实现前仍需要根据现有 C# 项目结构确定最小测试运行方式。",
+    "F012 第一版将卡牌数据放在 Core 常量中属于可接受临时方案，后续如迁移到资源或数据表需要单独切片。"
+  ],
+  "followups": [
+    "从 T09.1 Core 战斗数据模型与初始化开始实现，优先补最小 Core 测试。",
+    "实现 F012 后按 M09 的 T09.6 更新功能状态、验证记录和任务日志。",
+    "F013 / F014 暂不混入 F012，等 Core 战斗闭环稳定后再接热值和 P 键。"
+  ]
+}

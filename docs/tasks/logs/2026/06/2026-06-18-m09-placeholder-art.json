@@ -1,0 +1,124 @@
+{
+  "id": "2026-06-18-m09-placeholder-art",
+  "date": "2026-06-18",
+  "status": "completed",
+  "source": "Codex",
+  "request": "先别急着写代码，先生成 M09 需要用到的占位图；选择 1A、2A、3A，即最小战斗可跑通包、简单手绘/扁平插画、保存到 assets/ui/placeholders/combat/。",
+  "scope": {
+    "summary": "为 M09 / F012 最小战斗场景准备 7 张简单 PNG 占位图，包括 4 张初始卡牌图、热岩虫敌人图、玩家探索者头像和简易地下战斗背景；本次不接入代码、场景或 UI。",
+    "related_feature": "F012",
+    "related_milestone": "M09 / T09.5",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": false,
+      "input": false,
+      "scene": false,
+      "ui_presentation": true,
+      "assets_config": true,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "assets/ui/placeholders/combat/card_ice_blade_placeholder.png",
+      "summary": "新增冰刃卡牌占位图，方形 PNG，无文字。"
+    },
+    {
+      "path": "assets/ui/placeholders/combat/card_ice_shield_placeholder.png",
+      "summary": "新增冰盾卡牌占位图，方形 PNG，无文字。"
+    },
+    {
+      "path": "assets/ui/placeholders/combat/card_ice_breath_placeholder.png",
+      "summary": "新增冰之呼吸卡牌占位图，方形 PNG，无文字。"
+    },
+    {
+      "path": "assets/ui/placeholders/combat/card_water_wave_placeholder.png",
+      "summary": "新增水波流卡牌占位图，方形 PNG，无文字。"
+    },
+    {
+      "path": "assets/ui/placeholders/combat/enemy_heat_rock_worm_placeholder.png",
+      "summary": "新增热岩虫敌人占位图，方形 PNG。"
+    },
+    {
+      "path": "assets/ui/placeholders/combat/player_explorer_placeholder.png",
+      "summary": "新增玩家探索者头像占位图，方形 PNG。"
+    },
+    {
+      "path": "assets/ui/placeholders/combat/battle_cave_background_placeholder.png",
+      "summary": "新增地下洞穴战斗背景占位图，横向 PNG。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/06/2026-06-18-m09-placeholder-art.json",
+      "summary": "记录本次 M09 占位图生成、验证和后续接入建议。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "low",
+    "notes": "本次只新增占位 PNG 和任务日志，不修改 Core、Runtime、输入、场景、UI 脚本、项目配置或资源导入设置；不会裁定任何战斗规则。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "Built-in image_gen tool, 7 prompts for Ice Blade, Ice Shield, Breath of Ice, Water Wave Flow, Heat Rock Worm, player explorer portrait, and cave combat background",
+        "result": "passed",
+        "notes": "生成文件保留在 C:\\Users\\权辉\\.codex\\generated_images\\019ed66f-9739-71d1-a790-f0eaca371b86，并复制到项目 assets/ui/placeholders/combat/。"
+      },
+      {
+        "command": "Copy-Item generated PNG files into assets/ui/placeholders/combat with stable placeholder filenames",
+        "result": "passed",
+        "notes": "复制 7 个 PNG：4 张卡牌、1 个敌人、1 个玩家头像、1 张战斗背景。"
+      },
+      {
+        "command": "System.Drawing dimension check over assets/ui/placeholders/combat/*.png",
+        "result": "passed",
+        "notes": "6 张方形图为 1254x1254；战斗背景为 1672x941。"
+      },
+      {
+        "command": "view_image visual inspection for all 7 generated PNG files",
+        "result": "passed",
+        "notes": "视觉检查确认文件与命名匹配，无文字、水印或明显跑题；背景留有可放置战斗对象和 UI 的空地。"
+      }
+    ],
+    "manual_checks": [
+      "确认卡牌图均无卡框、文字、费用和数值，后续 UI 可以自行叠加名称与规则文本。",
+      "确认热岩虫使用暗岩和熔裂配色，能与冷蓝卡牌图区分。",
+      "确认玩家头像为地下探索者占位，不绑定正式角色设定。",
+      "确认背景不含角色、敌人或 UI，适合作为 T09.5 最小战斗场景底图。"
+    ],
+    "not_run_reason": "本次只新增独立 PNG 占位图和任务日志，未修改 Godot 场景、C# 代码、资源导入、项目配置或导出配置；未运行 Godot / dotnet。"
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库没有可用的任务日志生成器；docs/tasks/ai-change-log.json 和 AI_CHANGELOG.html 未手工刷新。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "用户未要求本地 commit；本轮只生成占位图和任务日志。",
+    "included_files": [
+      "assets/ui/placeholders/combat/card_ice_blade_placeholder.png",
+      "assets/ui/placeholders/combat/card_ice_shield_placeholder.png",
+      "assets/ui/placeholders/combat/card_ice_breath_placeholder.png",
+      "assets/ui/placeholders/combat/card_water_wave_placeholder.png",
+      "assets/ui/placeholders/combat/enemy_heat_rock_worm_placeholder.png",
+      "assets/ui/placeholders/combat/player_explorer_placeholder.png",
+      "assets/ui/placeholders/combat/battle_cave_background_placeholder.png",
+      "docs/tasks/logs/2026/06/2026-06-18-m09-placeholder-art.json"
+    ],
+    "excluded_files": [
+      "docs/tasks/logs/2026/06/2026-06-18-f012-core-initialization.json",
+      "工作区中任何与 M09 占位图无关的未提交改动"
+    ],
+    "commit_message": "",
+    "committed": false
+  },
+  "risks": [
+    "这些图片是 AI 生成占位资源，只用于 M09 最小战斗验证，不应视为最终美术。",
+    "Godot 尚未导入这些 PNG；打开编辑器后可能生成对应 .import 文件。",
+    "图片尺寸未统一到最终 UI 规格，T09.5 接入时可按需要缩放或后续另开资源整理切片。"
+  ],
+  "followups": [
+    "T09.5 接入最小战斗场景时引用这些占位图。",
+    "若后续需要正式资源，按 F008 资源组织规则迁移或替换。",
+    "打开 Godot 后检查导入设置与缩放效果。"
+  ]
+}
