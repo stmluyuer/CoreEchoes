@@ -133,6 +133,7 @@ horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="OptionsPanel" type="PanelContainer" parent="." unique_id=830271575]
+visible = false
 custom_minimum_size = Vector2(360, 430)
 layout_mode = 1
 anchors_preset = 8
