@@ -4,7 +4,7 @@
 
 - 状态：Done
 - 优先级：P1
-- 适用阶段：Game Jam 前准备 / 首个可玩切片
+- 适用阶段：基础设施 / 首个可玩切片
 - 主要层：配置、UI、资源、Runtime、文档、测试
 - 权威风险：Low。语言偏好只影响展示文本，不裁定玩法结果。
 - 源文档：[../00_PROJECT_BRIEF.md](../00_PROJECT_BRIEF.md)、[F004-ui-system.md](./F004-ui-system.md)、[F006-config-management.md](./F006-config-management.md)

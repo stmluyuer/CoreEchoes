@@ -4,7 +4,7 @@
 
 - 状态：Done
 - 优先级：P0
-- 适用阶段：Game Jam 前准备 / 首个可玩切片
+- 适用阶段：基础设施 / 首个可玩切片
 - 主要层：Input、Runtime Adapter、文档
 - 权威风险：Medium。输入若直接改 View 或状态，会破坏轻量框架边界。
 - 源文档：[../00_PROJECT_BRIEF.md](../00_PROJECT_BRIEF.md)、[../03_DEV_WORKFLOW.md](../03_DEV_WORKFLOW.md)
@@ -31,7 +31,7 @@ cancel
 pause
 ```
 
-玩法动作应在题目明确后再补，如 `interact`、`attack`、`use_item`。
+正式玩法动作按 F012-F018 的实现需要逐步补充，例如战斗出牌、结束回合、目标选择和 F014 的 P 键诱惑输入。
 
 ## 边界
 

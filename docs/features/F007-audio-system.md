@@ -4,7 +4,7 @@
 
 - 状态：Done
 - 优先级：P1
-- 适用阶段：Game Jam 前准备 / 首个可玩切片
+- 适用阶段：基础设施 / 首个可玩切片
 - 主要层：Audio、Presentation、UI、配置、资源
 - 权威风险：Low。音频只反馈结果，不裁定结果。
 - 源文档：[../00_PROJECT_BRIEF.md](../00_PROJECT_BRIEF.md)
@@ -138,7 +138,7 @@ assets/audio/sfx/ui/
 
 ## 开放问题
 
-- Game Jam 题目明确后，是否需要 `Ambient`、`Voice` 或 `Cinematic` 等额外总线。
+- 后续如果 F018 的低语、心跳、试炼音乐或结局演出需要，是否增加 `Ambient`、`Voice` 或 `Cinematic` 等额外总线。
 - BGM 是否需要淡入淡出、分层音乐或战斗 / 探索段落切换。
 - 音效 ID 到资源路径的映射使用代码常量、Godot `Resource`，还是后续轻量配置表。
 

@@ -1,62 +1,78 @@
-# SandBox 文档索引
+# 《地心回响》文档索引
 
-本目录记录当前 Godot .NET 项目的开发框架、功能设计和执行顺序。项目仍处于 Game Jam 正式开始前的预备阶段，文档以“轻量切片”为准：先准备工程基础和通用系统入口，等题目明确后再跑通首个可玩闭环，并逐步把确认下来的规则收进 Core。
-
-当前 O00 / F001 工程基础与文档基线、O01 / F002 输入系统、O02 / F003 场景切换、O03 / F004 UI 系统、O04 / F005 暂停流程、O05 / F006 配置管理、O05a / F010 多语言切换、O05b / F011 主菜单选项入口、O06 / F007 音频系统和 O07 / F008 资源组织已完成；下一项候选是收口 O08 / F009 Windows Desktop 导出预设与本地导出冒烟。项目仍不预设正式玩法。
+本目录记录当前 Godot .NET 项目的设计源、功能文档、执行顺序和协作流程。项目已经从 Game Jam 赛前通用模板切换为《地心回响》的正式开发基线。
 
 状态源约定：
 
+- 玩法事实以 [01_GAME_DESIGN.md](./01_GAME_DESIGN.md) 为准。
+- 完整策划原文保留在 [《地心回响》策划简案.md](./%E3%80%8A%E5%9C%B0%E5%BF%83%E5%9B%9E%E5%93%8D%E3%80%8B%E7%AD%96%E5%88%92%E7%AE%80%E6%A1%88.md)。
 - 功能状态以 [06_FEATURE_DESIGN.md](./06_FEATURE_DESIGN.md) 为准。
 - 执行顺序和下一步以 [tasks/MVP_EXECUTION_ORDER.md](./tasks/MVP_EXECUTION_ORDER.md) 为准。
-- 本文件和根目录 `README.md` 只保留摘要，避免多个入口重复维护完整状态。
+- 当前阶段、优先级和阻塞以 [02_BACKLOG.md](./02_BACKLOG.md) 为准。
+- `docs/forme/` 是本地忽略的草稿区，不作为正式状态源。
+
+当前 F001-F011 是已完成或已有的工程基础设施；F009 导出检查仍在收口；F012 起进入《地心回响》正式玩法功能。
 
 ## 当前源文档
 
-- [00_PROJECT_BRIEF.md](./00_PROJECT_BRIEF.md)：项目定位、当前阶段、技术基线、允许准备和不做范围。
-- [01_GAME_DESIGN.md](./01_GAME_DESIGN.md)：未来玩法规则源；当前只保留结构，不预设正式玩法。
-- [02_BACKLOG.md](./02_BACKLOG.md)：当前阶段、优先级、候选通用系统和阻塞。
-- [03_DEV_WORKFLOW.md](./03_DEV_WORKFLOW.md)：开发工作流、架构边界、验证方式和 Git 约定。
-- [04_PROJECT_STRUCTURE.md](./04_PROJECT_STRUCTURE.md)：当前 C# 轻量目录、后续推荐结构和命名约定。
-- [05_DEBUG_CONSOLE_DESIGN.md](./05_DEBUG_CONSOLE_DESIGN.md)：Debug 面板、日志和运行时快照的轻量设计。
+- [00_PROJECT_BRIEF.md](./00_PROJECT_BRIEF.md)：项目定位、当前阶段、技术基线、Jam 版范围和非目标。
+- [01_GAME_DESIGN.md](./01_GAME_DESIGN.md)：《地心回响》玩法事实源，包含核心循环、数值、卡牌、P 键、印记、敌人、Boss、试炼和结局。
+- [02_BACKLOG.md](./02_BACKLOG.md)：当前阶段、优先级、候选任务、阻塞和推荐下一步。
+- [03_DEV_WORKFLOW.md](./03_DEV_WORKFLOW.md)：开发工作流、架构边界、验证方式、Git 约定和任务日志规则。
+- [04_PROJECT_STRUCTURE.md](./04_PROJECT_STRUCTURE.md)：当前 C# 轻量目录、正式玩法目录演进和命名约定。
+- [05_DEBUG_CONSOLE_DESIGN.md](./05_DEBUG_CONSOLE_DESIGN.md)：Debug 面板、战斗快照、日志和运行时状态设计。
 - [06_FEATURE_DESIGN.md](./06_FEATURE_DESIGN.md)：功能设计索引。
-- [PRE_JAM_PREP_CHECKLIST.md](./PRE_JAM_PREP_CHECKLIST.md)：Game Jam 题目公布前还能继续准备的工程、协作和导出清单。
+- [《地心回响》策划简案.md](./%E3%80%8A%E5%9C%B0%E5%BF%83%E5%9B%9E%E5%93%8D%E3%80%8B%E7%AD%96%E5%88%92%E7%AE%80%E6%A1%88.md)：21 天 Game Jam 内容量适配版策划原文。
 - [GAME_JAM_EVENT.md](./GAME_JAM_EVENT.md)：赛事流程、参赛作品要求和当前项目约束。
+- [PRE_JAM_PREP_CHECKLIST.md](./PRE_JAM_PREP_CHECKLIST.md)：赛前准备清单的历史归档和当前衔接说明。
 - [COLLABORATION.md](./COLLABORATION.md)：团队在线协作文档与仓库正式文档的同步边界。
-- [团队协作表模板.xlsx](./团队协作表模板.xlsx)：可导入腾讯文档的团队协作表初版模板。
-- [单机规则型游戏开发框架_Godot轻量切片版.md](./单机规则型游戏开发框架_Godot轻量切片版.md)：当前优先采用的项目框架。
+- [production/](./production/)：美术、音效、程序和关卡制作需求分配表。
+- [单机规则型游戏开发框架_Godot轻量切片版.md](./单机规则型游戏开发框架_Godot轻量切片版.md)：当前优先采用的项目框架参考。
 - [单机规则型游戏开发框架_Godot完整治理版.md](./单机规则型游戏开发框架_Godot完整治理版.md)：当规则、存档、调试和内容规模变复杂后再参考升级。
 
 ## 功能与任务
 
 - [features/README.md](./features/README.md)：功能文档目录说明和新增功能步骤。
-- [features/F001-project-baseline.md](./features/F001-project-baseline.md)：P0 工程基础与文档基线，已完成。
-- [features/F002-input-system.md](./features/F002-input-system.md)：P0 输入系统。
-- [features/F003-scene-flow.md](./features/F003-scene-flow.md)：P0 场景切换。
-- [features/F004-ui-system.md](./features/F004-ui-system.md)：P0 UI 系统。
-- [features/F005-pause-flow.md](./features/F005-pause-flow.md)：P0 暂停流程。
-- [features/F006-config-management.md](./features/F006-config-management.md)：P1 配置管理。
-- [features/F007-audio-system.md](./features/F007-audio-system.md)：P1 音频系统。
-- [features/F008-resource-organization.md](./features/F008-resource-organization.md)：P1 资源组织。
-- [features/F009-export-smoke.md](./features/F009-export-smoke.md)：P1 导出检查。
-- [features/F010-localization.md](./features/F010-localization.md)：P1 多语言切换。
-- [features/F011-main-menu-options.md](./features/F011-main-menu-options.md)：P1 主菜单选项入口。
+- [features/F001-project-baseline.md](./features/F001-project-baseline.md)：工程基础与文档基线。
+- [features/F002-input-system.md](./features/F002-input-system.md)：输入系统。
+- [features/F003-scene-flow.md](./features/F003-scene-flow.md)：场景切换。
+- [features/F004-ui-system.md](./features/F004-ui-system.md)：UI 系统。
+- [features/F005-pause-flow.md](./features/F005-pause-flow.md)：暂停流程。
+- [features/F006-config-management.md](./features/F006-config-management.md)：配置管理。
+- [features/F007-audio-system.md](./features/F007-audio-system.md)：音频系统。
+- [features/F008-resource-organization.md](./features/F008-resource-organization.md)：资源组织。
+- [features/F009-export-smoke.md](./features/F009-export-smoke.md)：导出检查。
+- [features/F010-localization.md](./features/F010-localization.md)：多语言切换。
+- [features/F011-main-menu-options.md](./features/F011-main-menu-options.md)：主菜单选项入口。
+- [features/F012-card-combat-core.md](./features/F012-card-combat-core.md)：卡牌战斗核心。
+- [features/F013-heat-survival-pressure.md](./features/F013-heat-survival-pressure.md)：热值与生存压力。
+- [features/F014-p-key-mark-restraint.md](./features/F014-p-key-mark-restraint.md)：P 键诱惑、地心印记与克制回响。
+- [features/F015-shop-rewards-deck-growth.md](./features/F015-shop-rewards-deck-growth.md)：商店、奖励与牌组成长。
+- [features/F016-dive-events-enemies.md](./features/F016-dive-events-enemies.md)：下潜结构、事件与敌人内容。
+- [features/F017-boss-trial-endings.md](./features/F017-boss-trial-endings.md)：终局 Boss、真结局试炼与结局。
+- [features/F018-battle-ui-whisper-feedback.md](./features/F018-battle-ui-whisper-feedback.md)：战斗 UI、低语反馈与表现。
 - [features/TEMPLATE-feature-design.md](./features/TEMPLATE-feature-design.md)：后续功能文档模板。
 - [tasks/README.md](./tasks/README.md)：任务目录说明。
 - [tasks/MVP_EXECUTION_ORDER.md](./tasks/MVP_EXECUTION_ORDER.md)：MVP 执行顺序。
 - [tasks/TEMPLATE_MILESTONE.md](./tasks/TEMPLATE_MILESTONE.md)：后续拆分具体里程碑时使用的模板。
-- [tasks/TEMPLATE_WORK_HANDOFF.md](./tasks/TEMPLATE_WORK_HANDOFF.md)：每次工作完成后的工作内容提交模板。
-- [tasks/TEMPLATE_TASK_LOG.json](./tasks/TEMPLATE_TASK_LOG.json)：值得追踪的工作切片所使用的结构化任务日志模板。
+- [tasks/TEMPLATE_WORK_HANDOFF.md](./tasks/TEMPLATE_WORK_HANDOFF.md)：重型流程或多人交接时使用的工作内容提交模板。
+- [tasks/TEMPLATE_TASK_LOG.json](./tasks/TEMPLATE_TASK_LOG.json)：结构化任务日志模板。
 - [tasks/logs/](./tasks/logs/)：按年月存放 `game-task-log-manager` 产出的任务日志源文件。
-- [tasks/ai-change-log.json](./tasks/ai-change-log.json) 与 [tasks/AI_CHANGELOG.html](./tasks/AI_CHANGELOG.html)：历史生成物或临时输出；当前不作为权威状态源，后续若恢复生成流程，应先补工具说明。
+- [production/README.md](./production/README.md)：制作需求目录说明。
+- [production/ART_TASKS.md](./production/ART_TASKS.md)：美术资源需求和 3 位美术的初始分工。
+- [production/AUDIO_TASKS.md](./production/AUDIO_TASKS.md)：音效 / BGM 需求和 1 位音效的初始分工。
+- [production/PROGRAM_TASKS.md](./production/PROGRAM_TASKS.md)：程序需求和 2 位程序的初始分工。
+- [production/LEVEL_PLAN.md](./production/LEVEL_PLAN.md)：阶段、关卡、机制和可砍内容规划。
 
 ## 文档约定
 
 - 功能文档描述“做什么、为什么、边界、验收和交付提示”。
 - 任务文档描述“先后顺序、切片、验证和阻塞条件”。
-- 玩法事实只进入 `01_GAME_DESIGN.md`；当前题目未定时不要写正式规则。
+- 玩法事实只进入 `01_GAME_DESIGN.md`。
 - 阶段、优先级和阻塞进入 `02_BACKLOG.md`。
 - 目录职责和命名进入 `04_PROJECT_STRUCTURE.md`。
 - 多人脑暴、需求收集和进度流转可先放在线协作文档；确认后的项目事实再同步到仓库 Markdown。
-- UI、View、Presenter 只负责请求和展示，不直接裁定血量、资源、背包、任务、胜负等 Core 规则。
-- 当功能进入实现阶段，优先按最小可运行切片推进，并保留手动冒烟验证记录。
-- 每次工作完成后都要给出交付说明；是否使用 `game-task-log-manager` 在 `docs/tasks/logs/YYYY/MM/*.json` 创建或更新任务日志，按 [03_DEV_WORKFLOW.md](./03_DEV_WORKFLOW.md) 的风险分级决定。记录至少覆盖改动文件、验证结果、任务日志状态、Git 状态、剩余风险和下一步。
+- 美术、音效、程序和关卡制作需求进入 `docs/production/`，不替代玩法事实源或功能文档。
+- UI、View、Presenter 只负责请求和展示，不直接裁定生命值、热值、地心印记、克制回响、卡牌效果、奖励、死亡、Boss 强化或结局。
+- 当功能进入实现阶段，优先按最小可运行切片推进，并保留手动冒烟或自动验证记录。
+- 每次工作完成后都要给出交付说明；是否使用 `game-task-log-manager` 在 `docs/tasks/logs/YYYY/MM/*.json` 创建或更新任务日志，按 [03_DEV_WORKFLOW.md](./03_DEV_WORKFLOW.md) 的风险分级决定。

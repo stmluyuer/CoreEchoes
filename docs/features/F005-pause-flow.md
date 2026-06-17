@@ -4,7 +4,7 @@
 
 - 状态：Done
 - 优先级：P0
-- 适用阶段：Game Jam 前准备 / 首个可玩切片
+- 适用阶段：基础设施 / 首个可玩切片
 - 主要层：Runtime、Input、UI
 - 权威风险：Medium。暂停会影响 Tick、输入和场景切换，需要由 Runtime 统一调度。
 - 源文档：[../03_DEV_WORKFLOW.md](../03_DEV_WORKFLOW.md)

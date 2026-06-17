@@ -6,12 +6,29 @@
 
 当前正式功能索引以 [../06_FEATURE_DESIGN.md](../06_FEATURE_DESIGN.md) 为准。
 
+### 基础设施
+
+- F001-F011 记录当前已完成或已有的工程基础、输入、场景、UI、暂停、配置、音频、资源、本地化、导出检查和主菜单选项入口。
+- F009 仍为 In Progress，表示已有 Windows Desktop 基础 preset，但尚未完成本地导出和启动冒烟。
+
+### 正式玩法
+
+- F012：卡牌战斗核心。
+- F013：热值与生存压力。
+- F014：P 键诱惑、地心印记与克制回响。
+- F015：商店、奖励与牌组成长。
+- F016：下潜结构、事件与敌人内容。
+- F017：终局 Boss、真结局试炼与结局。
+- F018：战斗 UI、低语反馈与表现。
+
+这些功能文档基于 [../01_GAME_DESIGN.md](../01_GAME_DESIGN.md) 和 [../《地心回响》策划简案.md](../%E3%80%8A%E5%9C%B0%E5%BF%83%E5%9B%9E%E5%93%8D%E3%80%8B%E7%AD%96%E5%88%92%E7%AE%80%E6%A1%88.md)。功能文档不复制完整策划案，只写当前功能的边界、权威风险、验收和实现提示。
+
 ## 写作边界
 
 功能文档负责说明：
 
 - 功能目标和非目标。
-- 影响层：规则、Runtime、输入、场景、UI、资源、工具或文档。
+- 影响层：Core / 规则、Runtime、输入、场景、UI、资源、工具或文档。
 - 权威风险和层边界。
 - 用户流程或开发流程。
 - 数据 / 配置。
@@ -23,8 +40,8 @@
 
 ## 新增功能步骤
 
-1. 在 `docs/06_FEATURE_DESIGN.md` 中确认下一个 ID。
+1. 在 [../06_FEATURE_DESIGN.md](../06_FEATURE_DESIGN.md) 中确认下一个 ID。
 2. 复制 [TEMPLATE-feature-design.md](./TEMPLATE-feature-design.md) 或参考已有功能文档。
 3. 只写当前功能的目标、边界和验收，不顺手扩大范围。
-4. 更新 `docs/06_FEATURE_DESIGN.md` 的索引表。
-5. 如果功能改变执行顺序，再更新 `docs/tasks/MVP_EXECUTION_ORDER.md` 或具体任务文档。
+4. 更新 [../06_FEATURE_DESIGN.md](../06_FEATURE_DESIGN.md) 的索引表。
+5. 如果功能改变执行顺序，再更新 [../tasks/MVP_EXECUTION_ORDER.md](../tasks/MVP_EXECUTION_ORDER.md) 或具体任务文档。

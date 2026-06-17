@@ -1,80 +1,92 @@
 # Backlog
 
-本文档记录当前阶段、候选任务、优先级和阻塞。项目尚未正式启动，因此 Backlog 只覆盖工程基础和通用系统，不包含正式玩法、内容制作或发布承诺。
-
-状态源约定：功能完成状态以 [06_FEATURE_DESIGN.md](./06_FEATURE_DESIGN.md) 为准，执行顺序以 [tasks/MVP_EXECUTION_ORDER.md](./tasks/MVP_EXECUTION_ORDER.md) 为准。本文只保留阶段、优先级、候选项、阻塞和当前推荐下一步。
+本文档记录《地心回响》当前阶段、候选任务、优先级和阻塞。玩法事实进入 [01_GAME_DESIGN.md](./01_GAME_DESIGN.md)，功能边界进入 [docs/features/](./features/)，执行顺序进入 [tasks/MVP_EXECUTION_ORDER.md](./tasks/MVP_EXECUTION_ORDER.md)。
 
 ## 当前阶段
 
-- 阶段：Game Jam 前准备。
+- 阶段：正式玩法已确定，进入首个可玩切片。
+- 游戏目标：《地心回响》21 天 Game Jam 短流程卡牌构筑地下探索。
 - 当前框架：[单机规则型游戏开发框架_Godot轻量切片版.md](./单机规则型游戏开发框架_Godot轻量切片版.md)。
-- 当前原则：先保证工程和文档能承接正式题目，再按最小可运行切片实现。
+- 当前原则：先用最小可运行链路跑通“打牌、压热值、忍住不要碰 P 键”，再扩内容和表现。
 
 ## 优先级定义
 
 | 优先级 | 含义 |
 |---|---|
-| P0 | 开赛后会直接提高开发效率或降低集成风险的基础能力 |
-| P1 | 常见但可等正式题目明确后再做的通用系统 |
-| P2 | 可能有用，但 Game Jam 早期不应投入的扩展 |
+| P0 | 必须支撑最小可玩闭环或终局主题回收 |
+| P1 | Jam 版重要体验、调试、导出或内容完整性 |
+| P2 | 可选扩展，时间不足时延后 |
 
-## P0：工程基础
+## 已完成基础设施
 
-| 项 | 状态 | 说明 |
+| 系统 | 状态 | 文档 |
 |---|---|---|
-| 文档索引 | 已完成 | `README.md`、`docs/README.md`、项目简报、Backlog、结构、工作流已和当前仓库对齐 |
-| 默认主场景 | 已验证 | `res://scenes/main_menu.tscn` 只用于通用流程验证 |
-| 架构边界 | 草案 | 先采用 UI / Runtime / Core / Presentation 轻量边界 |
-| 功能设计入口 | 已建立 | 以 `06_FEATURE_DESIGN.md` 和 `docs/features/` 维护 |
-| 执行顺序入口 | 已建立 | 以 `docs/tasks/MVP_EXECUTION_ORDER.md` 维护 |
-| 团队协作文档流程 | Ready | 以 `docs/COLLABORATION.md` 维护；第一版推荐使用腾讯文档表格，实际在线协作文档待创建 |
+| 工程基础与文档基线 | Done | [F001](./features/F001-project-baseline.md) |
+| 输入系统 | Done | [F002](./features/F002-input-system.md) |
+| 场景切换 | Done | [F003](./features/F003-scene-flow.md) |
+| UI 系统 | Done | [F004](./features/F004-ui-system.md) |
+| 暂停流程 | Done | [F005](./features/F005-pause-flow.md) |
+| 配置管理 | Done | [F006](./features/F006-config-management.md) |
+| 音频系统 | Done | [F007](./features/F007-audio-system.md) |
+| 资源组织 | Done | [F008](./features/F008-resource-organization.md) |
+| 多语言切换 | Done | [F010](./features/F010-localization.md) |
+| 主菜单选项入口 | Done | [F011](./features/F011-main-menu-options.md) |
+| 导出检查 | In Progress | [F009](./features/F009-export-smoke.md) |
 
-## P0：通用系统候选
+## P0：首个可玩闭环
 
-这些系统来自根目录 `README.md` 的开赛前准备清单。当前只维护设计入口和边界，不要求全部立即实现。
-
-| 系统 | 当前优先级 | 状态 | 说明 |
+| 顺序 | 功能 | 状态 | 说明 |
 |---|---|---|---|
-| 工程基础与文档基线 | P0 | Done | `features/F001-project-baseline.md` |
-| 输入系统 | P0 | Done | `features/F002-input-system.md` |
-| 场景切换 | P0 | Done | `features/F003-scene-flow.md` |
-| UI 系统 | P0 | Done | `features/F004-ui-system.md` |
-| 暂停流程 | P0 | Done | `features/F005-pause-flow.md` |
-| 配置管理 | P1 | Done | `features/F006-config-management.md` 已完成默认字段、保存路径、JSON 校验、读写入口和冒烟验证；语言偏好已由 F011 迁入主菜单选项的设置页 |
-| 音频系统 | P1 | Done | `features/F007-audio-system.md` 已完成总线、AudioManager、配置音量应用、主菜单音量滑杆和冒烟验证 |
-| 资源组织 | P1 | Done | `features/F008-resource-organization.md` |
-| 导出检查 | P1 | In Progress | `features/F009-export-smoke.md` |
-| 多语言切换 | P1 | Done | `features/F010-localization.md` 已完成中英文翻译表、配置驱动 locale 应用和主菜单语言切换 |
-| 主菜单选项入口 | P1 | Done | `features/F011-main-menu-options.md` 已完成可拖拽选项面板、设置语言小页面和控制 / 显示 / 开发人员名单占位页 |
+| O09 | [F012 卡牌战斗核心](./features/F012-card-combat-core.md) | Ready | 抽牌、手牌、行动点、敌人回合、基础卡牌效果和冻结 |
+| O10 | [F013 热值与生存压力](./features/F013-heat-survival-pressure.md) | Ready | 热值范围、阶段惩罚、层间升温、死亡入口 |
+| O11 | [F014 P 键诱惑、地心印记与克制回响](./features/F014-p-key-mark-restraint.md) | Ready | 战斗、商店、死亡中的 P 键馈赠和长期记录 |
+| O12 | [F015 商店、奖励与牌组成长](./features/F015-shop-rewards-deck-growth.md) | Draft | 战斗奖励、金币、购买、升级、删除和离店克制收益 |
+| O13 | [F016 下潜结构、事件与敌人内容](./features/F016-dive-events-enemies.md) | Draft | 8-10 层线性推进、3 个事件、普通敌人与精英 |
+| O14 | [F017 终局 Boss、真结局试炼与结局](./features/F017-boss-trial-endings.md) | Draft | 地心之影、印记回收、真结局试炼和 3 个结局 |
+| O15 | [F018 战斗 UI、低语反馈与表现](./features/F018-battle-ui-whisper-feedback.md) | Draft | 战斗 HUD、P 键图标、低语、印记/回响显示和反馈 |
+
+## P1：体验收口
+
+- F009 Windows Desktop 导出检查和本地冒烟收口。
+- 卡牌、敌人、事件和 Boss 的数值调参。
+- 战斗 UI 适配 1920x1080 和 640x360。
+- 关键音效、美术占位、P 键发光与跳动反馈。
+- 新手第一层引导和首局可理解性检查。
+- Jam 页面素材、截图和 GIF 准备。
 
 ## P2：暂缓
 
-- 正式存档迁移。
-- 复杂内容管线。
+- 完整污染卡牌系统。
+- 更多卡牌、敌人、精英和事件链。
+- 复杂地图路线分支。
+- 角色外观多阶段变化。
+- 动态音乐分层。
+- 完整存档、局外成长和长期内容管线。
 - 自动化发布和 CI。
-- 大型第三方框架。
-- 正式本地化管线。
-- 商店页面、排行榜、账号、云存档等发布后系统。
+- 账号、联网、排行榜、云存档或任何联网功能。
 
 ## 当前推荐下一任务
 
 ```text
-协作准备：创建腾讯文档团队协作表，并按 docs/COLLABORATION.md 建立页面。
-导出收口：O08 F009 Windows Desktop preset 敏感字段复查和本地导出冒烟。
+O09 / F012 卡牌战斗核心
 ```
 
-理由：如果团队已经开始共同编辑和分工，优先把在线协作文档建起来，可以降低需求、反馈和进度流转风险；如果当前仍是单人准备工程基础，则收口 O08 / F009 的导出 preset 检查与本地冒烟，不进入正式玩法。
+理由：F012 是所有后续规则的地基。只有先跑通战斗状态、抽弃牌、行动点、卡牌效果、敌人回合和最小胜负，热值、P 键、商店、事件、Boss 才有可靠接入点。
 
-## 阻塞
+F009 导出检查仍需在正式提交前完成，可以在首个可玩闭环稳定后收口，或由独立时间并行处理。
 
-- Game Jam 题目、限制条件、提交平台和目标平台尚未公布。
-- 正式 gameplay、正式资源体系、完整测试框架和发布流水线尚未确定。
-- 当前已有 Windows Desktop 导出 preset，但尚未完成目标平台确认、导出模板检查和导出包启动冒烟。
+## 阻塞与风险
+
+- 尚未实现正式 Core / Simulation，当前没有自动化规则测试。
+- 正式战斗场景、卡牌 UI、敌人表现和商店 UI 尚未创建。
+- 赛事提交平台、压缩格式、目标平台和截止时区仍需以官方页面为准。
+- 当前项目工程名仍为 `SandBox`；若需要发布名或导出名改为《地心回响》，应单独开改名任务。
+- 正式美术、音效和字体授权需要按 [F008](./features/F008-resource-organization.md) 继续记录。
 
 ## 状态维护规则
 
-- 玩法规则一律进入 `01_GAME_DESIGN.md`，不写在 Backlog。
+- 玩法规则一律进入 `01_GAME_DESIGN.md`。
 - 具体功能边界进入 `docs/features/Fxxx-*.md`。
 - 具体功能状态进入 `06_FEATURE_DESIGN.md`。
 - 执行顺序进入 `docs/tasks/MVP_EXECUTION_ORDER.md`。
-- 当前文件只维护阶段、优先级、候选项和阻塞。
+- 当前文件只维护阶段、优先级、候选项、阻塞和当前推荐下一步。

@@ -4,7 +4,7 @@
 
 - 状态：Done
 - 优先级：P0
-- 适用阶段：Game Jam 前准备 / 首个可玩切片
+- 适用阶段：基础设施 / 首个可玩切片
 - 主要层：UI、Presentation、Runtime Adapter
 - 权威风险：Medium。UI 很容易直接改状态，因此必须先建立“UI 只请求、Runtime / Core 裁定、Presenter 展示”的边界。
 - 源文档：[../00_PROJECT_BRIEF.md](../00_PROJECT_BRIEF.md)、[../03_DEV_WORKFLOW.md](../03_DEV_WORKFLOW.md)、[../05_DEBUG_CONSOLE_DESIGN.md](../05_DEBUG_CONSOLE_DESIGN.md)

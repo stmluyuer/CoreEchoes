@@ -4,7 +4,7 @@
 
 - 状态：Done
 - 优先级：P0
-- 适用阶段：Game Jam 前准备 / 首个可玩切片
+- 适用阶段：基础设施 / 首个可玩切片
 - 主要层：Runtime、场景、UI
 - 权威风险：Low 到 Medium。场景切换通常不裁定玩法，但可能影响暂停、重开和状态恢复。
 - 源文档：[../00_PROJECT_BRIEF.md](../00_PROJECT_BRIEF.md)、[../04_PROJECT_STRUCTURE.md](../04_PROJECT_STRUCTURE.md)

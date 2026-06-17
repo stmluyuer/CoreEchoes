@@ -4,7 +4,7 @@
 
 - 状态：Done
 - 优先级：P1
-- 适用阶段：Game Jam 前准备
+- 适用阶段：基础设施 / 正式资源接入
 - 主要层：资源、目录、文档
 - 权威风险：Low
 - 源文档：[../04_PROJECT_STRUCTURE.md](../04_PROJECT_STRUCTURE.md)、[../../assets/README.md](../../assets/README.md)

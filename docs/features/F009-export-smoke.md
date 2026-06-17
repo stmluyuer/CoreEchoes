@@ -4,7 +4,7 @@
 
 - 状态：In Progress
 - 优先级：P1
-- 适用阶段：Game Jam 前准备 / 提交前
+- 适用阶段：导出准备 / 提交前
 - 主要层：构建、导出、QA、文档
 - 权威风险：Low
 - 源文档：[../00_PROJECT_BRIEF.md](../00_PROJECT_BRIEF.md)、[../03_DEV_WORKFLOW.md](../03_DEV_WORKFLOW.md)
