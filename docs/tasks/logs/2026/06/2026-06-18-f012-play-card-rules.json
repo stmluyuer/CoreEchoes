@@ -1,0 +1,110 @@
+{
+  "id": "2026-06-18-f012-play-card-rules",
+  "date": "2026-06-18",
+  "status": "completed",
+  "source": "Codex",
+  "request": "继续 M09 / F012 卡牌战斗核心，从 T09.2 出牌命令、拒绝原因与基础卡牌效果推进。",
+  "scope": {
+    "summary": "完成 F012 / M09 的 T09.2：新增 Core 出牌命令、拒绝原因、战斗事件、四张初始卡牌的最小结算，以及出牌规则和拒绝不变性的纯 Core 测试。",
+    "related_feature": "F012",
+    "related_milestone": "O09 / M09 / T09.2",
+    "affected_layers": {
+      "core_rules": true,
+      "runtime": false,
+      "input": false,
+      "scene": false,
+      "ui_presentation": false,
+      "assets_config": false,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "core/combat/CombatCommand.cs",
+      "summary": "新增 PlayCardCommand、CombatCommandResult、CombatRejectionReason 和 CombatEvent / CombatEventType。"
+    },
+    {
+      "path": "core/combat/CombatResolver.cs",
+      "summary": "新增 Core 出牌结算入口，校验战斗状态、玩家回合、卡牌在手、目标合法、行动点足够，并结算冰刃、冰盾、冰之呼吸和水波流。"
+    },
+    {
+      "path": "core/combat/CombatState.cs",
+      "summary": "允许 Core 内部替换玩家状态、阶段、战斗结果和回合编号，支持纯规则结算更新状态快照。"
+    },
+    {
+      "path": "tests/core/Program.cs",
+      "summary": "新增 T09.2 出牌规则测试，覆盖冰刃伤害与弃牌、冰盾护盾、冰之呼吸抽牌、水波流冻结，以及目标非法和行动点不足时状态不变。"
+    },
+    {
+      "path": "docs/tasks/M09-card-combat-core.md",
+      "summary": "更新 M09 当前状态和完成记录，标记 T09.2 已完成并记录验证命令、剩余风险和建议提交信息。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/06/2026-06-18-f012-play-card-rules.json",
+      "summary": "记录本次出牌规则切片、验证证据、风险和后续事项。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "high",
+    "notes": "本次仍只修改纯 Core 规则和 Core 测试。出牌请求由 PlayCardCommand 表达，Core 负责校验行动点、目标、手牌、战斗阶段并裁定伤害、护盾、抽牌、冻结、弃牌和拒绝原因；Runtime、输入、场景和 UI 未接入，也未承载规则。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "dotnet run --project tests\\core\\SandBox.CoreTests.csproj",
+        "result": "failed as expected before implementation",
+        "notes": "Red 阶段失败，错误为缺少 CombatResolver、PlayCardCommand、CombatEventType、CombatRejectionReason 等 T09.2 生产 API；修正测试 helper 后失败集中在生产 API 缺失。"
+      },
+      {
+        "command": "dotnet run --project tests\\core\\SandBox.CoreTests.csproj",
+        "result": "passed",
+        "notes": "最终输出 [CoreTests] Passed，覆盖初始化、四张初始卡牌出牌效果、待接入降热事件、弃牌、冻结和拒绝不变性。"
+      },
+      {
+        "command": "dotnet build SandBox.csproj",
+        "result": "passed",
+        "notes": "最终主项目编译成功，0 warnings，0 errors；输出到 .godot/mono/temp/bin/Debug/SandBox.dll。"
+      }
+    ],
+    "manual_checks": [
+      "确认 core/combat/*.cs 未使用 Godot 命名空间或 Godot 类型。",
+      "确认 T09.2 未接入 Runtime、输入、场景、UI、热值阶段、P 键、商店、事件、Boss 或结局。",
+      "确认冰系降热效果仅以 PendingHeatChange 事件记录，没有在 F012 中提前实现热值系统。"
+    ],
+    "not_run_reason": "本切片未修改 Godot 场景、UI 或 Runtime，未运行 Godot 编辑器/场景冒烟；这些留到 T09.4/T09.5 接入时验证。"
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库没有可用的任务日志生成器；docs/tasks/ai-change-log.json 和 AI_CHANGELOG.html 未手工刷新。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "用户要求继续任务但未要求本地 commit；本次只完成 T09.2 工作切片并保留未提交改动。",
+    "included_files": [
+      "core/combat/CombatCommand.cs",
+      "core/combat/CombatResolver.cs",
+      "core/combat/CombatState.cs",
+      "tests/core/Program.cs",
+      "docs/tasks/M09-card-combat-core.md",
+      "docs/tasks/logs/2026/06/2026-06-18-f012-play-card-rules.json"
+    ],
+    "excluded_files": [
+      "AGENTS.md",
+      "assets/ui/placeholders/",
+      "工作区中本轮未修改但已存在的 F012 任务拆分和 T09.1 相关未提交改动",
+      "Build/、.godot/、bin/、obj/ 等本地生成物"
+    ],
+    "commit_message": "实现卡牌战斗出牌规则切片",
+    "committed": false
+  },
+  "risks": [
+    "T09.2 只实现出牌结算，不包含回合推进、敌人行动、胜负判定刷新或 Runtime/UI 接入。",
+    "卡牌数据仍为 Core 内代码常量，后续如迁移到资源或数据表需要单独切片。",
+    "降热效果暂时只以 PendingHeatChange 事件表达，实际热值变化等待 F013 接入。"
+  ],
+  "followups": [
+    "进入 T09.3：先写回合推进、敌人行动和胜负判定的 Core 测试，再实现结束回合、敌人攻击、玩家回合开始抽牌和护盾清除。",
+    "T09.3 需要固定脚本化一场战斗冒烟，确保 Core 能从玩家出牌推进到胜利或失败。",
+    "T09.4/T09.5 再接 Runtime、最小战斗场景和 UI 冒烟。"
+  ]
+}

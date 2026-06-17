@@ -1,0 +1,201 @@
+using System.Collections.Generic;
+using System.Linq;
+
+namespace EarthcoreEchoes.Core.Combat;
+
+/// <summary>
+/// 玩家打牌意图命令。
+/// Runtime/UI 只能提交卡牌实例和目标 ID，实际合法性与效果由 Core 统一裁定。
+/// </summary>
+/// <param name="CardInstanceId">要打出的手牌实例 ID。</param>
+/// <param name="TargetEnemyId">目标敌人 ID；无目标卡牌保持空字符串。</param>
+public sealed record PlayCardCommand(string CardInstanceId, string TargetEnemyId = "");
+
+/// <summary>
+/// Core 拒绝战斗命令的原因。
+/// UI 可以用它做反馈，但不能在 UI 层复刻最终裁定。
+/// </summary>
+public enum CombatRejectionReason
+{
+    /// <summary>
+    /// 命令已被接受，没有拒绝原因。
+    /// </summary>
+    None,
+
+    /// <summary>
+    /// 战斗已胜利、失败或进入完成阶段。
+    /// </summary>
+    CombatAlreadyEnded,
+
+    /// <summary>
+    /// 当前不是玩家可操作阶段。
+    /// </summary>
+    NotPlayerTurn,
+
+    /// <summary>
+    /// 指定卡牌实例不在当前手牌中。
+    /// </summary>
+    CardNotInHand,
+
+    /// <summary>
+    /// 目标缺失、死亡或与卡牌目标类型不匹配。
+    /// </summary>
+    InvalidTarget,
+
+    /// <summary>
+    /// 玩家当前行动点不足以支付卡牌费用。
+    /// </summary>
+    NotEnoughActionPoints
+}
+
+/// <summary>
+/// 战斗规则事件类型。
+/// 事件用于 Runtime、UI、测试和日志观察规则结算结果，不作为新的权威状态源。
+/// </summary>
+public enum CombatEventType
+{
+    /// <summary>
+    /// 玩家行动点被消耗。
+    /// </summary>
+    ActionPointsSpent,
+
+    /// <summary>
+    /// 对敌人造成伤害。
+    /// </summary>
+    DamageDealt,
+
+    /// <summary>
+    /// 玩家获得格挡。
+    /// </summary>
+    BlockGained,
+
+    /// <summary>
+    /// 抽牌事件。
+    /// </summary>
+    CardDrawn,
+
+    /// <summary>
+    /// 对敌人施加冻结层数。
+    /// </summary>
+    FreezeApplied,
+
+    /// <summary>
+    /// 卡牌产生的热值变化占位事件，等待 F013 热值系统接入。
+    /// </summary>
+    PendingHeatChange,
+
+    /// <summary>
+    /// 单张打出的卡牌进入弃牌堆。
+    /// </summary>
+    CardDiscarded,
+
+    /// <summary>
+    /// 回合结束时丢弃整手牌。
+    /// </summary>
+    HandDiscarded,
+
+    /// <summary>
+    /// 敌人攻击意图已经结算。
+    /// </summary>
+    EnemyAttackResolved,
+
+    /// <summary>
+    /// 玩家格挡抵消了伤害。
+    /// </summary>
+    BlockUsed,
+
+    /// <summary>
+    /// 玩家回合开始时清空上一轮格挡。
+    /// </summary>
+    BlockCleared,
+
+    /// <summary>
+    /// 玩家生命值受到伤害。
+    /// </summary>
+    PlayerDamaged,
+
+    /// <summary>
+    /// 新回合开始。
+    /// </summary>
+    TurnStarted,
+
+    /// <summary>
+    /// 战斗进入胜利或失败。
+    /// </summary>
+    CombatEnded
+}
+
+/// <summary>
+/// 一条战斗规则事件。
+/// Amount 的含义由事件类型决定，例如伤害值、抽牌数、冻结层数或回合号。
+/// </summary>
+/// <param name="Type">事件类型。</param>
+/// <param name="SourceCardInstanceId">触发事件的卡牌实例 ID；非卡牌来源可为空。</param>
+/// <param name="TargetId">事件目标 ID；无目标事件可为空。</param>
+/// <param name="Amount">事件数值。</param>
+public sealed record CombatEvent(
+    CombatEventType Type,
+    string SourceCardInstanceId,
+    string TargetId,
+    int Amount
+);
+
+/// <summary>
+/// Core 命令执行结果。
+/// 成功时携带结算事件，失败时只携带拒绝原因并保持状态不应被修改。
+/// </summary>
+public sealed class CombatCommandResult
+{
+    /// <summary>
+    /// 创建一条命令结果。
+    /// </summary>
+    /// <param name="accepted">命令是否被接受。</param>
+    /// <param name="rejectionReason">命令被拒绝时的原因。</param>
+    /// <param name="events">命令产生的规则事件。</param>
+    public CombatCommandResult(
+        bool accepted,
+        CombatRejectionReason rejectionReason,
+        IReadOnlyList<CombatEvent> events
+    )
+    {
+        Accepted = accepted;
+        RejectionReason = rejectionReason;
+        Events = events.ToList();
+    }
+
+    /// <summary>
+    /// 命令是否被 Core 接受并结算。
+    /// </summary>
+    public bool Accepted { get; }
+
+    /// <summary>
+    /// 命令被拒绝时的原因；命令成功时为 None。
+    /// </summary>
+    public CombatRejectionReason RejectionReason { get; }
+
+    /// <summary>
+    /// 命令结算产生的事件列表。
+    /// 返回可枚举列表，便于测试直接断言事件顺序。
+    /// </summary>
+    public List<CombatEvent> Events { get; }
+
+    /// <summary>
+    /// 创建一条拒绝结果。
+    /// </summary>
+    /// <param name="reason">拒绝原因。</param>
+    /// <returns>不携带事件的拒绝结果。</returns>
+    public static CombatCommandResult Rejected(CombatRejectionReason reason)
+    {
+        return new CombatCommandResult(false, reason, new List<CombatEvent>());
+    }
+
+    /// <summary>
+    /// 创建一条成功结果。
+    /// </summary>
+    /// <param name="events">成功结算产生的事件。</param>
+    /// <returns>成功命令结果。</returns>
+    public static CombatCommandResult AcceptedWith(IReadOnlyList<CombatEvent> events)
+    {
+        return new CombatCommandResult(true, CombatRejectionReason.None, events);
+    }
+}

@@ -1,0 +1,107 @@
+{
+  "id": "2026-06-18-f012-turn-resolution",
+  "date": "2026-06-18",
+  "status": "completed",
+  "source": "Codex",
+  "request": "继续 M09 / F012 卡牌战斗核心，推进 T09.3 回合推进、敌人行动与胜负判定。",
+  "scope": {
+    "summary": "完成 F012 / M09 的 T09.3：新增玩家结束回合、弃手牌、热岩虫固定攻击、下一玩家回合开始、玩家回合开始清空护盾、抽牌堆不足时回收弃牌堆，以及胜利/失败刷新。",
+    "related_feature": "F012",
+    "related_milestone": "O09 / M09 / T09.3",
+    "affected_layers": {
+      "core_rules": true,
+      "runtime": false,
+      "input": false,
+      "scene": false,
+      "ui_presentation": false,
+      "assets_config": false,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "core/combat/CombatCommand.cs",
+      "summary": "扩展 Core 战斗事件类型，记录手牌弃置、敌人攻击、护盾消耗、护盾清除、玩家受伤、回合开始和战斗结束。"
+    },
+    {
+      "path": "core/combat/CombatResolver.cs",
+      "summary": "新增 EndPlayerTurn 和 RefreshOutcome，并在出牌后刷新胜负；实现弃手牌、敌人固定攻击、下一玩家回合抽牌和护盾清除。"
+    },
+    {
+      "path": "tests/core/Program.cs",
+      "summary": "新增 T09.3 回合规则测试，覆盖结束回合进入下一玩家回合、护盾清除、胜利刷新、失败刷新和固定种子战斗胜利冒烟。"
+    },
+    {
+      "path": "docs/tasks/M09-card-combat-core.md",
+      "summary": "更新 M09 当前状态和完成记录，标记 T09.3 已完成并记录验证命令、剩余风险和建议提交信息。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/06/2026-06-18-f012-turn-resolution.json",
+      "summary": "记录本次回合推进切片、验证证据、风险和后续事项。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "high",
+    "notes": "本次仍只修改纯 Core 规则和 Core 测试。Core 裁定结束回合、弃手牌、敌人行动、伤害与护盾抵消、下一玩家回合开始、抽牌、胜利和失败；Runtime、输入、场景和 UI 未接入，也未承载规则。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "dotnet run --project tests\\core\\SandBox.CoreTests.csproj",
+        "result": "failed as expected before implementation",
+        "notes": "Red 阶段失败，错误为缺少 EndPlayerTurn、RefreshOutcome 和 T09.3 事件类型。"
+      },
+      {
+        "command": "dotnet run --project tests\\core\\SandBox.CoreTests.csproj",
+        "result": "passed",
+        "notes": "最终输出 [CoreTests] Passed，覆盖初始化、出牌、拒绝不变性、结束回合、敌人行动、护盾清除、胜负刷新和固定种子战斗胜利。"
+      },
+      {
+        "command": "dotnet build SandBox.csproj",
+        "result": "passed",
+        "notes": "主项目编译成功，0 warnings，0 errors；输出到 .godot/mono/temp/bin/Debug/SandBox.dll。"
+      }
+    ],
+    "manual_checks": [
+      "确认 core/combat/*.cs 未使用 Godot 命名空间或 Godot 类型。",
+      "确认 T09.3 未接入 Runtime、输入、场景、UI、热值阶段、P 键、商店、事件、Boss 或结局。",
+      "确认第一版护盾清除时机为玩家回合开始，敌人行动仍可先消耗玩家上一回合护盾。"
+    ],
+    "not_run_reason": "本切片未修改 Godot 场景、UI 或 Runtime，未运行 Godot 编辑器/场景冒烟；这些留到 T09.4/T09.5 接入时验证。"
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库没有可用的任务日志生成器；docs/tasks/ai-change-log.json 和 AI_CHANGELOG.html 未手工刷新。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "用户要求继续任务但未要求本地 commit；本次只完成 T09.3 工作切片并保留未提交改动。",
+    "included_files": [
+      "core/combat/CombatCommand.cs",
+      "core/combat/CombatResolver.cs",
+      "tests/core/Program.cs",
+      "docs/tasks/M09-card-combat-core.md",
+      "docs/tasks/logs/2026/06/2026-06-18-f012-turn-resolution.json"
+    ],
+    "excluded_files": [
+      "AGENTS.md",
+      "docs/README.md",
+      "docs/TEMPLATE_CSHARP_COMMENT_STYLE.md",
+      "assets/ui/placeholders/",
+      "工作区中本轮未修改但已存在的 F012 任务拆分、T09.1、T09.2 和美术占位相关未提交改动",
+      "Build/、.godot/、bin/、obj/ 等本地生成物"
+    ],
+    "commit_message": "实现卡牌战斗回合推进切片",
+    "committed": false
+  },
+  "risks": [
+    "敌人 AI 当前只有热岩虫固定单体攻击，尚未实现更多敌人或复杂意图。",
+    "弃牌堆回收为确定性顺序回收，暂未在抽牌堆重洗时引入可控随机。",
+    "T09.3 仍未接 Runtime、输入或最小可视化场景，玩家还不能通过开始游戏体验战斗。"
+  ],
+  "followups": [
+    "进入 T09.4：新增最小战斗 Runtime 接入，支持开始默认战斗、转发出牌请求、结束回合请求和状态快照。",
+    "T09.4 需要验证 Runtime 不重复实现卡牌效果、敌人行动或胜负规则。",
+    "T09.5 再新增最小战斗场景与 UI 冒烟，之后才能可视化测试。"
+  ]
+}

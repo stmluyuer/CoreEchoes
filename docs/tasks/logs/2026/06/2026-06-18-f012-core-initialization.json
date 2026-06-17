@@ -1,0 +1,118 @@
+{
+  "id": "2026-06-18-f012-core-initialization",
+  "date": "2026-06-18",
+  "status": "completed",
+  "source": "Codex",
+  "request": "开始 docs/tasks/M09-card-combat-core.md，从第一执行切片 T09.1 Core 战斗数据模型与初始化推进。",
+  "scope": {
+    "summary": "完成 F012 / M09 的 T09.1：新增纯 C# Core 战斗初始化模型、首批初始牌组卡牌定义、默认敌人占位、可控种子洗牌入口，以及不依赖 Godot 的最小 Core 初始化测试 runner。",
+    "related_feature": "F012",
+    "related_milestone": "O09 / M09 / T09.1",
+    "affected_layers": {
+      "core_rules": true,
+      "runtime": false,
+      "input": false,
+      "scene": false,
+      "ui_presentation": false,
+      "assets_config": true,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "core/combat/CardCatalog.cs",
+      "summary": "新增首批 4 张初始卡牌的稳定 ID、费用、目标类型和效果标识。"
+    },
+    {
+      "path": "core/combat/CombatState.cs",
+      "summary": "新增玩家、敌人、牌堆、阶段、胜负结果和战斗状态数据模型，保持纯 C# 数据结构。"
+    },
+    {
+      "path": "core/combat/CombatStarter.cs",
+      "summary": "新增默认战斗创建流程：玩家 60 最大生命、3 行动点、10 张初始牌组、起手抽 5 张和可控种子洗牌。"
+    },
+    {
+      "path": "tests/core/SandBox.CoreTests.csproj",
+      "summary": "新增纯 .NET Core 测试项目，只编译 core/**/*.cs，不引入外部测试依赖。"
+    },
+    {
+      "path": "tests/core/Program.cs",
+      "summary": "新增 T09.1 初始化测试，覆盖玩家初始数值、牌堆守恒、初始牌组数量和 Core 不引用 Godot 程序集。"
+    },
+    {
+      "path": "SandBox.csproj",
+      "summary": "排除 .godot 临时生成 C# 文件和 tests/core 控制台测试 runner，避免它们进入 Godot 主程序集编译。"
+    },
+    {
+      "path": "docs/tasks/M09-card-combat-core.md",
+      "summary": "将 M09 状态更新为进行中，并记录 T09.1 改动文件、验证命令、剩余风险和建议提交信息。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/06/2026-06-18-f012-core-initialization.json",
+      "summary": "记录本次 Core 初始化切片、验证证据、风险和后续事项。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "high",
+    "notes": "本次新增内容位于纯 Core 规则层，Core 裁定战斗初始化、初始牌组、抽牌、玩家行动点和默认状态；没有把生命、牌堆、行动点或敌人状态规则写入 Godot UI、场景脚本、Runtime 或输入适配器。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "dotnet run --project tests\\core\\SandBox.CoreTests.csproj",
+        "result": "failed as expected before implementation",
+        "notes": "Red 阶段失败，错误为缺少 EarthcoreEchoes.Core.Combat 命名空间和 CombatStarter 等生产代码。"
+      },
+      {
+        "command": "dotnet run --project tests\\core\\SandBox.CoreTests.csproj",
+        "result": "passed",
+        "notes": "最终输出 [CoreTests] Passed，覆盖初始化数值、起手抽牌、牌堆总数和 Core 不引用 Godot 程序集。"
+      },
+      {
+        "command": "dotnet build SandBox.csproj",
+        "result": "passed",
+        "notes": "最终主项目编译成功，0 warnings，0 errors；输出到 .godot/mono/temp/bin/Debug/SandBox.dll。"
+      }
+    ],
+    "manual_checks": [
+      "确认 core/combat/*.cs 未使用 Godot 命名空间或 Godot 类型。",
+      "确认 T09.1 未接入 Runtime、输入、场景、UI、热值阶段、P 键、商店、事件、Boss 或结局。",
+      "确认 SandBox.csproj 只排除 .godot 临时生成代码和 tests/core 控制台测试 runner，没有排除既有 Godot 场景冒烟测试。"
+    ],
+    "not_run_reason": "本切片未修改 Godot 场景、UI 或 Runtime，未运行 Godot 编辑器/场景冒烟；这些留到 T09.4/T09.5 接入时验证。"
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库没有可用的任务日志生成器；docs/tasks/ai-change-log.json 和 AI_CHANGELOG.html 未手工刷新。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "用户要求开始任务但未要求本地 commit；本次只完成 T09.1 工作切片并保留未提交改动。",
+    "included_files": [
+      "core/combat/CardCatalog.cs",
+      "core/combat/CombatState.cs",
+      "core/combat/CombatStarter.cs",
+      "tests/core/SandBox.CoreTests.csproj",
+      "tests/core/Program.cs",
+      "SandBox.csproj",
+      "docs/tasks/M09-card-combat-core.md",
+      "docs/tasks/logs/2026/06/2026-06-18-f012-core-initialization.json"
+    ],
+    "excluded_files": [
+      "工作区中本轮未修改但已存在的 F012 任务拆分相关未提交改动",
+      "Build/、.godot/、bin/、obj/ 等本地生成物"
+    ],
+    "commit_message": "实现卡牌战斗核心初始化切片",
+    "committed": false
+  },
+  "risks": [
+    "卡牌数据暂时是 Core 内代码常量，后续如迁移到资源或数据表需要单独切片。",
+    "T09.1 只覆盖初始化，不包含出牌命令、拒绝原因、卡牌效果、回合推进、敌人行动或胜负刷新。",
+    "未运行 Godot 场景冒烟，因为本切片尚未接入 Runtime 或 UI。"
+  ],
+  "followups": [
+    "进入 T09.2：先写出牌命令、拒绝原因和基础卡牌效果的 Core 测试，再实现冰刃、冰盾、冰之呼吸和水波流结算。",
+    "T09.2 需要增加状态不变性测试，确保行动点不足或目标非法时状态不改变。",
+    "T09.4/T09.5 再接 Runtime、最小战斗场景和 UI 冒烟。"
+  ]
+}
