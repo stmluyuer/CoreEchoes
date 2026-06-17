@@ -1,0 +1,117 @@
+{
+  "id": "2026-06-17-production-docs",
+  "date": "2026-06-17",
+  "status": "completed",
+  "source": "Codex",
+  "request": "新建一个文件夹，写一系列文档，主要针对美术、音效、程序需求分配和关卡规划；团队配置为 3 位美术、1 位音效、2 位程序，副程序不碰核心模块。用户确认使用 docs/production/、占位负责人和完整初始需求池。",
+  "scope": {
+    "summary": "新增 docs/production/ 制作需求目录，包含美术、音频、程序和关卡规划表；按《地心回响》当前玩法范围填入初始任务池、优先级、状态、占位负责人、规格/使用位置/验收标准/可砍项，并同步 docs 索引和协作文档。",
+    "related_feature": "F012-F018",
+    "related_milestone": "O09-O17 production planning",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": false,
+      "input": false,
+      "scene": false,
+      "ui_presentation": false,
+      "assets_config": false,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "docs/production/README.md",
+      "summary": "新增制作需求目录说明、状态/优先级定义、人员占位和使用建议。"
+    },
+    {
+      "path": "docs/production/ART_TASKS.md",
+      "summary": "新增美术需求分配表，覆盖 UI、卡牌、P 键、敌人、Boss、背景、事件、结局和宣传资源。"
+    },
+    {
+      "path": "docs/production/AUDIO_TASKS.md",
+      "summary": "新增音效与 BGM 需求分配表，覆盖战斗、UI、冰系、热值、P 键、暗黑卡、Boss、试炼和结局音频。"
+    },
+    {
+      "path": "docs/production/PROGRAM_TASKS.md",
+      "summary": "新增程序需求分配表，明确主程序负责核心规则，副程序负责非核心 UI、表现、资源、测试和导出辅助。"
+    },
+    {
+      "path": "docs/production/LEVEL_PLAN.md",
+      "summary": "新增关卡与阶段规划表，覆盖开局、浅层矿洞、赤热洞穴、商店、事件、精英、终局和可砍策略。"
+    },
+    {
+      "path": "docs/README.md",
+      "summary": "将 production 制作需求目录加入文档索引和文档约定。"
+    },
+    {
+      "path": "docs/COLLABORATION.md",
+      "summary": "将制作分工文档加入团队协作同步边界和在线文档建议结构。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/06/2026-06-17-production-docs.json",
+      "summary": "记录本次制作分工文档新增范围、验证和后续事项。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "low",
+    "notes": "本次仅新增制作管理 Markdown 和任务日志，不改变玩法事实、Core 规则、Runtime、UI、场景、资源或配置。程序分工文档明确副程序不碰核心模块，避免权威边界混淆。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "PowerShell Markdown link/path check over README.md, AGENTS.md, assets/README.md, game/README.md and docs/**/*.md excluding docs/forme",
+        "result": "passed",
+        "notes": "输出：Markdown link check passed. files=48"
+      },
+      {
+        "command": "Get-Content -Raw -Encoding UTF8 docs/tasks/logs/2026/06/2026-06-17-production-docs.json | ConvertFrom-Json",
+        "result": "passed",
+        "notes": "JSON 可解析，id=2026-06-17-production-docs，status=completed。"
+      },
+      {
+        "command": "git diff --check",
+        "result": "passed",
+        "notes": "无输出，未发现行尾空格或补丁空白问题。"
+      }
+    ],
+    "manual_checks": [
+      "对照 docs/01_GAME_DESIGN.md 和 docs/tasks/MVP_EXECUTION_ORDER.md，确认制作需求覆盖卡牌战斗、热值、P 键、商店、事件、敌人、Boss、试炼、结局和导出收尾。",
+      "确认负责人按用户要求使用美术A/美术B/美术C、音效A、主程序、副程序占位。",
+      "确认 PROGRAM_TASKS.md 明确副程序不碰核心模块。"
+    ],
+    "not_run_reason": "本次为文档和任务日志变更，未修改 Godot 场景、C# 代码、资源导入、项目配置或导出配置；无需运行 Godot / dotnet。"
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库没有可用的任务日志生成器；AI changelog JSON / HTML 未手工刷新。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "用户未要求本地 commit；工作区已有本次任务之外的改动，保持不自动提交。",
+    "included_files": [
+      "docs/production/README.md",
+      "docs/production/ART_TASKS.md",
+      "docs/production/AUDIO_TASKS.md",
+      "docs/production/PROGRAM_TASKS.md",
+      "docs/production/LEVEL_PLAN.md",
+      "docs/README.md",
+      "docs/COLLABORATION.md",
+      "docs/tasks/logs/2026/06/2026-06-17-production-docs.json"
+    ],
+    "excluded_files": [
+      "existing unrelated uncommitted changes outside this production docs scope"
+    ],
+    "commit_message": "",
+    "committed": false
+  },
+  "risks": [
+    "负责人仍是占位名，后续需要替换为真实团队成员。",
+    "规格和尺寸是第一版建议，导入项目或美术风格确定后可能需要调整。",
+    "制作需求表不是玩法事实源；如果制作中改变玩法规则，需要同步到 docs/01_GAME_DESIGN.md 或对应 Fxxx 文档。"
+  ],
+  "followups": [
+    "把 docs/production/ 中的表格同步到在线协作文档，或直接按表格开始分工。",
+    "将负责人占位替换为真实姓名或昵称。",
+    "每天根据完成情况更新状态，优先处理 P0。"
+  ]
+}
