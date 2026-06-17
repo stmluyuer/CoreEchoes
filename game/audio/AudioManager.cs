@@ -1,30 +1,77 @@
 using System.Collections.Generic;
 using Godot;
 
+/// <summary>
+/// 音频请求分类。
+/// 用于区分音乐、游戏音效和 UI 音效的资源表与音量总线。
+/// </summary>
 public enum AudioRequestCategory
 {
+    /// <summary>
+    /// 背景音乐请求。
+    /// </summary>
     Bgm,
+
+    /// <summary>
+    /// 游戏表现音效请求。
+    /// </summary>
     Sfx,
+
+    /// <summary>
+    /// UI 交互音效请求。
+    /// </summary>
     Ui,
 }
 
-/**
- * 表现层音频入口。
- * 负责建立轻量总线、应用用户音量偏好，并记录播放意图；不裁定玩法结果。
- */
+/// <summary>
+/// 表现层音频入口。
+/// 负责建立轻量总线、应用用户音量偏好，并记录播放意图；不裁定玩法结果。
+/// </summary>
 public partial class AudioManager : Node
 {
+    /// <summary>
+    /// Godot 默认主总线名称。
+    /// </summary>
     public const string MasterBusName = "Master";
+
+    /// <summary>
+    /// 背景音乐总线名称。
+    /// </summary>
     public const string BgmBusName = "BGM";
+
+    /// <summary>
+    /// 游戏音效总线名称。
+    /// </summary>
     public const string SfxBusName = "SFX";
+
+    /// <summary>
+    /// UI 音效总线名称。
+    /// </summary>
     public const string UiBusName = "UI";
+
+    /// <summary>
+    /// 主菜单占位音乐资源 ID。
+    /// </summary>
     public const string MainMenuBgmId = "main_menu";
+
+    /// <summary>
+    /// 占位命中音效资源 ID。
+    /// </summary>
     public const string PlaceholderHitId = "placeholder_hit";
+
+    /// <summary>
+    /// UI 确认音效资源 ID。
+    /// </summary>
     public const string UiConfirmId = "ui_confirm";
+
+    /// <summary>
+    /// UI 取消音效资源 ID。
+    /// </summary>
     public const string UiCancelId = "ui_cancel";
 
     private const float MutedVolumeDb = -80.0f;
 
+    // 当前阶段使用轻量资源表集中声明音频 ID，后续正式资源接入时可迁移到数据配置。
     private static readonly Dictionary<string, string> BgmResources = new()
     {
         [MainMenuBgmId] = "res://assets/audio/music/main_menu_loop.wav",
@@ -41,15 +88,35 @@ public partial class AudioManager : Node
         [UiCancelId] = "res://assets/audio/sfx/ui/ui_cancel.wav",
     };
 
+    // Autoload 节点在运行时创建播放器，避免每个场景重复铺 AudioStreamPlayer。
     private AudioStreamPlayer _bgmPlayer;
     private AudioStreamPlayer _sfxPlayer;
     private AudioStreamPlayer _uiPlayer;
 
+    /// <summary>
+    /// 最近一次音频请求分类，用于测试和调试面板观察。
+    /// </summary>
     public AudioRequestCategory? LastRequestCategory { get; private set; }
+
+    /// <summary>
+    /// 最近一次音频请求 ID，用于测试和调试面板观察。
+    /// </summary>
     public string LastRequestId { get; private set; } = string.Empty;
+
+    /// <summary>
+    /// 最近一次音频请求使用的总线名称。
+    /// </summary>
     public string LastRequestBusName { get; private set; } = string.Empty;
+
+    /// <summary>
+    /// 最近一次成功加载的音频资源路径。
+    /// </summary>
     public string LastRequestResourcePath { get; private set; } = string.Empty;
 
+    /// <summary>
+    /// Godot Autoload 就绪入口。
+    /// 初始化总线和播放器，并立即应用本机用户音量偏好。
+    /// </summary>
     public override void _Ready()
     {
         EnsureAudioBuses();
@@ -57,6 +124,10 @@ public partial class AudioManager : Node
         ApplySettings(UserSettingsStore.Load());
     }
 
+    /// <summary>
+    /// 确保项目需要的音频总线存在。
+    /// 可被设置界面或测试重复调用，内部会复用已有总线。
+    /// </summary>
     public static void EnsureAudioBuses()
     {
         EnsureBus(BgmBusName);
@@ -64,11 +135,19 @@ public partial class AudioManager : Node
         EnsureBus(UiBusName);
     }
 
+    /// <summary>
+    /// 将用户音量偏好应用到音频总线。
+    /// </summary>
+    /// <param name="settings">本机用户偏好。</param>
     public void ApplySettings(UserSettings settings)
     {
         ApplySettingsToBuses(settings);
     }
 
+    /// <summary>
+    /// 将用户音量偏好应用到 Godot AudioServer。
+    /// </summary>
+    /// <param name="settings">本机用户偏好。</param>
     public static void ApplySettingsToBuses(UserSettings settings)
     {
         EnsureAudioBuses();
@@ -78,16 +157,31 @@ public partial class AudioManager : Node
         SetBusLinearVolume(UiBusName, settings.UiVolume);
     }
 
+    /// <summary>
+    /// 请求播放背景音乐。
+    /// </summary>
+    /// <param name="musicId">资源表中的音乐 ID。</param>
+    /// <returns>请求成功播放时返回 true。</returns>
     public bool RequestBgm(string musicId)
     {
         return RequestAudio(AudioRequestCategory.Bgm, musicId, BgmBusName, BgmResources, GetBgmPlayer());
     }
 
+    /// <summary>
+    /// 请求播放游戏表现音效。
+    /// </summary>
+    /// <param name="soundId">资源表中的音效 ID。</param>
+    /// <returns>请求成功播放时返回 true。</returns>
     public bool RequestSfx(string soundId)
     {
         return RequestAudio(AudioRequestCategory.Sfx, soundId, SfxBusName, SfxResources, GetSfxPlayer());
     }
 
+    /// <summary>
+    /// 请求播放 UI 交互音效。
+    /// </summary>
+    /// <param name="soundId">资源表中的 UI 音效 ID。</param>
+    /// <returns>请求成功播放时返回 true。</returns>
     public bool RequestUiSound(string soundId)
     {
         return RequestAudio(AudioRequestCategory.Ui, soundId, UiBusName, UiResources, GetUiPlayer());
@@ -134,6 +228,7 @@ public partial class AudioManager : Node
 
         if (stream is AudioStreamWav wav && category == AudioRequestCategory.Bgm)
         {
+            // 当前占位 BGM 使用 wav 资源，运行时开启循环即可满足主菜单冒烟验证。
             wav.LoopMode = AudioStreamWav.LoopModeEnum.Forward;
         }
 
@@ -206,6 +301,7 @@ public partial class AudioManager : Node
         }
 
         var clampedVolume = Mathf.Clamp(linearVolume, 0.0f, 1.0f);
+        // Godot 总线使用分贝值；配置层保存 0 到 1 的线性音量方便 UI 展示。
         var volumeDb = clampedVolume <= 0.0f ? MutedVolumeDb : Mathf.LinearToDb(clampedVolume);
         AudioServer.SetBusVolumeDb(busIndex, volumeDb);
     }

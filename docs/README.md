@@ -26,6 +26,7 @@
 - [GAME_JAM_EVENT.md](./GAME_JAM_EVENT.md)：赛事流程、参赛作品要求和当前项目约束。
 - [PRE_JAM_PREP_CHECKLIST.md](./PRE_JAM_PREP_CHECKLIST.md)：赛前准备清单的历史归档和当前衔接说明。
 - [COLLABORATION.md](./COLLABORATION.md)：团队在线协作文档与仓库正式文档的同步边界。
+- [TEMPLATE_CSHARP_COMMENT_STYLE.md](./TEMPLATE_CSHARP_COMMENT_STYLE.md)：C# 注释风格模板，供 AI 和协作者编写代码时参考。
 - [production/](./production/)：美术、音效、程序和关卡制作需求分配表。
 - [单机规则型游戏开发框架_Godot轻量切片版.md](./单机规则型游戏开发框架_Godot轻量切片版.md)：当前优先采用的项目框架参考。
 - [单机规则型游戏开发框架_Godot完整治理版.md](./单机规则型游戏开发框架_Godot完整治理版.md)：当规则、存档、调试和内容规模变复杂后再参考升级。

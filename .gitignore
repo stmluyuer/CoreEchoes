@@ -59,6 +59,8 @@ mono_crash.*.blob
 # 避免误伤 addons/**/bin/ 里的插件二进制文件。
 /[Bb]in/
 /[Oo]bj/
+/tests/core/[Bb]in/
+/tests/core/[Oo]bj/
 
 # Visual Studio local files
 .vs/
@@ -322,3 +324,4 @@ docs/项目.xlsx
 docs/gamejam_project_simplified_humanized.xlsx
 docs/2026-06-14-third-pre-jam-meeting-outline.md
 docs/forme
+example/
