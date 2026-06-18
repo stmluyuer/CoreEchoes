@@ -1,0 +1,163 @@
+{
+  "id": "2026-06-18-coreechoes-complete-rename",
+  "date": "2026-06-18",
+  "status": "completed",
+  "source": "Codex",
+  "request": "用户要求新开彻底改名任务，把当前有效项目、工程和游戏内名称从旧占位名彻底改为 CoreEchoes；用户确认 1A：历史任务日志保留原样。",
+  "scope": {
+    "summary": "完成当前有效工程的 CoreEchoes 完整改名：Godot 显示名、C# assembly、主项目 .csproj/.sln、Core 测试项目、导出默认名、主菜单/本地化标题和活文档命令均同步为 CoreEchoes；历史任务日志不回写。",
+    "related_feature": "F009",
+    "related_milestone": "工程完整改名 / 导出准备",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": false,
+      "input": false,
+      "scene": true,
+      "ui_presentation": true,
+      "assets_config": true,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "CoreEchoes.csproj",
+      "summary": "将主 Godot .NET 工程文件改名为 CoreEchoes.csproj。"
+    },
+    {
+      "path": "CoreEchoes.sln",
+      "summary": "将 solution 改名为 CoreEchoes.sln，并更新内部项目名和项目路径为 CoreEchoes。"
+    },
+    {
+      "path": "tests/core/CoreEchoes.CoreTests.csproj",
+      "summary": "将 Core 规则测试项目改名为 CoreEchoes.CoreTests.csproj，保持测试编译范围不变。"
+    },
+    {
+      "path": "project.godot",
+      "summary": "将 Godot application config/name 和 dotnet project/assembly_name 统一为 CoreEchoes。"
+    },
+    {
+      "path": "assets/localization/ui.csv",
+      "summary": "将 UI_MAIN_TITLE 从旧占位名改为英文 CoreEchoes、中文地心回响。"
+    },
+    {
+      "path": "scenes/main_menu.tscn",
+      "summary": "确认主菜单标题使用 CoreEchoes，副标题使用 Don't Press P。"
+    },
+    {
+      "path": "export_presets.cfg",
+      "summary": "确认 Windows Desktop preset 默认输出路径为 Build/CoreEchoes.zip，排除路径为 Build/CoreEchoes.exe。"
+    },
+    {
+      "path": "scripts/export-windows.ps1",
+      "summary": "确认 Windows 导出脚本默认 AppName 为 CoreEchoes。"
+    },
+    {
+      "path": "README.md, AGENTS.md, docs/*.md, docs/features/*.md, docs/tasks/M09-card-combat-core.md",
+      "summary": "同步当前活文档中的工程名、assembly 状态、目录结构、构建命令和 Core 测试项目路径。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/06/2026-06-18-coreechoes-complete-rename.json",
+      "summary": "记录本次完整改名范围、验证证据、历史日志保留策略和后续事项。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "medium",
+    "notes": "本次涉及 Godot 配置、C# 工程入口、测试项目、导出配置、场景可见标题、本地化资源和文档命令，但不修改 Core 规则、Runtime 行为、输入逻辑或战斗 UI 规则裁定。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "rg -n 'SandBox' . --glob '!docs/tasks/logs/**' --glob '!docs/tasks/ai-change-log.json' --glob '!docs/tasks/AI_CHANGELOG.html' --glob '!.git/**' --glob '!.godot/**' -S",
+        "result": "passed",
+        "notes": "当前有效文件中未发现旧占位名；旧名称仅保留在按用户确认不回写的历史日志范围。"
+      },
+      {
+        "command": "rg --files | rg 'SandBox'",
+        "result": "passed",
+        "notes": "当前文件系统和 ripgrep 文件列表中未发现旧占位名文件。"
+      },
+      {
+        "command": "dotnet build CoreEchoes.csproj --no-restore",
+        "result": "passed",
+        "notes": "主项目编译成功，0 warnings，0 errors；输出到 .godot/mono/temp/bin/Debug/CoreEchoes.dll。"
+      },
+      {
+        "command": "dotnet build CoreEchoes.sln --no-restore",
+        "result": "passed",
+        "notes": "solution 编译成功，0 warnings，0 errors；确认 CoreEchoes.sln 引用新的 CoreEchoes.csproj。"
+      },
+      {
+        "command": "dotnet run --project tests\\core\\CoreEchoes.CoreTests.csproj",
+        "result": "passed",
+        "notes": "输出 [CoreTests] Passed。"
+      },
+      {
+        "command": "git diff --check",
+        "result": "passed",
+        "notes": "未发现空白错误。"
+      }
+    ],
+    "manual_checks": [
+      "确认根目录只保留 CoreEchoes.csproj 和 CoreEchoes.sln，不再保留旧 solution 或旧主项目文件。",
+      "确认 tests/core 下只保留 CoreEchoes.CoreTests.csproj，不再保留旧测试项目文件。",
+      "确认小写 /root/sandbox 仅是服务器示例路径，不是当前项目名称。",
+      "确认用户选择 1A 后未回写 docs/tasks/logs/** 历史任务日志。"
+    ],
+    "not_run_reason": "未运行 Godot 编辑器、主菜单场景冒烟或 Windows 导出；本次已完成 C# 构建和 Core 测试，导出包启动冒烟仍留给 F009 收口。"
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库没有可用的任务日志生成器；docs/tasks/ai-change-log.json 和 AI_CHANGELOG.html 未手工刷新。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "用户要求改名但未要求本地 commit；工作区还存在与本次改名无关的 F012 / combat 未提交改动，提交前需要拆分确认。",
+    "included_files": [
+      "CoreEchoes.csproj",
+      "CoreEchoes.sln",
+      "tests/core/CoreEchoes.CoreTests.csproj",
+      "project.godot",
+      "assets/localization/ui.csv",
+      "scenes/main_menu.tscn",
+      "export_presets.cfg",
+      "scripts/export-windows.ps1",
+      "AGENTS.md",
+      "README.md",
+      "docs/00_PROJECT_BRIEF.md",
+      "docs/02_BACKLOG.md",
+      "docs/04_PROJECT_STRUCTURE.md",
+      "docs/GAME_JAM_EVENT.md",
+      "docs/features/F002-input-system.md",
+      "docs/features/F003-scene-flow.md",
+      "docs/features/F004-ui-system.md",
+      "docs/features/F005-pause-flow.md",
+      "docs/features/F006-config-management.md",
+      "docs/features/F007-audio-system.md",
+      "docs/features/F009-export-smoke.md",
+      "docs/features/F010-localization.md",
+      "docs/features/F011-main-menu-options.md",
+      "docs/tasks/M09-card-combat-core.md",
+      "docs/tasks/logs/2026/06/2026-06-18-coreechoes-complete-rename.json"
+    ],
+    "excluded_files": [
+      "docs/tasks/logs/** 既有历史任务日志",
+      "docs/tasks/ai-change-log.json",
+      "game/combat/CombatRuntime.cs",
+      "game/combat/CombatValidationController.cs",
+      "scenes/combat_validation_scene.tscn",
+      "project.godot 中本轮开始前已存在的 viewport_width / viewport_height 未提交差异"
+    ],
+    "commit_message": "完成 CoreEchoes 工程改名",
+    "committed": false
+  },
+  "risks": [
+    "Godot 编辑器未在本轮打开项目，Godot 重新生成 C# 绑定和导入缓存仍建议后续人工确认。",
+    "Windows 导出未在本轮执行，CoreEchoes.exe / CoreEchoes.zip 的实际导出和启动冒烟仍需在 F009 中收口。",
+    "工作区存在本任务以外的 F012 / combat 未提交改动，后续提交时需要拆分改名和玩法改动。"
+  ],
+  "followups": [
+    "用 Godot 编辑器打开项目，确认 C# 项目和主菜单场景无升级、导入或脚本路径错误。",
+    "F009 收口时运行 Windows 导出并启动 exports/windows/debug/CoreEchoes.exe 或 release 产物做本地冒烟。",
+    "提交前用 git status / git diff 拆分本次改名与已有 F012 / combat 工作区改动。"
+  ]
+}

@@ -294,25 +294,25 @@ Handoff:
 
 ## 完成记录
 
-- T09.1 改动文件：`core/combat/CardCatalog.cs`、`core/combat/CombatState.cs`、`core/combat/CombatStarter.cs`、`tests/core/SandBox.CoreTests.csproj`、`tests/core/Program.cs`、`SandBox.csproj`。
-- T09.1 验证命令：`dotnet run --project tests\core\SandBox.CoreTests.csproj` 通过；`dotnet build SandBox.csproj` 通过。
+- T09.1 改动文件：`core/combat/CardCatalog.cs`、`core/combat/CombatState.cs`、`core/combat/CombatStarter.cs`、`tests/core/CoreEchoes.CoreTests.csproj`、`tests/core/Program.cs`、`CoreEchoes.csproj`。
+- T09.1 验证命令：`dotnet run --project tests\core\CoreEchoes.CoreTests.csproj` 通过；`dotnet build CoreEchoes.csproj` 通过。
 - T09.1 手动检查：确认 Core 文件未引用 Godot 命名空间，主项目通过 `.csproj` 排除 `.godot` 临时生成代码和纯 .NET Core 测试 runner。
 - T09.1 剩余风险：卡牌数据仍为 Core 代码内常量；本切片尚未实现出牌命令、基础卡牌效果、回合推进、Runtime 接入或战斗 UI。
 - T09.2 改动文件：`core/combat/CombatCommand.cs`、`core/combat/CombatResolver.cs`、`core/combat/CombatState.cs`、`tests/core/Program.cs`。
-- T09.2 验证命令：`dotnet run --project tests\core\SandBox.CoreTests.csproj` 通过；`dotnet build SandBox.csproj` 通过。
+- T09.2 验证命令：`dotnet run --project tests\core\CoreEchoes.CoreTests.csproj` 通过；`dotnet build CoreEchoes.csproj` 通过。
 - T09.2 手动检查：确认出牌、行动点、伤害、护盾、抽牌、冻结和拒绝原因仍由 Core 裁定；UI、Runtime 和场景未接入也未重复规则。
 - T09.2 剩余风险：本切片尚未实现回合推进、敌人行动和胜负判定刷新；降热效果只以 `PendingHeatChange` 事件记录，等待 F013 热值系统接入。
 - T09.3 改动文件：`core/combat/CombatCommand.cs`、`core/combat/CombatResolver.cs`、`tests/core/Program.cs`。
-- T09.3 验证命令：`dotnet run --project tests\core\SandBox.CoreTests.csproj` 通过；`dotnet build SandBox.csproj` 通过。
+- T09.3 验证命令：`dotnet run --project tests\core\CoreEchoes.CoreTests.csproj` 通过；`dotnet build CoreEchoes.csproj` 通过。
 - T09.3 手动检查：确认结束回合、弃手牌、敌人攻击、下一玩家回合开始、护盾清除和胜负刷新仍由 Core 裁定；UI、Runtime 和场景未接入也未重复规则。
 - T09.3 剩余风险：当前敌人 AI 是热岩虫固定单体攻击；弃牌重洗暂为确定性顺序回收；尚未接 Runtime、输入或可视化场景。
-- T09.4 改动文件：`game/combat/CombatRuntime.cs`、`tests/core/SandBox.CoreTests.csproj`、`tests/core/Program.cs`。
-- T09.4 验证命令：`dotnet run --project tests\core\SandBox.CoreTests.csproj` 通过；`dotnet build SandBox.csproj` 通过。
+- T09.4 改动文件：`game/combat/CombatRuntime.cs`、`tests/core/CoreEchoes.CoreTests.csproj`、`tests/core/Program.cs`。
+- T09.4 验证命令：`dotnet run --project tests\core\CoreEchoes.CoreTests.csproj` 通过；`dotnet build CoreEchoes.csproj` 通过。
 - T09.4 手动检查：确认 Runtime 只转发出牌和结束回合请求，状态快照只映射 Core 状态，不重复实现卡牌效果、敌人行动或胜负规则。
 - T09.4 剩余风险：Runtime 仍未挂到 Godot 场景、主菜单或可视化 UI；下一步 T09.5 才能通过场景手动验证。
 - Git commit 状态和中文 commit 信息：未提交；如需提交，建议信息为 `接入卡牌战斗最小运行时`。
 - T09.5 改动文件：`game/combat/CombatValidationController.cs`、`scenes/combat_validation_scene.tscn`、`tests/combat/CombatSceneSmokeValidation.cs`、`tests/combat/combat_scene_smoke_validation.tscn`。
-- T09.5 验证命令：`dotnet build SandBox.csproj` 通过；`dotnet run --project tests\core\SandBox.CoreTests.csproj` 通过；`git diff --check` 未发现空白错误，仅提示既有 `SandBox.csproj` CRLF/LF 归一化警告。
+- T09.5 验证命令：`dotnet build CoreEchoes.csproj` 通过；`dotnet run --project tests\core\CoreEchoes.CoreTests.csproj` 通过；`git diff --check` 未发现空白错误，仅提示既有 `CoreEchoes.csproj` CRLF/LF 归一化警告。
 - T09.5 Godot 验证状态：`res://tests/combat/combat_scene_smoke_validation.tscn` 通过，Godot 输出 `[CombatSceneSmokeValidation] Passed.`，errors 为空；直接运行 `res://scenes/combat_validation_scene.tscn` 无脚本错误或资源错误；已查看 `screenshots/combat_validation_1920x1080.png` 和 `screenshots/combat_validation_640x360.png`，确认不再空屏，基础状态、手牌卡图、敌人状态和反馈可见。
 - T09.5 手动检查：确认最小 UI 只调用 `CombatRuntime.StartDefaultCombat`、`PlayCard` 和 `EndTurn` 并展示快照/事件/拒绝原因，不在场景脚本内裁定伤害、行动点、抽弃牌、敌人行动或胜负。
 - T09.5 剩余风险：验证场景尚未接入主菜单或开始游戏；UI 只是 F012 验证版，不是 F018 正式战斗 HUD；热值、P 键、低语、音效和动画仍未接入；640x360 下内容可见但较紧凑，正式战斗 UI 仍需 F018 重新设计。

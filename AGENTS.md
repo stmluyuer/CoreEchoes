@@ -2,7 +2,7 @@
 
 ## 项目状态
 
-这是一个 Godot 4.x / C# 项目仓库，工程名仍为 `SandBox`，当前正式游戏方向已经确定为《地心回响》。
+这是一个 Godot 4.x / C# 项目仓库，游戏名为《地心回响》/ `CoreEchoes`。当前 Godot 显示工程名和 Windows 导出默认文件名已同步为 `CoreEchoes`，C# assembly 和 `.csproj` / `.sln` 文件名已改为 `CoreEchoes`。
 
 《地心回响》是一款 21 天 Game Jam 规模的地下探索卡牌构筑小游戏。核心体验是：
 
@@ -31,7 +31,7 @@
 
 ## 现有目录
 
-- `project.godot`：Godot 工程配置，当前仍保留 `SandBox` 工程名。
+- `project.godot`：Godot 工程配置，当前显示工程名为 `CoreEchoes`，C# assembly name 已改为 `CoreEchoes`。
 - `scenes/`：主菜单、游戏占位场景和临时验证场景。
 - `addons/`：Godot 插件入口，目前没有正式插件。
 - `game/`：当前包含通用 runtime、input、config、localization 和 audio 入口；正式玩法目录按 F012 起逐步创建。

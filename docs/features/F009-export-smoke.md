@@ -27,11 +27,11 @@
 已知：
 
 - 已有 `export_presets.cfg`，包含一个 `Windows Desktop` preset。
-- 当前 preset 输出路径为 `Build/SandBox.zip`，`runnable=true`，`export_filter="all_resources"`，`binary_format/embed_pck=true`。
+- 当前 preset 输出路径为 `Build/CoreEchoes.zip`，`runnable=true`，`export_filter="all_resources"`，`binary_format/embed_pck=true`。
 - 当前 preset 未配置自定义模板、签名、公司名、产品名、账号、证书、密钥或个人绝对路径。
 - 已新增本地 Windows 导出脚本：`scripts/export-windows.ps1` 负责按 `debug` / `release` 调用 Godot CLI，根目录 `build-windows.bat` 只作为便捷入口。
 - 脚本会按 `-Godot` 参数、`GODOT_BIN` 环境变量、PATH 中的 `godot` / `godot.exe`、项目本地 `tools/` 目录和本机默认候选路径顺序解析 Godot 可执行文件；找不到时输出明确修复方式。
-- 脚本默认输出到 `exports/windows/debug/SandBox.exe` 或 `exports/windows/release/SandBox.exe`，不改变现有 preset 内的默认 `Build/SandBox.zip` 配置。
+- 脚本默认输出到 `exports/windows/debug/CoreEchoes.exe` 或 `exports/windows/release/CoreEchoes.exe`，不改变现有 preset 内的默认 `Build/CoreEchoes.zip` 配置。
 
 未验证：
 

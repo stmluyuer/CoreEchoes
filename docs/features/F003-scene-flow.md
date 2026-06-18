@@ -58,7 +58,7 @@ main_menu.tscn
 
 ## 验证记录
 
-- `dotnet build SandBox.csproj --no-restore`：通过；保留离线 NuGet 漏洞数据 `NU1900` 警告。
+- `dotnet build CoreEchoes.csproj --no-restore`：通过；保留离线 NuGet 漏洞数据 `NU1900` 警告。
 - Godot MCP 运行 `res://tests/scene_flow/scene_flow_smoke_validation.tscn`：通过，输出 `[SceneFlowSmokeValidation] Passed.`，errors 为空。
 - Godot MCP 运行默认主场景：通过，启动 `res://scenes/main_menu.tscn`，输出 `[MainMenu] Ready.`，errors 为空。
 - Godot MCP 运行 `res://scenes/game_scene.tscn`：通过，输出 `[GameSceneController] Ready.`，errors 为空。

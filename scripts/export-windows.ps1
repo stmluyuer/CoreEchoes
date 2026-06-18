@@ -8,7 +8,7 @@ param(
 
     [string]$OutputRoot = "exports/windows",
 
-    [string]$AppName = "SandBox",
+    [string]$AppName = "CoreEchoes",
 
     [string]$Godot = $env:GODOT_BIN,
 

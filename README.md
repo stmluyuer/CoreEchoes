@@ -1,6 +1,6 @@
-# 地心回响 / SandBox
+# 地心回响 / CoreEchoes
 
-这是《地心回响》的 Godot 4.x Game Jam 项目仓库。当前 Godot 工程名、C# assembly 和导出基础配置仍沿用 `SandBox`，后续如果需要改工程名、产品名或导出文件名，应单独开任务处理。
+这是《地心回响》（英文名：`CoreEchoes`）的 Godot 4.x Game Jam 项目仓库。当前 Godot 显示工程名、C# assembly、`.csproj` / `.sln` 文件名和 Windows 导出默认文件名已统一为 `CoreEchoes`。
 
 《地心回响》是一款 21 天 Game Jam 规模的地下探索卡牌构筑小游戏。玩家在不断升温的地下世界中打牌、压热值，并面对一个始终存在的暗红色 P 键诱惑：触碰它可以立刻回血、降温、抽牌、获得暗黑卡或复活，但每一次触碰都会留下地心印记，并在最终 Boss 战中被收回。
 
@@ -60,8 +60,8 @@
 +-- project.godot
 +-- export_presets.cfg
 +-- default_bus_layout.tres
-+-- SandBox.csproj
-+-- SandBox.sln
++-- CoreEchoes.csproj
++-- CoreEchoes.sln
 +-- global.json
 +-- AGENTS.md
 +-- README.md

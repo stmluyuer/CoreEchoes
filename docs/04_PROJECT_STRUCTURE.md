@@ -9,8 +9,8 @@
 +-- project.godot
 +-- export_presets.cfg
 +-- default_bus_layout.tres
-+-- SandBox.csproj
-+-- SandBox.sln
++-- CoreEchoes.csproj
++-- CoreEchoes.sln
 +-- global.json
 +-- README.md
 +-- AGENTS.md
@@ -68,7 +68,7 @@
 
 | 路径 | 职责 | 说明 |
 |---|---|---|
-| `project.godot` | Godot 工程配置 | 当前工程名和 assembly name 仍是 `SandBox`，默认主场景为 `res://scenes/main_menu.tscn` |
+| `project.godot` | Godot 工程配置 | 当前显示工程名和 assembly name 均为 `CoreEchoes`，默认主场景为 `res://scenes/main_menu.tscn` |
 | `export_presets.cfg` | Godot 导出预设 | 当前有 Windows Desktop 基础 preset；提交前必须检查敏感字段 |
 | `scenes/` | 入口或组合场景 | 当前包含主菜单、游戏占位场景和临时验证场景；正式战斗场景尚未创建 |
 | `game/` | Godot 运行时和未来正式玩法接入口 | 当前已有 runtime、input、config、localization、audio；正式 combat/cards/run 等目录按需要创建 |

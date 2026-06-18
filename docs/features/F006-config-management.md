@@ -111,7 +111,7 @@
 
 ## 验证方式
 
-- `dotnet build SandBox.csproj --no-restore`：确认 C# 编译通过。
+- `dotnet build CoreEchoes.csproj --no-restore`：确认 C# 编译通过。
 - Godot MCP 运行 `res://tests/config/config_smoke_validation.tscn`：确认默认值、缺失字段、非法字段、损坏 JSON 和 snake_case 序列化通过。
 - 文档检查：确认默认字段、保存路径、敏感信息边界齐全，且不要求接 UI。
 - 提交前检查 Git 状态，确认本机配置文件、密钥、证书、导出包和用户目录内容未被提交。

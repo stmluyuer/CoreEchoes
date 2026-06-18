@@ -119,7 +119,7 @@
 
 ## 验证方式
 
-- `dotnet build SandBox.csproj --no-restore`：确认 C# 编译通过。
+- `dotnet build CoreEchoes.csproj --no-restore`：确认 C# 编译通过。
 - Godot MCP 或本地 Godot 运行 `res://scenes/main_menu.tscn`：确认主菜单启动、选项打开 / 关闭、音量设置、显示设置、语言切换和退出按钮无脚本错误。
 - Godot MCP 运行 `res://tests/localization/localization_smoke_validation.tscn`：确认新增 key 和语言切换仍符合 F010。
 - Godot MCP 运行或扩展 `res://tests/ui/main_menu_options_smoke_validation.tscn`：确认选项菜单节点、关闭按钮、音量滑杆、显示设置、语言切换和占位入口可以实例化并完成基础交互。
@@ -137,7 +137,7 @@
 
 ## 已验证
 
-- `dotnet build SandBox.csproj --no-restore`：通过，0 warnings，0 errors。
+- `dotnet build CoreEchoes.csproj --no-restore`：通过，0 warnings，0 errors。
 - Godot MCP 运行 `res://tests/ui/main_menu_options_smoke_validation.tscn`：通过，输出 `[MainMenuOptionsSmokeValidation] Passed.`，errors 为空。
 - Godot MCP 运行 `res://tests/ui/ui_smoke_validation.tscn`：通过，输出 `[UiSmokeValidation] Passed.`，errors 为空。
 - Godot MCP 运行 `res://scenes/main_menu.tscn`：通过，输出 `[MainMenu] Ready.`，errors 为空。

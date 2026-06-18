@@ -66,6 +66,6 @@ Godot Input / UI Button
 
 ## 验证记录
 
-- `dotnet build SandBox.csproj --no-restore`：通过；当前离线环境无法读取 NuGet 漏洞数据，因此保留 `NU1900` 警告。
+- `dotnet build CoreEchoes.csproj --no-restore`：通过；当前离线环境无法读取 NuGet 漏洞数据，因此保留 `NU1900` 警告。
 - Godot MCP 运行 `res://tests/input/input_smoke_validation.tscn`：通过，输出 `[InputSmokeValidation] Passed. requests=14`，errors 为空。
 - Godot MCP 运行 `res://scenes/simple_mcp_scene.tscn`：通过，`InputDebugAdapter` 正常启动，errors 为空。

@@ -1,0 +1,144 @@
+{
+  "id": "2026-06-18-core-echoes-light-rename",
+  "date": "2026-06-18",
+  "status": "completed",
+  "source": "Codex",
+  "request": "用户确认采用第 1 种轻量改名方案：将玩家可见和导出相关的 SandBox 名称改为 CoreEchoes，暂不彻底改 C# 工程名；随后确认英文名去掉空格以降低路径和工具兼容风险。",
+  "scope": {
+    "summary": "完成《地心回响》的英文名轻量落地：Godot 显示工程名、主菜单标题、Windows 导出默认文件名和活文档统一同步为 CoreEchoes，同时保留 C# assembly、.csproj 和 .sln 的 SandBox 命名。",
+    "related_feature": "F009",
+    "related_milestone": "轻量改名 / 导出准备",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": false,
+      "input": false,
+      "scene": true,
+      "ui_presentation": true,
+      "assets_config": true,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "project.godot",
+      "summary": "将 Godot application config/name 从 SandBox 改为 CoreEchoes；C# assembly name 仍保留 SandBox。"
+    },
+    {
+      "path": "scenes/main_menu.tscn",
+      "summary": "将主菜单标题改为 CoreEchoes，并把副标题改为 Don't Press P。"
+    },
+    {
+      "path": "export_presets.cfg",
+      "summary": "将 Windows Desktop preset 默认输出从 Build/SandBox.zip 改为 Build/CoreEchoes.zip，并同步 exe 排除路径。"
+    },
+    {
+      "path": "scripts/export-windows.ps1",
+      "summary": "将 Windows 导出脚本默认 AppName 从 SandBox 改为 CoreEchoes。"
+    },
+    {
+      "path": "README.md",
+      "summary": "同步项目标题和命名说明，记录英文名、导出名以及 C# 工程名暂保留 SandBox。"
+    },
+    {
+      "path": "AGENTS.md",
+      "summary": "同步 AI 协作入口中的项目命名状态。"
+    },
+    {
+      "path": "docs/00_PROJECT_BRIEF.md",
+      "summary": "同步项目简报中的游戏名、显示工程名和本轮非目标。"
+    },
+    {
+      "path": "docs/02_BACKLOG.md",
+      "summary": "将阻塞与风险中的工程名说明更新为当前轻量改名状态。"
+    },
+    {
+      "path": "docs/04_PROJECT_STRUCTURE.md",
+      "summary": "同步 project.godot 职责说明中的显示工程名和 assembly name 状态。"
+    },
+    {
+      "path": "docs/GAME_JAM_EVENT.md",
+      "summary": "同步参赛项目展示名和工程命名状态。"
+    },
+    {
+      "path": "docs/features/F009-export-smoke.md",
+      "summary": "同步导出检查文档中的默认 zip 和 exe 输出名。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/06/2026-06-18-core-echoes-light-rename.json",
+      "summary": "记录本次轻量改名范围、验证证据、风险和后续事项。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "low",
+    "notes": "本次不修改 Core 玩法规则、Runtime、输入、C# assembly name、.csproj、.sln 或测试项目命名；只同步玩家可见名称、导出默认文件名、项目配置和活文档。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "rg -n 'text = \"SandBox\"|Build/SandBox|exports/windows/.*/SandBox|工程名仍为 `SandBox`|当前仍保留 `SandBox` 工程名' AGENTS.md README.md docs project.godot export_presets.cfg scripts scenes -S",
+        "result": "passed",
+        "notes": "只剩 docs/tasks/logs 下历史任务日志仍记录当时的 SandBox 导出路径，未发现活文档、配置、脚本或主菜单残留旧展示名。"
+      },
+      {
+        "command": "git diff --check",
+        "result": "passed",
+        "notes": "未发现空白错误。"
+      },
+      {
+        "command": "dotnet build SandBox.csproj --no-restore",
+        "result": "passed",
+        "notes": "主项目编译成功，0 warnings，0 errors；输出到 .godot/mono/temp/bin/Debug/SandBox.dll。"
+      }
+    ],
+    "manual_checks": [
+      "确认 project.godot 中 project/assembly_name 仍为 SandBox，符合本次轻量改名范围。",
+      "确认 SandBox.csproj、SandBox.sln 和 tests/core/SandBox.CoreTests.csproj 未重命名。",
+      "确认 docs/tasks/logs 下历史记录未作为本次同步范围修改。"
+    ],
+    "not_run_reason": "未运行 Godot 编辑器、主场景冒烟或 Windows 导出；本次为轻量命名和导出默认路径同步，完整导出与启动冒烟留给 F009 收口。"
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库没有可用的任务日志生成器；docs/tasks/ai-change-log.json 和 AI_CHANGELOG.html 未手工刷新。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "用户要求改名但未要求本地 commit；工作区还存在与本次轻量改名无关的 F012 / combat 未提交改动，应在提交前拆分确认。",
+    "included_files": [
+      "AGENTS.md",
+      "README.md",
+      "docs/00_PROJECT_BRIEF.md",
+      "docs/02_BACKLOG.md",
+      "docs/04_PROJECT_STRUCTURE.md",
+      "docs/GAME_JAM_EVENT.md",
+      "docs/features/F009-export-smoke.md",
+      "docs/tasks/logs/2026/06/2026-06-18-core-echoes-light-rename.json",
+      "export_presets.cfg",
+      "project.godot",
+      "scenes/main_menu.tscn",
+      "scripts/export-windows.ps1"
+    ],
+    "excluded_files": [
+      "SandBox.csproj",
+      "SandBox.sln",
+      "tests/core/SandBox.CoreTests.csproj",
+      "docs/tasks/logs/ 下既有历史日志",
+      "game/combat/CombatRuntime.cs",
+      "game/combat/CombatValidationController.cs",
+      "scenes/combat_validation_scene.tscn",
+      "project.godot 中本轮开始前已存在的 viewport_width / viewport_height 未提交差异"
+    ],
+    "commit_message": "同步 CoreEchoes 轻量改名",
+    "committed": false
+  },
+  "risks": [
+    "Godot 编辑器未在本轮打开项目，主菜单标题显示效果仍建议后续人工确认。",
+    "本次未执行 Windows 导出，CoreEchoes.exe / CoreEchoes.zip 的真实导出结果仍需在 F009 中验证。",
+    "C# assembly 和工程文件名仍是 SandBox，彻底改名时需要单独处理构建、测试项目、文档命令和历史兼容。"
+  ],
+  "followups": [
+    "F009 收口时运行 Windows 导出，并启动 exports/windows/debug/CoreEchoes.exe 或 release 产物做本地冒烟。",
+    "发布前如需完全去掉 SandBox，再单独执行 C# assembly、.csproj、.sln、测试项目和构建命令的完整改名任务。",
+    "提交本次改名时注意拆分工作区中已有的 F012 / combat 未提交改动。"
+  ]
+}

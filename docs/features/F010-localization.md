@@ -82,7 +82,7 @@
 
 ## 验证方式
 
-- `dotnet build SandBox.csproj --no-restore`：确认 C# 编译通过。
+- `dotnet build CoreEchoes.csproj --no-restore`：确认 C# 编译通过。
 - Godot MCP 运行 `res://tests/localization/localization_smoke_validation.tscn`：确认导入后的 `.translation` 资源可加载、翻译注册、locale 应用、中文 / 英文 key 和语言切换逻辑。
 - 新机器或清理导入缓存后，先用 Godot 打开项目或运行一次导入流程，避免 `.translation` 尚未生成导致验证失败。
 - Godot MCP 运行 `res://tests/ui/ui_smoke_validation.tscn`：确认 HUD、暂停菜单在本地化后仍能实例化和基础交互。

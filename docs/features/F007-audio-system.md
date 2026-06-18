@@ -131,7 +131,7 @@ assets/audio/sfx/ui/
 
 ## 验证方式
 
-- `dotnet build SandBox.csproj --no-restore`：确认 C# 编译通过。
+- `dotnet build CoreEchoes.csproj --no-restore`：确认 C# 编译通过。
 - Godot MCP 运行 `res://tests/audio/audio_smoke_validation.tscn`：确认总线存在、音量映射、测试音频资源加载播放和未知 ID 请求边界。
 - Godot MCP 运行 `res://tests/ui/main_menu_options_smoke_validation.tscn`：确认主菜单设置面板音量滑杆可应用到音频总线。
 - 边界检查：确认 Core / Runtime 不引用 `AudioStream`、`AudioStreamPlayer`、Godot 总线对象或具体音频资源路径。

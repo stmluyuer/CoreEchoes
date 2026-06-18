@@ -52,7 +52,7 @@ pause input / PauseButton
 
 ## 验证方式
 
-- `dotnet build SandBox.csproj --no-restore`。
+- `dotnet build CoreEchoes.csproj --no-restore`。
 - `tools/godot --headless --path /root/sandbox res://tests/pause_flow/pause_flow_smoke_validation.tscn --quit-after 3`。
 - `tools/godot --headless --path /root/sandbox res://tests/ui/ui_smoke_validation.tscn --quit-after 3`。
 - `tools/godot --headless --path /root/sandbox res://tests/scene_flow/scene_flow_smoke_validation.tscn --quit-after 3`。

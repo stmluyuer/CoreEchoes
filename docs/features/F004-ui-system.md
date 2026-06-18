@@ -74,7 +74,7 @@ ui/
 
 ## 已验证
 
-- `dotnet build SandBox.csproj --no-restore`：通过；离线环境保留 NuGet `NU1900` 警告。
+- `dotnet build CoreEchoes.csproj --no-restore`：通过；离线环境保留 NuGet `NU1900` 警告。
 - Godot MCP 运行 `res://tests/ui/main_menu_options_smoke_validation.tscn`：通过，覆盖主菜单选项、音量设置、显示设置、语言切换和关闭行为。
 - Godot MCP 运行 `res://tests/ui/ui_smoke_validation.tscn`：通过，输出 `[UiSmokeValidation] Passed.`，errors 为空。
 - Godot MCP 运行 `res://tests/scene_flow/scene_flow_smoke_validation.tscn`：通过，输出 `[SceneFlowSmokeValidation] Passed.`，errors 为空。
