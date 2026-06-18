@@ -1,8 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://blg7jo6wqmome"]
 
-[ext_resource type="Script" path="res://game/combat/CombatValidationController.cs" id="1_combat"]
+[ext_resource type="Script" uid="uid://bm0bk04aatv1b" path="res://game/combat/CombatValidationController.cs" id="1_combat"]
 
-[node name="CombatValidationScene" type="Control"]
+[node name="CombatValidationScene" type="Control" unique_id=1150869748]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0

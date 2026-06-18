@@ -11,137 +11,137 @@ namespace EarthcoreEchoes.Game.Combat;
 /// </summary>
 public sealed class CombatRuntime
 {
-    // 当前权威战斗状态由 Core 类型承载，Runtime 只保存引用并负责调度请求。
-    private CombatState _state = null!;
-    private bool _hasActiveCombat;
+	// 当前权威战斗状态由 Core 类型承载，Runtime 只保存引用并负责调度请求。
+	private CombatState _state = null!;
+	private bool _hasActiveCombat;
 
-    /// <summary>
-    /// 战斗快照变化事件。
-    /// UI 或调试面板监听该事件刷新表现，不应反向修改 Core 状态。
-    /// </summary>
-    public event Action<CombatSnapshot> SnapshotChanged = delegate { };
+	/// <summary>
+	/// 战斗快照变化事件。
+	/// UI 或调试面板监听该事件刷新表现，不应反向修改 Core 状态。
+	/// </summary>
+	public event Action<CombatSnapshot> SnapshotChanged = delegate { };
 
-    /// <summary>
-    /// 启动一场默认战斗。
-    /// 当前用于 F012 最小可运行切片，正式流程接入后可替换为外部传入遭遇配置。
-    /// </summary>
-    /// <param name="seed">用于创建默认战斗的随机种子。</param>
-    /// <returns>战斗开始后的首个只读快照。</returns>
-    public CombatSnapshot StartDefaultCombat(int seed = 0)
-    {
-        _state = CombatStarter.StartDefault(seed);
-        _hasActiveCombat = true;
+	/// <summary>
+	/// 启动一场默认战斗。
+	/// 当前用于 F012 最小可运行切片，正式流程接入后可替换为外部传入遭遇配置。
+	/// </summary>
+	/// <param name="seed">用于创建默认战斗的随机种子。</param>
+	/// <returns>战斗开始后的首个只读快照。</returns>
+	public CombatSnapshot StartDefaultCombat(int seed = 0)
+	{
+		_state = CombatStarter.StartDefault(seed);
+		_hasActiveCombat = true;
 
-        var snapshot = CreateSnapshot(_state);
-        SnapshotChanged(snapshot);
-        return snapshot;
-    }
+		var snapshot = CreateSnapshot(_state);
+		SnapshotChanged(snapshot);
+		return snapshot;
+	}
 
-    /// <summary>
-    /// 获取当前战斗快照。
-    /// </summary>
-    /// <returns>从 Core 状态映射出的只读快照。</returns>
-    public CombatSnapshot GetSnapshot()
-    {
-        return CreateSnapshot(GetState());
-    }
+	/// <summary>
+	/// 获取当前战斗快照。
+	/// </summary>
+	/// <returns>从 Core 状态映射出的只读快照。</returns>
+	public CombatSnapshot GetSnapshot()
+	{
+		return CreateSnapshot(GetState());
+	}
 
-    /// <summary>
-    /// 请求打出一张牌。
-    /// Runtime 只组装命令并转交 Core，是否接受和具体结算由 Core 决定。
-    /// </summary>
-    /// <param name="cardInstanceId">要打出的手牌实例 ID。</param>
-    /// <param name="targetEnemyId">目标敌人 ID；无目标卡可留空。</param>
-    /// <returns>Core 结算结果和结算后的快照。</returns>
-    public CombatRuntimeResult PlayCard(string cardInstanceId, string targetEnemyId = "")
-    {
-        var state = GetState();
-        var result = CombatResolver.PlayCard(state, new PlayCardCommand(cardInstanceId, targetEnemyId));
-        return CreateResult(result);
-    }
+	/// <summary>
+	/// 请求打出一张牌。
+	/// Runtime 只组装命令并转交 Core，是否接受和具体结算由 Core 决定。
+	/// </summary>
+	/// <param name="cardInstanceId">要打出的手牌实例 ID。</param>
+	/// <param name="targetEnemyId">目标敌人 ID；无目标卡可留空。</param>
+	/// <returns>Core 结算结果和结算后的快照。</returns>
+	public CombatRuntimeResult PlayCard(string cardInstanceId, string targetEnemyId = "")
+	{
+		var state = GetState();
+		var result = CombatResolver.PlayCard(state, new PlayCardCommand(cardInstanceId, targetEnemyId));
+		return CreateResult(result);
+	}
 
-    /// <summary>
-    /// 请求结束玩家回合。
-    /// Runtime 不直接推进敌人行动或胜负，只交给 Core 统一结算。
-    /// </summary>
-    /// <returns>Core 结算结果和结算后的快照。</returns>
-    public CombatRuntimeResult EndTurn()
-    {
-        var state = GetState();
-        var result = CombatResolver.EndPlayerTurn(state);
-        return CreateResult(result);
-    }
+	/// <summary>
+	/// 请求结束玩家回合。
+	/// Runtime 不直接推进敌人行动或胜负，只交给 Core 统一结算。
+	/// </summary>
+	/// <returns>Core 结算结果和结算后的快照。</returns>
+	public CombatRuntimeResult EndTurn()
+	{
+		var state = GetState();
+		var result = CombatResolver.EndPlayerTurn(state);
+		return CreateResult(result);
+	}
 
-    // 每次 Core 命令后都发布快照，保证 UI 看到的是同一状态源映射出的结果。
-    private CombatRuntimeResult CreateResult(CombatCommandResult result)
-    {
-        var snapshot = CreateSnapshot(_state);
-        SnapshotChanged(snapshot);
-        return new CombatRuntimeResult(
-            result.Accepted,
-            result.RejectionReason,
-            result.Events,
-            snapshot
-        );
-    }
+	// 每次 Core 命令后都发布快照，保证 UI 看到的是同一状态源映射出的结果。
+	private CombatRuntimeResult CreateResult(CombatCommandResult result)
+	{
+		var snapshot = CreateSnapshot(_state);
+		SnapshotChanged(snapshot);
+		return new CombatRuntimeResult(
+			result.Accepted,
+			result.RejectionReason,
+			result.Events,
+			snapshot
+		);
+	}
 
-    // 防止 UI 在战斗启动前误发请求，让调用错误尽早暴露。
-    private CombatState GetState()
-    {
-        if (!_hasActiveCombat)
-        {
-            throw new InvalidOperationException("Combat has not started.");
-        }
+	// 防止 UI 在战斗启动前误发请求，让调用错误尽早暴露。
+	private CombatState GetState()
+	{
+		if (!_hasActiveCombat)
+		{
+			throw new InvalidOperationException("Combat has not started.");
+		}
 
-        return _state;
-    }
+		return _state;
+	}
 
-    // 将 Core 内部状态裁剪成表现层可读快照，避免 UI 直接依赖可变状态对象。
-    private static CombatSnapshot CreateSnapshot(CombatState state)
-    {
-        return new CombatSnapshot(
-            state.TurnNumber,
-            state.Phase,
-            state.Outcome,
-            new PlayerCombatSnapshot(
-                state.Player.MaxHealth,
-                state.Player.Health,
-                state.Player.Block,
-                state.Player.MaxActionPoints,
-                state.Player.ActionPoints
-            ),
-            state.Piles.Hand.Select(CreateCardSnapshot).ToList(),
-            state.Piles.DrawPile.Count,
-            state.Piles.DiscardPile.Count,
-            state.Enemies.Select(CreateEnemySnapshot).ToList()
-        );
-    }
+	// 将 Core 内部状态裁剪成表现层可读快照，避免 UI 直接依赖可变状态对象。
+	private static CombatSnapshot CreateSnapshot(CombatState state)
+	{
+		return new CombatSnapshot(
+			state.TurnNumber,
+			state.Phase,
+			state.Outcome,
+			new PlayerCombatSnapshot(
+				state.Player.MaxHealth,
+				state.Player.Health,
+				state.Player.Block,
+				state.Player.MaxActionPoints,
+				state.Player.ActionPoints
+			),
+			state.Piles.Hand.Select(CreateCardSnapshot).ToList(),
+			state.Piles.DrawPile.Count,
+			state.Piles.DiscardPile.Count,
+			state.Enemies.Select(CreateEnemySnapshot).ToList()
+		);
+	}
 
-    private static CardCombatSnapshot CreateCardSnapshot(CardInstance card)
-    {
-        var definition = CardCatalog.Get(card.CardId);
-        return new CardCombatSnapshot(
-            card.InstanceId,
-            card.CardId,
-            definition.NameKey,
-            definition.Cost,
-            definition.TargetType
-        );
-    }
+	private static CardCombatSnapshot CreateCardSnapshot(CardInstance card)
+	{
+		var definition = CardCatalog.Get(card.CardId);
+		return new CardCombatSnapshot(
+			card.InstanceId,
+			card.CardId,
+			definition.NameKey,
+			definition.Cost,
+			definition.TargetType
+		);
+	}
 
-    private static EnemyCombatSnapshot CreateEnemySnapshot(EnemyCombatState enemy)
-    {
-        return new EnemyCombatSnapshot(
-            enemy.Id,
-            enemy.NameKey,
-            enemy.MaxHealth,
-            enemy.Health,
-            enemy.Block,
-            enemy.FreezeStacks,
-            enemy.Intent.Id,
-            enemy.Intent.Damage
-        );
-    }
+	private static EnemyCombatSnapshot CreateEnemySnapshot(EnemyCombatState enemy)
+	{
+		return new EnemyCombatSnapshot(
+			enemy.Id,
+			enemy.NameKey,
+			enemy.MaxHealth,
+			enemy.Health,
+			enemy.Block,
+			enemy.FreezeStacks,
+			enemy.Intent.Id,
+			enemy.Intent.Damage
+		);
+	}
 }
 
 /// <summary>
@@ -153,10 +153,10 @@ public sealed class CombatRuntime
 /// <param name="Events">命令产生的 Core 事件。</param>
 /// <param name="Snapshot">命令执行后的战斗快照。</param>
 public sealed record CombatRuntimeResult(
-    bool Accepted,
-    CombatRejectionReason RejectionReason,
-    IReadOnlyList<CombatEvent> Events,
-    CombatSnapshot Snapshot
+	bool Accepted,
+	CombatRejectionReason RejectionReason,
+	IReadOnlyList<CombatEvent> Events,
+	CombatSnapshot Snapshot
 );
 
 /// <summary>
@@ -172,14 +172,14 @@ public sealed record CombatRuntimeResult(
 /// <param name="DiscardPileCount">弃牌堆数量。</param>
 /// <param name="Enemies">敌人状态快照列表。</param>
 public sealed record CombatSnapshot(
-    int TurnNumber,
-    CombatPhase Phase,
-    CombatOutcome Outcome,
-    PlayerCombatSnapshot Player,
-    IReadOnlyList<CardCombatSnapshot> Hand,
-    int DrawPileCount,
-    int DiscardPileCount,
-    IReadOnlyList<EnemyCombatSnapshot> Enemies
+	int TurnNumber,
+	CombatPhase Phase,
+	CombatOutcome Outcome,
+	PlayerCombatSnapshot Player,
+	IReadOnlyList<CardCombatSnapshot> Hand,
+	int DrawPileCount,
+	int DiscardPileCount,
+	IReadOnlyList<EnemyCombatSnapshot> Enemies
 );
 
 /// <summary>
@@ -191,11 +191,11 @@ public sealed record CombatSnapshot(
 /// <param name="MaxActionPoints">玩家最大行动点。</param>
 /// <param name="ActionPoints">玩家当前行动点。</param>
 public sealed record PlayerCombatSnapshot(
-    int MaxHealth,
-    int Health,
-    int Block,
-    int MaxActionPoints,
-    int ActionPoints
+	int MaxHealth,
+	int Health,
+	int Block,
+	int MaxActionPoints,
+	int ActionPoints
 );
 
 /// <summary>
@@ -207,11 +207,11 @@ public sealed record PlayerCombatSnapshot(
 /// <param name="Cost">打出卡牌需要的行动点。</param>
 /// <param name="TargetType">卡牌目标类型。</param>
 public sealed record CardCombatSnapshot(
-    string InstanceId,
-    string CardId,
-    string NameKey,
-    int Cost,
-    CardTargetType TargetType
+	string InstanceId,
+	string CardId,
+	string NameKey,
+	int Cost,
+	CardTargetType TargetType
 );
 
 /// <summary>
@@ -226,12 +226,12 @@ public sealed record CardCombatSnapshot(
 /// <param name="IntentId">敌人当前意图 ID。</param>
 /// <param name="IntentDamage">敌人当前意图显示的伤害值。</param>
 public sealed record EnemyCombatSnapshot(
-    string Id,
-    string NameKey,
-    int MaxHealth,
-    int Health,
-    int Block,
-    int FreezeStacks,
-    string IntentId,
-    int IntentDamage
+	string Id,
+	string NameKey,
+	int MaxHealth,
+	int Health,
+	int Block,
+	int FreezeStacks,
+	string IntentId,
+	int IntentDamage
 );
