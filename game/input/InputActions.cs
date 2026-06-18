@@ -40,6 +40,7 @@ public static class InputActions
     /// 暂停切换请求。
     /// </summary>
     public static readonly StringName Pause = "pause";
+    public static readonly StringName PPressed = "p_pressed";
 
     /// <summary>
     /// 当前通用输入适配器需要校验和监听的全部动作。
@@ -53,5 +54,6 @@ public static class InputActions
         Confirm,
         Cancel,
         Pause,
+        PPressed,
     };
 }
