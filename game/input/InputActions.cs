@@ -50,6 +50,11 @@ public static class InputActions
     /// 触碰它的请求。只表达玩家意图，具体收益和代价由 Core 裁定。
     /// </summary>
     public static readonly StringName Temptation = "temptation";
+    
+    /// <summary>
+    /// 调出运行时控制台的请求
+    /// </summary>
+    public static readonly StringName Console = "console";
 
     /// <summary>
     /// 当前通用输入适配器需要校验和监听的全部动作。
@@ -65,5 +70,6 @@ public static class InputActions
         Pause,
         PPressed,
         Temptation,
+        Console,
     };
 }
