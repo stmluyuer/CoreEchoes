@@ -45,7 +45,27 @@ public enum CombatRejectionReason
     /// <summary>
     /// 玩家当前行动点不足以支付卡牌费用。
     /// </summary>
-    NotEnoughActionPoints
+    NotEnoughActionPoints,
+
+    /// <summary>
+    /// 当前没有等待处理的 P 键确认。
+    /// </summary>
+    NoPendingPKeyConfirmation,
+
+    /// <summary>
+    /// 当前没有进入死亡选择入口，不能执行死亡复活或拒绝死亡。
+    /// </summary>
+    NoDeathPending,
+
+    /// <summary>
+    /// 当前没有处于商店访问流程。
+    /// </summary>
+    NotInShop,
+
+    /// <summary>
+    /// 当前已经处于商店访问流程。
+    /// </summary>
+    ShopVisitAlreadyActive
 }
 
 /// <summary>
@@ -135,7 +155,67 @@ public enum CombatEventType
     /// <summary>
     /// 战斗进入胜利或失败。
     /// </summary>
-    CombatEnded
+    CombatEnded,
+
+    /// <summary>
+    /// 战斗中第一次触碰它，Core 请求玩家确认。
+    /// </summary>
+    PKeyConfirmationRequested,
+
+    /// <summary>
+    /// 玩家取消了等待中的 P 键确认。
+    /// </summary>
+    PKeyConfirmationCanceled,
+
+    /// <summary>
+    /// 玩家触碰了它。
+    /// </summary>
+    PKeyTouched,
+
+    /// <summary>
+    /// 玩家生命值回复。
+    /// </summary>
+    PlayerHealed,
+
+    /// <summary>
+    /// 地心印记变化。
+    /// </summary>
+    HeartMarkChanged,
+
+    /// <summary>
+    /// 克制回响变化。
+    /// </summary>
+    RestraintEchoChanged,
+
+    /// <summary>
+    /// Boss 回收记录已写入。
+    /// </summary>
+    BossRecoveryRecorded,
+
+    /// <summary>
+    /// 暗黑卡馈赠占位记录已写入。
+    /// </summary>
+    DarkCardGiftRecorded,
+
+    /// <summary>
+    /// 玩家通过它从死亡入口复活。
+    /// </summary>
+    DeathRevived,
+
+    /// <summary>
+    /// 玩家拒绝死亡时触碰它。
+    /// </summary>
+    DeathRejected,
+
+    /// <summary>
+    /// 商店访问开始。
+    /// </summary>
+    ShopVisitStarted,
+
+    /// <summary>
+    /// 商店访问结束。
+    /// </summary>
+    ShopVisitEnded
 }
 
 /// <summary>

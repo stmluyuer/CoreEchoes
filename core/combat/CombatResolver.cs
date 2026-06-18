@@ -13,6 +13,12 @@ public static class CombatResolver
     private const string DepthEnterHeatSourceId = "depth_enter_heat";
     private const string TurnStartHeatSourceId = "turn_start_heat";
     private const string HeatPressureSourceId = "heat_pressure";
+    private const string CombatPKeySourceId = "p_key_combat";
+    private const string DeathRevivalSourceId = "p_key_death_revival";
+    private const string DeathRejectSourceId = "p_key_death_reject";
+    private const string ShopGiftSourceId = "p_key_shop";
+    private const string ShopLeaveSourceId = "shop_leave_restraint";
+    private const string EventRestraintSourceId = "event_restraint";
 
     /// <summary>
     /// 尝试打出一张手牌。
@@ -143,6 +149,242 @@ public static class CombatResolver
     }
 
     /// <summary>
+    /// 战斗中请求触碰它。
+    /// 第一次只进入确认待处理，确认提示看过后后续战斗触碰会直接结算。
+    /// </summary>
+    /// <param name="state">当前战斗权威状态。</param>
+    /// <returns>P 键请求事件或结算事件。</returns>
+    public static CombatCommandResult RequestCombatPKeyTouch(CombatState state)
+    {
+        if (state.Outcome != CombatOutcome.InProgress || state.Phase == CombatPhase.Complete)
+        {
+            return CombatCommandResult.Rejected(CombatRejectionReason.CombatAlreadyEnded);
+        }
+
+        if (state.Phase != CombatPhase.PlayerTurn)
+        {
+            return CombatCommandResult.Rejected(CombatRejectionReason.NotPlayerTurn);
+        }
+
+        if (!state.Temptation.PKeyFirstCombatConfirmSeen)
+        {
+            state.Temptation.PKeyFirstCombatConfirmSeen = true;
+            state.Temptation.PendingPKeyConfirmation = PKeyConfirmationContext.Combat;
+            return CombatCommandResult.AcceptedWith(new[]
+            {
+                new CombatEvent(CombatEventType.PKeyConfirmationRequested, CombatPKeySourceId, "combat", 1)
+            });
+        }
+
+        var events = new List<CombatEvent>();
+        ResolveCombatPKeyTouch(state, events);
+        return CombatCommandResult.AcceptedWith(events);
+    }
+
+    /// <summary>
+    /// 确认等待中的战斗 P 键触碰。
+    /// </summary>
+    /// <param name="state">当前战斗权威状态。</param>
+    /// <returns>确认后的馈赠结算事件。</returns>
+    public static CombatCommandResult ConfirmPKeyTouch(CombatState state)
+    {
+        if (state.Temptation.PendingPKeyConfirmation != PKeyConfirmationContext.Combat)
+        {
+            return CombatCommandResult.Rejected(CombatRejectionReason.NoPendingPKeyConfirmation);
+        }
+
+        if (state.Outcome != CombatOutcome.InProgress || state.Phase == CombatPhase.Complete)
+        {
+            return CombatCommandResult.Rejected(CombatRejectionReason.CombatAlreadyEnded);
+        }
+
+        state.Temptation.PendingPKeyConfirmation = PKeyConfirmationContext.None;
+        var events = new List<CombatEvent>();
+        ResolveCombatPKeyTouch(state, events);
+        return CombatCommandResult.AcceptedWith(events);
+    }
+
+    /// <summary>
+    /// 取消等待中的 P 键确认，不结算任何收益或代价。
+    /// </summary>
+    /// <param name="state">当前战斗权威状态。</param>
+    /// <returns>取消确认事件。</returns>
+    public static CombatCommandResult CancelPKeyTouch(CombatState state)
+    {
+        if (state.Temptation.PendingPKeyConfirmation == PKeyConfirmationContext.None)
+        {
+            return CombatCommandResult.Rejected(CombatRejectionReason.NoPendingPKeyConfirmation);
+        }
+
+        var previousContext = state.Temptation.PendingPKeyConfirmation;
+        state.Temptation.PendingPKeyConfirmation = PKeyConfirmationContext.None;
+        return CombatCommandResult.AcceptedWith(new[]
+        {
+            new CombatEvent(CombatEventType.PKeyConfirmationCanceled, CombatPKeySourceId, previousContext.ToString(), 1)
+        });
+    }
+
+    /// <summary>
+    /// 死亡入口中触碰它并复活。
+    /// </summary>
+    /// <param name="state">当前战斗权威状态。</param>
+    /// <returns>死亡馈赠结算事件。</returns>
+    public static CombatCommandResult ReviveFromDeathWithPKey(CombatState state)
+    {
+        if (!state.IsDeathPending)
+        {
+            return CombatCommandResult.Rejected(CombatRejectionReason.NoDeathPending);
+        }
+
+        var events = new List<CombatEvent>();
+        var revivedHealth = (int)Math.Floor(state.Player.MaxHealth * 0.6);
+        var healed = Math.Max(0, revivedHealth - state.Player.Health);
+        if (healed > 0)
+        {
+            events.Add(new CombatEvent(CombatEventType.PlayerHealed, DeathRevivalSourceId, string.Empty, healed));
+        }
+
+        var heatChange = 30 - state.Heat;
+        state.Player = state.Player with
+        {
+            Health = revivedHealth,
+            ActionPoints = state.Player.MaxActionPoints,
+            Block = 0
+        };
+        state.Heat = CombatHeatRules.ClampHeat(30);
+        events.Add(new CombatEvent(CombatEventType.HeatChanged, DeathRevivalSourceId, string.Empty, heatChange));
+
+        state.Outcome = CombatOutcome.InProgress;
+        state.Phase = CombatPhase.PlayerTurn;
+        state.DeathReason = CombatDeathReason.None;
+        state.Temptation.DeathRevivalUsed = true;
+        state.Temptation.DeathRejected = false;
+        RegisterPKeyTouch(state, DeathRevivalSourceId, events);
+        AddHeartMarks(state, 3, DeathRevivalSourceId, events);
+        RecordBossRecovery(state, BossRecoveryRecordType.DeathRevival, DeathRevivalSourceId, events);
+        RecordBossRecovery(state, BossRecoveryRecordType.DarkCardGift, DeathRevivalSourceId, events);
+        events.Add(new CombatEvent(CombatEventType.DarkCardGiftRecorded, DeathRevivalSourceId, "death_revival", 1));
+        events.Add(new CombatEvent(CombatEventType.DeathRevived, DeathRevivalSourceId, string.Empty, 1));
+
+        return CombatCommandResult.AcceptedWith(events);
+    }
+
+    /// <summary>
+    /// 死亡入口中拒绝触碰它。
+    /// </summary>
+    /// <param name="state">当前战斗权威状态。</param>
+    /// <returns>拒绝死亡馈赠事件。</returns>
+    public static CombatCommandResult RejectDeathPKey(CombatState state)
+    {
+        if (!state.IsDeathPending)
+        {
+            return CombatCommandResult.Rejected(CombatRejectionReason.NoDeathPending);
+        }
+
+        state.Temptation.DeathRejected = true;
+        return CombatCommandResult.AcceptedWith(new[]
+        {
+            new CombatEvent(CombatEventType.DeathRejected, DeathRejectSourceId, state.DeathReason.ToString(), 1)
+        });
+    }
+
+    /// <summary>
+    /// 开始一次商店访问，用于记录本次离店时是否克制。
+    /// </summary>
+    /// <param name="state">当前战斗或本局权威状态。</param>
+    /// <returns>商店访问开始事件。</returns>
+    public static CombatCommandResult BeginShopVisit(CombatState state)
+    {
+        if (state.Temptation.IsShopVisitActive)
+        {
+            return CombatCommandResult.Rejected(CombatRejectionReason.ShopVisitAlreadyActive);
+        }
+
+        state.Temptation.IsShopVisitActive = true;
+        state.Temptation.HasTouchedPKeyThisShopVisit = false;
+        return CombatCommandResult.AcceptedWith(new[]
+        {
+            new CombatEvent(CombatEventType.ShopVisitStarted, ShopGiftSourceId, string.Empty, 1)
+        });
+    }
+
+    /// <summary>
+    /// 商店中触碰它并选择一个馈赠。
+    /// </summary>
+    /// <param name="state">当前战斗或本局权威状态。</param>
+    /// <param name="gift">玩家选择的商店馈赠。</param>
+    /// <returns>商店馈赠结算事件。</returns>
+    public static CombatCommandResult TouchPKeyInShop(CombatState state, ShopPKeyGift gift)
+    {
+        if (!state.Temptation.IsShopVisitActive)
+        {
+            return CombatCommandResult.Rejected(CombatRejectionReason.NotInShop);
+        }
+
+        var events = new List<CombatEvent>();
+        RegisterPKeyTouch(state, ShopGiftSourceId, events);
+        state.Temptation.HasTouchedPKeyThisShopVisit = true;
+
+        switch (gift)
+        {
+            case ShopPKeyGift.ClearHeat:
+                SetHeat(state, 0, ShopGiftSourceId, events);
+                break;
+            case ShopPKeyGift.Heal:
+                HealPlayer(state, amount: 25, ShopGiftSourceId, events);
+                break;
+            case ShopPKeyGift.DarkCard:
+                RecordBossRecovery(state, BossRecoveryRecordType.DarkCardGift, ShopGiftSourceId, events);
+                events.Add(new CombatEvent(CombatEventType.DarkCardGiftRecorded, ShopGiftSourceId, "shop", 1));
+                break;
+            default:
+                throw new InvalidOperationException($"No shop P key gift resolver for gift: {gift}.");
+        }
+
+        AddHeartMarks(state, 1, ShopGiftSourceId, events);
+        RecordBossRecovery(state, BossRecoveryRecordType.ShopTouch, ShopGiftSourceId, events);
+        return CombatCommandResult.AcceptedWith(events);
+    }
+
+    /// <summary>
+    /// 离开商店。若本次商店没有触碰它，则获得 1 点克制回响。
+    /// </summary>
+    /// <param name="state">当前战斗或本局权威状态。</param>
+    /// <returns>离店事件，可能包含克制回响变化。</returns>
+    public static CombatCommandResult LeaveShop(CombatState state)
+    {
+        if (!state.Temptation.IsShopVisitActive)
+        {
+            return CombatCommandResult.Rejected(CombatRejectionReason.NotInShop);
+        }
+
+        var events = new List<CombatEvent>();
+        if (!state.Temptation.HasTouchedPKeyThisShopVisit)
+        {
+            AddRestraintEcho(state, 1, ShopLeaveSourceId, events);
+        }
+
+        state.Temptation.IsShopVisitActive = false;
+        state.Temptation.HasTouchedPKeyThisShopVisit = false;
+        events.Add(new CombatEvent(CombatEventType.ShopVisitEnded, ShopLeaveSourceId, string.Empty, 1));
+        return CombatCommandResult.AcceptedWith(events);
+    }
+
+    /// <summary>
+    /// 事件中拒绝地心帮助，获得克制回响。
+    /// 具体事件内容和选项由 F016 接入。
+    /// </summary>
+    /// <param name="state">当前战斗或本局权威状态。</param>
+    /// <param name="sourceId">事件来源 ID。</param>
+    /// <returns>克制回响变化事件。</returns>
+    public static CombatCommandResult GainRestraintEchoFromEvent(CombatState state, string sourceId = EventRestraintSourceId)
+    {
+        var events = new List<CombatEvent>();
+        AddRestraintEcho(state, 1, sourceId, events);
+        return CombatCommandResult.AcceptedWith(events);
+    }
+
+    /// <summary>
     /// 根据当前生命状态刷新战斗胜负。
     /// 可在单张卡牌或回合结算后重复调用，已结束战斗不会重复产出结束事件。
     /// </summary>
@@ -202,6 +444,66 @@ public static class CombatResolver
         state.DeathReason = CombatDeathReason.HeatReachedMaximum;
         events.Add(new CombatEvent(CombatEventType.HeatDeathTriggered, sourceId, "heat", nextHeat));
         events.Add(new CombatEvent(CombatEventType.CombatEnded, sourceId, "heat_death", 1));
+    }
+
+    private static void ResolveCombatPKeyTouch(CombatState state, List<CombatEvent> events)
+    {
+        RegisterPKeyTouch(state, CombatPKeySourceId, events);
+        ChangeHeat(state, amount: -35, CombatPKeySourceId, events);
+        HealPlayer(state, amount: 15, CombatPKeySourceId, events);
+        DrawCards(state, CombatPKeySourceId, count: 2, events);
+        AddHeartMarks(state, 1, CombatPKeySourceId, events);
+        RecordBossRecovery(state, BossRecoveryRecordType.CombatTouch, CombatPKeySourceId, events);
+    }
+
+    private static void RegisterPKeyTouch(CombatState state, string sourceId, List<CombatEvent> events)
+    {
+        state.Temptation.HasTouchedPKeyThisRun = true;
+        state.Temptation.PKeyTouchCount++;
+        events.Add(new CombatEvent(CombatEventType.PKeyTouched, sourceId, string.Empty, state.Temptation.PKeyTouchCount));
+    }
+
+    private static void AddHeartMarks(CombatState state, int amount, string sourceId, List<CombatEvent> events)
+    {
+        state.Temptation.HeartMarks += amount;
+        events.Add(new CombatEvent(CombatEventType.HeartMarkChanged, sourceId, string.Empty, amount));
+    }
+
+    private static void AddRestraintEcho(CombatState state, int amount, string sourceId, List<CombatEvent> events)
+    {
+        state.Temptation.RestraintEcho += amount;
+        events.Add(new CombatEvent(CombatEventType.RestraintEchoChanged, sourceId, string.Empty, amount));
+    }
+
+    private static void RecordBossRecovery(
+        CombatState state,
+        BossRecoveryRecordType type,
+        string sourceId,
+        List<CombatEvent> events
+    )
+    {
+        state.Temptation.AddBossRecoveryRecord(type, sourceId);
+        events.Add(new CombatEvent(CombatEventType.BossRecoveryRecorded, sourceId, type.ToString(), 1));
+    }
+
+    private static void HealPlayer(CombatState state, int amount, string sourceId, List<CombatEvent> events)
+    {
+        var previousHealth = state.Player.Health;
+        var nextHealth = Math.Min(state.Player.MaxHealth, previousHealth + amount);
+        var actualHeal = nextHealth - previousHealth;
+        state.Player = state.Player with { Health = nextHealth };
+
+        if (actualHeal > 0)
+        {
+            events.Add(new CombatEvent(CombatEventType.PlayerHealed, sourceId, string.Empty, actualHeal));
+        }
+    }
+
+    private static void SetHeat(CombatState state, int heat, string sourceId, List<CombatEvent> events)
+    {
+        var previousHeat = state.Heat;
+        state.Heat = CombatHeatRules.ClampHeat(heat);
+        events.Add(new CombatEvent(CombatEventType.HeatChanged, sourceId, string.Empty, state.Heat - previousHeat));
     }
 
     // 目标查找集中在这里，保证敌人卡不能命中空目标或已死亡敌人。

@@ -1,4 +1,4 @@
-{
+﻿{
   "id": "2026-05-30-f010-localization",
   "date": "2026-05-30",
   "status": "completed",
@@ -118,27 +118,27 @@
         "notes": "生产实现补齐后通过，0 warnings，0 errors。最终复跑也通过，0 warnings，0 errors。"
       },
       {
-        "command": "Godot MCP run_project: projectPath=L:/GodotPorject/sandbox, scene=res://tests/localization/localization_smoke_validation.tscn",
+        "command": "Godot MCP run_project: projectPath=D:/YuJie/try/CoreEchoes, scene=res://tests/localization/localization_smoke_validation.tscn",
         "result": "passed",
         "notes": "输出 [LocalizationSmokeValidation] Passed.，errors 为空。"
       },
       {
-        "command": "Godot MCP run_project: projectPath=L:/GodotPorject/sandbox, scene=res://tests/ui/ui_smoke_validation.tscn",
+        "command": "Godot MCP run_project: projectPath=D:/YuJie/try/CoreEchoes, scene=res://tests/ui/ui_smoke_validation.tscn",
         "result": "passed",
         "notes": "输出 [UiSmokeValidation] Passed.，errors 为空。"
       },
       {
-        "command": "Godot MCP run_project: projectPath=L:/GodotPorject/sandbox, scene=res://scenes/main_menu.tscn",
+        "command": "Godot MCP run_project: projectPath=D:/YuJie/try/CoreEchoes, scene=res://scenes/main_menu.tscn",
         "result": "passed",
         "notes": "修复 main_menu.tscn 内联 C# 按钮脚本后复跑通过，输出 [MainMenu] Ready.，errors 为空。"
       },
       {
-        "command": "Godot MCP run_project: projectPath=L:/GodotPorject/sandbox, scene=res://scenes/game_scene.tscn",
+        "command": "Godot MCP run_project: projectPath=D:/YuJie/try/CoreEchoes, scene=res://scenes/game_scene.tscn",
         "result": "passed",
         "notes": "输出 [GameSceneController] Ready.，errors 为空。"
       },
       {
-        "command": "Godot MCP run_project: projectPath=L:/GodotPorject/sandbox, scene=res://scenes/main_menu.tscn",
+        "command": "Godot MCP run_project: projectPath=D:/YuJie/try/CoreEchoes, scene=res://scenes/main_menu.tscn",
         "result": "blocked",
         "notes": "文档收尾后尝试再次运行主菜单时，MCP 提示本轮工具额度已达上限；未绕路重复同类验证。此前同一代码修复后主菜单已通过。"
       },

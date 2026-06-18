@@ -1,4 +1,4 @@
-{
+﻿{
   "id": "2026-05-30-default-font-theme",
   "date": "2026-05-30",
   "status": "completed",
@@ -40,7 +40,7 @@
         "notes": "仅剩 ui/common/default_theme.tres 中的 default_font_size 字段；未发现 FontFile、.ttf 或 fantasy_rpg 字体资源仍被 scenes、ui 或 project.godot 引用。"
       },
       {
-        "command": "Godot MCP run_project: projectPath=l:\\GodotPorject\\sandbox, scene=res://scenes/main_menu.tscn",
+        "command": "Godot MCP run_project: projectPath=D:\\YuJie\\try\\CoreEchoes, scene=res://scenes/main_menu.tscn",
         "result": "passed_with_existing_errors",
         "notes": "项目可启动并输出 [MainMenu] Ready；调试输出仍包含 res://scenes/main_menu.tscn::CSharpScript_bqqt6 找不到关联 C# 类的既有错误，本次未修改该脚本或场景脚本绑定。"
       }

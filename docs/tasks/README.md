@@ -7,6 +7,7 @@
 - [MVP_EXECUTION_ORDER.md](./MVP_EXECUTION_ORDER.md)：当前推荐执行顺序。
 - [M09-card-combat-core.md](./M09-card-combat-core.md)：F012 卡牌战斗核心的里程碑任务拆分。
 - [M10-heat-survival-pressure.md](./M10-heat-survival-pressure.md)：F013 热值与生存压力的里程碑任务拆分。
+- [M11-p-key-mark-restraint.md](./M11-p-key-mark-restraint.md)：F014 P 键诱惑、地心印记与克制回响的里程碑任务拆分。
 - [TEMPLATE_MILESTONE.md](./TEMPLATE_MILESTONE.md)：后续新增具体里程碑时使用的模板。
 - [TEMPLATE_WORK_HANDOFF.md](./TEMPLATE_WORK_HANDOFF.md)：重型流程或多人交接时使用的工作内容提交模板。
 - [TEMPLATE_TASK_LOG.json](./TEMPLATE_TASK_LOG.json)：值得追踪的工作切片所使用的结构化任务日志模板。
@@ -27,8 +28,8 @@
 已完成基础设施 F001-F011
 -> F009 导出检查已收口
 -> F012 卡牌战斗核心已完成（详见 [M09](./M09-card-combat-core.md)）
--> F013 热值与生存压力（详见 [M10](./M10-heat-survival-pressure.md)）
--> F014 P 键诱惑、地心印记与克制回响
+-> F013 热值与生存压力已完成（详见 [M10](./M10-heat-survival-pressure.md)）
+-> F014 P 键诱惑、地心印记与克制回响（详见 [M11](./M11-p-key-mark-restraint.md)）
 -> F015 商店、奖励与牌组成长
 -> F016 下潜结构、事件与敌人内容
 -> F017 终局 Boss、真结局试炼与结局

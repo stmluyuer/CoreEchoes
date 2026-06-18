@@ -1,4 +1,4 @@
-{
+﻿{
   "id": "2026-05-30-game-scene-layout-fix",
   "date": "2026-05-30",
   "status": "completed",
@@ -39,12 +39,12 @@
   "validation": {
     "commands": [
       {
-        "command": "Godot MCP run_project: projectPath=l:\\GodotPorject\\sandbox, scene=res://tests/resolution/resolution_smoke_validation.tscn",
+        "command": "Godot MCP run_project: projectPath=D:\\YuJie\\try\\CoreEchoes, scene=res://tests/resolution/resolution_smoke_validation.tscn",
         "result": "passed_with_existing_errors",
         "notes": "输出 [ResolutionSmokeValidation] Passed；仍出现已知的 res://scenes/main_menu.tscn::CSharpScript_bqqt6 关联 C# 类找不到错误，本次未处理 main_menu 脚本绑定。"
       },
       {
-        "command": "Godot MCP run_project: projectPath=l:\\GodotPorject\\sandbox, scene=res://scenes/game_scene.tscn",
+        "command": "Godot MCP run_project: projectPath=D:\\YuJie\\try\\CoreEchoes, scene=res://scenes/game_scene.tscn",
         "result": "passed",
         "notes": "输出 [GameSceneController] Ready，errors 为空。"
       },

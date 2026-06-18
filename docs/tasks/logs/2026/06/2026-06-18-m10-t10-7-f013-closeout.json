@@ -1,0 +1,126 @@
+﻿{
+  "id": "2026-06-18-m10-t10-7-f013-closeout",
+  "date": "2026-06-18",
+  "status": "completed",
+  "source": "Codex",
+  "request": "继续。",
+  "scope": {
+    "summary": "完成 M10 / F013 的 T10.7：同步 F013、O10 和 M10 的 Done 状态，整理验证证据与剩余债务，并把推荐下一步切换到 O11 / F014。",
+    "related_feature": "F013",
+    "related_milestone": "O10 / M10 / T10.7",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": false,
+      "input": false,
+      "scene": false,
+      "ui_presentation": false,
+      "assets_config": false,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "docs/features/F013-heat-survival-pressure.md",
+      "summary": "将 F013 状态更新为 Done，补充实现状态、验证证据和移交给 F014 / F016 / F018 的剩余事项。"
+    },
+    {
+      "path": "docs/06_FEATURE_DESIGN.md",
+      "summary": "将功能索引中的 F013 / O10 状态更新为 Done，并说明最小验证场景展示已完成。"
+    },
+    {
+      "path": "docs/02_BACKLOG.md",
+      "summary": "将当前阶段和 P0 表格更新为 F013 已收口，推荐下一任务切换为 O11 / F014。"
+    },
+    {
+      "path": "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "summary": "将 O10 / F013 更新为 Done，补充 T10.1-T10.7 收口状态、验证证据和后续移交事项。"
+    },
+    {
+      "path": "README.md",
+      "summary": "同步项目当前状态：F013 已完成最小可验证切片，后续从 F014 继续。"
+    },
+    {
+      "path": "docs/tasks/M10-heat-survival-pressure.md",
+      "summary": "将 M10 状态更新为 Done，补充 T10.7 完成记录、验证、风险和建议提交信息。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/06/2026-06-18-m10-t10-7-f013-closeout.json",
+      "summary": "记录本次 F013 收口文档同步、验证证据和后续事项。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "low",
+    "notes": "本次为文档和任务日志收口，不改变 Core、Runtime、场景或 UI 行为。规则权威边界沿用 T10.1-T10.6：热值和死亡由 Core 裁定，Runtime 转发和映射快照，UI 只展示。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "dotnet run --project tests\\core\\CoreEchoes.CoreTests.csproj",
+        "result": "passed",
+        "notes": "T10.6 后已通过；用于确认 F013 收口前 Core / Runtime 规则测试仍通过。"
+      },
+      {
+        "command": "dotnet build CoreEchoes.csproj",
+        "result": "passed",
+        "notes": "T10.6 后已通过，0 warnings，0 errors。"
+      },
+      {
+        "command": "Godot MCP run_project scene=res://tests/combat/combat_scene_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "T10.6 已运行 Godot 4.6.3 mono combat scene smoke，并刷新 1920x1080 / 640x360 截图；T10.7 未改代码或场景。"
+      },
+      {
+        "command": "git diff --check",
+        "result": "passed",
+        "notes": "T10.7 收口文档修改后无空白错误。"
+      },
+      {
+        "command": "Get-Content -Raw -Encoding UTF8 docs\\tasks\\logs\\2026\\06\\2026-06-18-m10-t10-7-f013-closeout.json | ConvertFrom-Json",
+        "result": "passed",
+        "notes": "T10.7 任务日志 JSON 可解析。"
+      }
+    ],
+    "manual_checks": [
+      "确认 docs/features/F013-heat-survival-pressure.md、docs/06_FEATURE_DESIGN.md、docs/02_BACKLOG.md、docs/tasks/MVP_EXECUTION_ORDER.md、README.md 和 docs/tasks/M10-heat-survival-pressure.md 中 F013 / O10 / M10 状态与实际实现一致。",
+      "确认当前推荐下一步切换为 O11 / F014 P 键诱惑、地心印记与克制回响。",
+      "确认剩余债务清楚移交：死亡 P 键选择给 F014，区域热度分布和正式下潜给 F016，正式战斗 HUD、低语、音效和动画给 F018。"
+    ],
+    "not_run_reason": "T10.7 只改文档和日志，未重复运行 Godot smoke；沿用 T10.6 的场景验证证据。"
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库没有可用的任务日志生成器；docs/tasks/ai-change-log.json 和 AI_CHANGELOG.html 视为历史生成物或临时输出，不手工刷新。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "用户未要求本地 commit；工作区中存在多项既有未提交改动，默认不自动提交。",
+    "included_files": [
+      "docs/features/F013-heat-survival-pressure.md",
+      "docs/06_FEATURE_DESIGN.md",
+      "docs/02_BACKLOG.md",
+      "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "README.md",
+      "docs/tasks/M10-heat-survival-pressure.md",
+      "docs/tasks/logs/2026/06/2026-06-18-m10-t10-7-f013-closeout.json"
+    ],
+    "excluded_files": [
+      "T10.1-T10.6 已存在但未提交的代码、测试、场景验证和任务日志改动",
+      "工作区中与 M10 / T10.7 无关的既有未提交改动",
+      "screenshots/ 下 Godot 冒烟生成的截图输出",
+      ".godot/、bin/、obj/、Build/ 等本地生成物"
+    ],
+    "commit_message": "收口热值生存压力",
+    "committed": false
+  },
+  "risks": [
+    "F013 已完成的是最小可验证热值闭环，不包含 F014 的按 P 复活或拒绝死亡流程。",
+    "区域热度具体分布仍未进入正式下潜结构，后续 F016 需要读取当前 Core 的 playerTurnHeatIncrease 接入口。",
+    "正式战斗 HUD、低语、音效和动画尚未制作，当前只有最小战斗验证场景展示。",
+    "工作区存在多项既有未提交改动，本次未整理、提交或回滚无关内容。"
+  ],
+  "followups": [
+    "继续 O11 / F014，基于 DeathReason / IsDeathPending 接入死亡时 P 键选择、复活或拒绝死亡。",
+    "后续 F016 接入正式下潜层级和区域热度分布。",
+    "后续 F018 制作正式战斗 HUD、低语反馈、音效和动画表现。"
+  ]
+}

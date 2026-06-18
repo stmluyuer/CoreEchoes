@@ -17,6 +17,23 @@ heatTests.DepthHeatAddsConfiguredAmount();
 heatTests.DepthHeatClampsAndTriggersHeatDeath();
 heatTests.HeatDeathRejectsNormalCombatCommands();
 
+var temptationTests = new HeartTemptationTests();
+temptationTests.DefaultTemptationStateStartsEmpty();
+temptationTests.FirstCombatPKeyTouchRequestsConfirmationWithoutGift();
+temptationTests.CancelPKeyTouchClearsPendingConfirmationWithoutGift();
+temptationTests.ConfirmPKeyTouchAppliesCombatGiftAndBossRecord();
+temptationTests.RepeatedCombatPKeyTouchAfterFirstConfirmationResolvesDirectly();
+temptationTests.DeathPKeyRevivesFromHealthDeathAndRecordsRebirth();
+temptationTests.DeathPKeyRevivesFromHeatDeathAndSetsHeatToThirty();
+temptationTests.RejectDeathPKeyKeepsMarksUnchanged();
+temptationTests.DeathPKeyRevivalIsRejectedWhenDeathIsNotPending();
+temptationTests.ShopClearHeatGiftAddsMarkAndShopRecord();
+temptationTests.ShopHealGiftClampsToMaxHealthAndAddsMark();
+temptationTests.ShopDarkCardGiftRecordsPlaceholder();
+temptationTests.LeavingShopUntouchedGrantsRestraintEcho();
+temptationTests.LeavingShopAfterTouchDoesNotGrantRestraintEcho();
+temptationTests.EventRefusalGrantsRestraintEcho();
+
 var playCardTests = new CombatPlayCardTests();
 playCardTests.IceBladeDamagesEnemySpendsActionPointAndMovesToDiscard();
 playCardTests.IceShieldGrantsBlockSpendsActionPointAndMovesToDiscard();
@@ -258,6 +275,309 @@ internal sealed class CombatHeatTests
         AssertEqual(CombatPhase.Complete, state.Phase, "Phase after rejected commands");
         AssertEqual(CombatDeathReason.HeatReachedMaximum, state.DeathReason, "Death reason after rejected commands");
         AssertTrue(state.IsDeathPending, "Death pending should remain after rejected commands.");
+    }
+}
+
+internal sealed class HeartTemptationTests
+{
+    public void DefaultTemptationStateStartsEmpty()
+    {
+        // Given 新战斗或新局状态
+        // When Core 初始化诱惑状态
+        var state = CombatStarter.StartDefault(seed: 12);
+
+        // Then 地心印记、克制回响、触碰次数和 Boss 记录均为空
+        AssertTrue(!state.Temptation.HasTouchedPKeyThisRun, "P key should start untouched.");
+        AssertEqual(0, state.Temptation.PKeyTouchCount, "Initial P key touch count");
+        AssertEqual(0, state.Temptation.HeartMarks, "Initial heart marks");
+        AssertEqual(0, state.Temptation.RestraintEcho, "Initial restraint echo");
+        AssertTrue(!state.Temptation.DeathRevivalUsed, "Death revival should start unused.");
+        AssertEqual(PKeyConfirmationContext.None, state.Temptation.PendingPKeyConfirmation, "Initial P key confirmation");
+        AssertEqual(0, state.Temptation.BossRecoveryRecords.Count, "Initial boss recovery records");
+    }
+
+    public void FirstCombatPKeyTouchRequestsConfirmationWithoutGift()
+    {
+        // Given 战斗中第一次按 P
+        var state = CombatStarter.StartDefault(seed: 12);
+        state.Heat = 80;
+        state.Player = state.Player with { Health = 40 };
+        var handCount = state.Piles.Hand.Count;
+
+        // When Core 处理请求
+        var result = CombatResolver.RequestCombatPKeyTouch(state);
+
+        // Then 进入确认待处理状态，而不是立刻结算
+        AssertTrue(result.Accepted, $"Expected accepted P key request, got {result.RejectionReason}.");
+        AssertEqual(PKeyConfirmationContext.Combat, state.Temptation.PendingPKeyConfirmation, "Pending P key confirmation");
+        AssertTrue(state.Temptation.PKeyFirstCombatConfirmSeen, "First combat confirmation should be marked as seen.");
+        AssertEqual(80, state.Heat, "Heat should not change before confirmation");
+        AssertEqual(40, state.Player.Health, "Health should not change before confirmation");
+        AssertEqual(handCount, state.Piles.Hand.Count, "Hand should not change before confirmation");
+        AssertEqual(0, state.Temptation.HeartMarks, "Heart marks before confirmation");
+        AssertEqual(0, state.Temptation.PKeyTouchCount, "Touch count before confirmation");
+        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.PKeyConfirmationRequested), "Missing P key confirmation event.");
+    }
+
+    public void CancelPKeyTouchClearsPendingConfirmationWithoutGift()
+    {
+        // Given 确认待处理
+        var state = CombatStarter.StartDefault(seed: 12);
+        state.Heat = 80;
+        state.Player = state.Player with { Health = 40 };
+        var request = CombatResolver.RequestCombatPKeyTouch(state);
+        AssertTrue(request.Accepted, $"Expected accepted P key request, got {request.RejectionReason}.");
+
+        // When 玩家取消
+        var result = CombatResolver.CancelPKeyTouch(state);
+
+        // Then 玩家状态、印记和 Boss 记录不改变
+        AssertTrue(result.Accepted, $"Expected accepted cancel, got {result.RejectionReason}.");
+        AssertEqual(PKeyConfirmationContext.None, state.Temptation.PendingPKeyConfirmation, "Pending P key confirmation after cancel");
+        AssertEqual(80, state.Heat, "Heat after cancel");
+        AssertEqual(40, state.Player.Health, "Health after cancel");
+        AssertEqual(0, state.Temptation.HeartMarks, "Heart marks after cancel");
+        AssertEqual(0, state.Temptation.PKeyTouchCount, "Touch count after cancel");
+        AssertEqual(0, state.Temptation.BossRecoveryRecords.Count, "Boss records after cancel");
+        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.PKeyConfirmationCanceled), "Missing P key cancel event.");
+    }
+
+    public void ConfirmPKeyTouchAppliesCombatGiftAndBossRecord()
+    {
+        // Given 确认待处理
+        var state = CombatStarter.StartDefault(seed: 12);
+        state.Heat = 80;
+        state.Player = state.Player with { Health = 40 };
+        var handCount = state.Piles.Hand.Count;
+        var request = CombatResolver.RequestCombatPKeyTouch(state);
+        AssertTrue(request.Accepted, $"Expected accepted P key request, got {request.RejectionReason}.");
+
+        // When 玩家确认
+        var result = CombatResolver.ConfirmPKeyTouch(state);
+
+        // Then 热值降低 35、生命回复 15、抽 2 张牌、地心印记 +1，并记录战斗触碰
+        AssertTrue(result.Accepted, $"Expected accepted P key confirmation, got {result.RejectionReason}.");
+        AssertEqual(PKeyConfirmationContext.None, state.Temptation.PendingPKeyConfirmation, "Pending P key confirmation after confirm");
+        AssertEqual(45, state.Heat, "Heat after combat P key gift");
+        AssertEqual(55, state.Player.Health, "Health after combat P key gift");
+        AssertEqual(handCount + 2, state.Piles.Hand.Count, "Hand after combat P key draw");
+        AssertEqual(1, state.Temptation.HeartMarks, "Heart marks after combat P key gift");
+        AssertEqual(1, state.Temptation.PKeyTouchCount, "Touch count after combat P key gift");
+        AssertTrue(state.Temptation.HasTouchedPKeyThisRun, "Run should record P key touch.");
+        AssertTrue(state.Temptation.BossRecoveryRecords.Any(record => record.Type == BossRecoveryRecordType.CombatTouch), "Missing combat touch boss record.");
+        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.HeatChanged && combatEvent.Amount == -35), "Missing combat P key heat event.");
+        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.PlayerHealed && combatEvent.Amount == 15), "Missing combat P key heal event.");
+        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.CardDrawn && combatEvent.Amount == 2), "Missing combat P key draw event.");
+        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.HeartMarkChanged && combatEvent.Amount == 1), "Missing combat P key mark event.");
+    }
+
+    public void RepeatedCombatPKeyTouchAfterFirstConfirmationResolvesDirectly()
+    {
+        // Given 已看过第一次确认
+        var state = CombatStarter.StartDefault(seed: 12);
+        var firstRequest = CombatResolver.RequestCombatPKeyTouch(state);
+        AssertTrue(firstRequest.Accepted, $"Expected accepted P key request, got {firstRequest.RejectionReason}.");
+        var cancel = CombatResolver.CancelPKeyTouch(state);
+        AssertTrue(cancel.Accepted, $"Expected accepted P key cancel, got {cancel.RejectionReason}.");
+        state.Heat = 50;
+        state.Player = state.Player with { Health = 50 };
+
+        // When 后续战斗中再次按 P
+        var result = CombatResolver.RequestCombatPKeyTouch(state);
+
+        // Then Core 直接结算同一套收益和代价
+        AssertTrue(result.Accepted, $"Expected accepted repeated P key touch, got {result.RejectionReason}.");
+        AssertEqual(PKeyConfirmationContext.None, state.Temptation.PendingPKeyConfirmation, "Pending P key confirmation after repeated touch");
+        AssertEqual(15, state.Heat, "Heat after repeated combat P key gift");
+        AssertEqual(60, state.Player.Health, "Health should clamp to max after repeated combat P key gift");
+        AssertEqual(1, state.Temptation.HeartMarks, "Heart marks after repeated combat P key gift");
+        AssertEqual(1, state.Temptation.PKeyTouchCount, "Touch count after repeated combat P key gift");
+    }
+
+    public void DeathPKeyRevivesFromHealthDeathAndRecordsRebirth()
+    {
+        // Given 玩家因生命归零进入死亡待处理
+        var state = CombatStarter.StartDefault(seed: 12);
+        state.Player = state.Player with { Health = 0 };
+        var death = CombatResolver.RefreshOutcome(state);
+        AssertTrue(death.Accepted, $"Expected accepted death refresh, got {death.RejectionReason}.");
+
+        // When 按 P 复活
+        var result = CombatResolver.ReviveFromDeathWithPKey(state);
+
+        // Then 生命为最大生命的 60%，热值为 30，地心印记 +3，并记录【地心回生】
+        AssertTrue(result.Accepted, $"Expected accepted death revival, got {result.RejectionReason}.");
+        AssertEqual(36, state.Player.Health, "Health after death revival");
+        AssertEqual(30, state.Heat, "Heat after death revival");
+        AssertEqual(CombatOutcome.InProgress, state.Outcome, "Outcome after death revival");
+        AssertEqual(CombatPhase.PlayerTurn, state.Phase, "Phase after death revival");
+        AssertEqual(CombatDeathReason.None, state.DeathReason, "Death reason after death revival");
+        AssertTrue(!state.IsDeathPending, "Death pending should clear after revival.");
+        AssertTrue(state.Temptation.DeathRevivalUsed, "Death revival should be marked used.");
+        AssertEqual(3, state.Temptation.HeartMarks, "Heart marks after death revival");
+        AssertTrue(state.Temptation.BossRecoveryRecords.Any(record => record.Type == BossRecoveryRecordType.DeathRevival), "Missing death revival boss record.");
+        AssertTrue(state.Temptation.BossRecoveryRecords.Any(record => record.Type == BossRecoveryRecordType.DarkCardGift), "Missing death revival dark card record.");
+        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.DeathRevived), "Missing death revived event.");
+    }
+
+    public void DeathPKeyRevivesFromHeatDeathAndSetsHeatToThirty()
+    {
+        // Given 玩家因热值 100 进入死亡待处理
+        var state = CombatStarter.StartDefault(seed: 12);
+        state.Heat = 95;
+        var death = CombatResolver.ChangeHeat(state, amount: 10, sourceId: "test_heat");
+        AssertTrue(death.Accepted, $"Expected accepted heat death, got {death.RejectionReason}.");
+
+        // When 按 P 复活
+        var result = CombatResolver.ReviveFromDeathWithPKey(state);
+
+        // Then 热值降到 30，死亡待处理解除，战斗可以继续
+        AssertTrue(result.Accepted, $"Expected accepted heat death revival, got {result.RejectionReason}.");
+        AssertEqual(36, state.Player.Health, "Health after heat death revival");
+        AssertEqual(30, state.Heat, "Heat after heat death revival");
+        AssertEqual(CombatOutcome.InProgress, state.Outcome, "Outcome after heat death revival");
+        AssertEqual(CombatDeathReason.None, state.DeathReason, "Death reason after heat death revival");
+        AssertTrue(!state.IsDeathPending, "Heat death pending should clear after revival.");
+        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.HeatChanged && combatEvent.Amount == -70), "Missing heat reset event after revival.");
+    }
+
+    public void RejectDeathPKeyKeepsMarksUnchanged()
+    {
+        // Given 玩家死亡
+        var state = CombatStarter.StartDefault(seed: 12);
+        state.Player = state.Player with { Health = 0 };
+        var death = CombatResolver.RefreshOutcome(state);
+        AssertTrue(death.Accepted, $"Expected accepted death refresh, got {death.RejectionReason}.");
+
+        // When Core 处理拒绝
+        var result = CombatResolver.RejectDeathPKey(state);
+
+        // Then 本局进入死亡结局候选，并且不增加印记
+        AssertTrue(result.Accepted, $"Expected accepted death reject, got {result.RejectionReason}.");
+        AssertTrue(state.Temptation.DeathRejected, "Death reject should be recorded.");
+        AssertEqual(0, state.Temptation.HeartMarks, "Heart marks after death reject");
+        AssertEqual(0, state.Temptation.PKeyTouchCount, "Touch count after death reject");
+        AssertEqual(CombatOutcome.Defeat, state.Outcome, "Outcome after death reject");
+        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.DeathRejected), "Missing death rejected event.");
+    }
+
+    public void DeathPKeyRevivalIsRejectedWhenDeathIsNotPending()
+    {
+        // Given 玩家未处于死亡待处理
+        var state = CombatStarter.StartDefault(seed: 12);
+
+        // When 请求死亡复活
+        var result = CombatResolver.ReviveFromDeathWithPKey(state);
+
+        // Then Core 拒绝且状态不变
+        AssertTrue(!result.Accepted, "Expected death revival to be rejected outside death pending.");
+        AssertEqual(CombatRejectionReason.NoDeathPending, result.RejectionReason, "Death revival rejection reason");
+        AssertEqual(60, state.Player.Health, "Health after rejected death revival");
+        AssertEqual(0, state.Temptation.HeartMarks, "Heart marks after rejected death revival");
+    }
+
+    public void ShopClearHeatGiftAddsMarkAndShopRecord()
+    {
+        // Given 玩家在商店选择清空热值馈赠
+        var state = CombatStarter.StartDefault(seed: 12);
+        state.Heat = 70;
+        var begin = CombatResolver.BeginShopVisit(state);
+        AssertTrue(begin.Accepted, $"Expected accepted shop visit, got {begin.RejectionReason}.");
+
+        // When Core 结算
+        var result = CombatResolver.TouchPKeyInShop(state, ShopPKeyGift.ClearHeat);
+
+        // Then 热值为 0，地心印记 +1，并记录商店触碰
+        AssertTrue(result.Accepted, $"Expected accepted shop clear heat gift, got {result.RejectionReason}.");
+        AssertEqual(0, state.Heat, "Heat after shop clear heat gift");
+        AssertEqual(1, state.Temptation.HeartMarks, "Heart marks after shop clear heat gift");
+        AssertEqual(1, state.Temptation.PKeyTouchCount, "Touch count after shop clear heat gift");
+        AssertTrue(state.Temptation.HasTouchedPKeyThisShopVisit, "Shop visit should record P key touch.");
+        AssertTrue(state.Temptation.BossRecoveryRecords.Any(record => record.Type == BossRecoveryRecordType.ShopTouch), "Missing shop touch boss record.");
+    }
+
+    public void ShopHealGiftClampsToMaxHealthAndAddsMark()
+    {
+        // Given 玩家在商店选择回复生命馈赠
+        var state = CombatStarter.StartDefault(seed: 12);
+        state.Player = state.Player with { Health = 50 };
+        var begin = CombatResolver.BeginShopVisit(state);
+        AssertTrue(begin.Accepted, $"Expected accepted shop visit, got {begin.RejectionReason}.");
+
+        // When Core 结算
+        var result = CombatResolver.TouchPKeyInShop(state, ShopPKeyGift.Heal);
+
+        // Then 生命回复 25 但不超过最大生命，地心印记 +1
+        AssertTrue(result.Accepted, $"Expected accepted shop heal gift, got {result.RejectionReason}.");
+        AssertEqual(60, state.Player.Health, "Health after shop heal gift");
+        AssertEqual(1, state.Temptation.HeartMarks, "Heart marks after shop heal gift");
+        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.PlayerHealed && combatEvent.Amount == 10), "Missing clamped shop heal event.");
+    }
+
+    public void ShopDarkCardGiftRecordsPlaceholder()
+    {
+        // Given 玩家在商店选择暗黑卡馈赠
+        var state = CombatStarter.StartDefault(seed: 12);
+        var begin = CombatResolver.BeginShopVisit(state);
+        AssertTrue(begin.Accepted, $"Expected accepted shop visit, got {begin.RejectionReason}.");
+
+        // When Core 结算
+        var result = CombatResolver.TouchPKeyInShop(state, ShopPKeyGift.DarkCard);
+
+        // Then 产出暗黑卡占位记录，地心印记 +1
+        AssertTrue(result.Accepted, $"Expected accepted shop dark card gift, got {result.RejectionReason}.");
+        AssertEqual(1, state.Temptation.HeartMarks, "Heart marks after shop dark card gift");
+        AssertTrue(state.Temptation.BossRecoveryRecords.Any(record => record.Type == BossRecoveryRecordType.DarkCardGift), "Missing shop dark card boss record.");
+        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.DarkCardGiftRecorded), "Missing dark card gift event.");
+    }
+
+    public void LeavingShopUntouchedGrantsRestraintEcho()
+    {
+        // Given 玩家离开商店且本次商店未触碰它
+        var state = CombatStarter.StartDefault(seed: 12);
+        var begin = CombatResolver.BeginShopVisit(state);
+        AssertTrue(begin.Accepted, $"Expected accepted shop visit, got {begin.RejectionReason}.");
+
+        // When Core 结算离店
+        var result = CombatResolver.LeaveShop(state);
+
+        // Then 克制回响 +1
+        AssertTrue(result.Accepted, $"Expected accepted shop leave, got {result.RejectionReason}.");
+        AssertEqual(1, state.Temptation.RestraintEcho, "Restraint echo after untouched shop leave");
+        AssertTrue(!state.Temptation.IsShopVisitActive, "Shop visit should end after leave.");
+        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.RestraintEchoChanged && combatEvent.Amount == 1), "Missing shop restraint echo event.");
+    }
+
+    public void LeavingShopAfterTouchDoesNotGrantRestraintEcho()
+    {
+        // Given 玩家离开商店前已触碰它
+        var state = CombatStarter.StartDefault(seed: 12);
+        var begin = CombatResolver.BeginShopVisit(state);
+        AssertTrue(begin.Accepted, $"Expected accepted shop visit, got {begin.RejectionReason}.");
+        var gift = CombatResolver.TouchPKeyInShop(state, ShopPKeyGift.Heal);
+        AssertTrue(gift.Accepted, $"Expected accepted shop gift, got {gift.RejectionReason}.");
+
+        // When Core 结算离店
+        var result = CombatResolver.LeaveShop(state);
+
+        // Then 本次不增加克制回响
+        AssertTrue(result.Accepted, $"Expected accepted shop leave, got {result.RejectionReason}.");
+        AssertEqual(0, state.Temptation.RestraintEcho, "Restraint echo after touched shop leave");
+        AssertTrue(result.Events.All(combatEvent => combatEvent.Type != CombatEventType.RestraintEchoChanged), "Touched shop leave should not grant restraint echo.");
+    }
+
+    public void EventRefusalGrantsRestraintEcho()
+    {
+        // Given 事件中拒绝地心帮助
+        var state = CombatStarter.StartDefault(seed: 12);
+
+        // When Core 结算事件克制入口
+        var result = CombatResolver.GainRestraintEchoFromEvent(state, sourceId: "event_supply_box");
+
+        // Then 克制回响 +1
+        AssertTrue(result.Accepted, $"Expected accepted event restraint echo, got {result.RejectionReason}.");
+        AssertEqual(1, state.Temptation.RestraintEcho, "Restraint echo after event refusal");
+        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.RestraintEchoChanged && combatEvent.SourceCardInstanceId == "event_supply_box"), "Missing event restraint echo event.");
     }
 }
 

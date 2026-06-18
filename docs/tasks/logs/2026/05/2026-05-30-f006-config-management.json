@@ -1,4 +1,4 @@
-{
+﻿{
   "id": "2026-05-30-f006-config-management",
   "date": "2026-05-30",
   "status": "completed",
@@ -97,12 +97,12 @@
         "notes": "C# 编译通过，0 warnings，0 errors。"
       },
       {
-        "command": "Godot MCP run_project: projectPath=L:/GodotPorject/sandbox, scene=res://tests/config/config_smoke_validation.tscn",
+        "command": "Godot MCP run_project: projectPath=D:/YuJie/try/CoreEchoes, scene=res://tests/config/config_smoke_validation.tscn",
         "result": "passed",
         "notes": "输出 [ConfigSmokeValidation] Passed.，errors 为空。"
       },
       {
-        "command": "Godot MCP run_project: projectPath=L:/GodotPorject/sandbox, scene=res://scenes/main_menu.tscn",
+        "command": "Godot MCP run_project: projectPath=D:/YuJie/try/CoreEchoes, scene=res://scenes/main_menu.tscn",
         "result": "passed_with_existing_errors",
         "notes": "项目可启动并输出 [MainMenu] Ready；仍有既有 res://scenes/main_menu.tscn::CSharpScript_bqqt6 找不到关联 C# 类错误，本次配置切片未处理。"
       },

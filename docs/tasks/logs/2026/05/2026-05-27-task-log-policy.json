@@ -1,4 +1,4 @@
-{
+﻿{
   "id": "2026-05-27-task-log-policy",
   "date": "2026-05-27",
   "title": "建立每次工作后的任务日志规则",
@@ -67,28 +67,28 @@
   "validation": [
     {
       "command": "Get-Content -Raw -Encoding UTF8 docs\\README.md; Get-Content -Raw -Encoding UTF8 docs\\03_DEV_WORKFLOW.md; Get-Content -Raw -Encoding UTF8 docs\\tasks\\README.md; Get-Content -Raw -Encoding UTF8 docs\\tasks\\TEMPLATE_WORK_HANDOFF.md",
-      "working_directory": "L:\\GodotPorject\\sandbox",
+      "working_directory": "D:\\YuJie\\try\\CoreEchoes",
       "result": "Passed: 编辑前读取了相关 Markdown，按当前项目事实更新日志规则。",
       "output_summary": "确认现有任务记录规则仍为临时规则，且项目尚未建立 docs/tasks/logs/。本次补齐了该目录和模板。",
       "follow_up": ""
     },
     {
       "command": "not run",
-      "working_directory": "L:\\GodotPorject\\sandbox",
+      "working_directory": "D:\\YuJie\\try\\CoreEchoes",
       "result": "Not run: 本次是文档和 JSON 模板更新，不涉及 Godot 场景、脚本、资源或项目配置变更。",
       "output_summary": "",
       "follow_up": "如后续变更场景、C#、资源或 project.godot，需要在对应日志中记录 Godot 或测试验证结果。"
     },
     {
       "command": "Get-Content -Raw -Encoding UTF8 docs\\tasks\\TEMPLATE_TASK_LOG.json | ConvertFrom-Json | Out-Null; Get-Content -Raw -Encoding UTF8 docs\\tasks\\logs\\2026\\05\\2026-05-27-task-log-policy.json | ConvertFrom-Json | Out-Null; Write-Output 'JSON OK'",
-      "working_directory": "L:\\GodotPorject\\sandbox",
+      "working_directory": "D:\\YuJie\\try\\CoreEchoes",
       "result": "Passed: JSON 模板和本次任务日志都可以被 PowerShell ConvertFrom-Json 解析。",
       "output_summary": "JSON OK",
       "follow_up": ""
     },
     {
       "command": "rg \"暂不强制|尚未建立 `docs/tasks/logs/`|后续引入日志工具\" README.md docs\\README.md docs\\03_DEV_WORKFLOW.md docs\\tasks\\README.md",
-      "working_directory": "L:\\GodotPorject\\sandbox",
+      "working_directory": "D:\\YuJie\\try\\CoreEchoes",
       "result": "Passed: 未找到旧的临时日志规则文案。",
       "output_summary": "rg exit code 1, no matches.",
       "follow_up": ""

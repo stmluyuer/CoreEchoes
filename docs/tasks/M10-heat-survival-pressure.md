@@ -1,4 +1,4 @@
-# M10 / F013 热值与生存压力
+﻿# M10 / F013 热值与生存压力
 
 ## 里程碑目标
 
@@ -8,9 +8,9 @@
 
 ## 当前状态
 
-- 状态：Ready
-- 已完成：F013 功能文档已确认为 Ready；M09 已完成最小战斗 Runtime 和验证场景；T10.1 已建立 Core 热值模型、常量、阶段、夹取和热值死亡入口；T10.2 已将初始冰系卡牌降热接入真实热值结算；T10.3 已接入回合开始升温、阶段伤害和高热抽牌修正；T10.4 已接入层间升温和 Runtime 热值快照；T10.5 已细化死亡原因和 F014 可接入的死亡待处理状态；T10.6 已扩展最小战斗验证场景展示热值、危险阶段和死亡入口。
-- 缺口：最终收口尚未实现。
+- 状态：Done
+- 已完成：F013 功能文档已确认为 Done；M09 已完成最小战斗 Runtime 和验证场景；T10.1-T10.7 已完成，Core 热值规则、卡牌降热、回合热值压力、层间升温、Runtime 快照、死亡入口交接状态、最小验证场景展示和收口记录均已完成。
+- 缺口：无；P 键死亡选择、区域热度分布和正式战斗 HUD 已明确移交给 F014 / F016 / F018。
 
 ## 前置条件
 
@@ -324,3 +324,9 @@ Handoff:
 - T10.6 状态说明：`CombatRuntime.EndTurn` 增加可选 `playerTurnHeatIncrease` 转发参数；`CombatValidationController` 新增热值信息带、层间升温按钮、带热度结束回合按钮和 smoke 辅助入口；`CombatSceneSmokeValidation` 覆盖热值初始显示、+8、冰之呼吸降热、中/高热提示、死亡入口提示和截图保存。
 - T10.6 剩余风险：该场景仍是最小验证 UI，不是 F018 正式战斗 HUD；Godot MCP 未保留 smoke 控制台输出，但截图文件时间戳刷新到本轮运行，且截图保存发生在所有断言之后。
 - Git commit 状态和中文 commit 信息：未提交；如需提交，建议信息为 `展示热值验证场景`。
+- T10.7 改动文件：`docs/features/F013-heat-survival-pressure.md`、`docs/06_FEATURE_DESIGN.md`、`docs/02_BACKLOG.md`、`docs/tasks/MVP_EXECUTION_ORDER.md`、`README.md`、`docs/tasks/M10-heat-survival-pressure.md`、`docs/tasks/logs/2026/06/2026-06-18-m10-t10-7-f013-closeout.json`。
+- T10.7 验证命令：`dotnet run --project tests\core\CoreEchoes.CoreTests.csproj` 通过；`dotnet build CoreEchoes.csproj` 通过；Godot 4.6.3 mono 运行 `res://tests/combat/combat_scene_smoke_validation.tscn` 的 T10.6 证据已记录；`git diff --check` 通过；任务日志 JSON 可解析。
+- T10.7 手动检查：确认 F013 / O10 / M10 在功能文档、功能索引、Backlog、MVP 执行顺序和 README 中均标为 Done；当前推荐下一步已切换到 O11 / F014；遗留债务明确移交给 F014 / F016 / F018。
+- T10.7 状态说明：F013 最小可验证切片已收口；后续不在 F013 中继续扩展 P 键、完整下潜或正式 HUD。
+- T10.7 剩余风险：工作区仍有多项既有未提交改动，未自动 commit；Godot MCP 未保留 T10.6 smoke 退出后的控制台输出，但截图刷新和 smoke 断言顺序已作为证据记录。
+- Git commit 状态和中文 commit 信息：未提交；如需提交，建议信息为 `收口热值生存压力`。

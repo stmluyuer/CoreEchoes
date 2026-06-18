@@ -316,6 +316,7 @@ public sealed class CombatState
     /// <param name="outcome">当前战斗结果。</param>
     /// <param name="turnNumber">当前回合数。</param>
     /// <param name="deathReason">当前死亡入口来源。</param>
+    /// <param name="temptation">本局 P 键诱惑、印记和回响状态。</param>
     public CombatState(
         PlayerCombatState player,
         CombatPiles piles,
@@ -324,7 +325,8 @@ public sealed class CombatState
         CombatPhase phase,
         CombatOutcome outcome,
         int turnNumber,
-        CombatDeathReason deathReason = CombatDeathReason.None
+        CombatDeathReason deathReason = CombatDeathReason.None,
+        HeartTemptationState temptation = null!
     )
     {
         Player = player;
@@ -336,6 +338,7 @@ public sealed class CombatState
         Outcome = outcome;
         TurnNumber = turnNumber;
         DeathReason = deathReason;
+        Temptation = temptation ?? new HeartTemptationState();
     }
 
     /// <summary>
@@ -391,6 +394,11 @@ public sealed class CombatState
     /// F013 只暴露入口，具体按 P 复活或拒绝死亡由 F014 实现。
     /// </summary>
     public bool IsDeathPending => Outcome == CombatOutcome.Defeat && DeathReason != CombatDeathReason.None;
+
+    /// <summary>
+    /// 本局 P 键诱惑、地心印记、克制回响和 Boss 回收记录。
+    /// </summary>
+    public HeartTemptationState Temptation { get; }
 
     /// <summary>
     /// 当前回合数，从 1 开始。

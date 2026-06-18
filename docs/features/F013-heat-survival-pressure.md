@@ -1,8 +1,8 @@
-# F013 热值与生存压力
+﻿# F013 热值与生存压力
 
 ## 元数据
 
-- 状态：Ready
+- 状态：Done
 - 优先级：P0
 - 适用阶段：首个可玩切片
 - 主要层：Core / 规则、Runtime、UI、测试
@@ -96,6 +96,13 @@
 - Core 规则测试：热值增减夹取、阶段判断、回合开始惩罚、抽牌修正和死亡。
 - Godot 冒烟：战斗 UI 能显示热值，打出降热卡后显示更新。
 - 手动检查：高热值状态足够醒目，但 UI 不直接裁定死亡。
+## 实现状态
+
+- 已完成：Core 热值 0-100、阶段判断、统一夹取、层间 +8、回合开始 +0 至 +4、阶段伤害、高热抽牌惩罚、初始冰系卡牌真实降热和热值死亡入口。
+- 已完成：Runtime 快照暴露 `Heat`、`HeatStage`、`DeathReason`、`IsDeathPending` 和 `IsHeatDeath`；Runtime 只转发层间升温与回合热度上下文。
+- 已完成：最小战斗验证场景显示热值、危险阶段、死亡入口和事件反馈，并通过 Godot 冒烟保存 1920x1080 / 640x360 截图用于布局检查。
+- 已验证：`dotnet run --project tests\core\CoreEchoes.CoreTests.csproj`、`dotnet build CoreEchoes.csproj`、Godot 运行 `res://tests/combat/combat_scene_smoke_validation.tscn`。
+- 遗留：死亡时按 P 复活或拒绝死亡由 F014 接入；区域热度分布和正式下潜结构由 F016 接入；正式战斗 HUD、低语、音效和动画由 F018 接入。
 
 ## 开放问题
 

@@ -17,7 +17,7 @@ O00 F001 工程基础与文档基线 [Done]
 -> O07 F008 资源组织 [Done]
 -> O08 F009 导出检查和本地冒烟准备 [Done]
 -> O09 F012 卡牌战斗核心 [Done]
--> O10 F013 热值与生存压力 [Ready]
+-> O10 F013 热值与生存压力 [Done]
 -> O11 F014 P 键诱惑、地心印记与克制回响 [Ready]
 -> O12 F015 商店、奖励与牌组成长 [Draft]
 -> O13 F016 下潜结构、事件与敌人内容 [Draft]
@@ -157,7 +157,7 @@ F009 已收口；后续正式提交前仍需基于最终版本复查敏感字段
 
 ### O10 F013 热值与生存压力
 
-状态：Ready
+状态：Done
 
 任务拆分：[M10-heat-survival-pressure.md](./M10-heat-survival-pressure.md)
 
@@ -169,13 +169,18 @@ F009 已收口；后续正式提交前仍需基于最终版本复查敏感字段
 
 - 热值达到 100 时进入死亡选择流程，而不是直接静默失败。
 
-第一执行切片：
+当前收口状态：
 
-- T10.1 Core 热值模型、常量与夹取。
+- T10.1-T10.7 已完成，Core 热值规则、卡牌降热、回合热值压力、层间升温、Runtime 快照、死亡入口交接状态和最小验证场景展示已收口。
+- 已通过 `dotnet run --project tests\core\CoreEchoes.CoreTests.csproj`、`dotnet build CoreEchoes.csproj` 和 Godot 4.6.3 mono 运行 `res://tests/combat/combat_scene_smoke_validation.tscn`。
+- Godot 冒烟已覆盖热值初始显示、层间升温、冰之呼吸降热、中高热提示、热值 100 死亡入口，并保存 1920x1080 / 640x360 截图供布局目检。
+- P 键死亡选择、地心印记、克制回响、正式下潜结构和正式战斗 HUD 留给 F014 / F016 / F018。
 
 ### O11 F014 P 键诱惑、地心印记与克制回响
 
 状态：Ready
+
+任务拆分：[M11-p-key-mark-restraint.md](./M11-p-key-mark-restraint.md)
 
 目标：
 
@@ -185,6 +190,11 @@ F009 已收口；后续正式提交前仍需基于最终版本复查敏感字段
 首个验收：
 
 - 战斗中按 P 能通过权威规则获得即时收益和地心印记，并留下终局强化记录。
+
+当前准备状态：
+
+- M11 已拆分为 Core 诱惑状态、战斗确认与馈赠、死亡复活、商店 / 事件规则入口、Runtime / 输入接入、验证场景和收口记录。
+- 第一执行切片为 T11.1 Core 地心诱惑状态、事件与 Boss 记录模型。
 
 ### O12 F015 商店、奖励与牌组成长
 
@@ -246,11 +256,11 @@ F009 已收口；后续正式提交前仍需基于最终版本复查敏感字段
 ## 当前推荐下一步
 
 ```text
-O10 / F013 热值与生存压力
+O11 / F014 P 键诱惑、地心印记与克制回响
 ```
 
 实现时先读：
 
-1. `docs/features/F013-heat-survival-pressure.md`
-2. `docs/01_GAME_DESIGN.md` 中热值、生存压力和死亡入口相关规则
-3. F012 Core / Runtime 中已保留的待接入降热事件
+1. `docs/features/F014-p-key-mark-restraint.md`
+2. `docs/01_GAME_DESIGN.md` 中 P 键、地心印记、克制回响和死亡复活相关规则
+3. F013 Core / Runtime 中已暴露的 `DeathReason`、`IsDeathPending`、热值快照和最小验证场景入口
