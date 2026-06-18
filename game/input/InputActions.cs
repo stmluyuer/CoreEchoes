@@ -40,7 +40,16 @@ public static class InputActions
     /// 暂停切换请求。
     /// </summary>
     public static readonly StringName Pause = "pause";
+
+    /// <summary>
+    /// 远端已有的 P 键物理输入动作，保留兼容。
+    /// </summary>
     public static readonly StringName PPressed = "p_pressed";
+
+    /// <summary>
+    /// 触碰它的请求。只表达玩家意图，具体收益和代价由 Core 裁定。
+    /// </summary>
+    public static readonly StringName Temptation = "temptation";
 
     /// <summary>
     /// 当前通用输入适配器需要校验和监听的全部动作。
@@ -55,5 +64,6 @@ public static class InputActions
         Cancel,
         Pause,
         PPressed,
+        Temptation,
     };
 }

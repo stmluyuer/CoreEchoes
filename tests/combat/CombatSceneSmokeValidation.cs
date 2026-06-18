@@ -45,6 +45,27 @@ public partial class CombatSceneSmokeValidation : Control
         Assert(controller.HeatStatusText.Contains("Stage Low"), "Combat scene should show low heat stage.");
         Assert(controller.HeatDangerText.Contains("stable"), "Combat scene should show stable heat danger text.");
         Assert(controller.DeathStatusText.Contains("Death pending: no"), "Combat scene should show idle death handoff state.");
+        Assert(controller.TemptationStatusText.Contains("Marks 0 / Echo 0"), "Combat scene should show initial temptation status.");
+        Assert(controller.PKeyHintText.Contains("press P"), "Combat scene should show P key hint.");
+
+        controller.RequestPKeyForSmokeTest();
+        Assert(controller.PKeyHintText.Contains("confirm Combat"), "First P key request should show confirmation state.");
+        Assert(controller.TemptationStatusText.Contains("P touches 0"), "P key confirmation should not grant touch yet.");
+        Assert(controller.TemptationStatusText.Contains("Marks 0 / Echo 0"), "P key confirmation should not grant marks yet.");
+
+        controller.CancelPKeyForSmokeTest();
+        Assert(controller.PKeyHintText.Contains("press P"), "P key cancel should clear confirmation hint.");
+        Assert(controller.TemptationStatusText.Contains("P touches 0"), "P key cancel should not touch it.");
+        Assert(controller.FeedbackText.Contains("PKeyConfirmationCanceled"), "P key cancel should show Core cancel event.");
+
+        controller.StartCombat(12);
+        controller.RequestPKeyForSmokeTest();
+        controller.ConfirmPKeyForSmokeTest();
+        Assert(controller.PKeyHintText.Contains("press P"), "P key confirm should clear confirmation hint.");
+        Assert(controller.TemptationStatusText.Contains("P touches 1"), "P key confirm should increment touch count.");
+        Assert(controller.TemptationStatusText.Contains("Marks 1 / Echo 0"), "P key confirm should show one heart mark.");
+        Assert(controller.TemptationStatusText.Contains("Boss records 1"), "P key confirm should show combat boss record.");
+        Assert(controller.FeedbackText.Contains("HeartMarkChanged"), "P key confirm should expose heart mark event.");
 
         controller.DragFirstEnemyCardToEnemyForSmokeTest();
         Assert(!controller.DragPreviewVisible, "Accepted drag play should clear the drag preview.");
@@ -108,6 +129,32 @@ public partial class CombatSceneSmokeValidation : Control
         Assert(controller.HeatStatusText.Contains("Stage Death"), "Heat death stage should be visible.");
         Assert(controller.DeathStatusText.Contains("Death pending: yes"), "Death pending prompt should be visible.");
         Assert(controller.DeathStatusText.Contains("HeatReachedMaximum"), "Heat death reason should be visible.");
+
+        controller.ReviveWithPKeyForSmokeTest();
+        Assert(controller.DeathStatusText.Contains("Death pending: no"), "P key revival should clear death pending prompt.");
+        Assert(controller.HeatStatusText.Contains("Heat 30/100"), "P key revival should set heat to 30.");
+        Assert(controller.TemptationStatusText.Contains("Marks 3 / Echo 0"), "P key revival should show three heart marks.");
+        Assert(controller.TemptationStatusText.Contains("Boss records 2"), "P key revival should show death revival and dark card records.");
+
+        controller.StartCombat(12);
+        controller.ApplyDepthHeatForSmokeTest();
+        controller.BeginShopForSmokeTest();
+        Assert(controller.PKeyHintText.Contains("Shop: it waits"), "Shop visit should show restraint hint before touch.");
+        controller.ShopClearHeatGiftForSmokeTest();
+        Assert(controller.HeatStatusText.Contains("Heat 0/100"), "Shop clear heat gift should clear heat display.");
+        Assert(controller.TemptationStatusText.Contains("Marks 1 / Echo 0"), "Shop gift should show one heart mark.");
+        Assert(controller.PKeyHintText.Contains("Shop: it answered"), "Shop touch should show no echo hint.");
+        controller.LeaveShopForSmokeTest();
+        Assert(controller.TemptationStatusText.Contains("Marks 1 / Echo 0"), "Touched shop leave should not grant restraint echo.");
+
+        controller.StartCombat(12);
+        controller.BeginShopForSmokeTest();
+        controller.LeaveShopForSmokeTest();
+        Assert(controller.TemptationStatusText.Contains("Marks 0 / Echo 1"), "Untouched shop leave should grant restraint echo.");
+
+        controller.StartCombat(12);
+        controller.EventRestraintForSmokeTest();
+        Assert(controller.TemptationStatusText.Contains("Marks 0 / Echo 1"), "Event refusal should grant restraint echo.");
 
         await SaveViewportScreenshot(new Vector2I(1920, 1080), "combat_validation_1920x1080.png");
         await SaveViewportScreenshot(new Vector2I(640, 360), "combat_validation_640x360.png");

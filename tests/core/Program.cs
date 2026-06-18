@@ -61,6 +61,10 @@ runtimeTests.EndTurnRequestForwardsToCoreAndUpdatesSnapshot();
 runtimeTests.RejectedPlayCardRequestKeepsCoreRejectionReason();
 runtimeTests.DepthHeatRequestForwardsToCoreAndUpdatesHeatSnapshot();
 runtimeTests.DepthHeatDeathIsVisibleInRuntimeSnapshot();
+runtimeTests.CombatPKeyRequestForwardsConfirmationAndSnapshot();
+runtimeTests.CombatPKeyConfirmForwardsGiftAndSnapshot();
+runtimeTests.DeathRevivalRequestForwardsToCoreAndUpdatesSnapshot();
+runtimeTests.ShopGiftAndLeaveRequestsForwardToCore();
 
 Console.WriteLine("[CoreTests] Passed.");
 
@@ -976,6 +980,10 @@ internal sealed class CombatRuntimeTests
         AssertEqual(CombatDeathReason.None, snapshot.DeathReason, "Runtime death reason");
         AssertTrue(!snapshot.IsDeathPending, "Runtime death pending flag should start false.");
         AssertTrue(!snapshot.IsHeatDeath, "Runtime heat death flag should start false.");
+        AssertEqual(0, snapshot.Temptation.HeartMarks, "Runtime heart marks");
+        AssertEqual(0, snapshot.Temptation.RestraintEcho, "Runtime restraint echo");
+        AssertEqual(PKeyConfirmationContext.None, snapshot.Temptation.PendingPKeyConfirmation, "Runtime pending P key confirmation");
+        AssertEqual(0, snapshot.Temptation.BossRecoveryRecordCount, "Runtime boss recovery records");
         AssertEqual(5, snapshot.Hand.Count, "Runtime hand count");
         AssertEqual(1, snapshot.Enemies.Count, "Runtime enemy count");
         AssertEqual(24, snapshot.Enemies[0].Health, "Runtime enemy health");
@@ -1077,6 +1085,104 @@ internal sealed class CombatRuntimeTests
         AssertTrue(result.Snapshot.IsDeathPending, "Runtime death pending flag after fatal depth enter");
         AssertTrue(result.Snapshot.IsHeatDeath, "Runtime heat death flag after fatal depth enter");
         AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.HeatDeathTriggered), "Runtime should expose Core heat death event.");
+    }
+
+    public void CombatPKeyRequestForwardsConfirmationAndSnapshot()
+    {
+        // Given Runtime 已开始默认战斗
+        var runtime = new CombatRuntime();
+        runtime.StartDefaultCombat(seed: 12);
+
+        // When Runtime 转发战斗 P 键请求
+        var result = runtime.RequestCombatPKeyTouch();
+
+        // Then 快照暴露确认状态，收益尚未结算
+        AssertTrue(result.Accepted, $"Expected accepted runtime P key request, got {result.RejectionReason}.");
+        AssertEqual(PKeyConfirmationContext.Combat, result.Snapshot.Temptation.PendingPKeyConfirmation, "Runtime pending P key confirmation");
+        AssertEqual(0, result.Snapshot.Temptation.HeartMarks, "Runtime heart marks before confirmation");
+        AssertEqual(0, result.Snapshot.Temptation.PKeyTouchCount, "Runtime touch count before confirmation");
+        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.PKeyConfirmationRequested), "Runtime should expose P key confirmation event.");
+    }
+
+    public void CombatPKeyConfirmForwardsGiftAndSnapshot()
+    {
+        // Given Runtime 已转发第一次 P 键请求
+        var runtime = new CombatRuntime();
+        runtime.StartDefaultCombat(seed: 12);
+        var request = runtime.RequestCombatPKeyTouch();
+        AssertTrue(request.Accepted, $"Expected accepted runtime P key request, got {request.RejectionReason}.");
+
+        // When Runtime 转发确认
+        var result = runtime.ConfirmPKeyTouch();
+
+        // Then 快照暴露印记、触碰次数和 Boss 记录
+        AssertTrue(result.Accepted, $"Expected accepted runtime P key confirm, got {result.RejectionReason}.");
+        AssertEqual(PKeyConfirmationContext.None, result.Snapshot.Temptation.PendingPKeyConfirmation, "Runtime pending P key confirmation after confirm");
+        AssertEqual(1, result.Snapshot.Temptation.HeartMarks, "Runtime heart marks after confirm");
+        AssertEqual(1, result.Snapshot.Temptation.PKeyTouchCount, "Runtime touch count after confirm");
+        AssertTrue(result.Snapshot.Temptation.BossRecoveryRecordTypes.Contains(BossRecoveryRecordType.CombatTouch), "Runtime boss records should include combat touch.");
+        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.HeartMarkChanged), "Runtime should expose heart mark event.");
+    }
+
+    public void DeathRevivalRequestForwardsToCoreAndUpdatesSnapshot()
+    {
+        // Given Runtime 已进入热值死亡入口
+        var runtime = new CombatRuntime();
+        runtime.StartDefaultCombat(seed: 12);
+        for (var index = 0; index < 13; index++)
+        {
+            var buildup = runtime.ApplyDepthHeat();
+            AssertTrue(buildup.Accepted, $"Expected accepted runtime depth buildup, got {buildup.RejectionReason}.");
+        }
+
+        // When Runtime 转发死亡复活请求
+        var result = runtime.ReviveFromDeathWithPKey();
+
+        // Then 快照暴露复活后的生命、热值、印记和死亡状态解除
+        AssertTrue(result.Accepted, $"Expected accepted runtime death revival, got {result.RejectionReason}.");
+        AssertEqual(36, result.Snapshot.Player.Health, "Runtime player health after death revival");
+        AssertEqual(30, result.Snapshot.Heat, "Runtime heat after death revival");
+        AssertTrue(!result.Snapshot.IsDeathPending, "Runtime death pending should clear after revival.");
+        AssertEqual(3, result.Snapshot.Temptation.HeartMarks, "Runtime heart marks after death revival");
+        AssertTrue(result.Snapshot.Temptation.DeathRevivalUsed, "Runtime death revival used flag");
+        AssertTrue(result.Snapshot.Temptation.BossRecoveryRecordTypes.Contains(BossRecoveryRecordType.DeathRevival), "Runtime boss records should include death revival.");
+    }
+
+    public void ShopGiftAndLeaveRequestsForwardToCore()
+    {
+        // Given Runtime 开始一次商店访问
+        var runtime = new CombatRuntime();
+        runtime.StartDefaultCombat(seed: 12);
+        var begin = runtime.BeginShopVisit();
+        AssertTrue(begin.Accepted, $"Expected accepted runtime shop begin, got {begin.RejectionReason}.");
+
+        // When Runtime 转发商店清热馈赠
+        var gift = runtime.TouchPKeyInShop(ShopPKeyGift.ClearHeat);
+
+        // Then 快照暴露商店触碰、印记和 Boss 记录
+        AssertTrue(gift.Accepted, $"Expected accepted runtime shop gift, got {gift.RejectionReason}.");
+        AssertTrue(gift.Snapshot.Temptation.HasTouchedPKeyThisShopVisit, "Runtime shop visit should record touch.");
+        AssertEqual(1, gift.Snapshot.Temptation.HeartMarks, "Runtime heart marks after shop gift");
+        AssertTrue(gift.Snapshot.Temptation.BossRecoveryRecordTypes.Contains(BossRecoveryRecordType.ShopTouch), "Runtime boss records should include shop touch.");
+
+        // When 离开已触碰的商店
+        var leave = runtime.LeaveShop();
+
+        // Then 本次不增加克制回响
+        AssertTrue(leave.Accepted, $"Expected accepted runtime shop leave, got {leave.RejectionReason}.");
+        AssertEqual(0, leave.Snapshot.Temptation.RestraintEcho, "Runtime restraint echo after touched shop leave");
+
+        // Given 另一场商店未触碰它
+        runtime.StartDefaultCombat(seed: 12);
+        var untouchedBegin = runtime.BeginShopVisit();
+        AssertTrue(untouchedBegin.Accepted, $"Expected accepted runtime untouched shop begin, got {untouchedBegin.RejectionReason}.");
+
+        // When 离店
+        var untouchedLeave = runtime.LeaveShop();
+
+        // Then 获得克制回响
+        AssertTrue(untouchedLeave.Accepted, $"Expected accepted runtime untouched shop leave, got {untouchedLeave.RejectionReason}.");
+        AssertEqual(1, untouchedLeave.Snapshot.Temptation.RestraintEcho, "Runtime restraint echo after untouched shop leave");
     }
 }
 

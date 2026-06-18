@@ -84,6 +84,108 @@ public sealed class CombatRuntime
 		return CreateResult(result);
 	}
 
+	/// <summary>
+	/// 请求在战斗中触碰它。
+	/// 是否进入确认、是否结算收益都由 Core 裁定。
+	/// </summary>
+	/// <returns>Core 结算结果和结算后的快照。</returns>
+	public CombatRuntimeResult RequestCombatPKeyTouch()
+	{
+		var state = GetState();
+		var result = CombatResolver.RequestCombatPKeyTouch(state);
+		return CreateResult(result);
+	}
+
+	/// <summary>
+	/// 确认等待中的 P 键触碰。
+	/// </summary>
+	/// <returns>Core 结算结果和结算后的快照。</returns>
+	public CombatRuntimeResult ConfirmPKeyTouch()
+	{
+		var state = GetState();
+		var result = CombatResolver.ConfirmPKeyTouch(state);
+		return CreateResult(result);
+	}
+
+	/// <summary>
+	/// 取消等待中的 P 键触碰确认。
+	/// </summary>
+	/// <returns>Core 结算结果和结算后的快照。</returns>
+	public CombatRuntimeResult CancelPKeyTouch()
+	{
+		var state = GetState();
+		var result = CombatResolver.CancelPKeyTouch(state);
+		return CreateResult(result);
+	}
+
+	/// <summary>
+	/// 死亡入口中通过它复活。
+	/// </summary>
+	/// <returns>Core 结算结果和结算后的快照。</returns>
+	public CombatRuntimeResult ReviveFromDeathWithPKey()
+	{
+		var state = GetState();
+		var result = CombatResolver.ReviveFromDeathWithPKey(state);
+		return CreateResult(result);
+	}
+
+	/// <summary>
+	/// 死亡入口中拒绝触碰它。
+	/// </summary>
+	/// <returns>Core 结算结果和结算后的快照。</returns>
+	public CombatRuntimeResult RejectDeathPKey()
+	{
+		var state = GetState();
+		var result = CombatResolver.RejectDeathPKey(state);
+		return CreateResult(result);
+	}
+
+	/// <summary>
+	/// 开始一次商店访问，用于后续馈赠或离店克制回响。
+	/// </summary>
+	/// <returns>Core 结算结果和结算后的快照。</returns>
+	public CombatRuntimeResult BeginShopVisit()
+	{
+		var state = GetState();
+		var result = CombatResolver.BeginShopVisit(state);
+		return CreateResult(result);
+	}
+
+	/// <summary>
+	/// 商店中触碰它并选择馈赠。
+	/// </summary>
+	/// <param name="gift">商店馈赠选项。</param>
+	/// <returns>Core 结算结果和结算后的快照。</returns>
+	public CombatRuntimeResult TouchPKeyInShop(ShopPKeyGift gift)
+	{
+		var state = GetState();
+		var result = CombatResolver.TouchPKeyInShop(state, gift);
+		return CreateResult(result);
+	}
+
+	/// <summary>
+	/// 离开商店，未触碰它时由 Core 发放克制回响。
+	/// </summary>
+	/// <returns>Core 结算结果和结算后的快照。</returns>
+	public CombatRuntimeResult LeaveShop()
+	{
+		var state = GetState();
+		var result = CombatResolver.LeaveShop(state);
+		return CreateResult(result);
+	}
+
+	/// <summary>
+	/// 事件中拒绝地心帮助，获得克制回响。
+	/// </summary>
+	/// <param name="sourceId">事件来源 ID。</param>
+	/// <returns>Core 结算结果和结算后的快照。</returns>
+	public CombatRuntimeResult GainRestraintEchoFromEvent(string sourceId)
+	{
+		var state = GetState();
+		var result = CombatResolver.GainRestraintEchoFromEvent(state, sourceId);
+		return CreateResult(result);
+	}
+
 	// 每次 Core 命令后都发布快照，保证 UI 看到的是同一状态源映射出的结果。
 	private CombatRuntimeResult CreateResult(CombatCommandResult result)
 	{
@@ -130,7 +232,8 @@ public sealed class CombatRuntime
 			state.Piles.Hand.Select(CreateCardSnapshot).ToList(),
 			state.Piles.DrawPile.Count,
 			state.Piles.DiscardPile.Count,
-			state.Enemies.Select(CreateEnemySnapshot).ToList()
+			state.Enemies.Select(CreateEnemySnapshot).ToList(),
+			CreateTemptationSnapshot(state.Temptation)
 		);
 	}
 
@@ -157,6 +260,24 @@ public sealed class CombatRuntime
 			enemy.FreezeStacks,
 			enemy.Intent.Id,
 			enemy.Intent.Damage
+		);
+	}
+
+	private static TemptationSnapshot CreateTemptationSnapshot(HeartTemptationState temptation)
+	{
+		return new TemptationSnapshot(
+			temptation.HasTouchedPKeyThisRun,
+			temptation.PKeyTouchCount,
+			temptation.HeartMarks,
+			temptation.RestraintEcho,
+			temptation.DeathRevivalUsed,
+			temptation.DeathRejected,
+			temptation.PKeyFirstCombatConfirmSeen,
+			temptation.PendingPKeyConfirmation,
+			temptation.IsShopVisitActive,
+			temptation.HasTouchedPKeyThisShopVisit,
+			temptation.BossRecoveryRecords.Count,
+			temptation.BossRecoveryRecords.Select(record => record.Type).ToList()
 		);
 	}
 }
@@ -193,6 +314,7 @@ public sealed record CombatRuntimeResult(
 /// <param name="DrawPileCount">抽牌堆剩余数量。</param>
 /// <param name="DiscardPileCount">弃牌堆数量。</param>
 /// <param name="Enemies">敌人状态快照列表。</param>
+/// <param name="Temptation">P 键诱惑状态快照。</param>
 public sealed record CombatSnapshot(
 	int TurnNumber,
 	CombatPhase Phase,
@@ -206,7 +328,39 @@ public sealed record CombatSnapshot(
 	IReadOnlyList<CardCombatSnapshot> Hand,
 	int DrawPileCount,
 	int DiscardPileCount,
-	IReadOnlyList<EnemyCombatSnapshot> Enemies
+	IReadOnlyList<EnemyCombatSnapshot> Enemies,
+	TemptationSnapshot Temptation
+);
+
+/// <summary>
+/// P 键诱惑状态快照。
+/// Runtime 只映射 Core 状态，UI 不应根据该快照自行裁定收益或代价。
+/// </summary>
+/// <param name="HasTouchedPKeyThisRun">本局是否触碰过它。</param>
+/// <param name="PKeyTouchCount">本局触碰它的次数。</param>
+/// <param name="HeartMarks">当前地心印记数量。</param>
+/// <param name="RestraintEcho">当前克制回响数量。</param>
+/// <param name="DeathRevivalUsed">是否曾通过它复活。</param>
+/// <param name="DeathRejected">是否拒绝过死亡时触碰它。</param>
+/// <param name="PKeyFirstCombatConfirmSeen">是否看过战斗第一次确认。</param>
+/// <param name="PendingPKeyConfirmation">等待中的 P 键确认上下文。</param>
+/// <param name="IsShopVisitActive">是否处于商店访问中。</param>
+/// <param name="HasTouchedPKeyThisShopVisit">本次商店是否触碰过它。</param>
+/// <param name="BossRecoveryRecordCount">Boss 回收记录数量。</param>
+/// <param name="BossRecoveryRecordTypes">Boss 回收记录类型摘要。</param>
+public sealed record TemptationSnapshot(
+	bool HasTouchedPKeyThisRun,
+	int PKeyTouchCount,
+	int HeartMarks,
+	int RestraintEcho,
+	bool DeathRevivalUsed,
+	bool DeathRejected,
+	bool PKeyFirstCombatConfirmSeen,
+	PKeyConfirmationContext PendingPKeyConfirmation,
+	bool IsShopVisitActive,
+	bool HasTouchedPKeyThisShopVisit,
+	int BossRecoveryRecordCount,
+	IReadOnlyList<BossRecoveryRecordType> BossRecoveryRecordTypes
 );
 
 /// <summary>

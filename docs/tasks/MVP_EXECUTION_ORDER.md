@@ -18,7 +18,7 @@ O00 F001 工程基础与文档基线 [Done]
 -> O08 F009 导出检查和本地冒烟准备 [Done]
 -> O09 F012 卡牌战斗核心 [Done]
 -> O10 F013 热值与生存压力 [Done]
--> O11 F014 P 键诱惑、地心印记与克制回响 [Ready]
+-> O11 F014 P 键诱惑、地心印记与克制回响 [Done]
 -> O12 F015 商店、奖励与牌组成长 [Draft]
 -> O13 F016 下潜结构、事件与敌人内容 [Draft]
 -> O14 F017 终局 Boss、真结局试炼与结局 [Draft]
@@ -178,7 +178,7 @@ F009 已收口；后续正式提交前仍需基于最终版本复查敏感字段
 
 ### O11 F014 P 键诱惑、地心印记与克制回响
 
-状态：Ready
+状态：Done
 
 任务拆分：[M11-p-key-mark-restraint.md](./M11-p-key-mark-restraint.md)
 
@@ -191,10 +191,13 @@ F009 已收口；后续正式提交前仍需基于最终版本复查敏感字段
 
 - 战斗中按 P 能通过权威规则获得即时收益和地心印记，并留下终局强化记录。
 
-当前准备状态：
+当前收口状态：
 
 - M11 已拆分为 Core 诱惑状态、战斗确认与馈赠、死亡复活、商店 / 事件规则入口、Runtime / 输入接入、验证场景和收口记录。
-- 第一执行切片为 T11.1 Core 地心诱惑状态、事件与 Boss 记录模型。
+- T11.1-T11.4 已完成，Core 已支持诱惑状态、地心印记、克制回响、Boss 回收记录、战斗确认与馈赠、死亡复活 / 拒绝、商店馈赠和事件拒绝帮助入口。
+- T11.5-T11.7 已完成，Runtime 转发、`temptation` 输入、快照字段、最小验证场景展示、输入冒烟、战斗冒烟、文档和日志收口均已完成。
+- 已通过 `dotnet run --project tests\core\CoreEchoes.CoreTests.csproj`、`dotnet build CoreEchoes.csproj`、Godot MCP 运行 `res://tests/input/input_smoke_validation.tscn` 和 Godot MCP 运行 `res://tests/combat/combat_scene_smoke_validation.tscn`。
+- 正式商店交易、事件内容、Boss 回收战、结局路线和正式低语 / HUD 表现留给 F015 / F016 / F017 / F018。
 
 ### O12 F015 商店、奖励与牌组成长
 
@@ -256,11 +259,11 @@ F009 已收口；后续正式提交前仍需基于最终版本复查敏感字段
 ## 当前推荐下一步
 
 ```text
-O11 / F014 P 键诱惑、地心印记与克制回响
+O12 / F015 商店、奖励与牌组成长
 ```
 
 实现时先读：
 
-1. `docs/features/F014-p-key-mark-restraint.md`
-2. `docs/01_GAME_DESIGN.md` 中 P 键、地心印记、克制回响和死亡复活相关规则
-3. F013 Core / Runtime 中已暴露的 `DeathReason`、`IsDeathPending`、热值快照和最小验证场景入口
+1. `docs/features/F015-shop-rewards-deck-growth.md`
+2. `docs/01_GAME_DESIGN.md` 中奖励、商店、牌组成长和商店 P 键相关规则
+3. F014 Core / Runtime 中已暴露的商店馈赠、离店克制回响、地心印记和 Boss 回收记录入口

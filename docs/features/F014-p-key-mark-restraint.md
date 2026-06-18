@@ -2,7 +2,7 @@
 
 ## 元数据
 
-- 状态：Ready
+- 状态：Done
 - 优先级：P0
 - 适用阶段：首个可玩切片
 - 主要层：Core / 规则、Runtime、输入、UI、音频表现、测试
@@ -161,6 +161,13 @@
 - 输入冒烟：P 键输入不与暂停冲突。
 - Godot 冒烟：按 P 能发出请求并显示确认或馈赠结果。
 - 手动检查：P 键不可通过鼠标直接触碰的规则在 UI 中可理解。
+
+## 实现状态
+
+- 已完成：T11.1-T11.4 Core 规则入口，包括诱惑状态、地心印记、克制回响、Boss 回收记录、战斗中第一次确认与馈赠、死亡复活 / 拒绝、商店馈赠、离店克制回响和事件拒绝帮助入口。
+- 已完成：T11.5-T11.7 Runtime 转发、`temptation` 输入映射、Runtime 快照字段、最小验证场景展示、Godot 输入冒烟和战斗冒烟、文档与任务日志收口。
+- 已验证：`dotnet run --project tests\core\CoreEchoes.CoreTests.csproj`、`dotnet build CoreEchoes.csproj`、Godot MCP 运行 `res://tests/input/input_smoke_validation.tscn`、Godot MCP 运行 `res://tests/combat/combat_scene_smoke_validation.tscn`。
+- 遗留：正式商店 UI、事件内容、Boss 回收战、结局路线和正式低语 / HUD 表现由 F015 / F016 / F017 / F018 接入。
 
 ## 开放问题
 

@@ -1,0 +1,137 @@
+{
+  "id": "2026-06-18-m11-t11-1-4-core-temptation",
+  "date": "2026-06-18",
+  "status": "completed",
+  "source": "Codex",
+  "request": "开始 T11.1-4。",
+  "scope": {
+    "summary": "完成 M11 / F014 的 T11.1-T11.4：在 Core 中实现 P 键诱惑状态、地心印记、克制回响、Boss 回收记录、战斗确认与馈赠、死亡复活 / 拒绝、商店馈赠和事件拒绝帮助入口。",
+    "related_feature": "F014",
+    "related_milestone": "O11 / M11 / T11.1-T11.4",
+    "affected_layers": {
+      "core_rules": true,
+      "runtime": false,
+      "input": false,
+      "scene": false,
+      "ui_presentation": false,
+      "assets_config": false,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "core/combat/HeartTemptationState.cs",
+      "summary": "新增 P 键确认上下文、商店馈赠枚举、Boss 回收记录类型和本局诱惑状态，保存触碰次数、地心印记、克制回响、死亡复活、商店访问和 Boss 记录。"
+    },
+    {
+      "path": "core/combat/CombatState.cs",
+      "summary": "在 CombatState 挂载 HeartTemptationState，作为 F014 首版可测试的一局诱惑状态入口。"
+    },
+    {
+      "path": "core/combat/CombatCommand.cs",
+      "summary": "扩展 Core 拒绝原因和事件类型，覆盖 P 键确认、触碰、回血、印记、克制回响、Boss 记录、暗黑卡占位、死亡复活 / 拒绝和商店访问事件。"
+    },
+    {
+      "path": "core/combat/CombatResolver.cs",
+      "summary": "新增战斗 P 键请求 / 确认 / 取消、死亡复活 / 拒绝、商店访问 / 馈赠 / 离店克制和事件克制入口；所有收益、印记、回响和 Boss 记录均由 Core 裁定。"
+    },
+    {
+      "path": "tests/core/Program.cs",
+      "summary": "新增 HeartTemptationTests，覆盖 T11.1-T11.4 的初始化、确认取消、战斗馈赠、重复触碰、死亡复活、拒绝死亡、商店馈赠、离店克制回响和事件拒绝帮助入口。"
+    },
+    {
+      "path": "docs/features/F014-p-key-mark-restraint.md",
+      "summary": "将 F014 标为 In Progress，并记录 T11.1-T11.4 Core 规则实现状态、验证和遗留项。"
+    },
+    {
+      "path": "docs/06_FEATURE_DESIGN.md",
+      "summary": "同步 F014 状态为 In Progress，并注明 Core 规则入口已完成。"
+    },
+    {
+      "path": "docs/02_BACKLOG.md",
+      "summary": "同步 O11 当前阶段和下一步，记录 T11.1-T11.4 已完成、T11.5 待推进。"
+    },
+    {
+      "path": "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "summary": "同步 O11 状态为 In Progress，并记录 T11.1-T11.4 完成和下一切片。"
+    },
+    {
+      "path": "docs/tasks/M11-p-key-mark-restraint.md",
+      "summary": "同步 M11 状态、下一执行切片、完成记录、验证证据和剩余风险。"
+    },
+    {
+      "path": "README.md",
+      "summary": "同步项目当前状态，说明 F014 Core 规则切片已完成而 Runtime / 输入 / 验证场景仍待接入。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/06/2026-06-18-m11-t11-1-4-core-temptation.json",
+      "summary": "记录本次 T11.1-T11.4 Core 规则切片的变更、验证和后续事项。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "high",
+    "notes": "本次影响生命、热值、手牌、地心印记、克制回响、死亡复活和 Boss 回收记录。所有规则由 Core 裁定；未把 P 键收益、印记、回响、死亡复活或 Boss 强化写入 Runtime、UI、场景或输入层。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "dotnet run --project tests\\core\\CoreEchoes.CoreTests.csproj",
+        "result": "passed",
+        "notes": "输出 [CoreTests] Passed，覆盖新增 HeartTemptationTests，并确认既有 F012 / F013 Core 与 Runtime 测试继续通过。"
+      },
+      {
+        "command": "dotnet build CoreEchoes.csproj",
+        "result": "passed",
+        "notes": "主项目编译成功，0 warnings，0 errors；输出到 .godot/mono/temp/bin/Debug/CoreEchoes.dll。"
+      }
+    ],
+    "manual_checks": [
+      "确认战斗中第一次 P 键请求只进入确认待处理，不修改生命、热值、手牌、印记或 Boss 记录。",
+      "确认确认后战斗馈赠由 Core 结算：热值 -35、生命 +15、抽 2 张、地心印记 +1，并记录 CombatTouch。",
+      "确认死亡复活由 Core 解除死亡待处理、生命恢复到 60%、热值设为 30、地心印记 +3，并记录 DeathRevival 和暗黑卡占位记录。",
+      "确认商店馈赠、离店克制回响和事件拒绝帮助入口都在 Core 中结算，没有新增正式商店 UI 或事件内容。",
+      "确认本切片未接入 Godot 输入、Runtime 转发、验证场景、Boss、结局或正式 HUD。"
+    ],
+    "not_run_reason": ""
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库没有可用的任务日志生成器；docs/tasks/ai-change-log.json 和 AI_CHANGELOG.html 视为历史生成物或临时输出，不手工刷新。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "用户未要求本地 commit；工作区中存在多项既有未提交改动，默认不自动提交。",
+    "included_files": [
+      "core/combat/HeartTemptationState.cs",
+      "core/combat/CombatState.cs",
+      "core/combat/CombatCommand.cs",
+      "core/combat/CombatResolver.cs",
+      "tests/core/Program.cs",
+      "docs/features/F014-p-key-mark-restraint.md",
+      "docs/06_FEATURE_DESIGN.md",
+      "docs/02_BACKLOG.md",
+      "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "docs/tasks/M11-p-key-mark-restraint.md",
+      "README.md",
+      "docs/tasks/logs/2026/06/2026-06-18-m11-t11-1-4-core-temptation.json"
+    ],
+    "excluded_files": [
+      "T11.5 之后的 Runtime、输入、场景和 UI 接入尚未实现",
+      "工作区中与 M11 / T11.1-T11.4 无关的既有未提交改动",
+      ".godot/、bin/、obj/、screenshots/、Build/ 等本地生成物"
+    ],
+    "commit_message": "实现P键诱惑核心规则",
+    "committed": false
+  },
+  "risks": [
+    "诱惑状态暂挂在 CombatState 上，方便复用当前最小战斗验证链路；后续完整 Run 流程落地时，可能需要提升为更独立的一局状态对象。",
+    "商店暗黑卡和死亡暗黑卡目前只记录占位事件与 Boss 回收记录，尚未真正加入牌组；正式牌组成长由 F015 接入。",
+    "本次没有 Godot 场景验证，因为 T11.1-T11.4 只覆盖 Core 规则；P 键输入、Runtime 快照和场景展示留给 T11.5-T11.6。"
+  ],
+  "followups": [
+    "继续 T11.5，新增 temptation 输入动作、InputActions 常量、CombatRuntime 转发方法和快照字段。",
+    "继续 T11.6，扩展最小战斗验证场景展示 P 键确认、印记、克制回响和死亡复活。",
+    "后续 F015 将暗黑卡馈赠接入正式牌组成长和商店流程。",
+    "后续 F017 基于 BossRecoveryRecords 生成地心之影强化和死亡回生能力。"
+  ]
+}

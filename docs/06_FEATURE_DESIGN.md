@@ -31,7 +31,7 @@
 |---|---|---|---|---|---|
 | F012 | [卡牌战斗核心](./features/F012-card-combat-core.md) | Done | P0 | O09 | 最小 Core 战斗、Runtime、验证场景、点击兜底和基础拖拽出牌已完成，并通过 Core 测试与 Godot 冒烟。 |
 | F013 | [热值与生存压力](./features/F013-heat-survival-pressure.md) | Done | P0 | O10 | 热值范围、层间升温、回合升温、阶段惩罚、死亡入口和最小验证场景展示已完成。 |
-| F014 | [P 键诱惑、地心印记与克制回响](./features/F014-p-key-mark-restraint.md) | Ready | P0 | O11 | 战斗、商店、死亡中的 P 键馈赠，以及地心印记、克制回响和 Boss 强化记录。 |
+| F014 | [P 键诱惑、地心印记与克制回响](./features/F014-p-key-mark-restraint.md) | Done | P0 | O11 | Core 规则、Runtime 转发、`temptation` 输入、最小验证场景和 Godot 冒烟已完成。 |
 | F015 | [商店、奖励与牌组成长](./features/F015-shop-rewards-deck-growth.md) | Draft | P0 | O12 | 战斗奖励、金币、购买、升级、删除、暗黑馈赠和离店克制收益。 |
 | F016 | [下潜结构、事件与敌人内容](./features/F016-dive-events-enemies.md) | Draft | P0 | O13 | 8-10 层线性推进、3 个事件、4 种普通敌人和 1 个精英。 |
 | F017 | [终局 Boss、真结局试炼与结局](./features/F017-boss-trial-endings.md) | Draft | P0 | O14 | 地心之影、印记回收、暗黑卡回收、真结局试炼和 3 个结局。 |

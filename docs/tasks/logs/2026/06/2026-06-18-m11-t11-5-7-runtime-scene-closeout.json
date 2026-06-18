@@ -1,0 +1,159 @@
+{
+  "id": "2026-06-18-m11-t11-5-7-runtime-scene-closeout",
+  "date": "2026-06-18",
+  "status": "completed",
+  "source": "Codex",
+  "request": "接着完成 T11.5-7，完成并测试通过，commit 和 push。",
+  "scope": {
+    "summary": "完成 M11 / F014 的 T11.5-T11.7：接入 temptation 输入动作、Runtime 转发和诱惑快照，扩展最小战斗验证场景展示 P 键确认、死亡复活、商店馈赠和克制回响，并收口 F014 文档状态。",
+    "related_feature": "F014",
+    "related_milestone": "O11 / M11 / T11.5-T11.7",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": true,
+      "input": true,
+      "scene": true,
+      "ui_presentation": true,
+      "assets_config": true,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "project.godot",
+      "summary": "新增 temptation InputMap，绑定键盘 P，和 pause / confirm / cancel 保持独立。"
+    },
+    {
+      "path": "game/input/InputActions.cs",
+      "summary": "新增 InputActions.Temptation，并纳入输入冒烟校验列表。"
+    },
+    {
+      "path": "game/combat/CombatRuntime.cs",
+      "summary": "新增战斗 P 键请求 / 确认 / 取消、死亡复活 / 拒绝、商店访问 / 馈赠 / 离店、事件克制入口的 Runtime 转发方法，并在快照中暴露 TemptationSnapshot。"
+    },
+    {
+      "path": "game/combat/CombatValidationController.cs",
+      "summary": "扩展最小战斗验证场景，显示 P 键提示、地心印记、克制回响、Boss 记录，并提供确认、取消、复活、拒绝、商店馈赠、离店和事件克制调试入口；键盘 P 只发送 Runtime 请求。"
+    },
+    {
+      "path": "tests/core/Program.cs",
+      "summary": "新增 Runtime 适配测试，覆盖 P 键确认快照、确认后印记 / Boss 记录、死亡复活快照和商店 / 离店请求。"
+    },
+    {
+      "path": "tests/combat/CombatSceneSmokeValidation.cs",
+      "summary": "扩展 Godot 战斗冒烟，覆盖 P 键确认 / 取消 / 确认、死亡复活、商店清热馈赠、离店克制回响和事件拒绝帮助展示。"
+    },
+    {
+      "path": "docs/features/F014-p-key-mark-restraint.md",
+      "summary": "将 F014 标为 Done，并记录 Runtime、输入、验证场景、验证命令和后续遗留。"
+    },
+    {
+      "path": "docs/06_FEATURE_DESIGN.md",
+      "summary": "同步 F014 状态为 Done。"
+    },
+    {
+      "path": "docs/02_BACKLOG.md",
+      "summary": "同步 O11 Done，并把推荐下一任务切换到 O12 / F015。"
+    },
+    {
+      "path": "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "summary": "同步 O11 收口状态、验证证据和当前推荐下一步。"
+    },
+    {
+      "path": "docs/tasks/M11-p-key-mark-restraint.md",
+      "summary": "同步 M11 完成状态、T11.5-T11.7 完成记录、验证、风险和后续任务提示。"
+    },
+    {
+      "path": "README.md",
+      "summary": "同步项目当前状态和推荐下一步。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/06/2026-06-18-m11-t11-5-7-runtime-scene-closeout.json",
+      "summary": "记录本次 Runtime / 输入 / 场景 / 收口切片的变更、验证、风险和 commit 决策。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "high",
+    "notes": "本次接入 Runtime、输入和验证 UI，但生命、热值、抽牌、地心印记、克制回响、死亡复活和 Boss 回收记录仍由 Core 裁定。Runtime 只转发请求并发布快照；验证场景只展示状态和发送意图。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "dotnet run --project tests\\core\\CoreEchoes.CoreTests.csproj",
+        "result": "passed",
+        "notes": "输出 [CoreTests] Passed，覆盖新增 Runtime 适配测试，并确认 T11.1-T11.4 规则测试及既有 F012 / F013 测试继续通过。"
+      },
+      {
+        "command": "dotnet build CoreEchoes.csproj",
+        "result": "passed",
+        "notes": "主项目编译成功，0 warnings，0 errors；输出到 .godot/mono/temp/bin/Debug/CoreEchoes.dll。"
+      },
+      {
+        "command": "Godot MCP run_project scene=res://tests/input/input_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "Godot 4.6.3 mono 运行输入冒烟，输出 [InputSmokeValidation] Passed. requests=16，并记录 temptation pressed/released。"
+      },
+      {
+        "command": "Godot MCP run_project scene=res://tests/combat/combat_scene_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "Godot 4.6.3 mono 运行战斗冒烟；MCP 未保留退出后的控制台输出，但截图文件刷新到本轮时间戳，且截图保存位于 smoke 脚本所有断言之后。"
+      },
+      {
+        "command": "Get-ChildItem -Force screenshots | Select-Object Name,Length,LastWriteTime",
+        "result": "passed",
+        "notes": "确认 combat_validation_1920x1080.png 与 combat_validation_640x360.png 在本轮运行后刷新。"
+      }
+    ],
+    "manual_checks": [
+      "查看 1920x1080 截图，确认 P 键状态、印记 / 回响、热值、死亡提示、敌我信息、手牌和反馈区域可见且未明显重叠。",
+      "查看 640x360 截图，确认小视口下 P 键状态、印记 / 回响、热值、敌我信息和手牌仍可辨认。",
+      "确认验证场景中键盘 P、确认、取消、复活、商店和事件按钮都只调用 CombatRuntime，不直接修改生命、热值、手牌、印记、回响或 Boss 记录。",
+      "确认本切片未实现正式商店交易、事件内容、Boss 回收战、结局路线或正式战斗 HUD。"
+    ],
+    "not_run_reason": ""
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库没有可用的任务日志生成器；docs/tasks/ai-change-log.json 和 AI_CHANGELOG.html 视为历史生成物或临时输出，不手工刷新。screenshots/ 为本地验证输出，不作为任务日志生成物。"
+  },
+  "commit_decision": {
+    "decision": "should_commit",
+    "reason": "用户明确要求完成后 commit 和 push；本次 commit 只纳入 F014 / M11 相关文件，排除无关的 game/audio/AudioManager.cs 改动。",
+    "included_files": [
+      "project.godot",
+      "core/combat/HeartTemptationState.cs",
+      "core/combat/HeartTemptationState.cs.uid",
+      "game/input/InputActions.cs",
+      "game/combat/CombatRuntime.cs",
+      "game/combat/CombatValidationController.cs",
+      "tests/core/Program.cs",
+      "tests/combat/CombatSceneSmokeValidation.cs",
+      "docs/features/F014-p-key-mark-restraint.md",
+      "docs/06_FEATURE_DESIGN.md",
+      "docs/02_BACKLOG.md",
+      "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "docs/tasks/M11-p-key-mark-restraint.md",
+      "README.md",
+      "docs/tasks/logs/2026/06/2026-06-18-m11-t11-1-4-core-temptation.json",
+      "docs/tasks/logs/2026/06/2026-06-18-m11-t11-5-7-runtime-scene-closeout.json"
+    ],
+    "excluded_files": [
+      "game/audio/AudioManager.cs",
+      "screenshots/ 下本轮 Godot 冒烟生成的截图输出",
+      ".godot/、bin/、obj/、Build/ 等本地生成物"
+    ],
+    "commit_message": "完成P键诱惑与克制回响闭环",
+    "committed": false
+  },
+  "risks": [
+    "Godot MCP 战斗冒烟退出后未保留控制台输出，本轮以截图刷新和 smoke 断言顺序作为场景验证证据。",
+    "当前验证场景仍是最小调试 UI，不是正式战斗 HUD；视觉动效、低语、音效和正式布局留给 F018。",
+    "商店暗黑卡和死亡暗黑卡仍是占位记录，正式加牌和牌组成长由 F015 接入。"
+  ],
+  "followups": [
+    "进入 O12 / F015，接入正式商店、奖励、金币和牌组成长。",
+    "后续 F016 将事件拒绝帮助和事件触碰它接入具体事件内容。",
+    "后续 F017 基于 BossRecoveryRecords 生成地心之影强化和地心回生能力。",
+    "后续 F018 制作正式 P 键图标、低语、心跳音效和战斗 HUD。"
+  ]
+}

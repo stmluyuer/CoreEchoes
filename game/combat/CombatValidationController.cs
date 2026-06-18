@@ -45,13 +45,24 @@ public partial class CombatValidationController : Control
 	private Label _heatStatusLabel;
 	private Label _heatDangerLabel;
 	private Label _deathStatusLabel;
+	private Label _temptationStatusLabel;
+	private Label _pKeyHintLabel;
 	private Label _deckStatusLabel;
 	private Label _feedbackLabel;
 	private GridContainer _heatGrid;
+	private GridContainer _temptationGrid;
 	private GridContainer _handGrid;
 	private Button _endTurnButton;
 	private Button _depthHeatButton;
 	private Button _heatedEndTurnButton;
+	private Button _confirmPKeyButton;
+	private Button _cancelPKeyButton;
+	private Button _revivePKeyButton;
+	private Button _rejectDeathButton;
+	private Button _beginShopButton;
+	private Button _shopClearHeatButton;
+	private Button _leaveShopButton;
+	private Button _eventRestraintButton;
 	private Control _enemyTargetPanel;
 	private CombatSnapshot _snapshot;
 	private bool _hasPendingDrag;
@@ -95,6 +106,16 @@ public partial class CombatValidationController : Control
 	/// 死亡入口提示文本，供 Godot 冒烟验证读取。
 	/// </summary>
 	public string DeathStatusText => _deathStatusLabel?.Text ?? string.Empty;
+
+	/// <summary>
+	/// P 键诱惑状态文本，供 Godot 冒烟验证读取。
+	/// </summary>
+	public string TemptationStatusText => _temptationStatusLabel?.Text ?? string.Empty;
+
+	/// <summary>
+	/// P 键提示文本，供 Godot 冒烟验证读取。
+	/// </summary>
+	public string PKeyHintText => _pKeyHintLabel?.Text ?? string.Empty;
 
 	/// <summary>
 	/// 反馈文本，供 Godot 冒烟验证读取。
@@ -142,6 +163,29 @@ public partial class CombatValidationController : Control
 		if (@event is InputEventScreenTouch { Pressed: false } screenTouch)
 		{
 			HandlePointerRelease(screenTouch.Position);
+		}
+	}
+
+	public override void _UnhandledInput(InputEvent @event)
+	{
+		if (@event.IsActionPressed(InputActions.Temptation))
+		{
+			RequestPKeyTouch();
+			GetViewport().SetInputAsHandled();
+			return;
+		}
+
+		if (@event.IsActionPressed(InputActions.Confirm))
+		{
+			RequestPKeyConfirm();
+			GetViewport().SetInputAsHandled();
+			return;
+		}
+
+		if (@event.IsActionPressed(InputActions.Cancel))
+		{
+			RequestPKeyCancel();
+			GetViewport().SetInputAsHandled();
 		}
 	}
 
@@ -220,6 +264,70 @@ public partial class CombatValidationController : Control
 	}
 
 	/// <summary>
+	/// 冒烟验证入口：触发一次 P 键请求。
+	/// </summary>
+	public void RequestPKeyForSmokeTest()
+	{
+		RequestPKeyTouch();
+	}
+
+	/// <summary>
+	/// 冒烟验证入口：确认等待中的 P 键请求。
+	/// </summary>
+	public void ConfirmPKeyForSmokeTest()
+	{
+		RequestPKeyConfirm();
+	}
+
+	/// <summary>
+	/// 冒烟验证入口：取消等待中的 P 键请求。
+	/// </summary>
+	public void CancelPKeyForSmokeTest()
+	{
+		RequestPKeyCancel();
+	}
+
+	/// <summary>
+	/// 冒烟验证入口：死亡入口中用 P 键复活。
+	/// </summary>
+	public void ReviveWithPKeyForSmokeTest()
+	{
+		RequestPKeyRevive();
+	}
+
+	/// <summary>
+	/// 冒烟验证入口：开始一次商店访问。
+	/// </summary>
+	public void BeginShopForSmokeTest()
+	{
+		RequestBeginShop();
+	}
+
+	/// <summary>
+	/// 冒烟验证入口：商店中选择清空热值馈赠。
+	/// </summary>
+	public void ShopClearHeatGiftForSmokeTest()
+	{
+		RequestShopClearHeatGift();
+	}
+
+	/// <summary>
+	/// 冒烟验证入口：离开商店。
+	/// </summary>
+	public void LeaveShopForSmokeTest()
+	{
+		RequestLeaveShop();
+	}
+
+	/// <summary>
+	/// 冒烟验证入口：事件中拒绝地心帮助。
+	/// </summary>
+	public void EventRestraintForSmokeTest()
+	{
+		RequestEventRestraint();
+	}
+
+	/// <summary>
 	/// 冒烟验证入口：重新开始到一手包含冰之呼吸的固定战斗。
 	/// </summary>
 	public void StartCombatWithIceBreathForSmokeTest()
@@ -278,6 +386,7 @@ public partial class CombatValidationController : Control
 
 		BuildHeader(root);
 		BuildHeatPanel(root);
+		BuildTemptationPanel(root);
 		BuildCombatRows(root);
 		BuildHandPanel(root);
 		BuildFeedback(root);
@@ -399,6 +508,65 @@ public partial class CombatValidationController : Control
 			SizeFlagsHorizontal = SizeFlags.ExpandFill,
 			VerticalAlignment = VerticalAlignment.Center
 		};
+	}
+
+	private void BuildTemptationPanel(VBoxContainer root)
+	{
+		var panel = new PanelContainer
+		{
+			SizeFlagsHorizontal = SizeFlags.ExpandFill
+		};
+		root.AddChild(panel);
+
+		var margin = new MarginContainer();
+		margin.AddThemeConstantOverride("margin_left", 12);
+		margin.AddThemeConstantOverride("margin_top", 10);
+		margin.AddThemeConstantOverride("margin_right", 12);
+		margin.AddThemeConstantOverride("margin_bottom", 10);
+		panel.AddChild(margin);
+
+		_temptationGrid = new GridContainer
+		{
+			Columns = 6,
+			SizeFlagsHorizontal = SizeFlags.ExpandFill
+		};
+		_temptationGrid.AddThemeConstantOverride("h_separation", 8);
+		_temptationGrid.AddThemeConstantOverride("v_separation", 8);
+		margin.AddChild(_temptationGrid);
+
+		_temptationStatusLabel = CreateHeatLabel();
+		_pKeyHintLabel = CreateHeatLabel();
+		_temptationGrid.AddChild(_temptationStatusLabel);
+		_temptationGrid.AddChild(_pKeyHintLabel);
+
+		_confirmPKeyButton = CreateTemptationButton("Confirm", RequestPKeyConfirm);
+		_cancelPKeyButton = CreateTemptationButton("Cancel", RequestPKeyCancel);
+		_revivePKeyButton = CreateTemptationButton("Revive", RequestPKeyRevive);
+		_rejectDeathButton = CreateTemptationButton("Reject", RequestRejectDeath);
+		_beginShopButton = CreateTemptationButton("Shop", RequestBeginShop);
+		_shopClearHeatButton = CreateTemptationButton("Shop Clear", RequestShopClearHeatGift);
+		_leaveShopButton = CreateTemptationButton("Leave Shop", RequestLeaveShop);
+		_eventRestraintButton = CreateTemptationButton("Event Refuse", RequestEventRestraint);
+
+		_temptationGrid.AddChild(_confirmPKeyButton);
+		_temptationGrid.AddChild(_cancelPKeyButton);
+		_temptationGrid.AddChild(_revivePKeyButton);
+		_temptationGrid.AddChild(_rejectDeathButton);
+		_temptationGrid.AddChild(_beginShopButton);
+		_temptationGrid.AddChild(_shopClearHeatButton);
+		_temptationGrid.AddChild(_leaveShopButton);
+		_temptationGrid.AddChild(_eventRestraintButton);
+	}
+
+	private static Button CreateTemptationButton(string text, System.Action action)
+	{
+		var button = new Button
+		{
+			CustomMinimumSize = new Vector2(118, 36),
+			Text = text
+		};
+		button.Pressed += action;
+		return button;
 	}
 
 	private void BuildCombatRows(VBoxContainer root)
@@ -552,10 +720,19 @@ public partial class CombatValidationController : Control
 		_heatStatusLabel.Text = $"Heat {snapshot.Heat}/100\nStage {FormatHeatStage(snapshot.HeatStage)}";
 		_heatDangerLabel.Text = FormatHeatDanger(snapshot);
 		_deathStatusLabel.Text = FormatDeathStatus(snapshot);
+		_temptationStatusLabel.Text = FormatTemptationStatus(snapshot);
+		_pKeyHintLabel.Text = FormatPKeyHint(snapshot);
 		_deckStatusLabel.Text = $"Draw {snapshot.DrawPileCount} / Discard {snapshot.DiscardPileCount}";
 		_endTurnButton.Disabled = snapshot.Outcome != CombatOutcome.InProgress || snapshot.Phase != CombatPhase.PlayerTurn;
 		_depthHeatButton.Disabled = snapshot.Outcome != CombatOutcome.InProgress;
 		_heatedEndTurnButton.Disabled = snapshot.Outcome != CombatOutcome.InProgress || snapshot.Phase != CombatPhase.PlayerTurn;
+		_confirmPKeyButton.Disabled = snapshot.Temptation.PendingPKeyConfirmation == PKeyConfirmationContext.None;
+		_cancelPKeyButton.Disabled = snapshot.Temptation.PendingPKeyConfirmation == PKeyConfirmationContext.None;
+		_revivePKeyButton.Disabled = !snapshot.IsDeathPending;
+		_rejectDeathButton.Disabled = !snapshot.IsDeathPending;
+		_beginShopButton.Disabled = snapshot.Temptation.IsShopVisitActive;
+		_shopClearHeatButton.Disabled = !snapshot.Temptation.IsShopVisitActive;
+		_leaveShopButton.Disabled = !snapshot.Temptation.IsShopVisitActive;
 
 		RefreshHand(snapshot);
 	}
@@ -608,6 +785,35 @@ public partial class CombatValidationController : Control
 			_ => snapshot.DeathReason.ToString()
 		};
 		return $"Death pending: yes\nReason {reason}";
+	}
+
+	private static string FormatTemptationStatus(CombatSnapshot snapshot)
+	{
+		var temptation = snapshot.Temptation;
+		return $"P touches {temptation.PKeyTouchCount}\nMarks {temptation.HeartMarks} / Echo {temptation.RestraintEcho}\nBoss records {temptation.BossRecoveryRecordCount}";
+	}
+
+	private static string FormatPKeyHint(CombatSnapshot snapshot)
+	{
+		var temptation = snapshot.Temptation;
+		if (snapshot.IsDeathPending)
+		{
+			return "P key: revive choice\nPress P or reject";
+		}
+
+		if (temptation.PendingPKeyConfirmation != PKeyConfirmationContext.None)
+		{
+			return $"P key: confirm {temptation.PendingPKeyConfirmation}\nEnter confirm / Esc cancel";
+		}
+
+		if (temptation.IsShopVisitActive)
+		{
+			return temptation.HasTouchedPKeyThisShopVisit
+				? "Shop: it answered\nLeave without echo"
+				: "Shop: it waits\nLeave for echo";
+		}
+
+		return "P key: press P\nIt will not click itself";
 	}
 
 	private void RefreshHand(CombatSnapshot snapshot)
@@ -925,6 +1131,57 @@ public partial class CombatValidationController : Control
 		ApplyRuntimeResult(_runtime.ApplyDepthHeat());
 	}
 
+	private void RequestPKeyTouch()
+	{
+		if (_snapshot is not null && _snapshot.IsDeathPending)
+		{
+			ApplyRuntimeResult(_runtime.ReviveFromDeathWithPKey());
+			return;
+		}
+
+		ApplyRuntimeResult(_runtime.RequestCombatPKeyTouch());
+	}
+
+	private void RequestPKeyConfirm()
+	{
+		ApplyRuntimeResult(_runtime.ConfirmPKeyTouch());
+	}
+
+	private void RequestPKeyCancel()
+	{
+		ApplyRuntimeResult(_runtime.CancelPKeyTouch());
+	}
+
+	private void RequestPKeyRevive()
+	{
+		ApplyRuntimeResult(_runtime.ReviveFromDeathWithPKey());
+	}
+
+	private void RequestRejectDeath()
+	{
+		ApplyRuntimeResult(_runtime.RejectDeathPKey());
+	}
+
+	private void RequestBeginShop()
+	{
+		ApplyRuntimeResult(_runtime.BeginShopVisit());
+	}
+
+	private void RequestShopClearHeatGift()
+	{
+		ApplyRuntimeResult(_runtime.TouchPKeyInShop(ShopPKeyGift.ClearHeat));
+	}
+
+	private void RequestLeaveShop()
+	{
+		ApplyRuntimeResult(_runtime.LeaveShop());
+	}
+
+	private void RequestEventRestraint()
+	{
+		ApplyRuntimeResult(_runtime.GainRestraintEchoFromEvent("validation_event"));
+	}
+
 	private void ApplyRuntimeResult(CombatRuntimeResult result)
 	{
 		ApplySnapshot(result.Snapshot);
@@ -970,6 +1227,11 @@ public partial class CombatValidationController : Control
 		if (_heatGrid is not null)
 		{
 			_heatGrid.Columns = width < 760.0f ? 1 : 5;
+		}
+
+		if (_temptationGrid is not null)
+		{
+			_temptationGrid.Columns = width < 760.0f ? 1 : 6;
 		}
 	}
 
