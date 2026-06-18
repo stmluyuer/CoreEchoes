@@ -13,6 +13,7 @@ public static class InputActions
     public static readonly StringName Confirm = "confirm";
     public static readonly StringName Cancel = "cancel";
     public static readonly StringName Pause = "pause";
+    public static readonly StringName PPressed = "p_pressed";
 
     public static readonly StringName[] All =
     {
@@ -23,5 +24,6 @@ public static class InputActions
         Confirm,
         Cancel,
         Pause,
+        PPressed,
     };
 }
