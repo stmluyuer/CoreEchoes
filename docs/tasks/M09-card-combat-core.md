@@ -8,9 +8,9 @@
 
 ## 当前状态
 
-- 状态：进行中
-- 已完成：F012 功能文档已 Ready；玩法事实、权威边界和首批卡牌范围已确认；T09.1 已建立纯 Core 初始化模型和最小验证测试；T09.2 已实现出牌命令、拒绝原因、基础卡牌效果和事件；T09.3 已实现回合推进、热岩虫敌人行动、护盾清除时机和胜负判定刷新；T09.4 已实现 Runtime 最小接入、请求转发和状态快照；T09.5 已新增最小战斗验证场景、手牌按钮、卡牌占位立绘、状态展示、拒绝反馈和场景冒烟入口。
-- 缺口：尚未进行 T09.6 基础版拖拽打出、T09.7 收口、功能状态同步和交付记录汇总。
+- 状态：已完成
+- 已完成：F012 功能文档已收口为 Done；玩法事实、权威边界和首批卡牌范围已确认；T09.1 已建立纯 Core 初始化模型和最小验证测试；T09.2 已实现出牌命令、拒绝原因、基础卡牌效果和事件；T09.3 已实现回合推进、热岩虫敌人行动、护盾清除时机和胜负判定刷新；T09.4 已实现 Runtime 最小接入、请求转发和状态快照；T09.5 已新增最小战斗验证场景、手牌按钮、卡牌占位立绘、状态展示、拒绝反馈和场景冒烟入口；T09.6 已实现基础版拖拽出牌、非法释放反馈和点击兜底；T09.7 已同步文档和任务日志；T09 收口验证已通过 Godot 冒烟和截图目检。
+- 剩余债务：当前战斗 UI 仍是 F012 最小验证场景，不是 F018 正式战斗 HUD；卡牌数据仍为 Core 代码内常量；热值规则、P 键、商店、事件、Boss 和结局由后续功能接入。
 
 ## 前置条件
 
@@ -317,3 +317,17 @@ Handoff:
 - T09.5 手动检查：确认最小 UI 只调用 `CombatRuntime.StartDefaultCombat`、`PlayCard` 和 `EndTurn` 并展示快照/事件/拒绝原因，不在场景脚本内裁定伤害、行动点、抽弃牌、敌人行动或胜负。
 - T09.5 剩余风险：验证场景尚未接入主菜单或开始游戏；UI 只是 F012 验证版，不是 F018 正式战斗 HUD；热值、P 键、低语、音效和动画仍未接入；640x360 下内容可见但较紧凑，正式战斗 UI 仍需 F018 重新设计。
 - Git commit 状态和中文 commit 信息：未提交；如需提交，建议信息为 `添加卡牌战斗最小验证场景`。
+- T09.6 改动文件：`game/combat/CombatValidationController.cs`、`tests/combat/CombatSceneSmokeValidation.cs`。
+- T09.6 验证命令：`dotnet build CoreEchoes.csproj` 通过；`dotnet run --project tests\core\CoreEchoes.CoreTests.csproj` 通过；`git diff --check` 通过。
+- T09.6 Godot 验证状态：未运行。当前环境未找到 `godot`、`godot4`、`godot.console`、`godot4.console` 或项目内 `tools/godot` 可执行文件，无法命令行运行 `res://tests/combat/combat_scene_smoke_validation.tscn`。
+- T09.6 手动检查：确认拖拽 UI 只调用 `CombatRuntime.PlayCard`，接受、拒绝、伤害、行动点、手牌刷新和胜负仍由 Core / Runtime 链路裁定；点击出牌保留为调试兜底；非法释放只显示取消反馈，不直接改状态。
+- T09.6 剩余风险：基础拖拽路径尚未在 Godot 实际窗口中人工验证；拖拽手感、目标高亮、小屏布局和截图仍需补查。
+- T09.7 改动文件：`docs/features/F012-card-combat-core.md`、`docs/06_FEATURE_DESIGN.md`、`docs/02_BACKLOG.md`、`docs/tasks/MVP_EXECUTION_ORDER.md`、`docs/tasks/M09-card-combat-core.md`、`docs/tasks/logs/2026/06/2026-06-18-f012-drag-play-closeout.json`。
+- T09.7 验证命令：`git diff --check` 通过；文档路径和状态口径已人工检查。
+- T09.7 状态说明：当时 F012 同步为 `In Progress` / `验证中`，未标记 Done；后续收口验证已在本记录追加。
+- T09 收口验证改动文件：`tests/combat/CombatSceneSmokeValidation.cs`、`docs/features/F012-card-combat-core.md`、`docs/06_FEATURE_DESIGN.md`、`docs/02_BACKLOG.md`、`docs/tasks/MVP_EXECUTION_ORDER.md`、`docs/tasks/M09-card-combat-core.md`、`docs/tasks/README.md`、`README.md`、`docs/tasks/logs/2026/06/2026-06-18-f012-drag-play-closeout.json`。
+- T09 收口验证命令：`dotnet build CoreEchoes.csproj` 通过；`dotnet run --project tests\core\CoreEchoes.CoreTests.csproj` 通过；Godot MCP 运行 `res://tests/combat/combat_scene_smoke_validation.tscn` 通过；`git diff --check` 通过。
+- T09 Godot 验证状态：Godot MCP 使用 `4.6.3.stable.mono.official.7d41c59c4` 运行最小战斗冒烟，日志输出 `[CombatSceneSmokeValidation] Passed.`，并保存 `screenshots/combat_validation_1920x1080.png` 与 `screenshots/combat_validation_640x360.png`。
+- T09 手动检查：已查看 1920x1080 和 640x360 截图，确认基础状态、手牌、敌人信息、反馈文本和结束回合按钮可见；自动冒烟覆盖拖拽成功、非法释放、点击兜底和结束回合。
+- T09 状态说明：F012 / M09 / O09 已收口为 Done；下一步进入 O10 / F013 热值与生存压力。
+- Git commit 状态和中文 commit 信息：未提交；如需提交，建议信息为 `实现卡牌拖拽出牌验证`。

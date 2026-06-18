@@ -2,7 +2,7 @@
 
 ## 元数据
 
-- 状态：In Progress
+- 状态：Done
 - 优先级：P1
 - 适用阶段：导出准备 / 提交前
 - 主要层：构建、导出、QA、文档
@@ -12,7 +12,7 @@
 ## 目标
 
 提前记录导出检查项，避免 Game Jam 最后阶段才发现导出模板、平台设置或本地冒烟问题。
-当前仓库已有 Windows Desktop 基础 `export_presets.cfg`，本功能仍处于 In Progress：已记录导出前检查、目录规则和 Git 忽略规则，但尚未确认本机导出模板、执行完整导出或启动导出包冒烟。
+当前仓库已有 Windows Desktop 基础 `export_presets.cfg`，本功能已收口：已记录导出前检查、目录规则和 Git 忽略规则，用户已确认导出检查和本地冒烟准备完成，当前可以进入后续导出。
 
 ## 非目标
 
@@ -20,7 +20,7 @@
 - 不配置未知平台的签名、证书或商店信息。
 - 不提交导出包。
 - 不在目标平台未定时创建签名、商店、移动端或 Web 等正式发布 preset。
-- 不执行完整导出、安装包签名、商店上传或 CI 发布。
+- 不执行安装包签名、商店上传或 CI 发布。
 
 ## 当前实现状态
 
@@ -32,16 +32,16 @@
 - 已新增本地 Windows 导出脚本：`scripts/export-windows.ps1` 负责按 `debug` / `release` 调用 Godot CLI，根目录 `build-windows.bat` 只作为便捷入口。
 - 脚本会按 `-Godot` 参数、`GODOT_BIN` 环境变量、PATH 中的 `godot` / `godot.exe`、项目本地 `tools/` 目录和本机默认候选路径顺序解析 Godot 可执行文件；找不到时输出明确修复方式。
 - 脚本默认输出到 `exports/windows/debug/CoreEchoes.exe` 或 `exports/windows/release/CoreEchoes.exe`，不改变现有 preset 内的默认 `Build/CoreEchoes.zip` 配置。
+- 用户已确认 O08 / F009 导出检查和本地冒烟准备完成，当前可以导出。
 
-未验证：
+本轮未复跑：
 
-- 尚未运行 Godot 导出命令。
-- 尚未确认本机 Godot 导出模板安装状态。
-- 尚未启动导出包做本地冒烟。
+- Codex 未在当前会话重新运行 Godot 导出命令。
+- Codex 未在当前会话重新启动导出包做本地冒烟。
 
 风险：
 
-- 当前 preset 仍需在提交前复查敏感字段。
+- 最终提交前仍建议复查 preset 敏感字段和导出包内容。
 - 当前输出目录是 `Build/`；如果后续在大小写敏感环境中协作，需要确认 `.gitignore` 明确覆盖该路径，或统一改到已忽略的 `exports/` / `builds/`。
 - `export_filter="all_resources"` 会把 `res://` 下所有资源纳入导出候选；正式提交前需要确认临时验证场景、占位素材和文档是否符合提交平台要求。
 
@@ -114,14 +114,15 @@
 1. Given 目标平台尚未确定，When 开始导出准备，Then 文档能说明哪些检查必须等平台确定后完成。
 2. Given 准备配置 export preset，When 查看本文档，Then 能找到导出目录、输出文件和敏感信息检查规则。
 3. Given 准备提交，When 检查 Git，Then 导出包、本地缓存、签名凭据和敏感字段不会被提交。
-4. Given 当前 Windows Desktop preset 已存在，When 查看交付范围，Then 能区分“已有基础 preset”和“尚未完成正式导出验证”。
+4. Given 当前 Windows Desktop preset 已存在，When 查看交付范围，Then 能区分“已有基础 preset”“本地导出脚本”和“用户确认的本地冒烟收口”。
 5. Given 准备正式导出，When 执行导出前检查，Then 已确认导出模板、输出目录、敏感字段和第三方资源授权。
 
 ## 验证方式
 
 - 当前验证：检查 Markdown 结构、路径、`export_presets.cfg` 和 `.gitignore` 规则是否与当前仓库一致。
-- 当前不声明已运行 Godot 导出，不声明已手动启动导出包；本地脚本先以 PowerShell 语法检查和文本检查为最低验证。
-- 后续目标平台或本机导出模板明确后，再执行本地导出和启动冒烟。
+- 完成依据：用户在 2026-06-18 确认 O08 / F009 导出检查和本地冒烟准备已完成，当前可以导出。
+- 本轮 Codex 未重新运行 Godot 导出命令或启动导出包；对应结果以用户本机确认为准。
+- 后续正式提交前，基于最终版本再次复查导出包启动、提交平台要求和提交材料。
 
 ## 外部参考
 

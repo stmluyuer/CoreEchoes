@@ -1,0 +1,111 @@
+{
+  "id": "2026-06-18-core-state-encapsulation",
+  "date": "2026-06-18",
+  "status": "completed",
+  "source": "Codex",
+  "request": "做 Core state encapsulation 修补。",
+  "scope": {
+    "summary": "收紧 F012 Combat Core 的状态封装：公开牌堆、敌人列表、命令事件和卡牌目录只读视图，Core 内部结算仍使用 backing list；补充测试确认外部无法通过公开集合直接追加或篡改状态。",
+    "related_feature": "F012",
+    "related_milestone": "O09 / F012 follow-up",
+    "affected_layers": {
+      "core_rules": true,
+      "runtime": false,
+      "input": false,
+      "scene": false,
+      "ui_presentation": false,
+      "assets_config": false,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "core/combat/CombatState.cs",
+      "summary": "将牌堆和敌人列表公开 API 从 mutable List 收紧为 IReadOnlyList + ReadOnlyCollection，只保留 Core 内部 backing list 用于规则结算。"
+    },
+    {
+      "path": "core/combat/CombatCommand.cs",
+      "summary": "将 CombatCommandResult.Events 从可变 List 收紧为 IReadOnlyList，并返回只读事件视图。"
+    },
+    {
+      "path": "core/combat/CardCatalog.cs",
+      "summary": "将 CardCatalog.All 返回 ReadOnlyDictionary 包装，避免外层通过公开目录追加或替换卡牌定义。"
+    },
+    {
+      "path": "core/combat/CombatResolver.cs",
+      "summary": "改用 Core 内部 mutable backing list 结算牌堆和敌人状态；为未知卡牌效果添加兜底异常，避免新增卡牌时静默无效果。"
+    },
+    {
+      "path": "tests/core/Program.cs",
+      "summary": "补充公开集合只读断言，确认牌堆、敌人列表、卡牌目录和命令事件都拒绝外部 Add；同步测试内部 setup 使用 Core backing list。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/06/2026-06-18-core-state-encapsulation.json",
+      "summary": "记录本次 Core 状态封装修补、验证证据和后续风险。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "medium",
+    "notes": "本次不改变卡牌数值、抽弃牌规则、敌人行动或胜负判定，只收紧公开状态视图，降低 UI / Runtime 绕过 CombatResolver 直接修改权威状态的风险。由于当前 core 和 game 仍编译在同一个主程序集，internal backing list 仍是架构约定，不等同于独立 assembly 的硬隔离。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "dotnet run --project tests\\core\\CoreEchoes.CoreTests.csproj",
+        "result": "passed",
+        "notes": "输出 [CoreTests] Passed；覆盖既有 F012 规则和新增只读集合断言。"
+      },
+      {
+        "command": "dotnet build CoreEchoes.csproj",
+        "result": "passed",
+        "notes": "主项目编译成功，0 warnings，0 errors；确认 Godot C# 项目仍能编译。"
+      },
+      {
+        "command": "mcp__godot.run_project scene=res://tests/combat/combat_scene_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "Godot 日志输出 [CombatSceneSmokeValidation] Passed，并重新保存 1920x1080 / 640x360 战斗验证截图。"
+      },
+      {
+        "command": "git diff --check",
+        "result": "passed",
+        "notes": "未发现空白错误。"
+      }
+    ],
+    "manual_checks": [
+      "确认 core/combat 未引入 Godot 类型或表现层依赖。",
+      "确认 CombatResolver 仍是唯一实际变更牌堆、敌人、事件和胜负的 F012 规则入口。",
+      "确认本次没有实现 F013 热值规则、P 键、商店或正式战斗 UI。"
+    ],
+    "not_run_reason": ""
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库没有可用的任务日志生成器；docs/tasks/ai-change-log.json 和 AI_CHANGELOG.html 视为历史生成物或临时输出，不手工刷新。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "用户未要求本地 commit；工作区仍有多项非本次任务产生的既有改动，默认不自动提交。",
+    "included_files": [
+      "core/combat/CardCatalog.cs",
+      "core/combat/CombatCommand.cs",
+      "core/combat/CombatResolver.cs",
+      "core/combat/CombatState.cs",
+      "tests/core/Program.cs",
+      "docs/tasks/logs/2026/06/2026-06-18-core-state-encapsulation.json"
+    ],
+    "excluded_files": [
+      "工作区中任何与 Core state encapsulation 无关的既有未提交改动",
+      ".godot/、bin/、obj/、screenshots/、Build/ 等本地生成物"
+    ],
+    "commit_message": "收紧战斗核心状态封装",
+    "committed": false
+  },
+  "risks": [
+    "当前 core 和 game 仍在同一个主程序集，internal backing list 不能提供独立 assembly 级别的硬隔离。",
+    "后续 F013 / F014 增加新规则字段时仍需要延续只读公开视图和 Core 统一结算入口。"
+  ],
+  "followups": [
+    "进入 F013 前沿用这套封装模式新增 Heat 状态和热值事件。",
+    "若 Core 复杂度继续增加，评估将 core/ 拆成独立 .NET assembly，以获得更强的编译期边界。"
+  ]
+}

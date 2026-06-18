@@ -1,0 +1,111 @@
+{
+  "id": "2026-06-18-m10-t10-6-combat-heat-scene",
+  "date": "2026-06-18",
+  "status": "completed",
+  "source": "Codex",
+  "request": "继续 T10.6。",
+  "scope": {
+    "summary": "完成 M10 / F013 的 T10.6：扩展最小战斗验证场景，显示热值、阶段、危险提示和死亡入口，并通过 Godot 冒烟覆盖层间升温、回合升温、冰之呼吸降热、中高热提示和热值死亡提示。",
+    "related_feature": "F013",
+    "related_milestone": "O10 / M10 / T10.6",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": true,
+      "input": false,
+      "scene": true,
+      "ui_presentation": true,
+      "assets_config": false,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "game/combat/CombatRuntime.cs",
+      "summary": "为 EndTurn 增加可选 playerTurnHeatIncrease 参数，Runtime 只把回合热度上下文转发给 Core，不计算热值规则。"
+    },
+    {
+      "path": "game/combat/CombatValidationController.cs",
+      "summary": "新增热值信息带、危险阶段文本、死亡待处理提示、层间升温按钮和带 +4 区域热度的结束回合按钮；新增 smoke 辅助入口覆盖热值展示流程。"
+    },
+    {
+      "path": "tests/combat/CombatSceneSmokeValidation.cs",
+      "summary": "扩展 Godot 冒烟断言，覆盖初始热值、层间 +8、冰之呼吸降热、回合 +4 升温、中热/高热提示、热值 100 死亡入口提示和截图保存。"
+    },
+    {
+      "path": "docs/tasks/M10-heat-survival-pressure.md",
+      "summary": "同步 T10.6 完成记录、验证命令、状态说明和剩余风险。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/06/2026-06-18-m10-t10-6-combat-heat-scene.json",
+      "summary": "记录本次验证场景热值展示切片的变更、验证和后续事项。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "medium",
+    "notes": "本次主要影响 Runtime 转发和 Godot 验证 UI。热值、阶段、阶段伤害、抽牌修正和死亡入口仍由 Core 裁定；验证场景只调用 Runtime、显示 Runtime 快照和事件，不直接修改热值、生命、格挡、抽牌数或死亡状态。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "dotnet run --project tests\\core\\CoreEchoes.CoreTests.csproj",
+        "result": "passed",
+        "notes": "输出 [CoreTests] Passed，确认 T10.6 的 Runtime 可选参数未破坏既有 F012 / T10.1-T10.5 Core 与 Runtime 测试。"
+      },
+      {
+        "command": "dotnet build CoreEchoes.csproj",
+        "result": "passed",
+        "notes": "主项目编译成功，0 warnings，0 errors；输出到 .godot/mono/temp/bin/Debug/CoreEchoes.dll。"
+      },
+      {
+        "command": "Godot MCP run_project scene=res://tests/combat/combat_scene_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "Godot 4.6.3 mono 运行 combat scene smoke；MCP 未保留进程退出后的控制台输出，但截图文件刷新到本轮时间戳，且截图保存位于 smoke 脚本所有断言之后。"
+      },
+      {
+        "command": "Get-ChildItem -Force screenshots | Select-Object Name,Length,LastWriteTime",
+        "result": "passed",
+        "notes": "确认 combat_validation_1920x1080.png 与 combat_validation_640x360.png 在本轮运行后刷新。"
+      }
+    ],
+    "manual_checks": [
+      "查看 screenshots/combat_validation_1920x1080.png，确认热值 100、Stage Death、Death pending yes、HeatReachedMaximum、敌人信息、手牌和反馈文本可见且未明显重叠。",
+      "查看 screenshots/combat_validation_640x360.png，确认小视口下热值、死亡入口、敌人信息和手牌仍可辨认，未出现明显互相遮挡。",
+      "确认层间升温和带热度结束回合按钮只调用 CombatRuntime，不在 UI 中计算 +8、+4、阶段或死亡结果。",
+      "确认本切片未实现 F014 的 P 键馈赠、死亡复活选择、地心印记或克制回响，也未制作 F018 正式战斗 HUD。"
+    ],
+    "not_run_reason": ""
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库没有可用的任务日志生成器；docs/tasks/ai-change-log.json 和 AI_CHANGELOG.html 视为历史生成物或临时输出，不手工刷新。screenshots/ 为本地验证输出，不作为任务日志生成物。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "用户未要求本地 commit；工作区中存在多项既有未提交改动，默认不自动提交。",
+    "included_files": [
+      "game/combat/CombatRuntime.cs",
+      "game/combat/CombatValidationController.cs",
+      "tests/combat/CombatSceneSmokeValidation.cs",
+      "docs/tasks/M10-heat-survival-pressure.md",
+      "docs/tasks/logs/2026/06/2026-06-18-m10-t10-6-combat-heat-scene.json"
+    ],
+    "excluded_files": [
+      "T10.1-T10.5 已存在但未提交的热值规则、Runtime 快照和死亡入口交接状态改动",
+      "工作区中与 M10 / T10.6 无关的既有未提交改动",
+      "screenshots/ 下本轮 Godot 冒烟生成的截图输出",
+      ".godot/、bin/、obj/、Build/ 等本地生成物"
+    ],
+    "commit_message": "展示热值验证场景",
+    "committed": false
+  },
+  "risks": [
+    "当前展示仍是最小验证场景，不是正式战斗 HUD；视觉层级、低语、动画和音效留给 F018。",
+    "Godot MCP 未提供退出后的 smoke 控制台日志，只能用截图刷新和 smoke 脚本断言顺序作为本轮场景验证证据。",
+    "640x360 下验证场景内容较密集，但没有明显重叠；正式 HUD 仍需要专门移动端布局。"
+  ],
+  "followups": [
+    "继续 T10.7，收口 F013 文档状态、验证证据和剩余债务。",
+    "后续 F014 基于 DeathReason / IsDeathPending 接入死亡时 P 键选择。",
+    "后续 F018 制作正式战斗 HUD、低语反馈、音效和动画表现。"
+  ]
+}

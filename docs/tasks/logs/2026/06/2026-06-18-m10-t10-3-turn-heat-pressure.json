@@ -1,0 +1,99 @@
+{
+  "id": "2026-06-18-m10-t10-3-turn-heat-pressure",
+  "date": "2026-06-18",
+  "status": "completed",
+  "source": "Codex",
+  "request": "继续 T10.3。",
+  "scope": {
+    "summary": "完成 M10 / F013 的 T10.3：在 Core 玩家回合入口接入回合开始升温、热值阶段伤害和高热抽牌修正，并补充对应规则测试。",
+    "related_feature": "F013",
+    "related_milestone": "O10 / M10 / T10.3",
+    "affected_layers": {
+      "core_rules": true,
+      "runtime": false,
+      "input": false,
+      "scene": false,
+      "ui_presentation": false,
+      "assets_config": false,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "core/combat/CombatState.cs",
+      "summary": "为回合开始区域热度增加 0-4 的夹取常量与 ClampTurnStartHeatIncrease。"
+    },
+    {
+      "path": "core/combat/CombatResolver.cs",
+      "summary": "让 EndPlayerTurn 支持可选 playerTurnHeatIncrease；玩家回合入口先结算升温和热值阶段伤害，再清理剩余格挡、恢复行动点并按热值阶段抽牌。"
+    },
+    {
+      "path": "tests/core/Program.cs",
+      "summary": "新增 T10.3 Core 测试，覆盖中热 2 点伤害、高热 4 点伤害和 -1 抽牌、低热无热伤害、热值伤害先扣格挡、区域热度 +4 先升温再判阶段。"
+    },
+    {
+      "path": "docs/tasks/M10-heat-survival-pressure.md",
+      "summary": "同步 T10.3 完成记录、验证命令、状态说明和剩余风险。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/06/2026-06-18-m10-t10-3-turn-heat-pressure.json",
+      "summary": "记录本次回合热值压力切片的变更、验证和后续事项。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "high",
+    "notes": "本次修改 Core 回合入口规则。回合开始升温、热值阶段伤害、格挡抵消、抽牌修正和死亡入口均由 Core 裁定；Runtime 仍只调用默认 EndPlayerTurn(state)，未在 Runtime、UI 或场景中计算热值惩罚。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "dotnet run --project tests\\core\\CoreEchoes.CoreTests.csproj",
+        "result": "passed",
+        "notes": "输出 [CoreTests] Passed，覆盖 T10.3 新增回合升温、阶段伤害和抽牌修正测试，并确认 F012 / T10.1 / T10.2 既有测试继续通过。"
+      },
+      {
+        "command": "dotnet build CoreEchoes.csproj",
+        "result": "passed",
+        "notes": "主项目编译成功，0 warnings，0 errors；输出到 .godot/mono/temp/bin/Debug/CoreEchoes.dll。"
+      }
+    ],
+    "manual_checks": [
+      "确认热值阶段伤害复用 Core 普通伤害规则，先扣格挡再扣生命。",
+      "确认区域热度每回合 +0 至 +4 的具体分布仍留给 F016，本切片只提供 Core 参数入口。",
+      "确认本切片未实现 F014 的 P 键馈赠、死亡复活选择、地心印记或克制回响，也未接入正式 UI。"
+    ],
+    "not_run_reason": ""
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库没有可用的任务日志生成器；docs/tasks/ai-change-log.json 和 AI_CHANGELOG.html 视为历史生成物或临时输出，不手工刷新。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "用户未要求本地 commit；工作区中存在多项既有未提交改动，默认不自动提交。",
+    "included_files": [
+      "core/combat/CombatState.cs",
+      "core/combat/CombatResolver.cs",
+      "tests/core/Program.cs",
+      "docs/tasks/M10-heat-survival-pressure.md",
+      "docs/tasks/logs/2026/06/2026-06-18-m10-t10-3-turn-heat-pressure.json"
+    ],
+    "excluded_files": [
+      "T10.1 / T10.2 已存在但未提交的热值模型和卡牌降热改动",
+      "工作区中与 M10 / T10.3 无关的既有未提交改动",
+      ".godot/、bin/、obj/、screenshots/、Build/ 等本地生成物"
+    ],
+    "commit_message": "接入回合热值压力",
+    "committed": false
+  },
+  "risks": [
+    "为了满足热值伤害先扣格挡的验收，下一玩家回合入口现在先结算升温和热值阶段伤害，再清理剩余格挡；如果后续体验要求严格先清空旧格挡，需要同步调整 F013 文档和测试。",
+    "Runtime 快照尚未包含热值、热值阶段或死亡入口，Godot 验证场景仍无法展示热值变化。",
+    "层间升温仍未接入，区域热度分布仍留给 F016。"
+  ],
+  "followups": [
+    "继续 T10.4，接入层间升温和 Runtime 请求入口，并为快照暴露热值与热值阶段。",
+    "后续 T10.5 细化热值死亡入口和 F014 死亡选择交接状态。",
+    "后续 T10.6 扩展最小战斗验证场景，让玩家能观察热值、阶段和死亡提示。"
+  ]
+}

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 
 namespace EarthcoreEchoes.Core.Combat;
@@ -45,6 +46,119 @@ public enum CombatOutcome
     /// 玩家生命归零。
     /// </summary>
     Defeat
+}
+
+/// <summary>
+/// 热值阶段。
+/// Core 用阶段决定后续回合开始惩罚、抽牌修正和死亡入口。
+/// </summary>
+public enum HeatStage
+{
+    /// <summary>
+    /// 0-49，无额外惩罚。
+    /// </summary>
+    Low,
+
+    /// <summary>
+    /// 50-74，每回合开始承受中等热值伤害。
+    /// </summary>
+    Medium,
+
+    /// <summary>
+    /// 75-99，每回合开始承受高热伤害并减少基础抽牌。
+    /// </summary>
+    High,
+
+    /// <summary>
+    /// 100，进入死亡入口。
+    /// </summary>
+    DeathThreshold
+}
+
+/// <summary>
+/// 战斗死亡入口来源。
+/// F014 会基于该原因接入死亡时 P 键选择，避免 UI 只能从通用失败结果推断。
+/// </summary>
+public enum CombatDeathReason
+{
+    /// <summary>
+    /// 当前未进入死亡入口。
+    /// </summary>
+    None,
+
+    /// <summary>
+    /// 玩家生命归零触发死亡入口。
+    /// </summary>
+    PlayerHealthDepleted,
+
+    /// <summary>
+    /// 热值达到 100 触发死亡入口。
+    /// </summary>
+    HeatReachedMaximum
+}
+
+/// <summary>
+/// 热值规则常量与阶段判断。
+/// 数值来自 F013 热值与生存压力首版规则。
+/// </summary>
+public static class CombatHeatRules
+{
+    public const int MinHeat = 0;
+    public const int MaxHeat = 100;
+    public const int HeatOnDepthEnter = 8;
+    public const int MediumHeatStart = 50;
+    public const int HighHeatStart = 75;
+    public const int MediumHeatDamage = 2;
+    public const int HighHeatDamage = 4;
+    public const int HighHeatDrawPenalty = 1;
+    public const int MinTurnStartHeatIncrease = 0;
+    public const int MaxTurnStartHeatIncrease = 4;
+
+    /// <summary>
+    /// 将任意热值夹取到战斗允许范围。
+    /// </summary>
+    /// <param name="heat">待夹取热值。</param>
+    /// <returns>0-100 范围内的热值。</returns>
+    public static int ClampHeat(int heat)
+    {
+        return System.Math.Clamp(heat, MinHeat, MaxHeat);
+    }
+
+    /// <summary>
+    /// 将回合开始升温夹取到当前 F013 允许的区域热度范围。
+    /// </summary>
+    /// <param name="heatIncrease">调用方传入的区域热度。</param>
+    /// <returns>0-4 范围内的回合开始升温。</returns>
+    public static int ClampTurnStartHeatIncrease(int heatIncrease)
+    {
+        return System.Math.Clamp(heatIncrease, MinTurnStartHeatIncrease, MaxTurnStartHeatIncrease);
+    }
+
+    /// <summary>
+    /// 根据当前热值判断阶段。
+    /// </summary>
+    /// <param name="heat">当前热值。</param>
+    /// <returns>对应热值阶段。</returns>
+    public static HeatStage GetStage(int heat)
+    {
+        var clampedHeat = ClampHeat(heat);
+        if (clampedHeat >= MaxHeat)
+        {
+            return HeatStage.DeathThreshold;
+        }
+
+        if (clampedHeat >= HighHeatStart)
+        {
+            return HeatStage.High;
+        }
+
+        if (clampedHeat >= MediumHeatStart)
+        {
+            return HeatStage.Medium;
+        }
+
+        return HeatStage.Low;
+    }
 }
 
 /// <summary>
@@ -106,6 +220,13 @@ public sealed record CardInstance(string InstanceId, string CardId);
 /// </summary>
 public sealed class CombatPiles
 {
+    private readonly List<CardInstance> _drawPile;
+    private readonly List<CardInstance> _hand;
+    private readonly List<CardInstance> _discardPile;
+    private readonly ReadOnlyCollection<CardInstance> _drawPileView;
+    private readonly ReadOnlyCollection<CardInstance> _handView;
+    private readonly ReadOnlyCollection<CardInstance> _discardPileView;
+
     /// <summary>
     /// 创建一组战斗牌堆。
     /// 入参会复制为内部列表，避免调用方保留外部集合后绕过 Core 修改状态。
@@ -119,30 +240,48 @@ public sealed class CombatPiles
         IReadOnlyList<CardInstance> discardPile
     )
     {
-        DrawPile = drawPile.ToList();
-        Hand = hand.ToList();
-        DiscardPile = discardPile.ToList();
+        _drawPile = drawPile.ToList();
+        _hand = hand.ToList();
+        _discardPile = discardPile.ToList();
+        _drawPileView = _drawPile.AsReadOnly();
+        _handView = _hand.AsReadOnly();
+        _discardPileView = _discardPile.AsReadOnly();
     }
 
     /// <summary>
-    /// 当前抽牌堆，列表头部视为下一张要抽的牌。
+    /// 当前抽牌堆，列表头部视为下一张要抽的牌；外层只能读取，不能直接修改。
     /// </summary>
-    public List<CardInstance> DrawPile { get; }
+    public IReadOnlyList<CardInstance> DrawPile => _drawPileView;
 
     /// <summary>
-    /// 当前手牌。
+    /// 当前手牌；外层只能读取，不能直接修改。
     /// </summary>
-    public List<CardInstance> Hand { get; }
+    public IReadOnlyList<CardInstance> Hand => _handView;
 
     /// <summary>
-    /// 当前弃牌堆。
+    /// 当前弃牌堆；外层只能读取，不能直接修改。
     /// </summary>
-    public List<CardInstance> DiscardPile { get; }
+    public IReadOnlyList<CardInstance> DiscardPile => _discardPileView;
+
+    /// <summary>
+    /// Core 内部结算用抽牌堆。
+    /// </summary>
+    internal List<CardInstance> MutableDrawPile => _drawPile;
+
+    /// <summary>
+    /// Core 内部结算用手牌。
+    /// </summary>
+    internal List<CardInstance> MutableHand => _hand;
+
+    /// <summary>
+    /// Core 内部结算用弃牌堆。
+    /// </summary>
+    internal List<CardInstance> MutableDiscardPile => _discardPile;
 
     /// <summary>
     /// 三个牌堆中的总卡牌数量。
     /// </summary>
-    public int TotalCardCount => DrawPile.Count + Hand.Count + DiscardPile.Count;
+    public int TotalCardCount => _drawPile.Count + _hand.Count + _discardPile.Count;
 
     /// <summary>
     /// 统计某个卡牌定义在全部牌堆中的数量。
@@ -151,9 +290,9 @@ public sealed class CombatPiles
     /// <returns>抽牌堆、手牌和弃牌堆中的总数量。</returns>
     public int CountAll(string cardId)
     {
-        return DrawPile.Count(card => card.CardId == cardId)
-            + Hand.Count(card => card.CardId == cardId)
-            + DiscardPile.Count(card => card.CardId == cardId);
+        return _drawPile.Count(card => card.CardId == cardId)
+            + _hand.Count(card => card.CardId == cardId)
+            + _discardPile.Count(card => card.CardId == cardId);
     }
 }
 
@@ -163,30 +302,40 @@ public sealed class CombatPiles
 /// </summary>
 public sealed class CombatState
 {
+    private readonly List<EnemyCombatState> _enemies;
+    private readonly ReadOnlyCollection<EnemyCombatState> _enemiesView;
+
     /// <summary>
     /// 创建战斗状态。
     /// </summary>
     /// <param name="player">玩家规则状态。</param>
     /// <param name="piles">战斗牌堆状态。</param>
     /// <param name="enemies">敌人规则状态列表。</param>
+    /// <param name="heat">当前热值。</param>
     /// <param name="phase">当前战斗阶段。</param>
     /// <param name="outcome">当前战斗结果。</param>
     /// <param name="turnNumber">当前回合数。</param>
+    /// <param name="deathReason">当前死亡入口来源。</param>
     public CombatState(
         PlayerCombatState player,
         CombatPiles piles,
         IReadOnlyList<EnemyCombatState> enemies,
+        int heat,
         CombatPhase phase,
         CombatOutcome outcome,
-        int turnNumber
+        int turnNumber,
+        CombatDeathReason deathReason = CombatDeathReason.None
     )
     {
         Player = player;
         Piles = piles;
-        Enemies = enemies.ToList();
+        _enemies = enemies.ToList();
+        _enemiesView = _enemies.AsReadOnly();
+        Heat = CombatHeatRules.ClampHeat(heat);
         Phase = phase;
         Outcome = outcome;
         TurnNumber = turnNumber;
+        DeathReason = deathReason;
     }
 
     /// <summary>
@@ -203,7 +352,23 @@ public sealed class CombatState
     /// <summary>
     /// 当前敌人列表。
     /// </summary>
-    public List<EnemyCombatState> Enemies { get; }
+    public IReadOnlyList<EnemyCombatState> Enemies => _enemiesView;
+
+    /// <summary>
+    /// Core 内部结算用敌人列表。
+    /// </summary>
+    internal List<EnemyCombatState> MutableEnemies => _enemies;
+
+    /// <summary>
+    /// 当前热值，范围固定为 0-100。
+    /// 仅允许 Core 结算代码通过统一热值入口修改。
+    /// </summary>
+    public int Heat { get; internal set; }
+
+    /// <summary>
+    /// 当前热值阶段。
+    /// </summary>
+    public HeatStage HeatStage => CombatHeatRules.GetStage(Heat);
 
     /// <summary>
     /// 当前战斗阶段。
@@ -214,6 +379,18 @@ public sealed class CombatState
     /// 当前战斗结果。
     /// </summary>
     public CombatOutcome Outcome { get; internal set; }
+
+    /// <summary>
+    /// 当前死亡入口来源。
+    /// 非 None 时表示后续 F014 可接入死亡选择，而不是继续普通战斗流程。
+    /// </summary>
+    public CombatDeathReason DeathReason { get; internal set; }
+
+    /// <summary>
+    /// 是否已经进入死亡选择待处理入口。
+    /// F013 只暴露入口，具体按 P 复活或拒绝死亡由 F014 实现。
+    /// </summary>
+    public bool IsDeathPending => Outcome == CombatOutcome.Defeat && DeathReason != CombatDeathReason.None;
 
     /// <summary>
     /// 当前回合数，从 1 开始。

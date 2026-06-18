@@ -80,9 +80,22 @@ public enum CombatEventType
     FreezeApplied,
 
     /// <summary>
-    /// 卡牌产生的热值变化占位事件，等待 F013 热值系统接入。
+    /// F012 期间的热值变化占位事件。
+    /// F013 接入后初始冰系卡牌不再产出该事件，保留枚举便于兼容历史日志或临时调试。
     /// </summary>
     PendingHeatChange,
+
+    /// <summary>
+    /// 热值已经通过统一规则入口变更。
+    /// Amount 记录夹取后的实际变化量。
+    /// </summary>
+    HeatChanged,
+
+    /// <summary>
+    /// 热值达到 100，进入死亡入口。
+    /// F014 接入前先作为明确的失败来源事件。
+    /// </summary>
+    HeatDeathTriggered,
 
     /// <summary>
     /// 单张打出的卡牌进入弃牌堆。
@@ -160,7 +173,7 @@ public sealed class CombatCommandResult
     {
         Accepted = accepted;
         RejectionReason = rejectionReason;
-        Events = events.ToList();
+        Events = events.ToList().AsReadOnly();
     }
 
     /// <summary>
@@ -177,7 +190,7 @@ public sealed class CombatCommandResult
     /// 命令结算产生的事件列表。
     /// 返回可枚举列表，便于测试直接断言事件顺序。
     /// </summary>
-    public List<CombatEvent> Events { get; }
+    public IReadOnlyList<CombatEvent> Events { get; }
 
     /// <summary>
     /// 创建一条拒绝结果。

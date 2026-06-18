@@ -11,6 +11,8 @@ using Godot;
 public partial class CombatValidationController : Control
 {
 	private const int DefaultSeed = 12;
+	private const float DragStartThreshold = 8.0f;
+	private static readonly Vector2 CardViewSize = new(148, 184);
 	private const string DefaultThemePath = "res://ui/common/default_theme.tres";
 	private const string BackgroundTexturePath = "res://assets/ui/placeholders/combat/battle_cave_background_placeholder.png";
 	private const string PlayerTexturePath = "res://assets/ui/placeholders/combat/player_explorer_placeholder.png";
@@ -40,11 +42,24 @@ public partial class CombatValidationController : Control
 	private Label _phaseLabel;
 	private Label _playerStatusLabel;
 	private Label _enemyStatusLabel;
+	private Label _heatStatusLabel;
+	private Label _heatDangerLabel;
+	private Label _deathStatusLabel;
 	private Label _deckStatusLabel;
 	private Label _feedbackLabel;
+	private GridContainer _heatGrid;
 	private GridContainer _handGrid;
 	private Button _endTurnButton;
+	private Button _depthHeatButton;
+	private Button _heatedEndTurnButton;
+	private Control _enemyTargetPanel;
 	private CombatSnapshot _snapshot;
+	private bool _hasPendingDrag;
+	private bool _isDraggingCard;
+	private Vector2 _pendingDragStartPosition;
+	private CardCombatSnapshot _pendingDragCard;
+	private CardCombatSnapshot _draggedCard;
+	private Control _dragPreview;
 
 	/// <summary>
 	/// 当前手牌按钮数量，供 Godot 冒烟验证读取。
@@ -67,9 +82,29 @@ public partial class CombatValidationController : Control
 	public string EnemyStatusText => _enemyStatusLabel?.Text ?? string.Empty;
 
 	/// <summary>
+	/// 热值状态文本，供 Godot 冒烟验证读取。
+	/// </summary>
+	public string HeatStatusText => _heatStatusLabel?.Text ?? string.Empty;
+
+	/// <summary>
+	/// 热值危险提示文本，供 Godot 冒烟验证读取。
+	/// </summary>
+	public string HeatDangerText => _heatDangerLabel?.Text ?? string.Empty;
+
+	/// <summary>
+	/// 死亡入口提示文本，供 Godot 冒烟验证读取。
+	/// </summary>
+	public string DeathStatusText => _deathStatusLabel?.Text ?? string.Empty;
+
+	/// <summary>
 	/// 反馈文本，供 Godot 冒烟验证读取。
 	/// </summary>
 	public string FeedbackText => _feedbackLabel?.Text ?? string.Empty;
+
+	/// <summary>
+	/// 当前是否正在显示拖拽预览，供 Godot 冒烟验证读取。
+	/// </summary>
+	public bool DragPreviewVisible => _dragPreview is not null && IsInstanceValid(_dragPreview);
 
 	public override void _Ready()
 	{
@@ -77,6 +112,37 @@ public partial class CombatValidationController : Control
 		SetOffsetsPreset(LayoutPreset.FullRect);
 		BuildLayout();
 		StartCombat(DefaultSeed);
+	}
+
+	public override void _Input(InputEvent @event)
+	{
+		if (!_hasPendingDrag && !_isDraggingCard)
+		{
+			return;
+		}
+
+		if (@event is InputEventMouseMotion mouseMotion)
+		{
+			HandlePointerMove(mouseMotion.Position);
+			return;
+		}
+
+		if (@event is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: false } mouseButton)
+		{
+			HandlePointerRelease(mouseButton.Position);
+			return;
+		}
+
+		if (@event is InputEventScreenDrag screenDrag)
+		{
+			HandlePointerMove(screenDrag.Position);
+			return;
+		}
+
+		if (@event is InputEventScreenTouch { Pressed: false } screenTouch)
+		{
+			HandlePointerRelease(screenTouch.Position);
+		}
 	}
 
 	/// <summary>
@@ -108,11 +174,66 @@ public partial class CombatValidationController : Control
 	}
 
 	/// <summary>
+	/// 冒烟验证入口：模拟把第一张敌方目标卡拖到敌人区域释放。
+	/// </summary>
+	public void DragFirstEnemyCardToEnemyForSmokeTest()
+	{
+		var card = _snapshot.Hand.First(item => item.TargetType == CardTargetType.Enemy);
+		var dropPosition = GetEnemyDropPosition();
+		BeginCardDrag(card, dropPosition);
+		HandlePointerRelease(dropPosition);
+	}
+
+	/// <summary>
+	/// 冒烟验证入口：模拟把第一张敌方目标卡拖到非目标区域释放。
+	/// </summary>
+	public void DragFirstEnemyCardToInvalidAreaForSmokeTest()
+	{
+		var card = _snapshot.Hand.First(item => item.TargetType == CardTargetType.Enemy);
+		var dropPosition = new Vector2(4, 4);
+		BeginCardDrag(card, dropPosition);
+		HandlePointerRelease(dropPosition);
+	}
+
+	/// <summary>
 	/// 冒烟验证入口：请求结束回合。
 	/// </summary>
 	public void EndTurnForSmokeTest()
 	{
 		RequestEndTurn();
+	}
+
+	/// <summary>
+	/// 冒烟验证入口：请求一次层间升温。
+	/// </summary>
+	public void ApplyDepthHeatForSmokeTest()
+	{
+		RequestDepthHeat();
+	}
+
+	/// <summary>
+	/// 冒烟验证入口：用 +4 区域热度结束回合。
+	/// </summary>
+	public void EndTurnWithHeatForSmokeTest()
+	{
+		RequestHeatedEndTurn();
+	}
+
+	/// <summary>
+	/// 冒烟验证入口：重新开始到一手包含冰之呼吸的固定战斗。
+	/// </summary>
+	public void StartCombatWithIceBreathForSmokeTest()
+	{
+		StartCombatWithCardForSmokeTest(CardIds.IceBreath);
+	}
+
+	/// <summary>
+	/// 冒烟验证入口：打出第一张冰之呼吸。
+	/// </summary>
+	public void PlayFirstIceBreathForSmokeTest()
+	{
+		var card = _snapshot.Hand.First(item => item.CardId == CardIds.IceBreath);
+		RequestPlayCard(card);
 	}
 
 	/// <summary>
@@ -156,6 +277,7 @@ public partial class CombatValidationController : Control
 		scroll.AddChild(root);
 
 		BuildHeader(root);
+		BuildHeatPanel(root);
 		BuildCombatRows(root);
 		BuildHandPanel(root);
 		BuildFeedback(root);
@@ -220,6 +342,65 @@ public partial class CombatValidationController : Control
 		header.AddChild(_endTurnButton);
 	}
 
+	private void BuildHeatPanel(VBoxContainer root)
+	{
+		var heatPanel = new PanelContainer
+		{
+			SizeFlagsHorizontal = SizeFlags.ExpandFill
+		};
+		root.AddChild(heatPanel);
+
+		var margin = new MarginContainer();
+		margin.AddThemeConstantOverride("margin_left", 12);
+		margin.AddThemeConstantOverride("margin_top", 10);
+		margin.AddThemeConstantOverride("margin_right", 12);
+		margin.AddThemeConstantOverride("margin_bottom", 10);
+		heatPanel.AddChild(margin);
+
+		_heatGrid = new GridContainer
+		{
+			Columns = 5,
+			SizeFlagsHorizontal = SizeFlags.ExpandFill
+		};
+		_heatGrid.AddThemeConstantOverride("h_separation", 10);
+		_heatGrid.AddThemeConstantOverride("v_separation", 8);
+		margin.AddChild(_heatGrid);
+
+		_heatStatusLabel = CreateHeatLabel();
+		_heatDangerLabel = CreateHeatLabel();
+		_deathStatusLabel = CreateHeatLabel();
+		_heatGrid.AddChild(_heatStatusLabel);
+		_heatGrid.AddChild(_heatDangerLabel);
+		_heatGrid.AddChild(_deathStatusLabel);
+
+		_depthHeatButton = new Button
+		{
+			CustomMinimumSize = new Vector2(142, 36),
+			Text = "+8 Depth Heat"
+		};
+		_depthHeatButton.Pressed += RequestDepthHeat;
+		_heatGrid.AddChild(_depthHeatButton);
+
+		_heatedEndTurnButton = new Button
+		{
+			CustomMinimumSize = new Vector2(142, 36),
+			Text = "End +4 Heat"
+		};
+		_heatedEndTurnButton.Pressed += RequestHeatedEndTurn;
+		_heatGrid.AddChild(_heatedEndTurnButton);
+	}
+
+	private static Label CreateHeatLabel()
+	{
+		return new Label
+		{
+			AutowrapMode = TextServer.AutowrapMode.WordSmart,
+			CustomMinimumSize = new Vector2(220, 48),
+			SizeFlagsHorizontal = SizeFlags.ExpandFill,
+			VerticalAlignment = VerticalAlignment.Center
+		};
+	}
+
 	private void BuildCombatRows(VBoxContainer root)
 	{
 		var combatRow = new HBoxContainer
@@ -234,11 +415,13 @@ public partial class CombatValidationController : Control
 			PlayerTexturePath,
 			out _playerStatusLabel
 		));
-		combatRow.AddChild(CreateActorPanel(
+		_enemyTargetPanel = CreateActorPanel(
 			"Heat Rock Worm",
 			EnemyTexturePath,
 			out _enemyStatusLabel
-		));
+		);
+		_enemyTargetPanel.Name = "EnemyTarget";
+		combatRow.AddChild(_enemyTargetPanel);
 	}
 
 	private Control CreateActorPanel(string title, string texturePath, out Label statusLabel)
@@ -246,7 +429,8 @@ public partial class CombatValidationController : Control
 		var panel = new PanelContainer
 		{
 			CustomMinimumSize = new Vector2(260, 150),
-			SizeFlagsHorizontal = SizeFlags.ExpandFill
+			SizeFlagsHorizontal = SizeFlags.ExpandFill,
+			MouseFilter = MouseFilterEnum.Stop
 		};
 
 		var margin = new MarginContainer();
@@ -360,12 +544,18 @@ public partial class CombatValidationController : Control
 
 	private void ApplySnapshot(CombatSnapshot snapshot)
 	{
+		ClearDragState();
 		_snapshot = snapshot;
 		_phaseLabel.Text = $"Turn {snapshot.TurnNumber} / {snapshot.Phase} / {snapshot.Outcome}";
 		_playerStatusLabel.Text = $"Turn {snapshot.TurnNumber}\nHP {snapshot.Player.Health}/{snapshot.Player.MaxHealth}\nBlock {snapshot.Player.Block}\nAP {snapshot.Player.ActionPoints}/{snapshot.Player.MaxActionPoints}";
 		_enemyStatusLabel.Text = FormatEnemyStatus(snapshot);
+		_heatStatusLabel.Text = $"Heat {snapshot.Heat}/100\nStage {FormatHeatStage(snapshot.HeatStage)}";
+		_heatDangerLabel.Text = FormatHeatDanger(snapshot);
+		_deathStatusLabel.Text = FormatDeathStatus(snapshot);
 		_deckStatusLabel.Text = $"Draw {snapshot.DrawPileCount} / Discard {snapshot.DiscardPileCount}";
 		_endTurnButton.Disabled = snapshot.Outcome != CombatOutcome.InProgress || snapshot.Phase != CombatPhase.PlayerTurn;
+		_depthHeatButton.Disabled = snapshot.Outcome != CombatOutcome.InProgress;
+		_heatedEndTurnButton.Disabled = snapshot.Outcome != CombatOutcome.InProgress || snapshot.Phase != CombatPhase.PlayerTurn;
 
 		RefreshHand(snapshot);
 	}
@@ -379,6 +569,45 @@ public partial class CombatValidationController : Control
 
 		var enemy = snapshot.Enemies[0];
 		return $"HP {enemy.Health}/{enemy.MaxHealth}\nBlock {enemy.Block}\nFreeze {enemy.FreezeStacks}\nIntent {enemy.IntentId} {enemy.IntentDamage}";
+	}
+
+	private static string FormatHeatStage(HeatStage stage)
+	{
+		return stage switch
+		{
+			HeatStage.Low => "Low",
+			HeatStage.Medium => "Medium",
+			HeatStage.High => "High",
+			HeatStage.DeathThreshold => "Death",
+			_ => stage.ToString()
+		};
+	}
+
+	private static string FormatHeatDanger(CombatSnapshot snapshot)
+	{
+		return snapshot.HeatStage switch
+		{
+			HeatStage.Medium => "Danger: medium heat\nTurn start damage 2",
+			HeatStage.High => "Danger: high heat\nDamage 4 / draw -1",
+			HeatStage.DeathThreshold => "Danger: death threshold\nCombat is stopped",
+			_ => "Danger: stable\nNo heat pressure"
+		};
+	}
+
+	private static string FormatDeathStatus(CombatSnapshot snapshot)
+	{
+		if (!snapshot.IsDeathPending)
+		{
+			return "Death pending: no\nF014 hook idle";
+		}
+
+		var reason = snapshot.DeathReason switch
+		{
+			CombatDeathReason.HeatReachedMaximum => "HeatReachedMaximum",
+			CombatDeathReason.PlayerHealthDepleted => "PlayerHealthDepleted",
+			_ => snapshot.DeathReason.ToString()
+		};
+		return $"Death pending: yes\nReason {reason}";
 	}
 
 	private void RefreshHand(CombatSnapshot snapshot)
@@ -400,11 +629,12 @@ public partial class CombatValidationController : Control
 		var cardName = _cardNames.TryGetValue(card.CardId, out var name) ? name : card.CardId;
 		var button = new Button
 		{
-			CustomMinimumSize = new Vector2(148, 184),
+			CustomMinimumSize = CardViewSize,
 			SizeFlagsHorizontal = SizeFlags.ExpandFill,
 			Disabled = snapshot.Outcome != CombatOutcome.InProgress || snapshot.Phase != CombatPhase.PlayerTurn
 		};
 		button.AddChild(CreateCardContent(card, cardName));
+		button.GuiInput += inputEvent => HandleCardPointerInput(inputEvent, card, button);
 		button.Pressed += () => RequestPlayCard(card);
 		return button;
 	}
@@ -471,9 +701,210 @@ public partial class CombatValidationController : Control
 		return ResourceLoader.Load<Texture2D>(path);
 	}
 
-	private void RequestPlayCard(CardCombatSnapshot card)
+	private void HandleCardPointerInput(InputEvent inputEvent, CardCombatSnapshot card, Control cardControl)
 	{
-		var targetId = card.TargetType == CardTargetType.Enemy && _snapshot.Enemies.Count > 0
+		if (!CanRequestCard())
+		{
+			return;
+		}
+
+		if (inputEvent is InputEventMouseButton { ButtonIndex: MouseButton.Left } mouseButton)
+		{
+			if (mouseButton.Pressed)
+			{
+				StartPendingDrag(card, mouseButton.Position);
+				return;
+			}
+
+			if (_isDraggingCard)
+			{
+				HandlePointerRelease(mouseButton.Position);
+				cardControl.AcceptEvent();
+			}
+
+			return;
+		}
+
+		if (inputEvent is InputEventScreenTouch screenTouch)
+		{
+			if (screenTouch.Pressed)
+			{
+				StartPendingDrag(card, screenTouch.Position);
+				return;
+			}
+
+			if (_isDraggingCard)
+			{
+				HandlePointerRelease(screenTouch.Position);
+				cardControl.AcceptEvent();
+			}
+		}
+	}
+
+	private void StartPendingDrag(CardCombatSnapshot card, Vector2 pointerPosition)
+	{
+		_hasPendingDrag = true;
+		_pendingDragCard = card;
+		_pendingDragStartPosition = pointerPosition;
+	}
+
+	private void HandlePointerMove(Vector2 pointerPosition)
+	{
+		if (_hasPendingDrag && !_isDraggingCard)
+		{
+			var distance = _pendingDragStartPosition.DistanceTo(pointerPosition);
+			if (distance >= DragStartThreshold)
+			{
+				BeginCardDrag(_pendingDragCard, pointerPosition);
+			}
+		}
+
+		if (_isDraggingCard)
+		{
+			UpdateDragPreview(pointerPosition);
+		}
+	}
+
+	private void HandlePointerRelease(Vector2 pointerPosition)
+	{
+		if (_isDraggingCard)
+		{
+			FinishCardDrag(pointerPosition);
+			return;
+		}
+
+		ClearPendingDrag();
+	}
+
+	private void BeginCardDrag(CardCombatSnapshot card, Vector2 pointerPosition)
+	{
+		if (!CanRequestCard())
+		{
+			return;
+		}
+
+		_isDraggingCard = true;
+		_draggedCard = card;
+		_dragPreview = CreateDragPreview(card);
+		AddChild(_dragPreview);
+		UpdateDragPreview(pointerPosition);
+		SetFeedback(card.TargetType == CardTargetType.Enemy
+			? "Drag to the enemy target."
+			: "Release to play this card.");
+	}
+
+	private Control CreateDragPreview(CardCombatSnapshot card)
+	{
+		var cardName = _cardNames.TryGetValue(card.CardId, out var name) ? name : card.CardId;
+		var preview = new PanelContainer
+		{
+			CustomMinimumSize = CardViewSize,
+			Size = CardViewSize,
+			MouseFilter = MouseFilterEnum.Ignore,
+			Modulate = new Color(1.0f, 1.0f, 1.0f, 0.86f),
+			ZIndex = 100
+		};
+		preview.AddChild(CreateCardContent(card, cardName));
+		return preview;
+	}
+
+	private void UpdateDragPreview(Vector2 pointerPosition)
+	{
+		if (_dragPreview is null)
+		{
+			return;
+		}
+
+		_dragPreview.GlobalPosition = pointerPosition - CardViewSize / 2.0f;
+		UpdateEnemyTargetHighlight(IsPointerOverEnemyTarget(pointerPosition));
+	}
+
+	private void FinishCardDrag(Vector2 pointerPosition)
+	{
+		var card = _draggedCard;
+		var isOverEnemyTarget = IsPointerOverEnemyTarget(pointerPosition);
+		ClearDragState();
+
+		if (card is null)
+		{
+			return;
+		}
+
+		if (card.TargetType == CardTargetType.Enemy)
+		{
+			if (!isOverEnemyTarget)
+			{
+				SetFeedback("Drag cancelled: release enemy cards on the enemy target.");
+				return;
+			}
+
+			RequestPlayCard(card, GetFirstEnemyId());
+			return;
+		}
+
+		RequestPlayCard(card, string.Empty);
+	}
+
+	private bool IsPointerOverEnemyTarget(Vector2 pointerPosition)
+	{
+		return _enemyTargetPanel is not null
+			&& IsInstanceValid(_enemyTargetPanel)
+			&& _enemyTargetPanel.GetGlobalRect().HasPoint(pointerPosition);
+	}
+
+	private Vector2 GetEnemyDropPosition()
+	{
+		if (_enemyTargetPanel is null || !IsInstanceValid(_enemyTargetPanel))
+		{
+			return new Vector2(0, 0);
+		}
+
+		var rect = _enemyTargetPanel.GetGlobalRect();
+		return rect.Position + rect.Size / 2.0f;
+	}
+
+	private void UpdateEnemyTargetHighlight(bool isHighlighted)
+	{
+		if (_enemyTargetPanel is null || !IsInstanceValid(_enemyTargetPanel))
+		{
+			return;
+		}
+
+		_enemyTargetPanel.Modulate = isHighlighted
+			? new Color(1.0f, 0.88f, 0.72f, 1.0f)
+			: Colors.White;
+	}
+
+	private void ClearPendingDrag()
+	{
+		_hasPendingDrag = false;
+		_pendingDragCard = null;
+	}
+
+	private void ClearDragState()
+	{
+		if (_dragPreview is not null && IsInstanceValid(_dragPreview))
+		{
+			_dragPreview.QueueFree();
+		}
+
+		_dragPreview = null;
+		_draggedCard = null;
+		_isDraggingCard = false;
+		ClearPendingDrag();
+		UpdateEnemyTargetHighlight(false);
+	}
+
+	private bool CanRequestCard()
+	{
+		return _snapshot is not null
+			&& _snapshot.Outcome == CombatOutcome.InProgress
+			&& _snapshot.Phase == CombatPhase.PlayerTurn;
+	}
+
+	private void RequestPlayCard(CardCombatSnapshot card, string targetId = null)
+	{
+		targetId ??= card.TargetType == CardTargetType.Enemy && _snapshot.Enemies.Count > 0
 			? _snapshot.Enemies[0].Id
 			: string.Empty;
 		ApplyRuntimeResult(_runtime.PlayCard(card.InstanceId, targetId));
@@ -482,6 +913,16 @@ public partial class CombatValidationController : Control
 	private void RequestEndTurn()
 	{
 		ApplyRuntimeResult(_runtime.EndTurn());
+	}
+
+	private void RequestHeatedEndTurn()
+	{
+		ApplyRuntimeResult(_runtime.EndTurn(CombatHeatRules.MaxTurnStartHeatIncrease));
+	}
+
+	private void RequestDepthHeat()
+	{
+		ApplyRuntimeResult(_runtime.ApplyDepthHeat());
 	}
 
 	private void ApplyRuntimeResult(CombatRuntimeResult result)
@@ -507,6 +948,11 @@ public partial class CombatValidationController : Control
 		return string.Join("  |  ", events.Select(item => $"{item.Type}:{item.Amount}"));
 	}
 
+	private string GetFirstEnemyId()
+	{
+		return _snapshot.Enemies.Count > 0 ? _snapshot.Enemies[0].Id : string.Empty;
+	}
+
 	private void SetFeedback(string text)
 	{
 		_feedbackLabel.Text = text;
@@ -521,6 +967,24 @@ public partial class CombatValidationController : Control
 
 		var width = GetViewportRect().Size.X;
 		_handGrid.Columns = width < 760.0f ? 2 : 5;
+		if (_heatGrid is not null)
+		{
+			_heatGrid.Columns = width < 760.0f ? 1 : 5;
+		}
+	}
+
+	private void StartCombatWithCardForSmokeTest(string cardId)
+	{
+		for (var seed = 0; seed < 64; seed++)
+		{
+			StartCombat(seed);
+			if (_snapshot.Hand.Any(item => item.CardId == cardId))
+			{
+				return;
+			}
+		}
+
+		GD.PushError($"Could not find opening hand with card: {cardId}");
 	}
 
 	private static void FillRect(Control control)

@@ -1,0 +1,107 @@
+{
+  "id": "2026-06-18-m10-t10-1-heat-core-model",
+  "date": "2026-06-18",
+  "status": "completed",
+  "source": "Codex",
+  "request": "开始 M10-heat-survival-pressure。",
+  "scope": {
+    "summary": "完成 M10 / F013 的第一执行切片 T10.1：在 Core 战斗状态中加入热值模型、热值常量、阶段判断、统一热值变更入口、夹取规则和热值死亡入口事件，并补充对应 Core 测试。",
+    "related_feature": "F013",
+    "related_milestone": "O10 / M10 / T10.1",
+    "affected_layers": {
+      "core_rules": true,
+      "runtime": false,
+      "input": false,
+      "scene": false,
+      "ui_presentation": false,
+      "assets_config": false,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "core/combat/CombatState.cs",
+      "summary": "新增 HeatStage、CombatHeatRules、CombatState.Heat 和 HeatStage 快照属性，并让战斗状态构造时夹取初始热值。"
+    },
+    {
+      "path": "core/combat/CombatCommand.cs",
+      "summary": "新增 HeatChanged 与 HeatDeathTriggered 规则事件类型，用于暴露热值变化和热值死亡入口。"
+    },
+    {
+      "path": "core/combat/CombatResolver.cs",
+      "summary": "新增统一 ChangeHeat 入口，负责热值夹取、事件产出，以及达到 100 时进入 Defeat / Complete 的死亡入口。"
+    },
+    {
+      "path": "core/combat/CombatStarter.cs",
+      "summary": "默认战斗初始热值设为 0。"
+    },
+    {
+      "path": "tests/core/Program.cs",
+      "summary": "补充 T10.1 Core 热值测试，覆盖默认低热、升温上限夹取、降温下限夹取、热值阶段边界和热值字段状态不变性。"
+    },
+    {
+      "path": "docs/tasks/M10-heat-survival-pressure.md",
+      "summary": "追加 T10.1 完成记录、验证命令、边界说明和下一步。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/06/2026-06-18-m10-t10-1-heat-core-model.json",
+      "summary": "记录本次 Core 规则切片的变更、验证和后续风险。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "high",
+    "notes": "本次修改 Core 规则状态和死亡入口。热值、阶段、夹取和死亡判定均由 Core 裁定；Runtime / UI 尚未接入，也没有新增输入、P 键馈赠、复活、地心印记、克制回响、商店或正式下潜流程。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "dotnet run --project tests\\core\\CoreEchoes.CoreTests.csproj",
+        "result": "passed",
+        "notes": "输出 [CoreTests] Passed，覆盖 T10.1 新增热值测试，并确认 F012 现有 Core / Runtime 测试继续通过。"
+      },
+      {
+        "command": "dotnet build CoreEchoes.csproj",
+        "result": "passed",
+        "notes": "主项目编译成功，0 warnings，0 errors；输出到 .godot/mono/temp/bin/Debug/CoreEchoes.dll。"
+      }
+    ],
+    "manual_checks": [
+      "确认 Core 热值规则不引用 Godot Node、Control、Resource、PackedScene、AudioStream 或 Texture2D。",
+      "确认本次未实现 F014 的 P 键馈赠、死亡复活选择、地心印记或克制回响。"
+    ],
+    "not_run_reason": ""
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库没有可用的任务日志生成器；docs/tasks/ai-change-log.json 和 AI_CHANGELOG.html 视为历史生成物或临时输出，不手工刷新。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "用户未要求本地 commit；工作区中存在多项既有未提交改动，默认不自动提交。",
+    "included_files": [
+      "core/combat/CombatState.cs",
+      "core/combat/CombatCommand.cs",
+      "core/combat/CombatResolver.cs",
+      "core/combat/CombatStarter.cs",
+      "tests/core/Program.cs",
+      "docs/tasks/M10-heat-survival-pressure.md",
+      "docs/tasks/logs/2026/06/2026-06-18-m10-t10-1-heat-core-model.json"
+    ],
+    "excluded_files": [
+      "工作区中与 M10 / T10.1 无关的既有未提交改动",
+      ".godot/、bin/、obj/、screenshots/、Build/ 等本地生成物"
+    ],
+    "commit_message": "建立热值核心模型",
+    "committed": false
+  },
+  "risks": [
+    "当前死亡入口首版沿用 CombatOutcome.Defeat 和 CombatPhase.Complete，并通过 HeatDeathTriggered / heat_death 事件区分来源；T10.5 仍需为 F014 死亡选择补足更完整的快照或待处理状态。",
+    "卡牌降热仍保留 PendingHeatChange，占位事件尚未接入真实热值结算，需在 T10.2 处理。",
+    "层间升温、回合升温、阶段伤害、抽牌修正、Runtime 快照和 Godot 验证场景仍未接入。"
+  ],
+  "followups": [
+    "继续 T10.2，将冰刃、冰盾和冰之呼吸的 PendingHeatChange 接入 CombatResolver.ChangeHeat。",
+    "在后续 T10.4 / T10.5 中为 Runtime 快照暴露热值、阶段和死亡入口状态。",
+    "在 T10.6 中扩展最小战斗验证场景展示热值和危险提示。"
+  ]
+}

@@ -65,10 +65,22 @@ public sealed class CombatRuntime
 	/// Runtime 不直接推进敌人行动或胜负，只交给 Core 统一结算。
 	/// </summary>
 	/// <returns>Core 结算结果和结算后的快照。</returns>
-	public CombatRuntimeResult EndTurn()
+	public CombatRuntimeResult EndTurn(int playerTurnHeatIncrease = 0)
 	{
 		var state = GetState();
-		var result = CombatResolver.EndPlayerTurn(state);
+		var result = CombatResolver.EndPlayerTurn(state, playerTurnHeatIncrease);
+		return CreateResult(result);
+	}
+
+	/// <summary>
+	/// 请求结算进入新层的热值增长。
+	/// Runtime 只转发请求，+8、夹取、阶段和死亡入口都由 Core 裁定。
+	/// </summary>
+	/// <returns>Core 结算结果和结算后的快照。</returns>
+	public CombatRuntimeResult ApplyDepthHeat()
+	{
+		var state = GetState();
+		var result = CombatResolver.ApplyDepthHeat(state);
 		return CreateResult(result);
 	}
 
@@ -103,6 +115,11 @@ public sealed class CombatRuntime
 			state.TurnNumber,
 			state.Phase,
 			state.Outcome,
+			state.Heat,
+			state.HeatStage,
+			state.DeathReason,
+			state.IsDeathPending,
+			state.DeathReason == CombatDeathReason.HeatReachedMaximum,
 			new PlayerCombatSnapshot(
 				state.Player.MaxHealth,
 				state.Player.Health,
@@ -166,6 +183,11 @@ public sealed record CombatRuntimeResult(
 /// <param name="TurnNumber">当前回合数。</param>
 /// <param name="Phase">当前战斗阶段。</param>
 /// <param name="Outcome">当前战斗结果。</param>
+/// <param name="Heat">当前热值。</param>
+/// <param name="HeatStage">当前热值阶段。</param>
+/// <param name="DeathReason">当前死亡入口来源。</param>
+/// <param name="IsDeathPending">是否已经进入死亡选择待处理入口。</param>
+/// <param name="IsHeatDeath">是否已经进入热值触发的死亡入口。</param>
 /// <param name="Player">玩家战斗状态快照。</param>
 /// <param name="Hand">当前手牌快照。</param>
 /// <param name="DrawPileCount">抽牌堆剩余数量。</param>
@@ -175,6 +197,11 @@ public sealed record CombatSnapshot(
 	int TurnNumber,
 	CombatPhase Phase,
 	CombatOutcome Outcome,
+	int Heat,
+	HeatStage HeatStage,
+	CombatDeathReason DeathReason,
+	bool IsDeathPending,
+	bool IsHeatDeath,
 	PlayerCombatSnapshot Player,
 	IReadOnlyList<CardCombatSnapshot> Hand,
 	int DrawPileCount,

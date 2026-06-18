@@ -1,0 +1,105 @@
+{
+  "id": "2026-06-18-m10-t10-5-death-handoff",
+  "date": "2026-06-18",
+  "status": "completed",
+  "source": "Codex",
+  "request": "继续 T10.5，并按 1A 方案新增死亡原因和死亡待处理快照字段。",
+  "scope": {
+    "summary": "完成 M10 / F013 的 T10.5：为热值达到 100 和玩家生命归零建立明确死亡入口来源，并通过 Runtime 快照暴露 F014 可接入的死亡待处理状态。",
+    "related_feature": "F013 / F014",
+    "related_milestone": "O10 / M10 / T10.5",
+    "affected_layers": {
+      "core_rules": true,
+      "runtime": true,
+      "input": false,
+      "scene": false,
+      "ui_presentation": false,
+      "assets_config": false,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "core/combat/CombatState.cs",
+      "summary": "新增 CombatDeathReason，并在 CombatState 暴露 DeathReason 与 IsDeathPending，作为 F014 死亡选择的规则入口。"
+    },
+    {
+      "path": "core/combat/CombatResolver.cs",
+      "summary": "在玩家生命归零时记录 PlayerHealthDepleted，在热值达到 100 时记录 HeatReachedMaximum；死亡后继续拒绝普通战斗命令。"
+    },
+    {
+      "path": "game/combat/CombatRuntime.cs",
+      "summary": "扩展 CombatSnapshot，暴露 DeathReason 和 IsDeathPending；IsHeatDeath 改为由 Core 死亡原因映射。"
+    },
+    {
+      "path": "tests/core/Program.cs",
+      "summary": "新增和更新 Core / Runtime 测试，覆盖死亡原因、死亡待处理状态、死亡后出牌与结束回合拒绝，以及 Runtime 快照可见性。"
+    },
+    {
+      "path": "docs/tasks/M10-heat-survival-pressure.md",
+      "summary": "同步 T10.5 完成记录、验证命令、状态说明和剩余风险。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/06/2026-06-18-m10-t10-5-death-handoff.json",
+      "summary": "记录本次死亡入口交接状态切片的变更、验证和后续事项。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "high",
+    "notes": "本次影响死亡入口规则和 Runtime 快照。热值死亡、生命归零、死亡待处理状态和普通战斗命令拒绝由 Core 裁定；Runtime 只映射只读快照，不实现 P 键复活或死亡选择。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "dotnet run --project tests\\core\\CoreEchoes.CoreTests.csproj",
+        "result": "passed",
+        "notes": "输出 [CoreTests] Passed，覆盖 T10.5 新增死亡原因、死亡待处理状态、死亡后命令拒绝和 Runtime 快照测试，并确认既有 F012 / T10.1-T10.4 测试继续通过。"
+      },
+      {
+        "command": "dotnet build CoreEchoes.csproj",
+        "result": "passed",
+        "notes": "主项目编译成功，0 warnings，0 errors；输出到 .godot/mono/temp/bin/Debug/CoreEchoes.dll。"
+      }
+    ],
+    "manual_checks": [
+      "确认热值达到 100 时状态为 Defeat / Complete，DeathReason 为 HeatReachedMaximum，IsDeathPending 为 true。",
+      "确认玩家生命归零时状态为 Defeat / Complete，DeathReason 为 PlayerHealthDepleted，能和热值死亡区分。",
+      "确认死亡入口后普通出牌和结束回合会被 Core 以 CombatAlreadyEnded 拒绝。",
+      "确认本切片未实现 F014 的按 P 复活、拒绝死亡、地心印记、克制回响或 Boss 强化记录。"
+    ],
+    "not_run_reason": ""
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库没有可用的任务日志生成器；docs/tasks/ai-change-log.json 和 AI_CHANGELOG.html 视为历史生成物或临时输出，不手工刷新。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "用户未要求本地 commit；工作区中存在多项既有未提交改动，默认不自动提交。",
+    "included_files": [
+      "core/combat/CombatState.cs",
+      "core/combat/CombatResolver.cs",
+      "game/combat/CombatRuntime.cs",
+      "tests/core/Program.cs",
+      "docs/tasks/M10-heat-survival-pressure.md",
+      "docs/tasks/logs/2026/06/2026-06-18-m10-t10-5-death-handoff.json"
+    ],
+    "excluded_files": [
+      "T10.1 / T10.2 / T10.3 / T10.4 已存在但未提交的热值模型、卡牌降热、回合热值压力和层间升温快照改动",
+      "工作区中与 M10 / T10.5 无关的既有未提交改动",
+      ".godot/、bin/、obj/、screenshots/、Build/ 等本地生成物"
+    ],
+    "commit_message": "细化死亡入口交接状态",
+    "committed": false
+  },
+  "risks": [
+    "死亡入口仍沿用 CombatOutcome.Defeat / CombatPhase.Complete 表示战斗已停止；F014 需要基于 DeathReason / IsDeathPending 接入按 P 复活或拒绝死亡后的后续状态。",
+    "Godot 验证场景仍未显示热值、阶段和死亡入口提示。",
+    "完整下潜层级、区域热度分布和正式死亡 UI 仍留给后续 F016 / F018。"
+  ],
+  "followups": [
+    "继续 T10.6，扩展最小战斗验证场景展示热值、阶段和死亡入口提示。",
+    "后续 F014 基于 DeathReason / IsDeathPending 接入死亡时 P 键选择、拒绝死亡和复活馈赠。",
+    "后续 F016 接入正式下潜层级和区域热度分布。"
+  ]
+}

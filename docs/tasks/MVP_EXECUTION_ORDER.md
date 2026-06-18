@@ -15,8 +15,8 @@ O00 F001 工程基础与文档基线 [Done]
 -> O05b F011 主菜单选项入口 [Done]
 -> O06 F007 音频系统 [Done]
 -> O07 F008 资源组织 [Done]
--> O08 F009 导出检查和本地冒烟准备 [In Progress]
--> O09 F012 卡牌战斗核心 [Ready]
+-> O08 F009 导出检查和本地冒烟准备 [Done]
+-> O09 F012 卡牌战斗核心 [Done]
 -> O10 F013 热值与生存压力 [Ready]
 -> O11 F014 P 键诱惑、地心印记与克制回响 [Ready]
 -> O12 F015 商店、奖励与牌组成长 [Draft]
@@ -27,7 +27,7 @@ O00 F001 工程基础与文档基线 [Done]
 -> O17 Windows Desktop 导出、启动冒烟和提交材料
 ```
 
-F009 可在玩法主线中并行收口，但正式提交前必须完成导出模板确认、敏感字段复查、本地导出和导出包启动冒烟。
+F009 已收口；后续正式提交前仍需基于最终版本复查敏感字段、导出包启动和提交材料。
 
 ## 已完成基础设施摘要
 
@@ -122,20 +122,20 @@ F009 可在玩法主线中并行收口，但正式提交前必须完成导出模
 
 ### O08 F009 导出检查和本地冒烟准备
 
-状态：In Progress
+状态：Done
 
 目标：
 
 - 记录目标平台待定。
 - 当前已有 Windows Desktop 基础 `export_presets.cfg`。
 - 已有 `scripts/export-windows.ps1` 和 `build-windows.bat` 辅助入口。
-- 执行本地导出和导出包启动冒烟后，再把 F009 收口为 Done。
+- 已完成导出模板确认、敏感字段复查、导出检查和本地冒烟准备；用户确认当前可以导出。
 
 ## 正式玩法主线
 
 ### O09 F012 卡牌战斗核心
 
-状态：Ready
+状态：Done
 
 任务拆分：[M09-card-combat-core.md](./M09-card-combat-core.md)
 
@@ -149,9 +149,17 @@ F009 可在玩法主线中并行收口，但正式提交前必须完成导出模
 
 - 玩家能在一场普通战斗中抽牌、出牌、造成伤害、防御、结束回合并击败敌人。
 
+当前收口状态：
+
+- T09.1-T09.7 已完成，最小 Core 战斗、Runtime、验证场景、点击兜底和基础拖拽出牌已收口。
+- 已通过 `dotnet build CoreEchoes.csproj`、`dotnet run --project tests\core\CoreEchoes.CoreTests.csproj` 和 Godot MCP 运行 `res://tests/combat/combat_scene_smoke_validation.tscn`。
+- Godot 冒烟已覆盖启动、拖拽出牌、非法释放、点击兜底、结束回合，并保存 1920x1080 / 640x360 截图供布局目检。
+
 ### O10 F013 热值与生存压力
 
 状态：Ready
+
+任务拆分：[M10-heat-survival-pressure.md](./M10-heat-survival-pressure.md)
 
 目标：
 
@@ -160,6 +168,10 @@ F009 可在玩法主线中并行收口，但正式提交前必须完成导出模
 首个验收：
 
 - 热值达到 100 时进入死亡选择流程，而不是直接静默失败。
+
+第一执行切片：
+
+- T10.1 Core 热值模型、常量与夹取。
 
 ### O11 F014 P 键诱惑、地心印记与克制回响
 
@@ -227,19 +239,18 @@ F009 可在玩法主线中并行收口，但正式提交前必须完成导出模
 
 目标：
 
-- 完成 F009。
+- 基于已完成的 F009 检查导出最终包。
 - 导出包能启动到主菜单并进入可玩流程。
 - 提交材料、截图、GIF 和页面文案与当前版本一致。
 
 ## 当前推荐下一步
 
 ```text
-O09 / F012 卡牌战斗核心
+O10 / F013 热值与生存压力
 ```
 
 实现时先读：
 
-1. [../01_GAME_DESIGN.md](../01_GAME_DESIGN.md)
-2. [../features/F012-card-combat-core.md](../features/F012-card-combat-core.md)
-3. [../03_DEV_WORKFLOW.md](../03_DEV_WORKFLOW.md)
-4. [../04_PROJECT_STRUCTURE.md](../04_PROJECT_STRUCTURE.md)
+1. `docs/features/F013-heat-survival-pressure.md`
+2. `docs/01_GAME_DESIGN.md` 中热值、生存压力和死亡入口相关规则
+3. F012 Core / Runtime 中已保留的待接入降热事件

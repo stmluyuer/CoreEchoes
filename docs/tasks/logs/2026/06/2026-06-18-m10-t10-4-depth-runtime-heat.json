@@ -1,0 +1,99 @@
+{
+  "id": "2026-06-18-m10-t10-4-depth-runtime-heat",
+  "date": "2026-06-18",
+  "status": "completed",
+  "source": "Codex",
+  "request": "继续 T10.4。",
+  "scope": {
+    "summary": "完成 M10 / F013 的 T10.4：新增 Core 层间升温入口，Runtime 转发层间升温请求，并在 Runtime 快照中暴露热值、热值阶段和热值死亡入口状态。",
+    "related_feature": "F013",
+    "related_milestone": "O10 / M10 / T10.4",
+    "affected_layers": {
+      "core_rules": true,
+      "runtime": true,
+      "input": false,
+      "scene": false,
+      "ui_presentation": false,
+      "assets_config": false,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "core/combat/CombatResolver.cs",
+      "summary": "新增 ApplyDepthHeat，用 CombatHeatRules.HeatOnDepthEnter 结算进入新层的固定 +8 热值，并复用统一热值夹取和死亡入口。"
+    },
+    {
+      "path": "game/combat/CombatRuntime.cs",
+      "summary": "新增 ApplyDepthHeat 转发方法；扩展 CombatSnapshot，暴露 Heat、HeatStage 和 IsHeatDeath。"
+    },
+    {
+      "path": "tests/core/Program.cs",
+      "summary": "新增 Core / Runtime 测试，覆盖层间 +8、96 升至 100 的夹取死亡、Runtime 转发、快照热值阶段和热值死亡可见性。"
+    },
+    {
+      "path": "docs/tasks/M10-heat-survival-pressure.md",
+      "summary": "同步 T10.4 完成记录、验证命令、状态说明和剩余风险。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/06/2026-06-18-m10-t10-4-depth-runtime-heat.json",
+      "summary": "记录本次层间升温与 Runtime 快照切片的变更、验证和后续事项。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "high",
+    "notes": "本次影响 Core 规则和 Runtime 快照。层间 +8、热值夹取、热值阶段和死亡入口由 Core 裁定；Runtime 只调用 CombatResolver.ApplyDepthHeat 并映射只读快照，不在 Runtime、UI 或场景中重复规则。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "dotnet run --project tests\\core\\CoreEchoes.CoreTests.csproj",
+        "result": "passed",
+        "notes": "输出 [CoreTests] Passed，覆盖 T10.4 新增 Core / Runtime 层间升温和快照测试，并确认既有 F012 / T10.1-T10.3 测试继续通过。"
+      },
+      {
+        "command": "dotnet build CoreEchoes.csproj",
+        "result": "passed",
+        "notes": "主项目编译成功，0 warnings，0 errors；输出到 .godot/mono/temp/bin/Debug/CoreEchoes.dll。"
+      }
+    ],
+    "manual_checks": [
+      "确认 Runtime.ApplyDepthHeat 只转发到 CombatResolver.ApplyDepthHeat，不重复实现 +8、夹取或死亡判断。",
+      "确认 Runtime 快照包含 Heat、HeatStage、IsHeatDeath，且热值 100 时可见 Defeat / DeathThreshold / IsHeatDeath。",
+      "确认本切片未实现 F014 的 P 键馈赠、死亡复活选择、地心印记或克制回响，也未接入 Godot 验证场景展示。"
+    ],
+    "not_run_reason": ""
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库没有可用的任务日志生成器；docs/tasks/ai-change-log.json 和 AI_CHANGELOG.html 视为历史生成物或临时输出，不手工刷新。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "用户未要求本地 commit；工作区中存在多项既有未提交改动，默认不自动提交。",
+    "included_files": [
+      "core/combat/CombatResolver.cs",
+      "game/combat/CombatRuntime.cs",
+      "tests/core/Program.cs",
+      "docs/tasks/M10-heat-survival-pressure.md",
+      "docs/tasks/logs/2026/06/2026-06-18-m10-t10-4-depth-runtime-heat.json"
+    ],
+    "excluded_files": [
+      "T10.1 / T10.2 / T10.3 已存在但未提交的热值模型、卡牌降热和回合热值压力改动",
+      "工作区中与 M10 / T10.4 无关的既有未提交改动",
+      ".godot/、bin/、obj/、screenshots/、Build/ 等本地生成物"
+    ],
+    "commit_message": "接入层间升温快照",
+    "committed": false
+  },
+  "risks": [
+    "IsHeatDeath 当前由 Outcome == Defeat 且 HeatStage == DeathThreshold 推导，T10.5 仍需细化 F014 死亡选择所需的待处理状态或失败来源。",
+    "Godot 验证场景仍未显示热值、阶段和死亡入口提示。",
+    "完整下潜层级和区域热度分布仍留给后续 F016。"
+  ],
+  "followups": [
+    "继续 T10.5，细化热值死亡入口与 F014 死亡 P 键选择的交接状态。",
+    "后续 T10.6 扩展最小战斗验证场景展示热值、阶段和死亡提示。",
+    "后续 F016 接入正式下潜层级和区域热度分布。"
+  ]
+}

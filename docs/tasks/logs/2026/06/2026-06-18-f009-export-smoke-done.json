@@ -1,0 +1,157 @@
+{
+  "id": "2026-06-18-f009-export-smoke-done",
+  "date": "2026-06-18",
+  "status": "completed",
+  "source": "User / Codex",
+  "request": "用户确认“-> O08 F009 导出检查和本地冒烟准备 [In Progress]”已经完成，可以标记，并说明当前可以导出。",
+  "scope": {
+    "summary": "将 O08 / F009 Windows Desktop 导出检查和本地冒烟准备从 In Progress 同步为 Done，并在状态源中记录完成依据来自用户本机确认；历史任务日志和历史生成物不回写。",
+    "related_feature": "docs/features/F009-export-smoke.md",
+    "related_milestone": "docs/tasks/MVP_EXECUTION_ORDER.md#O08-F009-导出检查和本地冒烟准备",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": false,
+      "input": false,
+      "scene": false,
+      "ui_presentation": false,
+      "assets_config": false,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "README.md",
+      "summary": "同步当前状态摘要：F009 导出检查和本地冒烟准备已收口，当前可以进入后续导出。"
+    },
+    {
+      "path": "docs/README.md",
+      "summary": "将文档索引中的 F009 状态口径改为已收口。"
+    },
+    {
+      "path": "docs/00_PROJECT_BRIEF.md",
+      "summary": "将技术基线中的导出配置状态同步为 F009 已完成导出检查和本地冒烟准备。"
+    },
+    {
+      "path": "docs/02_BACKLOG.md",
+      "summary": "将已完成基础设施表中的导出检查改为 Done，并把 P1 后续项调整为最终导出包和提交材料复查。"
+    },
+    {
+      "path": "docs/03_DEV_WORKFLOW.md",
+      "summary": "同步基础设施状态，说明 F009 已完成，后续正式提交前仍按导出清单复查最终包。"
+    },
+    {
+      "path": "docs/06_FEATURE_DESIGN.md",
+      "summary": "将功能索引中的 F009 状态改为 Done。"
+    },
+    {
+      "path": "docs/features/README.md",
+      "summary": "同步功能设计目录中的 F009 说明为 Done。"
+    },
+    {
+      "path": "docs/features/F001-project-baseline.md",
+      "summary": "同步完成记录中的 F009 状态为已收口。"
+    },
+    {
+      "path": "docs/features/F009-export-smoke.md",
+      "summary": "将 F009 功能文档改为 Done，记录用户确认已完成导出检查和本地冒烟准备，并保留本轮 Codex 未复跑导出的验证说明。"
+    },
+    {
+      "path": "docs/tasks/README.md",
+      "summary": "同步任务目录主线，将 F009 导出检查标为已收口。"
+    },
+    {
+      "path": "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "summary": "将 O08 / F009 状态改为 Done，并把 O17 描述调整为基于已完成 F009 检查导出最终包。"
+    },
+    {
+      "path": "docs/PRE_JAM_PREP_CHECKLIST.md",
+      "summary": "同步赛前准备归档中的导出检查状态为已完成。"
+    },
+    {
+      "path": "docs/GAME_JAM_EVENT.md",
+      "summary": "将提交前 F009 收口要求改为已收口后的最终平台与提交材料复查。"
+    },
+    {
+      "path": "docs/production/PROGRAM_TASKS.md",
+      "summary": "将 PRG-040 Windows 导出收口标为已完成，并保留提交前按最终版本复查的备注。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/06/2026-06-18-f009-export-smoke-done.json",
+      "summary": "记录本次 F009 状态同步的范围、验证证据和剩余风险。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "low",
+    "notes": "本次只同步导出状态文档和任务日志，不改变 Core 规则、Godot 场景、UI、资源、export_presets.cfg 或导出脚本行为。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "rg -n \"F009[^\\\\n]*In Progress|O08[^\\\\n]*In Progress|导出检查[^\\\\n]*In Progress|F009[^\\\\n]*尚未|F009[^\\\\n]*未完成|导出检查[^\\\\n]*尚未|导出检查[^\\\\n]*未完成\" README.md docs --glob '!docs/tasks/logs/**' --glob '!docs/tasks/ai-change-log.json' --glob '!docs/tasks/AI_CHANGELOG.html'",
+        "result": "passed",
+        "notes": "命令按预期无匹配，未发现当前状态源残留 F009 / O08 的 In Progress、尚未或未完成表述。"
+      },
+      {
+        "command": "rg -n \"F009|导出检查|O08|Windows 导出收口\" README.md docs\\\\README.md docs\\\\00_PROJECT_BRIEF.md docs\\\\02_BACKLOG.md docs\\\\03_DEV_WORKFLOW.md docs\\\\06_FEATURE_DESIGN.md docs\\\\features\\\\README.md docs\\\\features\\\\F001-project-baseline.md docs\\\\features\\\\F009-export-smoke.md docs\\\\tasks\\\\README.md docs\\\\tasks\\\\MVP_EXECUTION_ORDER.md docs\\\\PRE_JAM_PREP_CHECKLIST.md docs\\\\GAME_JAM_EVENT.md docs\\\\production\\\\PROGRAM_TASKS.md",
+        "result": "passed",
+        "notes": "抽查本次涉及的状态入口，F009 / O08 已同步为 Done、已完成或已收口，并保留最终提交前复查说明。"
+      },
+      {
+        "command": "git diff --check",
+        "result": "passed",
+        "notes": "命令无输出，未发现本次工作区 diff 的空白错误。"
+      },
+      {
+        "command": "rg -n \"[ \\\\t]+$\" README.md docs\\\\README.md docs\\\\00_PROJECT_BRIEF.md docs\\\\02_BACKLOG.md docs\\\\03_DEV_WORKFLOW.md docs\\\\06_FEATURE_DESIGN.md docs\\\\features\\\\README.md docs\\\\features\\\\F001-project-baseline.md docs\\\\features\\\\F009-export-smoke.md docs\\\\tasks\\\\README.md docs\\\\tasks\\\\MVP_EXECUTION_ORDER.md docs\\\\PRE_JAM_PREP_CHECKLIST.md docs\\\\GAME_JAM_EVENT.md docs\\\\production\\\\PROGRAM_TASKS.md docs\\\\tasks\\\\logs\\\\2026\\\\06\\\\2026-06-18-f009-export-smoke-done.json",
+        "result": "passed",
+        "notes": "命令按预期无匹配，覆盖本次涉及文件和新增任务日志。"
+      }
+    ],
+    "manual_checks": [
+      "确认历史任务日志 docs/tasks/logs/** 未回写，保留当时“尚未导出”的历史上下文。",
+      "确认本次没有修改 export_presets.cfg、导出脚本、Godot 场景或 C# 代码。"
+    ],
+    "not_run_reason": "本轮是状态记录和文档同步，未重新运行 Godot 导出命令或启动导出包；F009 完成依据来自用户在 2026-06-18 的本机确认。"
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库没有可复跑的 AI changelog 生成器说明；未手工维护 docs/tasks/ai-change-log.json 或 AI_CHANGELOG.html。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "用户只要求标记完成，未要求本地提交；工作区已有 F012 / combat 等并行未提交改动，提交前需要按任务范围拆分确认。",
+    "included_files": [
+      "README.md",
+      "docs/README.md",
+      "docs/00_PROJECT_BRIEF.md",
+      "docs/02_BACKLOG.md",
+      "docs/03_DEV_WORKFLOW.md",
+      "docs/06_FEATURE_DESIGN.md",
+      "docs/features/README.md",
+      "docs/features/F001-project-baseline.md",
+      "docs/features/F009-export-smoke.md",
+      "docs/tasks/README.md",
+      "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "docs/PRE_JAM_PREP_CHECKLIST.md",
+      "docs/GAME_JAM_EVENT.md",
+      "docs/production/PROGRAM_TASKS.md",
+      "docs/tasks/logs/2026/06/2026-06-18-f009-export-smoke-done.json"
+    ],
+    "excluded_files": [
+      "docs/tasks/logs/** 既有历史任务日志",
+      "docs/tasks/ai-change-log.json",
+      "docs/tasks/AI_CHANGELOG.html",
+      "本轮开始前已存在的 F012 / combat 代码、场景、测试和文档未提交改动"
+    ],
+    "commit_message": "标记 F009 导出检查完成",
+    "committed": false
+  },
+  "risks": [
+    "Codex 本轮没有重新运行 Godot 导出和导出包启动冒烟，完成状态依赖用户本机确认。",
+    "最终提交包仍需按提交平台的实际格式、压缩包命名、目标平台和截止要求复查。"
+  ],
+  "followups": [
+    "正式提交前基于最终版本导出 Windows Desktop 包，并确认导出包能启动到主菜单或当前可玩流程。",
+    "提交前运行 git status，确认没有导出包、缓存、签名凭据或本机路径配置进入待提交范围。"
+  ]
+}

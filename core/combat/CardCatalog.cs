@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 
 namespace EarthcoreEchoes.Core.Combat;
 
@@ -134,11 +135,13 @@ public static class CardCatalog
             CardEffectType.DamageAndFreeze
         )
     };
+    private static readonly IReadOnlyDictionary<string, CardDefinition> ReadOnlyDefinitions =
+        new ReadOnlyDictionary<string, CardDefinition>(Definitions);
 
     /// <summary>
     /// 当前已注册的全部卡牌定义。
     /// </summary>
-    public static IReadOnlyDictionary<string, CardDefinition> All => Definitions;
+    public static IReadOnlyDictionary<string, CardDefinition> All => ReadOnlyDefinitions;
 
     /// <summary>
     /// 根据卡牌 ID 读取定义。

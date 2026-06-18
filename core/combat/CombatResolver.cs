@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -9,6 +10,10 @@ namespace EarthcoreEchoes.Core.Combat;
 /// </summary>
 public static class CombatResolver
 {
+    private const string DepthEnterHeatSourceId = "depth_enter_heat";
+    private const string TurnStartHeatSourceId = "turn_start_heat";
+    private const string HeatPressureSourceId = "heat_pressure";
+
     /// <summary>
     /// 尝试打出一张手牌。
     /// 会依次校验战斗状态、回合阶段、手牌、目标和行动点，全部通过后才修改状态。
@@ -53,12 +58,12 @@ public static class CombatResolver
 
         var events = new List<CombatEvent>();
         SpendActionPoints(state, definition.Cost, card, events);
-        state.Piles.Hand.Remove(card);
+        state.Piles.MutableHand.Remove(card);
 
         // 只有通过全部前置校验后才真正应用效果，保证拒绝命令不会留下半截状态。
         ApplyEffect(state, definition, card, targetIndex, events);
 
-        state.Piles.DiscardPile.Add(card);
+        state.Piles.MutableDiscardPile.Add(card);
         events.Add(new CombatEvent(CombatEventType.CardDiscarded, card.InstanceId, string.Empty, 1));
         events.AddRange(RefreshOutcome(state).Events);
 
@@ -71,7 +76,7 @@ public static class CombatResolver
     /// </summary>
     /// <param name="state">当前战斗权威状态。</param>
     /// <returns>回合结束流程产生的规则事件。</returns>
-    public static CombatCommandResult EndPlayerTurn(CombatState state)
+    public static CombatCommandResult EndPlayerTurn(CombatState state, int playerTurnHeatIncrease = 0)
     {
         if (state.Outcome != CombatOutcome.InProgress || state.Phase == CombatPhase.Complete)
         {
@@ -92,10 +97,48 @@ public static class CombatResolver
 
         if (state.Outcome == CombatOutcome.InProgress)
         {
-            StartNextPlayerTurn(state, events);
+            StartNextPlayerTurn(state, events, playerTurnHeatIncrease);
             events.AddRange(RefreshOutcome(state).Events);
         }
 
+        return CombatCommandResult.AcceptedWith(events);
+    }
+
+    /// <summary>
+    /// 统一变更热值。
+    /// 所有升温和降温都应经过该入口夹取，并在达到 100 时进入死亡入口。
+    /// </summary>
+    /// <param name="state">当前战斗权威状态。</param>
+    /// <param name="amount">热值变化量，正数升温，负数降温。</param>
+    /// <param name="sourceId">规则来源 ID，可为卡牌实例、层间结算或调试来源。</param>
+    /// <returns>热值结算事件。</returns>
+    public static CombatCommandResult ChangeHeat(CombatState state, int amount, string sourceId = "")
+    {
+        if (state.Outcome != CombatOutcome.InProgress || state.Phase == CombatPhase.Complete)
+        {
+            return CombatCommandResult.Rejected(CombatRejectionReason.CombatAlreadyEnded);
+        }
+
+        var events = new List<CombatEvent>();
+        ChangeHeat(state, amount, sourceId, events);
+        return CombatCommandResult.AcceptedWith(events);
+    }
+
+    /// <summary>
+    /// 结算进入新层时的固定升温。
+    /// Runtime 只调用该入口，不重复实现 +8、夹取或死亡判断。
+    /// </summary>
+    /// <param name="state">当前战斗权威状态。</param>
+    /// <returns>层间升温产生的规则事件。</returns>
+    public static CombatCommandResult ApplyDepthHeat(CombatState state)
+    {
+        if (state.Outcome != CombatOutcome.InProgress || state.Phase == CombatPhase.Complete)
+        {
+            return CombatCommandResult.Rejected(CombatRejectionReason.CombatAlreadyEnded);
+        }
+
+        var events = new List<CombatEvent>();
+        ChangeHeat(state, CombatHeatRules.HeatOnDepthEnter, DepthEnterHeatSourceId, events);
         return CombatCommandResult.AcceptedWith(events);
     }
 
@@ -118,6 +161,7 @@ public static class CombatResolver
         {
             state.Outcome = CombatOutcome.Defeat;
             state.Phase = CombatPhase.Complete;
+            state.DeathReason = CombatDeathReason.PlayerHealthDepleted;
             events.Add(new CombatEvent(CombatEventType.CombatEnded, string.Empty, "defeat", 1));
             return CombatCommandResult.AcceptedWith(events);
         }
@@ -126,10 +170,38 @@ public static class CombatResolver
         {
             state.Outcome = CombatOutcome.Victory;
             state.Phase = CombatPhase.Complete;
+            state.DeathReason = CombatDeathReason.None;
             events.Add(new CombatEvent(CombatEventType.CombatEnded, string.Empty, "victory", 1));
         }
 
         return CombatCommandResult.AcceptedWith(events);
+    }
+
+    // 热值夹取和死亡入口集中在这里，避免卡牌、层间和事件各写一套上下限判断。
+    private static void ChangeHeat(
+        CombatState state,
+        int amount,
+        string sourceId,
+        List<CombatEvent> events
+    )
+    {
+        var previousHeat = state.Heat;
+        var nextHeat = CombatHeatRules.ClampHeat(previousHeat + amount);
+        var actualChange = nextHeat - previousHeat;
+
+        state.Heat = nextHeat;
+        events.Add(new CombatEvent(CombatEventType.HeatChanged, sourceId, string.Empty, actualChange));
+
+        if (nextHeat < CombatHeatRules.MaxHeat || state.Outcome != CombatOutcome.InProgress)
+        {
+            return;
+        }
+
+        state.Outcome = CombatOutcome.Defeat;
+        state.Phase = CombatPhase.Complete;
+        state.DeathReason = CombatDeathReason.HeatReachedMaximum;
+        events.Add(new CombatEvent(CombatEventType.HeatDeathTriggered, sourceId, "heat", nextHeat));
+        events.Add(new CombatEvent(CombatEventType.CombatEnded, sourceId, "heat_death", 1));
     }
 
     // 目标查找集中在这里，保证敌人卡不能命中空目标或已死亡敌人。
@@ -149,7 +221,7 @@ public static class CombatResolver
             return null;
         }
 
-        var targetIndex = state.Enemies.FindIndex(enemy => enemy.Id == targetEnemyId && enemy.Health > 0);
+        var targetIndex = state.MutableEnemies.FindIndex(enemy => enemy.Id == targetEnemyId && enemy.Health > 0);
         return targetIndex >= 0 ? targetIndex : null;
     }
 
@@ -183,20 +255,22 @@ public static class CombatResolver
         {
             case CardIds.IceBlade:
                 DealDamage(state, targetIndex!.Value, card, damage: 6, events);
-                AddPendingHeatEvent(card, amount: -3, events);
+                ChangeHeat(state, amount: -3, card.InstanceId, events);
                 break;
             case CardIds.IceShield:
                 GainBlock(state, card, block: 8, events);
-                AddPendingHeatEvent(card, amount: -2, events);
+                ChangeHeat(state, amount: -2, card.InstanceId, events);
                 break;
             case CardIds.IceBreath:
                 DrawCards(state, card.InstanceId, count: 1, events);
-                AddPendingHeatEvent(card, amount: -5, events);
+                ChangeHeat(state, amount: -5, card.InstanceId, events);
                 break;
             case CardIds.WaterFlow:
                 DealDamage(state, targetIndex!.Value, card, damage: 4, events);
                 ApplyFreeze(state, targetIndex.Value, card, stacks: 1, events);
                 break;
+            default:
+                throw new InvalidOperationException($"No combat effect resolver for card id: {definition.Id}.");
         }
     }
 
@@ -209,9 +283,9 @@ public static class CombatResolver
         List<CombatEvent> events
     )
     {
-        var enemy = state.Enemies[targetIndex];
+        var enemy = state.MutableEnemies[targetIndex];
         var nextHealth = enemy.Health - damage;
-        state.Enemies[targetIndex] = enemy with { Health = nextHealth };
+        state.MutableEnemies[targetIndex] = enemy with { Health = nextHealth };
         events.Add(new CombatEvent(CombatEventType.DamageDealt, card.InstanceId, enemy.Id, damage));
     }
 
@@ -236,8 +310,8 @@ public static class CombatResolver
             return;
         }
 
-        state.Piles.DiscardPile.AddRange(state.Piles.Hand);
-        state.Piles.Hand.Clear();
+        state.Piles.MutableDiscardPile.AddRange(state.Piles.Hand);
+        state.Piles.MutableHand.Clear();
         events.Add(new CombatEvent(CombatEventType.HandDiscarded, string.Empty, string.Empty, discardCount));
     }
 
@@ -258,33 +332,101 @@ public static class CombatResolver
     )
     {
         var damage = enemy.Intent.Damage;
+        DealDamageToPlayer(state, sourceId: enemy.Id, damage, events);
+        events.Add(new CombatEvent(CombatEventType.EnemyAttackResolved, enemy.Id, string.Empty, damage));
+    }
+
+    // 下一玩家回合统一恢复行动点并抽基础手牌，保证回合入口状态一致。
+    private static void StartNextPlayerTurn(
+        CombatState state,
+        List<CombatEvent> events,
+        int playerTurnHeatIncrease
+    )
+    {
+        state.TurnNumber++;
+        state.Phase = CombatPhase.PlayerTurn;
+
+        ApplyTurnStartHeat(state, playerTurnHeatIncrease, events);
+        if (state.Outcome != CombatOutcome.InProgress)
+        {
+            return;
+        }
+
+        ApplyHeatPressureDamage(state, events);
+        if (state.Player.Health <= 0)
+        {
+            return;
+        }
+
+        ClearBlockAtPlayerTurnStart(state, events);
+        state.Player = state.Player with { ActionPoints = state.Player.MaxActionPoints };
+        DrawCards(state, string.Empty, GetPlayerTurnDrawCount(state), events);
+        events.Add(new CombatEvent(CombatEventType.TurnStarted, string.Empty, "player", state.TurnNumber));
+    }
+
+    // F013 先接收调用方给出的区域热度；具体区域分布留给 F016。
+    private static void ApplyTurnStartHeat(
+        CombatState state,
+        int playerTurnHeatIncrease,
+        List<CombatEvent> events
+    )
+    {
+        var heatIncrease = CombatHeatRules.ClampTurnStartHeatIncrease(playerTurnHeatIncrease);
+        if (heatIncrease <= 0)
+        {
+            return;
+        }
+
+        ChangeHeat(state, heatIncrease, TurnStartHeatSourceId, events);
+    }
+
+    // 热值阶段伤害按普通伤害处理：先消耗格挡，剩余部分扣生命。
+    private static void ApplyHeatPressureDamage(CombatState state, List<CombatEvent> events)
+    {
+        var damage = state.HeatStage switch
+        {
+            HeatStage.Medium => CombatHeatRules.MediumHeatDamage,
+            HeatStage.High => CombatHeatRules.HighHeatDamage,
+            _ => 0
+        };
+
+        if (damage <= 0)
+        {
+            return;
+        }
+
+        DealDamageToPlayer(state, HeatPressureSourceId, damage, events);
+    }
+
+    // 高热阶段基础抽牌数 -1，且抽牌数不能低于 0。
+    private static int GetPlayerTurnDrawCount(CombatState state)
+    {
+        var penalty = state.HeatStage == HeatStage.High ? CombatHeatRules.HighHeatDrawPenalty : 0;
+        return System.Math.Max(0, CombatStarter.OpeningHandSize - penalty);
+    }
+
+    // 玩家受到普通伤害时先扣格挡，剩余部分扣生命。
+    private static void DealDamageToPlayer(
+        CombatState state,
+        string sourceId,
+        int damage,
+        List<CombatEvent> events
+    )
+    {
         var blockUsed = System.Math.Min(state.Player.Block, damage);
         var healthDamage = damage - blockUsed;
 
         if (blockUsed > 0)
         {
             state.Player = state.Player with { Block = state.Player.Block - blockUsed };
-            events.Add(new CombatEvent(CombatEventType.BlockUsed, enemy.Id, string.Empty, blockUsed));
+            events.Add(new CombatEvent(CombatEventType.BlockUsed, sourceId, string.Empty, blockUsed));
         }
 
         if (healthDamage > 0)
         {
             state.Player = state.Player with { Health = state.Player.Health - healthDamage };
-            events.Add(new CombatEvent(CombatEventType.PlayerDamaged, enemy.Id, string.Empty, healthDamage));
+            events.Add(new CombatEvent(CombatEventType.PlayerDamaged, sourceId, string.Empty, healthDamage));
         }
-
-        events.Add(new CombatEvent(CombatEventType.EnemyAttackResolved, enemy.Id, string.Empty, damage));
-    }
-
-    // 下一玩家回合统一恢复行动点并抽基础手牌，保证回合入口状态一致。
-    private static void StartNextPlayerTurn(CombatState state, List<CombatEvent> events)
-    {
-        ClearBlockAtPlayerTurnStart(state, events);
-        state.TurnNumber++;
-        state.Phase = CombatPhase.PlayerTurn;
-        state.Player = state.Player with { ActionPoints = state.Player.MaxActionPoints };
-        DrawCards(state, string.Empty, CombatStarter.OpeningHandSize, events);
-        events.Add(new CombatEvent(CombatEventType.TurnStarted, string.Empty, "player", state.TurnNumber));
     }
 
     // F012 固定采用“玩家回合开始清空上一回合格挡”的规则。
@@ -322,8 +464,8 @@ public static class CombatResolver
             }
 
             var drawnCard = state.Piles.DrawPile[0];
-            state.Piles.DrawPile.RemoveAt(0);
-            state.Piles.Hand.Add(drawnCard);
+            state.Piles.MutableDrawPile.RemoveAt(0);
+            state.Piles.MutableHand.Add(drawnCard);
             drawn++;
         }
 
@@ -341,8 +483,8 @@ public static class CombatResolver
             return;
         }
 
-        state.Piles.DrawPile.AddRange(state.Piles.DiscardPile);
-        state.Piles.DiscardPile.Clear();
+        state.Piles.MutableDrawPile.AddRange(state.Piles.DiscardPile);
+        state.Piles.MutableDiscardPile.Clear();
     }
 
     // 冻结当前只记录层数，具体敌人意图削弱或跳过行动留给后续切片扩展。
@@ -354,14 +496,9 @@ public static class CombatResolver
         List<CombatEvent> events
     )
     {
-        var enemy = state.Enemies[targetIndex];
-        state.Enemies[targetIndex] = enemy with { FreezeStacks = enemy.FreezeStacks + stacks };
+        var enemy = state.MutableEnemies[targetIndex];
+        state.MutableEnemies[targetIndex] = enemy with { FreezeStacks = enemy.FreezeStacks + stacks };
         events.Add(new CombatEvent(CombatEventType.FreezeApplied, card.InstanceId, enemy.Id, stacks));
     }
 
-    // 热值系统尚未接入，先用事件保留卡牌降热事实，避免把 F013 规则提前写进 F012。
-    private static void AddPendingHeatEvent(CardInstance card, int amount, List<CombatEvent> events)
-    {
-        events.Add(new CombatEvent(CombatEventType.PendingHeatChange, card.InstanceId, string.Empty, amount));
-    }
 }

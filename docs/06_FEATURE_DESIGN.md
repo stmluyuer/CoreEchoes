@@ -21,7 +21,7 @@
 | F006 | [配置管理](./features/F006-config-management.md) | Done | P1 | `user://settings.json` 读写、默认值、校验和冒烟验证。 |
 | F007 | [音频系统](./features/F007-audio-system.md) | Done | P1 | BGM / SFX / UI 总线、`AudioManager`、配置音量应用和冒烟验证。 |
 | F008 | [资源组织](./features/F008-resource-organization.md) | Done | P1 | 目录、命名、第三方资源和导入约定。 |
-| F009 | [导出检查](./features/F009-export-smoke.md) | In Progress | P1 | 已有 Windows Desktop 基础 preset；仍需导出模板确认和本地导出包启动冒烟。 |
+| F009 | [导出检查](./features/F009-export-smoke.md) | Done | P1 | Windows Desktop 基础 preset、导出检查和本地冒烟准备已收口。 |
 | F010 | [多语言切换](./features/F010-localization.md) | Done | P1 | 基于配置管理的中英文切换和基础 UI 文案本地化。 |
 | F011 | [主菜单选项入口](./features/F011-main-menu-options.md) | Done | P1 | 主菜单选项面板、音量、显示、语言和占位分类入口。 |
 
@@ -29,7 +29,7 @@
 
 | ID | 功能 | 状态 | 优先级 | 实现顺序 | 说明 |
 |---|---|---|---|---|---|
-| F012 | [卡牌战斗核心](./features/F012-card-combat-core.md) | Ready | P0 | O09 | 抽牌、手牌、弃牌、行动点、敌人回合、基础卡牌效果和冻结。 |
+| F012 | [卡牌战斗核心](./features/F012-card-combat-core.md) | Done | P0 | O09 | 最小 Core 战斗、Runtime、验证场景、点击兜底和基础拖拽出牌已完成，并通过 Core 测试与 Godot 冒烟。 |
 | F013 | [热值与生存压力](./features/F013-heat-survival-pressure.md) | Ready | P0 | O10 | 热值范围、层间升温、回合升温、阶段惩罚和死亡入口。 |
 | F014 | [P 键诱惑、地心印记与克制回响](./features/F014-p-key-mark-restraint.md) | Ready | P0 | O11 | 战斗、商店、死亡中的 P 键馈赠，以及地心印记、克制回响和 Boss 强化记录。 |
 | F015 | [商店、奖励与牌组成长](./features/F015-shop-rewards-deck-growth.md) | Draft | P0 | O12 | 战斗奖励、金币、购买、升级、删除、暗黑馈赠和离店克制收益。 |

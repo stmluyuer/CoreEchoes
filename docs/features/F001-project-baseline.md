@@ -47,5 +47,5 @@
 
 - 已建立 `README.md`、`docs/README.md`、`00_PROJECT_BRIEF.md` 到 `06_FEATURE_DESIGN.md`、`docs/features/` 和 `docs/tasks/`。
 - 已完成 O01 / F002 输入系统、O02 / F003 场景切换、O03 / F004 UI 系统、O04 / F005 暂停流程、O05 / F006 配置管理、O05a / F010 多语言切换、O05b / F011 主菜单选项入口、O06 / F007 音频系统和 O07 / F008 资源组织。
-- F009 导出检查仍为 In Progress。
+- F009 导出检查已收口。
 - 已根据《地心回响》策划案同步正式玩法事实源、F012-F018 功能文档和 MVP 执行顺序。

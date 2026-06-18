@@ -1,3 +1,4 @@
+using System;
 using Godot;
 
 /// <summary>
@@ -28,6 +29,10 @@ public partial class CombatSceneSmokeValidation : Control
         controller.SetOffsetsPreset(LayoutPreset.FullRect);
         AddChild(controller);
 
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        controller.RefreshResponsiveLayoutForSmokeTest();
+
         Assert(controller.HandButtonCount > 0, "Combat scene should create hand buttons.");
         Assert(
             controller.HandCardArtCount >= controller.HandButtonCount,
@@ -36,10 +41,25 @@ public partial class CombatSceneSmokeValidation : Control
         Assert(controller.PlayerStatusText.Contains("HP 60/60"), "Combat scene should show player health.");
         Assert(controller.EnemyStatusText.Contains("HP 24/24"), "Combat scene should show enemy health.");
         Assert(controller.EnemyStatusText.Contains("Intent attack 6"), "Combat scene should show enemy intent.");
+        Assert(controller.HeatStatusText.Contains("Heat 0/100"), "Combat scene should show initial heat.");
+        Assert(controller.HeatStatusText.Contains("Stage Low"), "Combat scene should show low heat stage.");
+        Assert(controller.HeatDangerText.Contains("stable"), "Combat scene should show stable heat danger text.");
+        Assert(controller.DeathStatusText.Contains("Death pending: no"), "Combat scene should show idle death handoff state.");
+
+        controller.DragFirstEnemyCardToEnemyForSmokeTest();
+        Assert(!controller.DragPreviewVisible, "Accepted drag play should clear the drag preview.");
+        Assert(controller.PlayerStatusText.Contains("AP 2/3"), "Dragging a card to enemy should refresh action points.");
+        Assert(controller.EnemyStatusText.Contains("HP 18/24"), "Dragging Ice Blade to enemy should refresh enemy health.");
+
+        controller.StartCombat(12);
+        controller.DragFirstEnemyCardToInvalidAreaForSmokeTest();
+        Assert(!controller.DragPreviewVisible, "Invalid drag release should clear the drag preview.");
+        Assert(controller.FeedbackText.Contains("Drag cancelled"), "Invalid drag release should show understandable feedback.");
+        Assert(controller.EnemyStatusText.Contains("HP 24/24"), "Invalid drag release should not change enemy health.");
 
         controller.PlayFirstCardForSmokeTest();
-        Assert(controller.PlayerStatusText.Contains("AP 2/3"), "Playing a card should refresh action points.");
-        Assert(controller.EnemyStatusText.Contains("HP 18/24"), "Playing Ice Blade should refresh enemy health.");
+        Assert(controller.PlayerStatusText.Contains("AP 2/3"), "Click fallback should still refresh action points.");
+        Assert(controller.EnemyStatusText.Contains("HP 18/24"), "Click fallback should still refresh enemy health.");
 
         controller.PlayFirstCardWithInvalidTargetForSmokeTest();
         Assert(controller.FeedbackText.Contains("InvalidTarget"), "Invalid play should show Core rejection reason.");
@@ -47,11 +67,54 @@ public partial class CombatSceneSmokeValidation : Control
         controller.EndTurnForSmokeTest();
         Assert(controller.PlayerStatusText.Contains("Turn 2"), "Ending turn should refresh turn number.");
 
+        controller.StartCombat(12);
+        controller.ApplyDepthHeatForSmokeTest();
+        Assert(controller.HeatStatusText.Contains("Heat 8/100"), "Depth heat should refresh heat display.");
+        Assert(controller.FeedbackText.Contains("HeatChanged"), "Depth heat should expose Core heat event in feedback.");
+
+        controller.StartCombatWithIceBreathForSmokeTest();
+        controller.ApplyDepthHeatForSmokeTest();
+        controller.PlayFirstIceBreathForSmokeTest();
+        Assert(controller.HeatStatusText.Contains("Heat 3/100"), "Ice Breath should refresh cooled heat display.");
+        Assert(controller.FeedbackText.Contains("HeatChanged:-5"), "Ice Breath should expose cooling event in feedback.");
+
+        controller.StartCombat(12);
+        controller.EndTurnWithHeatForSmokeTest();
+        Assert(controller.PlayerStatusText.Contains("Turn 2"), "Heated end turn should still advance the turn.");
+        Assert(controller.HeatStatusText.Contains("Heat 4/100"), "Heated end turn should show turn-start heat increase.");
+
+        controller.StartCombat(12);
+        for (var index = 0; index < 7; index++)
+        {
+            controller.ApplyDepthHeatForSmokeTest();
+        }
+        Assert(controller.HeatStatusText.Contains("Stage Medium"), "Medium heat stage should be visible.");
+        Assert(controller.HeatDangerText.Contains("medium heat"), "Medium heat danger text should be visible.");
+
+        controller.StartCombat(12);
+        for (var index = 0; index < 10; index++)
+        {
+            controller.ApplyDepthHeatForSmokeTest();
+        }
+        Assert(controller.HeatStatusText.Contains("Stage High"), "High heat stage should be visible.");
+        Assert(controller.HeatDangerText.Contains("high heat"), "High heat danger text should be visible.");
+
+        controller.StartCombat(12);
+        for (var index = 0; index < 13; index++)
+        {
+            controller.ApplyDepthHeatForSmokeTest();
+        }
+        Assert(controller.HeatStatusText.Contains("Heat 100/100"), "Heat death should clamp heat display to 100.");
+        Assert(controller.HeatStatusText.Contains("Stage Death"), "Heat death stage should be visible.");
+        Assert(controller.DeathStatusText.Contains("Death pending: yes"), "Death pending prompt should be visible.");
+        Assert(controller.DeathStatusText.Contains("HeatReachedMaximum"), "Heat death reason should be visible.");
+
         await SaveViewportScreenshot(new Vector2I(1920, 1080), "combat_validation_1920x1080.png");
         await SaveViewportScreenshot(new Vector2I(640, 360), "combat_validation_640x360.png");
 
         controller.QueueFree();
         GD.Print("[CombatSceneSmokeValidation] Passed.");
+        GetTree().Quit();
     }
 
     private async System.Threading.Tasks.Task SaveViewportScreenshot(Vector2I size, string fileName)
@@ -83,5 +146,6 @@ public partial class CombatSceneSmokeValidation : Control
 
         GD.PushError($"[CombatSceneSmokeValidation] {message}");
         GetTree().Quit(1);
+        throw new InvalidOperationException(message);
     }
 }

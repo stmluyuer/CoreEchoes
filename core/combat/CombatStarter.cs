@@ -51,6 +51,7 @@ public static class CombatStarter
             ),
             new CombatPiles(drawPile, hand, Array.Empty<CardInstance>()),
             new[] { CreateHeatRockWorm() },
+            heat: 0,
             CombatPhase.PlayerTurn,
             CombatOutcome.InProgress,
             turnNumber: 1

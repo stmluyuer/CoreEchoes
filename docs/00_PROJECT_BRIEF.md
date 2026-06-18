@@ -29,7 +29,7 @@
 | 权威模型 | 单机本地权威，正式玩法优先沉淀到 Core / Simulation |
 | 默认主场景 | `res://scenes/main_menu.tscn` |
 | 自动化验证 | 当前已有输入、场景、UI、暂停、分辨率、配置、本地化和音频的轻量冒烟验证 |
-| 导出配置 | 当前已有 Windows Desktop 基础 preset；F009 尚未完成本地导出和启动冒烟 |
+| 导出配置 | 当前已有 Windows Desktop 基础 preset；F009 已完成导出检查和本地冒烟准备 |
 
 ## 已有基础设施
 

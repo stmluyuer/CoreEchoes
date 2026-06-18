@@ -1,0 +1,99 @@
+{
+  "id": "2026-06-18-m10-t10-2-card-heat-hookup",
+  "date": "2026-06-18",
+  "status": "completed",
+  "source": "Codex",
+  "request": "继续 T10.2 卡牌降热接入。",
+  "scope": {
+    "summary": "完成 M10 / F013 的 T10.2：把冰刃、冰盾和冰之呼吸的降热效果从 F012 的 PendingHeatChange 占位事件接入 CombatResolver.ChangeHeat，产出真实 HeatChanged 事件并补充卡牌降热联动测试。",
+    "related_feature": "F013",
+    "related_milestone": "O10 / M10 / T10.2",
+    "affected_layers": {
+      "core_rules": true,
+      "runtime": false,
+      "input": false,
+      "scene": false,
+      "ui_presentation": false,
+      "assets_config": false,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "core/combat/CombatResolver.cs",
+      "summary": "将冰刃、冰盾和冰之呼吸的降热效果改为调用统一 ChangeHeat 私有结算入口，并移除不再使用的 AddPendingHeatEvent。"
+    },
+    {
+      "path": "core/combat/CombatCommand.cs",
+      "summary": "更新 PendingHeatChange 注释，标记为 F012 历史占位事件；初始冰系卡牌不再产出该事件。"
+    },
+    {
+      "path": "tests/core/Program.cs",
+      "summary": "更新出牌测试，断言冰刃、冰盾、冰之呼吸会修改真实热值、产出 HeatChanged、不再产出 PendingHeatChange，并让拒绝命令快照覆盖热值不变性。"
+    },
+    {
+      "path": "docs/tasks/M10-heat-survival-pressure.md",
+      "summary": "同步 T10.2 完成记录、验证命令、状态说明和剩余风险。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/06/2026-06-18-m10-t10-2-card-heat-hookup.json",
+      "summary": "记录本次卡牌降热接入切片的变更、验证和后续事项。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "high",
+    "notes": "本次继续修改 Core 规则。卡牌降热、夹取和事件产出由 CombatResolver / CombatHeatRules 裁定；Runtime、UI 和场景尚未接入热值快照，也没有新增输入、P 键馈赠、复活、地心印记、克制回响、商店或下潜流程。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "dotnet run --project tests\\core\\CoreEchoes.CoreTests.csproj",
+        "result": "passed",
+        "notes": "输出 [CoreTests] Passed，覆盖 T10.2 卡牌降热联动测试，并确认 F012 出牌、回合和 Runtime 测试继续通过。"
+      },
+      {
+        "command": "dotnet build CoreEchoes.csproj",
+        "result": "passed",
+        "notes": "主项目编译成功，0 warnings，0 errors；输出到 .godot/mono/temp/bin/Debug/CoreEchoes.dll。"
+      }
+    ],
+    "manual_checks": [
+      "确认冰刃、冰盾、冰之呼吸只通过 Core 的 ChangeHeat 修改热值，没有把热值规则写入 Runtime、UI 或场景脚本。",
+      "确认本切片未实现 F014 的 P 键馈赠、死亡复活选择、地心印记或克制回响。",
+      "确认本切片未接入 Runtime 热值快照或 Godot 验证场景展示。"
+    ],
+    "not_run_reason": ""
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库没有可用的任务日志生成器；docs/tasks/ai-change-log.json 和 AI_CHANGELOG.html 视为历史生成物或临时输出，不手工刷新。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "用户未要求本地 commit；工作区中存在多项既有未提交改动，默认不自动提交。",
+    "included_files": [
+      "core/combat/CombatCommand.cs",
+      "core/combat/CombatResolver.cs",
+      "tests/core/Program.cs",
+      "docs/tasks/M10-heat-survival-pressure.md",
+      "docs/tasks/logs/2026/06/2026-06-18-m10-t10-2-card-heat-hookup.json"
+    ],
+    "excluded_files": [
+      "T10.1 已存在但未提交的热值模型改动",
+      "工作区中与 M10 / T10.2 无关的既有未提交改动",
+      ".godot/、bin/、obj/、screenshots/、Build/ 等本地生成物"
+    ],
+    "commit_message": "接入卡牌降热结算",
+    "committed": false
+  },
+  "risks": [
+    "Runtime 快照尚未包含热值和热值阶段，Godot 验证场景还不能展示降热结果。",
+    "回合开始升温、阶段伤害、抽牌修正和层间升温仍未实现。",
+    "PendingHeatChange 枚举仍保留为历史兼容标记；当前初始冰系卡牌不再产出该事件。"
+  ],
+  "followups": [
+    "继续 T10.3，接入回合开始升温、阶段伤害和高热抽牌修正。",
+    "后续 T10.4 为 Runtime 暴露热值、热值阶段和死亡入口快照。",
+    "后续 T10.6 扩展最小战斗验证场景，让玩家能看到热值变化。"
+  ]
+}

@@ -6,6 +6,16 @@ var tests = new CombatInitializationTests();
 tests.StartDefaultCombatCreatesExpectedPlayerState();
 tests.StartDefaultCombatDrawsOpeningHandWithoutLosingCards();
 tests.CombatCoreDoesNotReferenceGodotAssemblies();
+tests.CombatStateCollectionsExposeReadOnlyViews();
+
+var heatTests = new CombatHeatTests();
+heatTests.StartDefaultCombatBeginsAtLowHeat();
+heatTests.ChangeHeatClampsToMaximumAndTriggersHeatDeath();
+heatTests.ChangeHeatClampsToMinimum();
+heatTests.HeatStageUsesConfiguredThresholds();
+heatTests.DepthHeatAddsConfiguredAmount();
+heatTests.DepthHeatClampsAndTriggersHeatDeath();
+heatTests.HeatDeathRejectsNormalCombatCommands();
 
 var playCardTests = new CombatPlayCardTests();
 playCardTests.IceBladeDamagesEnemySpendsActionPointAndMovesToDiscard();
@@ -13,10 +23,16 @@ playCardTests.IceShieldGrantsBlockSpendsActionPointAndMovesToDiscard();
 playCardTests.IceBreathDrawsOneCardWithoutSpendingActionPoint();
 playCardTests.WaterFlowDamagesEnemyAndAppliesFreeze();
 playCardTests.InvalidPlayCardCommandIsRejectedWithoutChangingState();
+playCardTests.CommandResultEventsExposeReadOnlyView();
 
 var turnTests = new CombatTurnTests();
 turnTests.EndTurnResolvesEnemyActionStartsNextPlayerTurnAndDrawsCards();
 turnTests.NewPlayerTurnClearsPreviousBlockAfterEnemyAction();
+turnTests.MediumHeatDealsTwoDamageAtPlayerTurnStart();
+turnTests.HighHeatDealsFourDamageAndReducesBaseDraw();
+turnTests.LowHeatDoesNotDealHeatPressureDamage();
+turnTests.HeatPressureDamageConsumesBlockBeforeHealth();
+turnTests.TurnStartHeatIncreaseAppliesBeforeHeatStagePressure();
 turnTests.RefreshOutcomeMarksVictoryWhenAllEnemiesAreDefeated();
 turnTests.RefreshOutcomeMarksDefeatWhenPlayerHealthIsZero();
 turnTests.FixedSeedBattleCanReachVictoryThroughCoreRules();
@@ -26,6 +42,8 @@ runtimeTests.StartDefaultCombatExposesReadableSnapshot();
 runtimeTests.PlayCardRequestForwardsToCoreAndUpdatesSnapshot();
 runtimeTests.EndTurnRequestForwardsToCoreAndUpdatesSnapshot();
 runtimeTests.RejectedPlayCardRequestKeepsCoreRejectionReason();
+runtimeTests.DepthHeatRequestForwardsToCoreAndUpdatesHeatSnapshot();
+runtimeTests.DepthHeatDeathIsVisibleInRuntimeSnapshot();
 
 Console.WriteLine("[CoreTests] Passed.");
 
@@ -42,6 +60,8 @@ internal sealed class CombatInitializationTests
         AssertEqual(60, state.Player.Health, "Player current health");
         AssertEqual(3, state.Player.MaxActionPoints, "Player max action points");
         AssertEqual(3, state.Player.ActionPoints, "Player action points");
+        AssertEqual(0, state.Heat, "Initial heat");
+        AssertEqual(HeatStage.Low, state.HeatStage, "Initial heat stage");
         AssertEqual(10, state.Piles.TotalCardCount, "Initial deck card count");
 
         AssertEqual(4, state.Piles.CountAll(CardIds.IceBlade), "Ice Blade count");
@@ -80,6 +100,165 @@ internal sealed class CombatInitializationTests
         );
     }
 
+    public void CombatStateCollectionsExposeReadOnlyViews()
+    {
+        // Given Core 战斗状态暴露给 Runtime / UI 层
+        var state = CombatStarter.StartDefault(seed: 12);
+
+        // Then 牌堆、敌人列表和卡牌目录都只能通过只读视图观察
+        TestCombatHelpers.AssertReadOnlyListRejectsAdd(
+            state.Piles.DrawPile,
+            new CardInstance("external_draw", CardIds.IceBlade),
+            "Draw pile"
+        );
+        TestCombatHelpers.AssertReadOnlyListRejectsAdd(
+            state.Piles.Hand,
+            new CardInstance("external_hand", CardIds.IceBlade),
+            "Hand"
+        );
+        TestCombatHelpers.AssertReadOnlyListRejectsAdd(
+            state.Piles.DiscardPile,
+            new CardInstance("external_discard", CardIds.IceBlade),
+            "Discard pile"
+        );
+        TestCombatHelpers.AssertReadOnlyListRejectsAdd(
+            state.Enemies,
+            state.Enemies[0],
+            "Enemies"
+        );
+        TestCombatHelpers.AssertReadOnlyDictionaryRejectsAdd(
+            CardCatalog.All,
+            "external_card",
+            CardCatalog.Get(CardIds.IceBlade),
+            "Card catalog"
+        );
+    }
+
+}
+
+internal sealed class CombatHeatTests
+{
+    public void StartDefaultCombatBeginsAtLowHeat()
+    {
+        // Given 初始战斗开始
+        // When Core 创建战斗状态
+        var state = CombatStarter.StartDefault(seed: 12);
+
+        // Then 默认热值为 0，并处于低热阶段
+        AssertEqual(0, state.Heat, "Initial heat");
+        AssertEqual(HeatStage.Low, state.HeatStage, "Initial heat stage");
+    }
+
+    public void ChangeHeatClampsToMaximumAndTriggersHeatDeath()
+    {
+        // Given 当前热值为 95
+        var state = CombatStarter.StartDefault(seed: 12);
+        state.Heat = 95;
+
+        // When 增加 10 点热值
+        var result = CombatResolver.ChangeHeat(state, amount: 10, sourceId: "test_heat");
+
+        // Then 热值被夹取为 100，并产出死亡入口事件或状态
+        AssertTrue(result.Accepted, $"Expected accepted heat change, got {result.RejectionReason}.");
+        AssertEqual(100, state.Heat, "Heat should clamp to maximum");
+        AssertEqual(HeatStage.DeathThreshold, state.HeatStage, "Heat stage at death threshold");
+        AssertEqual(CombatOutcome.Defeat, state.Outcome, "Heat death outcome");
+        AssertEqual(CombatPhase.Complete, state.Phase, "Heat death phase");
+        AssertEqual(CombatDeathReason.HeatReachedMaximum, state.DeathReason, "Heat death reason");
+        AssertTrue(state.IsDeathPending, "Heat death should enter death pending state.");
+        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.HeatChanged && combatEvent.Amount == 5), "Missing clamped heat change event.");
+        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.HeatDeathTriggered), "Missing heat death event.");
+        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.CombatEnded && combatEvent.TargetId == "heat_death"), "Missing heat death combat end event.");
+    }
+
+    public void ChangeHeatClampsToMinimum()
+    {
+        // Given 当前热值为 3
+        var state = CombatStarter.StartDefault(seed: 12);
+        state.Heat = 3;
+
+        // When 降低 10 点热值
+        var result = CombatResolver.ChangeHeat(state, amount: -10, sourceId: "test_cool");
+
+        // Then 热值被夹取为 0
+        AssertTrue(result.Accepted, $"Expected accepted heat change, got {result.RejectionReason}.");
+        AssertEqual(0, state.Heat, "Heat should clamp to minimum");
+        AssertEqual(HeatStage.Low, state.HeatStage, "Heat stage after cooling");
+        AssertEqual(CombatOutcome.InProgress, state.Outcome, "Cooling should not end combat");
+        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.HeatChanged && combatEvent.Amount == -3), "Missing clamped cooling event.");
+    }
+
+    public void HeatStageUsesConfiguredThresholds()
+    {
+        // Given 当前热值为 49 / 50 / 75 / 100
+        // When 查询阶段
+        // Then 分别返回低热 / 中热 / 高热 / 死亡阈值对应状态
+        AssertEqual(HeatStage.Low, CombatHeatRules.GetStage(49), "Heat stage at 49");
+        AssertEqual(HeatStage.Medium, CombatHeatRules.GetStage(50), "Heat stage at 50");
+        AssertEqual(HeatStage.High, CombatHeatRules.GetStage(75), "Heat stage at 75");
+        AssertEqual(HeatStage.DeathThreshold, CombatHeatRules.GetStage(100), "Heat stage at 100");
+    }
+
+    public void DepthHeatAddsConfiguredAmount()
+    {
+        // Given 玩家进入新层
+        var state = CombatStarter.StartDefault(seed: 12);
+
+        // When Core 请求层间热值结算
+        var result = CombatResolver.ApplyDepthHeat(state);
+
+        // Then Core 将热值增加 8
+        AssertTrue(result.Accepted, $"Expected accepted depth heat, got {result.RejectionReason}.");
+        AssertEqual(CombatHeatRules.HeatOnDepthEnter, state.Heat, "Heat after depth enter");
+        AssertEqual(HeatStage.Low, state.HeatStage, "Heat stage after depth enter");
+        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.HeatChanged && combatEvent.SourceCardInstanceId == "depth_enter_heat" && combatEvent.Amount == 8), "Missing depth heat event.");
+    }
+
+    public void DepthHeatClampsAndTriggersHeatDeath()
+    {
+        // Given 当前热值为 96
+        var state = CombatStarter.StartDefault(seed: 12);
+        state.Heat = 96;
+
+        // When Core 请求层间热值结算
+        var result = CombatResolver.ApplyDepthHeat(state);
+
+        // Then 热值夹取为 100，并暴露死亡入口事件或状态
+        AssertTrue(result.Accepted, $"Expected accepted depth heat, got {result.RejectionReason}.");
+        AssertEqual(100, state.Heat, "Heat after fatal depth enter");
+        AssertEqual(HeatStage.DeathThreshold, state.HeatStage, "Heat stage after fatal depth enter");
+        AssertEqual(CombatOutcome.Defeat, state.Outcome, "Outcome after fatal depth enter");
+        AssertEqual(CombatPhase.Complete, state.Phase, "Phase after fatal depth enter");
+        AssertEqual(CombatDeathReason.HeatReachedMaximum, state.DeathReason, "Death reason after fatal depth enter");
+        AssertTrue(state.IsDeathPending, "Fatal depth heat should enter death pending state.");
+        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.HeatChanged && combatEvent.Amount == 4), "Missing clamped depth heat event.");
+        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.HeatDeathTriggered), "Missing fatal depth heat event.");
+    }
+
+    public void HeatDeathRejectsNormalCombatCommands()
+    {
+        // Given 热值达到 100，Core 已进入死亡入口
+        var state = CombatStarter.StartDefault(seed: 12);
+        state.Heat = 95;
+        var deathResult = CombatResolver.ChangeHeat(state, amount: 10, sourceId: "test_heat");
+        AssertTrue(deathResult.Accepted, $"Expected accepted heat death, got {deathResult.RejectionReason}.");
+
+        var card = state.Piles.Hand.First();
+
+        // When 玩家尝试普通出牌或结束回合
+        var playResult = CombatResolver.PlayCard(state, new PlayCardCommand(card.InstanceId, state.Enemies[0].Id));
+        var endTurnResult = CombatResolver.EndPlayerTurn(state);
+
+        // Then Core 拒绝普通战斗命令，保持死亡选择待处理状态
+        AssertTrue(!playResult.Accepted, "Expected play card to be rejected after heat death.");
+        AssertEqual(CombatRejectionReason.CombatAlreadyEnded, playResult.RejectionReason, "Play card rejection after heat death");
+        AssertTrue(!endTurnResult.Accepted, "Expected end turn to be rejected after heat death.");
+        AssertEqual(CombatRejectionReason.CombatAlreadyEnded, endTurnResult.RejectionReason, "End turn rejection after heat death");
+        AssertEqual(CombatOutcome.Defeat, state.Outcome, "Outcome after rejected commands");
+        AssertEqual(CombatPhase.Complete, state.Phase, "Phase after rejected commands");
+        AssertEqual(CombatDeathReason.HeatReachedMaximum, state.DeathReason, "Death reason after rejected commands");
+        AssertTrue(state.IsDeathPending, "Death pending should remain after rejected commands.");
+    }
 }
 
 internal sealed class CombatPlayCardTests
@@ -88,6 +267,7 @@ internal sealed class CombatPlayCardTests
     {
         // Given 玩家手中有冰刃且行动点足够
         var state = CombatStarter.StartDefault(seed: 12);
+        state.Heat = 10;
         var card = TestCombatHelpers.EnsureCardInHand(state, CardIds.IceBlade);
         var enemyId = state.Enemies[0].Id;
         var enemyHealth = state.Enemies[0].Health;
@@ -99,16 +279,19 @@ internal sealed class CombatPlayCardTests
         AssertTrue(result.Accepted, $"Expected accepted command, got {result.RejectionReason}.");
         AssertEqual(2, state.Player.ActionPoints, "Action points after Ice Blade");
         AssertEqual(enemyHealth - 6, state.Enemies[0].Health, "Enemy health after Ice Blade");
+        AssertEqual(7, state.Heat, "Heat after Ice Blade");
         AssertTrue(!state.Piles.Hand.Any(handCard => handCard.InstanceId == card.InstanceId), "Ice Blade should leave hand.");
         AssertTrue(state.Piles.DiscardPile.Any(discarded => discarded.InstanceId == card.InstanceId), "Ice Blade should enter discard pile.");
         AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.DamageDealt && combatEvent.Amount == 6), "Missing damage event.");
-        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.PendingHeatChange && combatEvent.Amount == -3), "Missing pending heat event.");
+        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.HeatChanged && combatEvent.Amount == -3), "Missing heat change event.");
+        AssertTrue(result.Events.All(combatEvent => combatEvent.Type != CombatEventType.PendingHeatChange), "Ice Blade should not emit pending heat event after F013 hookup.");
     }
 
     public void IceShieldGrantsBlockSpendsActionPointAndMovesToDiscard()
     {
         // Given 玩家手中有冰盾且行动点足够
         var state = CombatStarter.StartDefault(seed: 12);
+        state.Heat = 1;
         var card = TestCombatHelpers.EnsureCardInHand(state, CardIds.IceShield);
 
         // When 打出冰盾
@@ -118,15 +301,18 @@ internal sealed class CombatPlayCardTests
         AssertTrue(result.Accepted, $"Expected accepted command, got {result.RejectionReason}.");
         AssertEqual(2, state.Player.ActionPoints, "Action points after Ice Shield");
         AssertEqual(8, state.Player.Block, "Player block after Ice Shield");
+        AssertEqual(0, state.Heat, "Heat after Ice Shield");
         AssertTrue(state.Piles.DiscardPile.Any(discarded => discarded.InstanceId == card.InstanceId), "Ice Shield should enter discard pile.");
         AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.BlockGained && combatEvent.Amount == 8), "Missing block event.");
-        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.PendingHeatChange && combatEvent.Amount == -2), "Missing pending heat event.");
+        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.HeatChanged && combatEvent.Amount == -1), "Missing clamped heat change event.");
+        AssertTrue(result.Events.All(combatEvent => combatEvent.Type != CombatEventType.PendingHeatChange), "Ice Shield should not emit pending heat event after F013 hookup.");
     }
 
     public void IceBreathDrawsOneCardWithoutSpendingActionPoint()
     {
         // Given 玩家手中有冰之呼吸
         var state = CombatStarter.StartDefault(seed: 12);
+        state.Heat = 8;
         var card = TestCombatHelpers.EnsureCardInHand(state, CardIds.IceBreath);
         var actionPoints = state.Player.ActionPoints;
         var handCount = state.Piles.Hand.Count;
@@ -140,9 +326,11 @@ internal sealed class CombatPlayCardTests
         AssertEqual(actionPoints, state.Player.ActionPoints, "Action points after Ice Breath");
         AssertEqual(handCount, state.Piles.Hand.Count, "Hand count after Ice Breath plays and draws");
         AssertEqual(drawPileCount - 1, state.Piles.DrawPile.Count, "Draw pile count after Ice Breath");
+        AssertEqual(3, state.Heat, "Heat after Ice Breath");
         AssertTrue(state.Piles.DiscardPile.Any(discarded => discarded.InstanceId == card.InstanceId), "Ice Breath should enter discard pile.");
         AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.CardDrawn && combatEvent.Amount == 1), "Missing draw event.");
-        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.PendingHeatChange && combatEvent.Amount == -5), "Missing pending heat event.");
+        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.HeatChanged && combatEvent.Amount == -5), "Missing heat change event.");
+        AssertTrue(result.Events.All(combatEvent => combatEvent.Type != CombatEventType.PendingHeatChange), "Ice Breath should not emit pending heat event after F013 hookup.");
     }
 
     public void WaterFlowDamagesEnemyAndAppliesFreeze()
@@ -168,6 +356,7 @@ internal sealed class CombatPlayCardTests
     {
         // Given 行动点不足或目标非法
         var state = CombatStarter.StartDefault(seed: 12);
+        state.Heat = 10;
         var card = TestCombatHelpers.EnsureCardInHand(state, CardIds.IceBlade);
         var snapshot = CombatSnapshot.Capture(state);
 
@@ -186,6 +375,22 @@ internal sealed class CombatPlayCardTests
         AssertTrue(!result.Accepted, "Expected rejected command.");
         AssertEqual(CombatRejectionReason.NotEnoughActionPoints, result.RejectionReason, "Action point rejection");
         snapshot.AssertMatches(state);
+    }
+
+    public void CommandResultEventsExposeReadOnlyView()
+    {
+        // Given Core 接受一个出牌命令
+        var state = CombatStarter.StartDefault(seed: 12);
+        var card = TestCombatHelpers.EnsureCardInHand(state, CardIds.IceBlade);
+        var result = CombatResolver.PlayCard(state, new PlayCardCommand(card.InstanceId, state.Enemies[0].Id));
+
+        // Then 事件列表可读但不能被调用方追加或篡改
+        AssertTrue(result.Accepted, $"Expected accepted command, got {result.RejectionReason}.");
+        TestCombatHelpers.AssertReadOnlyListRejectsAdd(
+            result.Events,
+            new CombatEvent(CombatEventType.DamageDealt, "external", "target", 999),
+            "Command result events"
+        );
     }
 
 }
@@ -233,11 +438,95 @@ internal sealed class CombatTurnTests
         AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.BlockCleared && combatEvent.Amount == 2), "Missing block cleared event.");
     }
 
+    public void MediumHeatDealsTwoDamageAtPlayerTurnStart()
+    {
+        // Given 当前热值为 60
+        var state = CombatStarter.StartDefault(seed: 12);
+        state.Heat = 60;
+
+        // When 玩家回合开始
+        var result = CombatResolver.EndPlayerTurn(state);
+
+        // Then 玩家受到 2 点热值伤害
+        AssertTrue(result.Accepted, $"Expected accepted end turn, got {result.RejectionReason}.");
+        AssertEqual(52, state.Player.Health, "Player health after enemy and medium heat damage");
+        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.PlayerDamaged && combatEvent.SourceCardInstanceId == "heat_pressure" && combatEvent.Amount == 2), "Missing medium heat pressure damage event.");
+    }
+
+    public void HighHeatDealsFourDamageAndReducesBaseDraw()
+    {
+        // Given 当前热值为 80
+        var state = CombatStarter.StartDefault(seed: 12);
+        state.Heat = 80;
+
+        // When 玩家回合开始
+        var result = CombatResolver.EndPlayerTurn(state);
+
+        // Then 玩家受到 4 点热值伤害，并且本回合基础抽牌数减少 1
+        AssertTrue(result.Accepted, $"Expected accepted end turn, got {result.RejectionReason}.");
+        AssertEqual(50, state.Player.Health, "Player health after enemy and high heat damage");
+        AssertEqual(4, state.Piles.Hand.Count, "Hand count after high heat draw penalty");
+        AssertEqual(1, state.Piles.DrawPile.Count, "Draw pile count after high heat draw penalty");
+        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.PlayerDamaged && combatEvent.SourceCardInstanceId == "heat_pressure" && combatEvent.Amount == 4), "Missing high heat pressure damage event.");
+        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.CardDrawn && combatEvent.Amount == 4), "Missing reduced draw event.");
+    }
+
+    public void LowHeatDoesNotDealHeatPressureDamage()
+    {
+        // Given 当前热值为 40
+        var state = CombatStarter.StartDefault(seed: 12);
+        state.Heat = 40;
+
+        // When 玩家回合开始
+        var result = CombatResolver.EndPlayerTurn(state);
+
+        // Then 不产生热值阶段伤害
+        AssertTrue(result.Accepted, $"Expected accepted end turn, got {result.RejectionReason}.");
+        AssertEqual(54, state.Player.Health, "Player health after low heat turn start");
+        AssertEqual(5, state.Piles.Hand.Count, "Hand count after low heat draw");
+        AssertTrue(result.Events.All(combatEvent => combatEvent.SourceCardInstanceId != "heat_pressure"), "Low heat should not emit heat pressure events.");
+    }
+
+    public void HeatPressureDamageConsumesBlockBeforeHealth()
+    {
+        // Given 玩家有足够格挡
+        var state = CombatStarter.StartDefault(seed: 12);
+        state.Heat = 80;
+        state.Player = state.Player with { Block = 12 };
+
+        // When 热值阶段伤害结算
+        var result = CombatResolver.EndPlayerTurn(state);
+
+        // Then 先消耗格挡，剩余伤害再扣生命
+        AssertTrue(result.Accepted, $"Expected accepted end turn, got {result.RejectionReason}.");
+        AssertEqual(60, state.Player.Health, "Player health after blocked enemy and heat damage");
+        AssertEqual(0, state.Player.Block, "Remaining block should clear after heat pressure");
+        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.BlockUsed && combatEvent.SourceCardInstanceId == "heat_pressure" && combatEvent.Amount == 4), "Missing heat pressure block used event.");
+        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.BlockCleared && combatEvent.Amount == 2), "Missing remaining block cleared event.");
+    }
+
+    public void TurnStartHeatIncreaseAppliesBeforeHeatStagePressure()
+    {
+        // Given 区域热度为 4
+        var state = CombatStarter.StartDefault(seed: 12);
+        state.Heat = 46;
+
+        // When 玩家回合开始
+        var result = CombatResolver.EndPlayerTurn(state, playerTurnHeatIncrease: 4);
+
+        // Then 热值先按上下文增长并通过 Core 事件暴露
+        AssertTrue(result.Accepted, $"Expected accepted end turn, got {result.RejectionReason}.");
+        AssertEqual(50, state.Heat, "Heat after turn start heat increase");
+        AssertEqual(52, state.Player.Health, "Player health after turn start heat pressure");
+        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.HeatChanged && combatEvent.SourceCardInstanceId == "turn_start_heat" && combatEvent.Amount == 4), "Missing turn start heat change event.");
+        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.PlayerDamaged && combatEvent.SourceCardInstanceId == "heat_pressure" && combatEvent.Amount == 2), "Missing heat pressure after turn start heat increase.");
+    }
+
     public void RefreshOutcomeMarksVictoryWhenAllEnemiesAreDefeated()
     {
         // Given 所有敌人生命值小于等于 0
         var state = CombatStarter.StartDefault(seed: 12);
-        state.Enemies[0] = state.Enemies[0] with { Health = 0 };
+        state.MutableEnemies[0] = state.Enemies[0] with { Health = 0 };
 
         // When 战斗状态刷新
         var result = CombatResolver.RefreshOutcome(state);
@@ -245,6 +534,8 @@ internal sealed class CombatTurnTests
         // Then Core 标记战斗胜利
         AssertEqual(CombatOutcome.Victory, state.Outcome, "Victory outcome");
         AssertEqual(CombatPhase.Complete, state.Phase, "Victory phase");
+        AssertEqual(CombatDeathReason.None, state.DeathReason, "Victory death reason");
+        AssertTrue(!state.IsDeathPending, "Victory should not enter death pending state.");
         AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.CombatEnded && combatEvent.TargetId == "victory"), "Missing victory event.");
     }
 
@@ -260,6 +551,8 @@ internal sealed class CombatTurnTests
         // Then Core 标记战斗失败或死亡流程待处理
         AssertEqual(CombatOutcome.Defeat, state.Outcome, "Defeat outcome");
         AssertEqual(CombatPhase.Complete, state.Phase, "Defeat phase");
+        AssertEqual(CombatDeathReason.PlayerHealthDepleted, state.DeathReason, "Defeat death reason");
+        AssertTrue(state.IsDeathPending, "Health defeat should enter death pending state.");
         AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.CombatEnded && combatEvent.TargetId == "defeat"), "Missing defeat event.");
     }
 
@@ -300,9 +593,47 @@ internal static class TestCombatHelpers
         }
 
         var drawCard = state.Piles.DrawPile.First(card => card.CardId == cardId);
-        state.Piles.DrawPile.Remove(drawCard);
-        state.Piles.Hand.Add(drawCard);
+        state.Piles.MutableDrawPile.Remove(drawCard);
+        state.Piles.MutableHand.Add(drawCard);
         return drawCard;
+    }
+
+    public static void AssertReadOnlyListRejectsAdd<T>(
+        IReadOnlyList<T> list,
+        T sample,
+        string label
+    )
+    {
+        if (list is not IList<T> collection)
+        {
+            return;
+        }
+
+        AssertTrue(collection.IsReadOnly, $"{label} should report a read-only view.");
+        AssertThrows<NotSupportedException>(
+            () => collection.Add(sample),
+            $"{label} should reject external Add."
+        );
+    }
+
+    public static void AssertReadOnlyDictionaryRejectsAdd<TKey, TValue>(
+        IReadOnlyDictionary<TKey, TValue> dictionary,
+        TKey key,
+        TValue value,
+        string label
+    )
+        where TKey : notnull
+    {
+        if (dictionary is not IDictionary<TKey, TValue> collection)
+        {
+            return;
+        }
+
+        AssertTrue(collection.IsReadOnly, $"{label} should report a read-only view.");
+        AssertThrows<NotSupportedException>(
+            () => collection.Add(key, value),
+            $"{label} should reject external Add."
+        );
     }
 }
 
@@ -320,6 +651,11 @@ internal sealed class CombatRuntimeTests
         AssertEqual(60, snapshot.Player.Health, "Runtime player health");
         AssertEqual(0, snapshot.Player.Block, "Runtime player block");
         AssertEqual(3, snapshot.Player.ActionPoints, "Runtime player action points");
+        AssertEqual(0, snapshot.Heat, "Runtime heat");
+        AssertEqual(HeatStage.Low, snapshot.HeatStage, "Runtime heat stage");
+        AssertEqual(CombatDeathReason.None, snapshot.DeathReason, "Runtime death reason");
+        AssertTrue(!snapshot.IsDeathPending, "Runtime death pending flag should start false.");
+        AssertTrue(!snapshot.IsHeatDeath, "Runtime heat death flag should start false.");
         AssertEqual(5, snapshot.Hand.Count, "Runtime hand count");
         AssertEqual(1, snapshot.Enemies.Count, "Runtime enemy count");
         AssertEqual(24, snapshot.Enemies[0].Health, "Runtime enemy health");
@@ -378,6 +714,50 @@ internal sealed class CombatRuntimeTests
         AssertEqual(snapshot.Player.ActionPoints, result.Snapshot.Player.ActionPoints, "Runtime snapshot action points after rejection");
         AssertEqual(snapshot.Enemies[0].Health, result.Snapshot.Enemies[0].Health, "Runtime snapshot enemy health after rejection");
     }
+
+    public void DepthHeatRequestForwardsToCoreAndUpdatesHeatSnapshot()
+    {
+        // Given 玩家进入新层
+        var runtime = new CombatRuntime();
+        runtime.StartDefaultCombat(seed: 12);
+
+        // When Runtime 请求层间热值结算
+        var result = runtime.ApplyDepthHeat();
+
+        // Then Runtime 快照包含热值和热值阶段
+        AssertTrue(result.Accepted, $"Expected accepted runtime depth heat, got {result.RejectionReason}.");
+        AssertEqual(8, result.Snapshot.Heat, "Runtime heat after depth enter");
+        AssertEqual(HeatStage.Low, result.Snapshot.HeatStage, "Runtime heat stage after depth enter");
+        AssertEqual(CombatDeathReason.None, result.Snapshot.DeathReason, "Runtime death reason after safe depth enter");
+        AssertTrue(!result.Snapshot.IsDeathPending, "Runtime death pending flag after safe depth enter");
+        AssertTrue(!result.Snapshot.IsHeatDeath, "Runtime heat death flag after safe depth enter");
+        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.HeatChanged && combatEvent.Amount == 8), "Runtime should expose Core depth heat event.");
+    }
+
+    public void DepthHeatDeathIsVisibleInRuntimeSnapshot()
+    {
+        // Given 当前热值为 96
+        var runtime = new CombatRuntime();
+        runtime.StartDefaultCombat(seed: 12);
+        for (var index = 0; index < 12; index++)
+        {
+            var buildup = runtime.ApplyDepthHeat();
+            AssertTrue(buildup.Accepted, $"Expected accepted runtime depth buildup, got {buildup.RejectionReason}.");
+        }
+
+        // When Runtime 请求层间热值结算
+        var result = runtime.ApplyDepthHeat();
+
+        // Then 热值夹取为 100，并暴露死亡入口事件或状态
+        AssertTrue(result.Accepted, $"Expected accepted runtime fatal depth heat, got {result.RejectionReason}.");
+        AssertEqual(100, result.Snapshot.Heat, "Runtime heat after fatal depth enter");
+        AssertEqual(HeatStage.DeathThreshold, result.Snapshot.HeatStage, "Runtime heat stage after fatal depth enter");
+        AssertEqual(CombatOutcome.Defeat, result.Snapshot.Outcome, "Runtime outcome after fatal depth enter");
+        AssertEqual(CombatDeathReason.HeatReachedMaximum, result.Snapshot.DeathReason, "Runtime death reason after fatal depth enter");
+        AssertTrue(result.Snapshot.IsDeathPending, "Runtime death pending flag after fatal depth enter");
+        AssertTrue(result.Snapshot.IsHeatDeath, "Runtime heat death flag after fatal depth enter");
+        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.HeatDeathTriggered), "Runtime should expose Core heat death event.");
+    }
 }
 
 internal static class TestAssert
@@ -399,12 +779,28 @@ internal static class TestAssert
             throw new InvalidOperationException(message);
         }
     }
+
+    public static void AssertThrows<TException>(Action action, string label)
+        where TException : Exception
+    {
+        try
+        {
+            action();
+        }
+        catch (TException)
+        {
+            return;
+        }
+
+        throw new InvalidOperationException($"{label}: expected {typeof(TException).Name}.");
+    }
 }
 
 internal sealed record CombatSnapshot(
     int PlayerHealth,
     int PlayerBlock,
     int PlayerActionPoints,
+    int Heat,
     string Hand,
     string DrawPile,
     string DiscardPile,
@@ -417,6 +813,7 @@ internal sealed record CombatSnapshot(
             state.Player.Health,
             state.Player.Block,
             state.Player.ActionPoints,
+            state.Heat,
             SerializeCards(state.Piles.Hand),
             SerializeCards(state.Piles.DrawPile),
             SerializeCards(state.Piles.DiscardPile),

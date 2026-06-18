@@ -23,7 +23,7 @@
 | 本地化 | 已完成 | 中英文 UI 翻译表和语言切换已接入 |
 | 音频系统 | 已完成 | Master / BGM / SFX / UI 总线、`AudioManager` 和占位音频已接入 |
 | 资源组织 | 已完成 | `assets/`、第三方来源记录和 `assetstemp/` 流程已建立 |
-| 导出检查 | 进行中 | F009 仍需导出模板确认、本地导出和启动冒烟 |
+| 导出检查 | 已完成 | F009 已完成导出模板确认、导出检查和本地冒烟准备 |
 
 ## 转入正式开发后的处理
 
@@ -31,7 +31,7 @@
 
 | 原准备项 | 当前归属 |
 |---|---|
-| F009 导出检查收口 | 保留为 [F009-export-smoke.md](./features/F009-export-smoke.md)，正式提交前必须完成 |
+| F009 导出检查收口 | 已按 [F009-export-smoke.md](./features/F009-export-smoke.md) 完成；正式提交前仍需基于最终版本复查导出包和提交材料 |
 | 设置 UI 补全 | 已部分由 F011 完成；后续具体设置扩展单独开功能 |
 | Debug Panel 壳 | 进入 [05_DEBUG_CONSOLE_DESIGN.md](./05_DEBUG_CONSOLE_DESIGN.md)，可随 F012-F018 接入 |
 | 手柄输入映射 | 暂缓，除非试玩或提交平台明确需要 |

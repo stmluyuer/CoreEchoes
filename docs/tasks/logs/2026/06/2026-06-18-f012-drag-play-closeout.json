@@ -1,0 +1,134 @@
+{
+  "id": "2026-06-18-f012-drag-play-closeout",
+  "date": "2026-06-18",
+  "status": "completed",
+  "source": "Codex",
+  "request": "给 O09 / F012 卡牌战斗核心收口。",
+  "scope": {
+    "summary": "补跑并修复 F012 最小战斗场景冒烟验证，将 O09 / F012 / M09 从验证中收口为 Done / 已完成；下一步切换到 O10 / F013 热值与生存压力。",
+    "related_feature": "F012",
+    "related_milestone": "O09 / M09 / T09.7",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": false,
+      "input": false,
+      "scene": false,
+      "ui_presentation": false,
+      "assets_config": false,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "tests/combat/CombatSceneSmokeValidation.cs",
+      "summary": "让 Godot 冒烟场景等待 UI 布局稳定后再模拟拖拽，并在断言失败时立即中止，避免后续步骤产生连锁误报；通过后自动退出测试场景。"
+    },
+    {
+      "path": "docs/features/F012-card-combat-core.md",
+      "summary": "将 F012 状态更新为 Done，补充收口验证结果、已确认约定和后续债务。"
+    },
+    {
+      "path": "docs/06_FEATURE_DESIGN.md",
+      "summary": "将 F012 功能索引状态更新为 Done。"
+    },
+    {
+      "path": "docs/02_BACKLOG.md",
+      "summary": "将 O09 / F012 标记为 Done，当前推荐下一任务切换为 O10 / F013。"
+    },
+    {
+      "path": "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "summary": "将 O09 / F012 执行顺序状态标记为 Done，并记录 Godot 冒烟通过证据。"
+    },
+    {
+      "path": "docs/tasks/M09-card-combat-core.md",
+      "summary": "将 M09 状态更新为已完成，追加本次收口验证命令、截图目检和剩余债务。"
+    },
+    {
+      "path": "docs/tasks/README.md",
+      "summary": "同步任务主线摘要，标记 F012 已完成。"
+    },
+    {
+      "path": "README.md",
+      "summary": "同步项目入口摘要，说明 F012 已完成最小可验证战斗切片，下一步进入 F013。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/06/2026-06-18-f012-drag-play-closeout.json",
+      "summary": "更新本任务日志，记录最终验证证据、风险、提交状态和后续事项。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "low",
+    "notes": "本次只修复 Godot 冒烟测试支撑和文档状态，没有修改 Core 规则或 Runtime 转发逻辑。F012 既有边界保持不变：UI / 验证场景只请求和展示，抽牌、出牌、行动点、伤害、冻结、敌人行动和胜负仍由 Core 通过 CombatRuntime 裁定。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "dotnet build CoreEchoes.csproj",
+        "result": "passed",
+        "notes": "主项目编译成功，0 warnings，0 errors；输出到 .godot/mono/temp/bin/Debug/CoreEchoes.dll。"
+      },
+      {
+        "command": "dotnet run --project tests\\core\\CoreEchoes.CoreTests.csproj",
+        "result": "passed",
+        "notes": "输出 [CoreTests] Passed，确认收口测试支撑未破坏 F012 Core / Runtime 规则测试。"
+      },
+      {
+        "command": "mcp__godot.get_project_info D:\\\\YuJie\\\\try\\\\sandbox",
+        "result": "passed",
+        "notes": "Godot MCP 识别项目，版本为 4.6.3.stable.mono.official.7d41c59c4。"
+      },
+      {
+        "command": "mcp__godot.run_project scene=res://tests/combat/combat_scene_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "首次运行暴露非法拖拽释放断言失败；修复布局等待和失败中止后复跑通过。Godot 日志输出 [CombatSceneSmokeValidation] Passed，并保存 1920x1080 / 640x360 截图。"
+      },
+      {
+        "command": "git diff --check",
+        "result": "passed",
+        "notes": "未发现空白错误。"
+      }
+    ],
+    "manual_checks": [
+      "查看 screenshots/combat_validation_1920x1080.png，确认基础状态、手牌、敌人信息、反馈文本和结束回合按钮可见。",
+      "查看 screenshots/combat_validation_640x360.png，确认小视口下内容可见且没有明显重叠。",
+      "确认自动 Godot 冒烟覆盖启动、拖拽到敌人、非法释放、点击兜底和结束回合。",
+      "确认本次未修改 Core 规则或 Runtime 规则转发逻辑。"
+    ],
+    "not_run_reason": ""
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库没有可用的任务日志生成器；docs/tasks/ai-change-log.json 和 AI_CHANGELOG.html 视为历史生成物或临时输出，不手工刷新。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "用户要求收口但未要求本地 commit；工作区中还存在多项非本次任务产生的既有改动，默认不自动提交。",
+    "included_files": [
+      "tests/combat/CombatSceneSmokeValidation.cs",
+      "docs/features/F012-card-combat-core.md",
+      "docs/06_FEATURE_DESIGN.md",
+      "docs/02_BACKLOG.md",
+      "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "docs/tasks/M09-card-combat-core.md",
+      "docs/tasks/README.md",
+      "README.md",
+      "docs/tasks/logs/2026/06/2026-06-18-f012-drag-play-closeout.json"
+    ],
+    "excluded_files": [
+      "工作区中任何与 O09 / F012 收口无关的既有未提交改动",
+      ".godot/、bin/、obj/、screenshots/、Build/ 等本地生成物"
+    ],
+    "commit_message": "收口卡牌战斗核心",
+    "committed": false
+  },
+  "risks": [
+    "当前战斗 UI 仍是 F012 最小验证场景，不是 F018 正式战斗 HUD。",
+    "卡牌数据仍为 Core 代码内常量；后续内容扩展时需要评估是否迁移到数据资源。",
+    "热值规则、P 键、商店、事件、Boss、结局、正式音效和低语表现仍未接入。"
+  ],
+  "followups": [
+    "进入 O10 / F013 热值与生存压力。",
+    "在 F013 中接入 F012 既有 PendingHeatChange 事件和热值死亡入口。",
+    "后续 F018 重新设计正式战斗 HUD、拖拽手感、反馈文本和小视口布局。"
+  ]
+}
