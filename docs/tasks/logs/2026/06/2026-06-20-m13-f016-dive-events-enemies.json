@@ -1,0 +1,166 @@
+{
+  "id": "2026-06-20-m13-f016-dive-events-enemies",
+  "date": "2026-06-20",
+  "status": "completed",
+  "source": "AI / Codex",
+  "request": "完成 docs/tasks/M13-dive-events-enemies.md：实现 F016 下潜结构、事件与敌人内容。",
+  "scope": {
+    "summary": "完成 9 层固定线性下潜、3 个事件规则、4 种普通敌人与 1 个精英行为、Runtime Run 快照和最小验证场景展示，并同步 F016 / M13 文档状态。",
+    "related_feature": "F016 下潜结构、事件与敌人内容",
+    "related_milestone": "M13 / O13",
+    "affected_layers": {
+      "core_rules": true,
+      "runtime": true,
+      "input": false,
+      "scene": true,
+      "ui_presentation": true,
+      "assets_config": false,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "core/combat/RunState.cs",
+      "summary": "新增 Run 区域、遭遇、事件、终局路线和 9 层固定脚本。"
+    },
+    {
+      "path": "core/combat/CombatState.cs",
+      "summary": "将 Run 状态和临时手牌费用修正挂入权威 CombatState。"
+    },
+    {
+      "path": "core/combat/CombatCommand.cs",
+      "summary": "补充 Run / Event 命令、拒绝原因和规则事件类型。"
+    },
+    {
+      "path": "core/combat/CombatStarter.cs",
+      "summary": "集中定义热岩虫、矿洞蝠、裂石傀儡、灰烬祭司和黑冰守卫首版敌人，并支持从长期牌组创建战斗牌堆。"
+    },
+    {
+      "path": "core/combat/CombatResolver.cs",
+      "summary": "实现继续下潜、开始/完成遭遇、事件选项、终局路线、战斗胜利/商店离店接续和敌人特殊行为。"
+    },
+    {
+      "path": "core/combat/HeartTemptationState.cs",
+      "summary": "新增事件触碰它的 Boss 回收记录类型。"
+    },
+    {
+      "path": "game/combat/CombatRuntime.cs",
+      "summary": "暴露 Run 快照和 Run / Event / Finale 请求转发。"
+    },
+    {
+      "path": "game/combat/CombatValidationController.cs",
+      "summary": "最小验证场景增加 Run 状态展示和调试按钮。"
+    },
+    {
+      "path": "tests/core/Program.cs",
+      "summary": "补充固定层级推进、事件规则、敌人行为和 Runtime 快照回归测试。"
+    },
+    {
+      "path": "tests/combat/CombatSceneSmokeValidation.cs",
+      "summary": "扩展 Godot 冒烟，覆盖 Run 面板、继续下潜、开始遭遇和事件选择。"
+    },
+    {
+      "path": "README.md",
+      "summary": "同步 F016 完成状态和下一步。"
+    },
+    {
+      "path": "docs/02_BACKLOG.md",
+      "summary": "同步当前阶段、P0 状态和推荐下一任务。"
+    },
+    {
+      "path": "docs/06_FEATURE_DESIGN.md",
+      "summary": "将 F016 状态更新为 Done。"
+    },
+    {
+      "path": "docs/features/F016-dive-events-enemies.md",
+      "summary": "补充实现收口记录。"
+    },
+    {
+      "path": "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "summary": "将 O13/F016 标记完成，并推荐 O14/F017。"
+    },
+    {
+      "path": "docs/tasks/README.md",
+      "summary": "加入 M13 任务入口并同步执行主线。"
+    },
+    {
+      "path": "docs/tasks/M13-dive-events-enemies.md",
+      "summary": "更新 M13 完成记录、验证证据和剩余风险。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "high",
+    "notes": "层级推进、事件收益/代价、敌人行为、热值、金币、牌组、地心印记、克制回响和终局路线均由 Core 裁定；Runtime 只转发请求并映射快照；验证场景只展示和发送意图。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "dotnet run --project tests\\core\\CoreEchoes.CoreTests.csproj",
+        "result": "passed",
+        "notes": "覆盖既有 F012-F015 回归，以及 F016 Run、事件、敌人和 Runtime 快照测试。"
+      },
+      {
+        "command": "dotnet build --no-restore CoreEchoes.csproj",
+        "result": "passed",
+        "notes": "主项目构建通过，0 warning / 0 error。"
+      },
+      {
+        "command": "Godot MCP run_project res://tests/combat/combat_scene_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "Godot 冒烟场景运行结束并刷新 screenshots/combat_validation_1920x1080.png 与 screenshots/combat_validation_640x360.png。"
+      }
+    ],
+    "manual_checks": [
+      "确认截图文件已生成且时间戳刷新。",
+      "尝试使用 view_image 打开截图做布局目检，但 Windows 沙箱助手启动失败，无法在本轮直接目检图片内容。",
+      "检查文档状态源：F016 / O13 / M13 已同步为完成，下一步指向 F017。"
+    ],
+    "not_run_reason": "未执行额外全量导出或正式人工通关测试；F016 目标是最小 Core/Runtime/验证场景切片，导出和通关留给后续收尾阶段。"
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库尚未建立任务日志生成器；Godot 冒烟刷新了被忽略的 screenshots/ 验证截图，不作为正式提交资源。"
+  },
+  "commit_decision": {
+    "decision": "should_commit",
+    "reason": "M13 是跨 Core / Runtime / UI / 测试 / 文档的完整可回退切片，项目约定复杂任务完成后默认创建本地 commit。",
+    "included_files": [
+      "core/combat/CombatCommand.cs",
+      "core/combat/CombatResolver.cs",
+      "core/combat/CombatStarter.cs",
+      "core/combat/CombatState.cs",
+      "core/combat/HeartTemptationState.cs",
+      "core/combat/RunState.cs",
+      "game/combat/CombatRuntime.cs",
+      "game/combat/CombatValidationController.cs",
+      "tests/combat/CombatSceneSmokeValidation.cs",
+      "tests/core/Program.cs",
+      "README.md",
+      "docs/02_BACKLOG.md",
+      "docs/06_FEATURE_DESIGN.md",
+      "docs/features/F016-dive-events-enemies.md",
+      "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "docs/tasks/README.md",
+      "docs/tasks/M13-dive-events-enemies.md",
+      "docs/tasks/logs/2026/06/2026-06-20-m13-f016-dive-events-enemies.json"
+    ],
+    "excluded_files": [
+      "screenshots/combat_validation_1920x1080.png",
+      "screenshots/combat_validation_640x360.png"
+    ],
+    "commit_message": "完成下潜事件敌人内容",
+    "committed": false
+  },
+  "risks": [
+    "敌人数值为首版保守值，仍需后续调参和通关节奏验证。",
+    "沉默祭坛事件规则已实现，但默认 9 层固定表首版未放入该事件；后续调参可扩到 10 层或替换事件层。",
+    "正式事件文本、本地化、低语表现和正式 HUD 留给 F018。",
+    "最终 Boss、真结局试炼和结局展示尚未实现，留给 F017。",
+    "本轮截图文件已刷新，但图片查看工具不可用，布局目检证据弱于前序任务。"
+  ],
+  "followups": [
+    "推进 O14 / F017：使用 Run.FinaleRoute、HeartTemptationState.BossRecoveryRecords、HeartMarks 和 DeathRevivalUsed 接入 Boss / 试炼 / 结局。",
+    "在 F018 或调参阶段确定事件正式文本、本地化和低语反馈策略。",
+    "对 9 层流程做一次人工通关节奏检查，必要时把沉默祭坛加入 10 层版本。"
+  ]
+}

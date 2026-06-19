@@ -304,6 +304,7 @@ public sealed class CombatState
 {
     private readonly List<EnemyCombatState> _enemies;
     private readonly ReadOnlyCollection<EnemyCombatState> _enemiesView;
+    private readonly Dictionary<string, int> _temporaryCardCostModifiers = new();
 
     /// <summary>
     /// 创建战斗状态。
@@ -328,7 +329,8 @@ public sealed class CombatState
         int turnNumber,
         CombatDeathReason deathReason = CombatDeathReason.None,
         HeartTemptationState temptation = null!,
-        RunProgressionState progression = null!
+        RunProgressionState progression = null!,
+        RunState run = null!
     )
     {
         Player = player;
@@ -342,6 +344,7 @@ public sealed class CombatState
         DeathReason = deathReason;
         Temptation = temptation ?? new HeartTemptationState();
         Progression = progression ?? RunProgressionState.CreateDefault();
+        Run = run ?? RunState.CreateDefault();
     }
 
     /// <summary>
@@ -353,7 +356,7 @@ public sealed class CombatState
     /// <summary>
     /// 当前战斗牌堆。
     /// </summary>
-    public CombatPiles Piles { get; }
+    public CombatPiles Piles { get; internal set; }
 
     /// <summary>
     /// 当前敌人列表。
@@ -408,6 +411,15 @@ public sealed class CombatState
     /// F015 首版仍挂在 CombatState 上，后续完整 Run 流程可提升为独立一局状态。
     /// </summary>
     public RunProgressionState Progression { get; }
+
+    /// <summary>
+    /// 本局下潜层级、区域和当前遭遇状态。
+    /// </summary>
+    public RunState Run { get; }
+
+    public IReadOnlyDictionary<string, int> TemporaryCardCostModifiers => _temporaryCardCostModifiers;
+
+    internal Dictionary<string, int> MutableTemporaryCardCostModifiers => _temporaryCardCostModifiers;
 
     /// <summary>
     /// 当前回合数，从 1 开始。

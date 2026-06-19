@@ -74,6 +74,18 @@ turnTests.RefreshOutcomeMarksVictoryWhenAllEnemiesAreDefeated();
 turnTests.RefreshOutcomeMarksDefeatWhenPlayerHealthIsZero();
 turnTests.FixedSeedBattleCanReachVictoryThroughCoreRules();
 
+var runTests = new RunFlowTests();
+runTests.DefaultRunStartsAtLayerOneHeatRockWorm();
+runTests.RunCannotContinueBeforeEncounterCompleted();
+runTests.CompletedEncounterAdvancesToNextScriptLayer();
+runTests.FinaleRouteUsesPKeyTouchHistory();
+runTests.StartRunEncounterGeneratesLayerEnemy();
+runTests.CombatVictoryMarksRunCombatEncounterCompleted();
+runTests.ShopLeaveMarksShopEncounterCompleted();
+runTests.CrackedSupplyChestOptionsResolveAndRejectMissingIce();
+runTests.TrappedExplorerAndSilentAltarOptionsResolve();
+runTests.EnemySpecialBehaviorsResolveInCore();
+
 var runtimeTests = new CombatRuntimeTests();
 runtimeTests.StartDefaultCombatExposesReadableSnapshot();
 runtimeTests.PlayCardRequestForwardsToCoreAndUpdatesSnapshot();
@@ -862,7 +874,7 @@ internal sealed class CombatTurnTests
 
         // Then 热值先按上下文增长并通过 Core 事件暴露
         AssertTrue(result.Accepted, $"Expected accepted end turn, got {result.RejectionReason}.");
-        AssertEqual(50, state.Heat, "Heat after turn start heat increase");
+        AssertEqual(53, state.Heat, "Heat after turn start heat increase");
         AssertEqual(52, state.Player.Health, "Player health after turn start heat pressure");
         AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.HeatChanged && combatEvent.SourceCardInstanceId == "turn_start_heat" && combatEvent.Amount == 4), "Missing turn start heat change event.");
         AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.PlayerDamaged && combatEvent.SourceCardInstanceId == "heat_pressure" && combatEvent.Amount == 2), "Missing heat pressure after turn start heat increase.");
@@ -1331,6 +1343,340 @@ internal static class TestCombatHelpers
         AssertThrows<NotSupportedException>(
             () => collection.Add(key, value),
             $"{label} should reject external Add."
+        );
+    }
+}
+
+internal sealed class RunFlowTests
+{
+    public void DefaultRunStartsAtLayerOneHeatRockWorm()
+    {
+        // Given 新局开始
+        var state = CombatStarter.StartDefault(seed: 12);
+
+        // Then 当前层为浅层矿洞第 1 层热岩虫战斗
+        AssertEqual(1, state.Run.CurrentLayer, "Initial run layer");
+        AssertEqual(RunRegion.ShallowMine, state.Run.CurrentEncounter.Region, "Initial run region");
+        AssertEqual(RunEncounterType.NormalCombat, state.Run.CurrentEncounter.Type, "Initial encounter type");
+        AssertEqual(EnemyIds.HeatRockWorm, state.Run.CurrentEncounter.EnemyId, "Initial encounter enemy");
+        AssertTrue(!state.Run.IsCurrentEncounterCompleted, "Initial encounter should be incomplete.");
+    }
+
+    public void RunCannotContinueBeforeEncounterCompleted()
+    {
+        // Given 当前遭遇未完成
+        var state = CombatStarter.StartDefault(seed: 12);
+
+        // When 请求继续下潜
+        var result = CombatResolver.ContinueRun(state);
+
+        // Then Core 拒绝，层数不变
+        AssertTrue(!result.Accepted, "Expected continue to be rejected before encounter completion.");
+        AssertEqual(CombatRejectionReason.RunEncounterNotCompleted, result.RejectionReason, "Continue rejection reason");
+        AssertEqual(1, state.Run.CurrentLayer, "Layer after rejected continue");
+    }
+
+    public void CompletedEncounterAdvancesToNextScriptLayer()
+    {
+        // Given 当前遭遇已完成
+        var state = CombatStarter.StartDefault(seed: 12);
+        var complete = CombatResolver.CompleteCurrentRunEncounter(state);
+        AssertTrue(complete.Accepted, $"Expected completion, got {complete.RejectionReason}.");
+
+        // When 请求继续下潜
+        var result = CombatResolver.ContinueRun(state);
+
+        // Then 层数递增，并进入固定表第 2 层矿洞蝠
+        AssertTrue(result.Accepted, $"Expected continue, got {result.RejectionReason}.");
+        AssertEqual(2, state.Run.CurrentLayer, "Layer after continue");
+        AssertEqual(EnemyIds.CaveBat, state.Run.CurrentEncounter.EnemyId, "Layer 2 enemy");
+        AssertEqual(CombatHeatRules.HeatOnDepthEnter, state.Heat, "Depth heat after continue");
+    }
+
+    public void FinaleRouteUsesPKeyTouchHistory()
+    {
+        // Given 从未触碰它并抵达第 9 层
+        var trialState = AdvanceToFinale(CombatStarter.StartDefault(seed: 12));
+
+        // When 判断终局路线
+        var trial = CombatResolver.DecideFinaleRoute(trialState);
+
+        // Then 进入试炼
+        AssertTrue(trial.Accepted, $"Expected trial route, got {trial.RejectionReason}.");
+        AssertEqual(RunFinaleRoute.Trial, trialState.Run.FinaleRoute, "Untouched finale route");
+
+        // Given 曾触碰它并抵达第 9 层
+        var bossState = CombatStarter.StartDefault(seed: 12);
+        bossState.Temptation.PKeyFirstCombatConfirmSeen = true;
+        var touch = CombatResolver.RequestCombatPKeyTouch(bossState);
+        AssertTrue(touch.Accepted, $"Expected P key touch, got {touch.RejectionReason}.");
+        bossState = AdvanceToFinale(bossState);
+
+        // When 判断终局路线
+        var boss = CombatResolver.DecideFinaleRoute(bossState);
+
+        // Then 进入 Boss
+        AssertTrue(boss.Accepted, $"Expected boss route, got {boss.RejectionReason}.");
+        AssertEqual(RunFinaleRoute.Boss, bossState.Run.FinaleRoute, "Touched finale route");
+    }
+
+    public void StartRunEncounterGeneratesLayerEnemy()
+    {
+        // Given 当前层推进到第 4 层裂石傀儡
+        var state = AdvanceToLayer(CombatStarter.StartDefault(seed: 12), 4);
+
+        // When Runtime/Core 开始当前遭遇
+        var result = CombatResolver.StartCurrentRunEncounter(state, seed: 0);
+
+        // Then 生成当前层指定敌人
+        AssertTrue(result.Accepted, $"Expected encounter start, got {result.RejectionReason}.");
+        AssertEqual(1, state.Enemies.Count, "Started encounter enemy count");
+        AssertEqual(EnemyIds.StoneGolem, state.Enemies[0].Id, "Started encounter enemy");
+        AssertEqual(42, state.Enemies[0].MaxHealth, "Stone golem max health");
+    }
+
+    public void CombatVictoryMarksRunCombatEncounterCompleted()
+    {
+        // Given 当前层是普通战斗
+        var state = CombatStarter.StartDefault(seed: 12);
+        state.MutableEnemies[0] = state.MutableEnemies[0] with { Health = 0 };
+
+        // When 刷新胜利
+        var result = CombatResolver.RefreshOutcome(state);
+
+        // Then 当前战斗遭遇完成
+        AssertTrue(result.Accepted, $"Expected outcome refresh, got {result.RejectionReason}.");
+        AssertEqual(CombatOutcome.Victory, state.Outcome, "Victory outcome");
+        AssertTrue(state.Run.IsCurrentEncounterCompleted, "Victory should complete run combat encounter.");
+        AssertTrue(result.Events.Any(item => item.Type == CombatEventType.RunEncounterCompleted), "Missing run encounter completed event.");
+    }
+
+    public void ShopLeaveMarksShopEncounterCompleted()
+    {
+        // Given 当前层推进到商店
+        var state = AdvanceToLayer(CombatStarter.StartDefault(seed: 12), 5);
+        var begin = CombatResolver.StartCurrentRunEncounter(state);
+        AssertTrue(begin.Accepted, $"Expected shop begin, got {begin.RejectionReason}.");
+
+        // When 离开商店
+        var leave = CombatResolver.LeaveShop(state);
+
+        // Then 商店遭遇完成，并按未触碰规则获得克制回响
+        AssertTrue(leave.Accepted, $"Expected shop leave, got {leave.RejectionReason}.");
+        AssertTrue(state.Run.IsCurrentEncounterCompleted, "Leaving shop should complete shop encounter.");
+        AssertEqual(1, state.Temptation.RestraintEcho, "Untouched shop restraint echo");
+    }
+
+    public void CrackedSupplyChestOptionsResolveAndRejectMissingIce()
+    {
+        // Given 当前遭遇是裂开的补给箱
+        var careful = CreateEventState(RunEventId.CrackedSupplyChest);
+
+        // When 小心打开
+        var carefulResult = CombatResolver.SelectRunEventOption(careful, new RunEventChoiceCommand(RunEventOptionId.CarefulOpen));
+
+        // Then 金币 +20，热值 +10，事件完成
+        AssertTrue(carefulResult.Accepted, $"Expected careful open, got {carefulResult.RejectionReason}.");
+        AssertEqual(20, careful.Progression.Gold, "Careful chest gold");
+        AssertEqual(10, careful.Heat, "Careful chest heat");
+        AssertTrue(careful.Run.IsCurrentEncounterCompleted, "Careful chest should complete event.");
+
+        // Given 牌组有冰系卡
+        var cooled = CreateEventState(RunEventId.CrackedSupplyChest);
+        cooled.Heat = 20;
+
+        // When 冷却后打开
+        var cooledResult = CombatResolver.SelectRunEventOption(cooled, new RunEventChoiceCommand(RunEventOptionId.CoolWithIce));
+
+        // Then 金币 +25，热值 -5
+        AssertTrue(cooledResult.Accepted, $"Expected cooled chest, got {cooledResult.RejectionReason}.");
+        AssertEqual(25, cooled.Progression.Gold, "Cooled chest gold");
+        AssertEqual(15, cooled.Heat, "Cooled chest heat");
+
+        // Given 牌组没有冰系卡
+        var noIceProgression = new RunProgressionState(0, Array.Empty<DeckCardInstance>(), nextDeckInstanceNumber: 1);
+        var noIce = CreateEventState(RunEventId.CrackedSupplyChest, noIceProgression);
+
+        // When 选择冷却后打开
+        var rejected = CombatResolver.SelectRunEventOption(noIce, new RunEventChoiceCommand(RunEventOptionId.CoolWithIce));
+
+        // Then Core 拒绝且状态不变
+        AssertTrue(!rejected.Accepted, "Expected missing ice option to be rejected.");
+        AssertEqual(CombatRejectionReason.EventConditionNotMet, rejected.RejectionReason, "Missing ice rejection");
+        AssertEqual(0, noIce.Progression.Gold, "No ice rejected gold");
+        AssertTrue(!noIce.Run.IsCurrentEncounterCompleted, "Rejected event should stay incomplete.");
+
+        // Given 选择触碰它
+        var touch = CreateEventState(RunEventId.CrackedSupplyChest);
+        var touchResult = CombatResolver.SelectRunEventOption(touch, new RunEventChoiceCommand(RunEventOptionId.TouchIt));
+
+        // Then 金币 +60，地心印记 +1，并记录事件来源
+        AssertTrue(touchResult.Accepted, $"Expected chest touch, got {touchResult.RejectionReason}.");
+        AssertEqual(60, touch.Progression.Gold, "Chest touch gold");
+        AssertEqual(1, touch.Temptation.HeartMarks, "Chest touch marks");
+        AssertTrue(touch.Temptation.BossRecoveryRecords.Any(item => item.Type == BossRecoveryRecordType.EventTouch), "Chest touch should record event boss recovery.");
+    }
+
+    public void TrappedExplorerAndSilentAltarOptionsResolve()
+    {
+        // Given 当前事件是被困的探险者
+        var dig = CreateEventState(RunEventId.TrappedExplorer);
+
+        // When 尝试挖掘
+        var digResult = CombatResolver.SelectRunEventOption(dig, new RunEventChoiceCommand(RunEventOptionId.Dig));
+
+        // Then 生命 -8，克制回响 +1
+        AssertTrue(digResult.Accepted, $"Expected dig, got {digResult.RejectionReason}.");
+        AssertEqual(52, dig.Player.Health, "Dig health cost");
+        AssertEqual(1, dig.Temptation.RestraintEcho, "Dig restraint echo");
+
+        // Given 当前事件是被困的探险者
+        var touch = CreateEventState(RunEventId.TrappedExplorer);
+        var deckBefore = touch.Progression.Deck.Count;
+
+        // When 触碰它
+        var touchResult = CombatResolver.SelectRunEventOption(touch, new RunEventChoiceCommand(RunEventOptionId.TouchIt));
+
+        // Then 增加暗黑卡和 1 层印记
+        AssertTrue(touchResult.Accepted, $"Expected explorer touch, got {touchResult.RejectionReason}.");
+        AssertEqual(deckBefore + 1, touch.Progression.Deck.Count, "Explorer touch dark card");
+        AssertEqual(1, touch.Temptation.HeartMarks, "Explorer touch marks");
+
+        // Given 当前事件是沉默祭坛
+        var altar = CreateEventState(RunEventId.SilentAltar);
+        altar.Heat = 30;
+        var removeTarget = altar.Progression.Deck[0];
+
+        // When 献上一张卡牌
+        var offer = CombatResolver.SelectRunEventOption(altar, new RunEventChoiceCommand(RunEventOptionId.OfferCard, removeTarget.InstanceId));
+
+        // Then 删除目标卡，热值 -10
+        AssertTrue(offer.Accepted, $"Expected altar offer, got {offer.RejectionReason}.");
+        AssertEqual(9, altar.Progression.Deck.Count, "Altar offer deck count");
+        AssertEqual(20, altar.Heat, "Altar offer heat");
+
+        // Given 当前事件是沉默祭坛
+        var altarTouch = CreateEventState(RunEventId.SilentAltar);
+        var altarDeckBefore = altarTouch.Progression.Deck.Count;
+
+        // When 触碰它
+        var altarTouchResult = CombatResolver.SelectRunEventOption(altarTouch, new RunEventChoiceCommand(RunEventOptionId.TouchIt));
+
+        // Then 增加升级暗黑卡，地心印记 +2
+        AssertTrue(altarTouchResult.Accepted, $"Expected altar touch, got {altarTouchResult.RejectionReason}.");
+        AssertEqual(altarDeckBefore + 1, altarTouch.Progression.Deck.Count, "Altar touch deck count");
+        AssertEqual(2, altarTouch.Temptation.HeartMarks, "Altar touch marks");
+        AssertTrue(altarTouch.Progression.Deck.Last().IsUpgraded, "Altar touch dark card should be upgraded.");
+    }
+
+    public void EnemySpecialBehaviorsResolveInCore()
+    {
+        // Given 热岩虫行动
+        var worm = CreateCombatStateWithEnemy(EnemyIds.HeatRockWorm);
+        var wormResult = CombatResolver.EndPlayerTurn(worm);
+
+        // Then 玩家受到伤害且热值增加
+        AssertTrue(wormResult.Accepted, $"Expected worm turn, got {wormResult.RejectionReason}.");
+        AssertEqual(54, worm.Player.Health, "Worm damage");
+        AssertEqual(3, worm.Heat, "Worm heat");
+
+        // Given 矿洞蝠行动且玩家有护盾
+        var bat = CreateCombatStateWithEnemy(EnemyIds.CaveBat);
+        bat.Player = bat.Player with { Block = 8 };
+        var batResult = CombatResolver.EndPlayerTurn(bat);
+
+        // Then 护盾被降低
+        AssertTrue(batResult.Accepted, $"Expected bat turn, got {batResult.RejectionReason}.");
+        AssertTrue(batResult.Events.Any(item => item.Type == CombatEventType.BlockUsed && item.SourceCardInstanceId == EnemyIds.CaveBat), "Bat should reduce block.");
+
+        // Given 裂石傀儡被冻结
+        var golem = CreateCombatStateWithEnemy(EnemyIds.StoneGolem);
+        golem.MutableEnemies[0] = golem.MutableEnemies[0] with { FreezeStacks = 1 };
+        var golemResult = CombatResolver.EndPlayerTurn(golem);
+
+        // Then 下一次行动被延迟
+        AssertTrue(golemResult.Accepted, $"Expected golem turn, got {golemResult.RejectionReason}.");
+        AssertEqual(60, golem.Player.Health, "Frozen golem should not damage player");
+        AssertTrue(golemResult.Events.Any(item => item.Type == CombatEventType.EnemyActionDelayed), "Missing golem delay event.");
+
+        // Given 灰烬祭司行动且玩家热值较高
+        var priest = CreateCombatStateWithEnemy(EnemyIds.AshPriest);
+        priest.Heat = 60;
+        var priestResult = CombatResolver.EndPlayerTurn(priest);
+
+        // Then 造成额外伤害并产出低语提示事件
+        AssertTrue(priestResult.Accepted, $"Expected priest turn, got {priestResult.RejectionReason}.");
+        AssertEqual(46, priest.Player.Health, "Ash priest high heat damage and heat pressure");
+        AssertTrue(priestResult.Events.Any(item => item.Type == CombatEventType.WhisperHinted), "Missing ash priest whisper event.");
+
+        // Given 黑冰守卫第 2 个敌方行动轮且玩家有印记
+        var guard = CreateCombatStateWithEnemy(EnemyIds.BlackIceGuard);
+        guard.TurnNumber = 2;
+        guard.Temptation.PKeyFirstCombatConfirmSeen = true;
+        var touch = CombatResolver.RequestCombatPKeyTouch(guard);
+        AssertTrue(touch.Accepted, $"Expected guard touch setup, got {touch.RejectionReason}.");
+        var guardResult = CombatResolver.EndPlayerTurn(guard);
+
+        // Then 攻击力提高，并使一张新手牌费用 +1
+        AssertTrue(guardResult.Accepted, $"Expected guard turn, got {guardResult.RejectionReason}.");
+        AssertEqual(46, guard.Player.Health, "Black ice guard marked damage");
+        AssertTrue(guardResult.Events.Any(item => item.Type == CombatEventType.CardCostIncreased), "Missing black ice guard cost event.");
+        AssertTrue(guard.TemporaryCardCostModifiers.Count > 0, "Black ice guard should mark a hand card cost modifier.");
+    }
+
+    private static CombatState AdvanceToFinale(CombatState state)
+    {
+        return AdvanceToLayer(state, 9);
+    }
+
+    private static CombatState AdvanceToLayer(CombatState state, int targetLayer)
+    {
+        while (state.Run.CurrentLayer < targetLayer)
+        {
+            var complete = CombatResolver.CompleteCurrentRunEncounter(state);
+            AssertTrue(complete.Accepted, $"Expected completion while advancing, got {complete.RejectionReason}.");
+            var next = CombatResolver.ContinueRun(state);
+            AssertTrue(next.Accepted, $"Expected continue while advancing, got {next.RejectionReason}.");
+        }
+
+        return state;
+    }
+
+    private static CombatState CreateEventState(RunEventId eventId, RunProgressionState? progression = null)
+    {
+        var encounter = new RunEncounterDefinition(
+            1,
+            RunRegion.ScorchingCavern,
+            RunEncounterType.Event,
+            $"event_{eventId}",
+            $"run.event.{eventId}",
+            EventId: eventId,
+            TurnStartHeatIncrease: 2
+        );
+
+        return new CombatState(
+            new PlayerCombatState(60, 60, 3, 3, 0),
+            new CombatPiles(Array.Empty<CardInstance>(), Array.Empty<CardInstance>(), Array.Empty<CardInstance>()),
+            Array.Empty<EnemyCombatState>(),
+            heat: 0,
+            CombatPhase.PlayerTurn,
+            CombatOutcome.InProgress,
+            turnNumber: 1,
+            progression: progression ?? RunProgressionState.CreateDefault(),
+            run: RunState.CreateForValidation(encounter)
+        );
+    }
+
+    private static CombatState CreateCombatStateWithEnemy(string enemyId)
+    {
+        return new CombatState(
+            new PlayerCombatState(60, 60, 3, 3, 0),
+            CombatStarter.CreatePilesFromProgression(RunProgressionState.CreateDefault(), seed: 12),
+            new[] { CombatStarter.CreateEnemy(enemyId) },
+            heat: 0,
+            CombatPhase.PlayerTurn,
+            CombatOutcome.InProgress,
+            turnNumber: 1
         );
     }
 }

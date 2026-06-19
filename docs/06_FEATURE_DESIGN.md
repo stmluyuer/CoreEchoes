@@ -1,4 +1,4 @@
-﻿# 功能设计索引
+# 功能设计索引
 
 本索引跟踪当前项目的功能文档。状态值暂定为：
 
@@ -33,7 +33,7 @@
 | F013 | [热值与生存压力](./features/F013-heat-survival-pressure.md) | Done | P0 | O10 | 热值范围、层间升温、回合升温、阶段惩罚、死亡入口和最小验证场景展示已完成。 |
 | F014 | [P 键诱惑、地心印记与克制回响](./features/F014-p-key-mark-restraint.md) | Done | P0 | O11 | Core 规则、Runtime 转发、`temptation` 输入、最小验证场景和 Godot 冒烟已完成。 |
 | F015 | [商店、奖励与牌组成长](./features/F015-shop-rewards-deck-growth.md) | Done | P0 | O12 | Core 奖励 / 商店 / 牌组成长、Runtime 快照和最小验证场景已完成。 |
-| F016 | [下潜结构、事件与敌人内容](./features/F016-dive-events-enemies.md) | Draft | P0 | O13 | 8-10 层线性推进、3 个事件、4 种普通敌人和 1 个精英。 |
+| F016 | [下潜结构、事件与敌人内容](./features/F016-dive-events-enemies.md) | Done | P0 | O13 | 9 层固定线性推进、3 个事件、4 种普通敌人、1 个精英、Runtime 快照和验证场景已完成。 |
 | F017 | [终局 Boss、真结局试炼与结局](./features/F017-boss-trial-endings.md) | Draft | P0 | O14 | 地心之影、印记回收、暗黑卡回收、真结局试炼和 3 个结局。 |
 | F018 | [战斗 UI、低语反馈与表现](./features/F018-battle-ui-whisper-feedback.md) | Draft | P1 | O15 | 战斗 HUD、P 键图标、低语、印记/回响显示、关键音效和视觉反馈。 |
 

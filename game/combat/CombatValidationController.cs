@@ -48,6 +48,7 @@ public partial class CombatValidationController : Control
 	private Label _temptationStatusLabel;
 	private Label _pKeyHintLabel;
 	private Label _progressionStatusLabel;
+	private Label _runStatusLabel;
 	private Label _rewardStatusLabel;
 	private Label _shopStatusLabel;
 	private Label _deckStatusLabel;
@@ -73,6 +74,12 @@ public partial class CombatValidationController : Control
 	private Button _upgradeDeckCardButton;
 	private Button _removeDeckCardButton;
 	private Button _shopDarkGiftButton;
+	private Button _continueRunButton;
+	private Button _startRunEncounterButton;
+	private Button _completeRunEncounterButton;
+	private Button _eventCarefulButton;
+	private Button _eventTouchButton;
+	private Button _finaleRouteButton;
 	private Button _leaveShopButton;
 	private Button _eventRestraintButton;
 	private Control _enemyTargetPanel;
@@ -133,6 +140,8 @@ public partial class CombatValidationController : Control
 	/// 本局成长状态文本，供 Godot 冒烟验证读取。
 	/// </summary>
 	public string ProgressionStatusText => _progressionStatusLabel?.Text ?? string.Empty;
+
+	public string RunStatusText => _runStatusLabel?.Text ?? string.Empty;
 
 	/// <summary>
 	/// 奖励状态文本，供 Godot 冒烟验证读取。
@@ -421,6 +430,36 @@ public partial class CombatValidationController : Control
 		ApplyRuntimeResult(_runtime.TouchPKeyInShop(ShopPKeyGift.DarkCard));
 	}
 
+	public void CompleteRunEncounterForSmokeTest()
+	{
+		ApplyRuntimeResult(_runtime.CompleteCurrentRunEncounterForValidation());
+	}
+
+	public void ContinueRunForSmokeTest()
+	{
+		ApplyRuntimeResult(_runtime.ContinueRun());
+	}
+
+	public void StartRunEncounterForSmokeTest()
+	{
+		ApplyRuntimeResult(_runtime.StartCurrentRunEncounter(seed: DefaultSeed));
+	}
+
+	public void SelectCarefulEventForSmokeTest()
+	{
+		ApplyRuntimeResult(_runtime.SelectRunEventOption(RunEventOptionId.CarefulOpen));
+	}
+
+	public void SelectTouchEventForSmokeTest()
+	{
+		ApplyRuntimeResult(_runtime.SelectRunEventOption(RunEventOptionId.TouchIt));
+	}
+
+	public void DecideFinaleRouteForSmokeTest()
+	{
+		ApplyRuntimeResult(_runtime.DecideFinaleRoute());
+	}
+
 	/// <summary>
 	/// 冒烟验证入口：重新开始到一手包含冰之呼吸的固定战斗。
 	/// </summary>
@@ -678,9 +717,11 @@ public partial class CombatValidationController : Control
 		margin.AddChild(_progressionGrid);
 
 		_progressionStatusLabel = CreateHeatLabel();
+		_runStatusLabel = CreateHeatLabel();
 		_rewardStatusLabel = CreateHeatLabel();
 		_shopStatusLabel = CreateHeatLabel();
 		_progressionGrid.AddChild(_progressionStatusLabel);
+		_progressionGrid.AddChild(_runStatusLabel);
 		_progressionGrid.AddChild(_rewardStatusLabel);
 		_progressionGrid.AddChild(_shopStatusLabel);
 
@@ -692,6 +733,12 @@ public partial class CombatValidationController : Control
 		_upgradeDeckCardButton = CreateTemptationButton("Upgrade", UpgradeFirstDeckCardForSmokeTest);
 		_removeDeckCardButton = CreateTemptationButton("Remove", RemoveSecondDeckCardForSmokeTest);
 		_shopDarkGiftButton = CreateTemptationButton("P Dark", ShopDarkGiftForSmokeTest);
+		_completeRunEncounterButton = CreateTemptationButton("Run Done", CompleteRunEncounterForSmokeTest);
+		_continueRunButton = CreateTemptationButton("Dive", ContinueRunForSmokeTest);
+		_startRunEncounterButton = CreateTemptationButton("Start Node", StartRunEncounterForSmokeTest);
+		_eventCarefulButton = CreateTemptationButton("Event Safe", SelectCarefulEventForSmokeTest);
+		_eventTouchButton = CreateTemptationButton("Event P", SelectTouchEventForSmokeTest);
+		_finaleRouteButton = CreateTemptationButton("Finale", DecideFinaleRouteForSmokeTest);
 
 		_progressionGrid.AddChild(_completeCombatButton);
 		_progressionGrid.AddChild(_generateRewardButton);
@@ -701,6 +748,12 @@ public partial class CombatValidationController : Control
 		_progressionGrid.AddChild(_upgradeDeckCardButton);
 		_progressionGrid.AddChild(_removeDeckCardButton);
 		_progressionGrid.AddChild(_shopDarkGiftButton);
+		_progressionGrid.AddChild(_completeRunEncounterButton);
+		_progressionGrid.AddChild(_continueRunButton);
+		_progressionGrid.AddChild(_startRunEncounterButton);
+		_progressionGrid.AddChild(_eventCarefulButton);
+		_progressionGrid.AddChild(_eventTouchButton);
+		_progressionGrid.AddChild(_finaleRouteButton);
 	}
 
 	private static Button CreateTemptationButton(string text, System.Action action)
@@ -868,6 +921,7 @@ public partial class CombatValidationController : Control
 		_temptationStatusLabel.Text = FormatTemptationStatus(snapshot);
 		_pKeyHintLabel.Text = FormatPKeyHint(snapshot);
 		_progressionStatusLabel.Text = FormatProgressionStatus(snapshot);
+		_runStatusLabel.Text = FormatRunStatus(snapshot);
 		_rewardStatusLabel.Text = FormatRewardStatus(snapshot);
 		_shopStatusLabel.Text = FormatShopStatus(snapshot);
 		_deckStatusLabel.Text = $"Draw {snapshot.DrawPileCount} / Discard {snapshot.DiscardPileCount}";
@@ -889,6 +943,12 @@ public partial class CombatValidationController : Control
 		_removeDeckCardButton.Disabled = !snapshot.Progression.Shop.IsActive || snapshot.Progression.Shop.RemoveUsed;
 		_shopDarkGiftButton.Disabled = true;
 		_grantShopGoldButton.Disabled = false;
+		_completeRunEncounterButton.Disabled = snapshot.Run.IsCurrentEncounterCompleted;
+		_continueRunButton.Disabled = !snapshot.Run.IsCurrentEncounterCompleted || snapshot.Run.EncounterType == RunEncounterType.FinaleEntrance;
+		_startRunEncounterButton.Disabled = snapshot.Run.EncounterType == RunEncounterType.FinaleEntrance;
+		_eventCarefulButton.Disabled = snapshot.Run.EncounterType != RunEncounterType.Event || snapshot.Run.IsCurrentEncounterCompleted;
+		_eventTouchButton.Disabled = snapshot.Run.EncounterType != RunEncounterType.Event || snapshot.Run.IsCurrentEncounterCompleted;
+		_finaleRouteButton.Disabled = snapshot.Run.EncounterType != RunEncounterType.FinaleEntrance;
 
 		RefreshHand(snapshot);
 	}
@@ -978,6 +1038,36 @@ public partial class CombatValidationController : Control
 		return $"Gold {snapshot.Progression.Gold}\nDeck {snapshot.Progression.Deck.Count}\nUpgraded {upgraded}";
 	}
 
+	private static string FormatRunStatus(CombatSnapshot snapshot)
+	{
+		var run = snapshot.Run;
+		var route = run.FinaleRoute == RunFinaleRoute.Unknown ? "Route ?" : $"Route {run.FinaleRoute}";
+		return $"Layer {run.CurrentLayer} {FormatRegion(run.Region)}\n{FormatEncounter(run)}\n{(run.IsCurrentEncounterCompleted ? "Done" : "Open")} / {route}";
+	}
+
+	private static string FormatRegion(RunRegion region)
+	{
+		return region switch
+		{
+			RunRegion.ShallowMine => "Shallow Mine",
+			RunRegion.ScorchingCavern => "Scorching Cavern",
+			RunRegion.HeartCore => "Heart Core",
+			_ => region.ToString()
+		};
+	}
+
+	private static string FormatEncounter(RunSnapshot run)
+	{
+		return run.EncounterType switch
+		{
+			RunEncounterType.NormalCombat => $"Battle {run.EnemyId}",
+			RunEncounterType.EliteCombat => $"Elite {run.EnemyId}",
+			RunEncounterType.Event => $"Event {run.EventId}",
+			RunEncounterType.Shop => "Shop",
+			RunEncounterType.FinaleEntrance => "Finale Entrance",
+			_ => run.EncounterType.ToString()
+		};
+	}
 	private static string FormatRewardStatus(CombatSnapshot snapshot)
 	{
 		var reward = snapshot.Progression.Reward;

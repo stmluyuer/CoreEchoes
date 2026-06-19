@@ -11,6 +11,8 @@ namespace EarthcoreEchoes.Core.Combat;
 /// <param name="TargetEnemyId">目标敌人 ID；无目标卡牌保持空字符串。</param>
 public sealed record PlayCardCommand(string CardInstanceId, string TargetEnemyId = "");
 
+public sealed record RunEventChoiceCommand(RunEventOptionId OptionId, string DeckCardInstanceId = "");
+
 /// <summary>
 /// Core 拒绝战斗命令的原因。
 /// UI 可以用它做反馈，但不能在 UI 层复刻最终裁定。
@@ -93,7 +95,21 @@ public enum CombatRejectionReason
 
     ShopRemoveAlreadyUsed,
 
-    CardEffectNotImplemented
+    CardEffectNotImplemented,
+
+    RunEncounterNotCompleted,
+
+    RunEncounterAlreadyCompleted,
+
+    RunAtFinalLayer,
+
+    NotRunCombatEncounter,
+
+    NotRunEvent,
+
+    InvalidRunEventOption,
+
+    EventConditionNotMet
 }
 
 /// <summary>
@@ -261,7 +277,25 @@ public enum CombatEventType
 
     ShopStockGenerated,
 
-    ShopItemPurchased
+    ShopItemPurchased,
+
+    RunStarted,
+
+    RunAdvanced,
+
+    RunEncounterStarted,
+
+    RunEncounterCompleted,
+
+    RunFinaleRouteDecided,
+
+    RunEventResolved,
+
+    EnemyActionDelayed,
+
+    WhisperHinted,
+
+    CardCostIncreased
 }
 
 /// <summary>

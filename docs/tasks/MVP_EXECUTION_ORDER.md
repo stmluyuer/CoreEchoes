@@ -1,4 +1,4 @@
-﻿# MVP 执行顺序
+# MVP 执行顺序
 
 本项目当前优先采用 [../单机规则型游戏开发框架_Godot轻量切片版.md](../单机规则型游戏开发框架_Godot轻量切片版.md)。项目已确定为《地心回响》，当前顺序先保留已完成的通用基础设施，然后按最小可玩闭环推进正式玩法。
 
@@ -20,7 +20,7 @@ O00 F001 工程基础与文档基线 [Done]
 -> O10 F013 热值与生存压力 [Done]
 -> O11 F014 P 键诱惑、地心印记与克制回响 [Done]
 -> O12 F015 商店、奖励与牌组成长 [Done]
--> O13 F016 下潜结构、事件与敌人内容 [Draft]
+-> O13 F016 下潜结构、事件与敌人内容 [Done]
 -> O14 F017 终局 Boss、真结局试炼与结局 [Draft]
 -> O15 F018 战斗 UI、低语反馈与表现 [Draft]
 -> O16 调参、修 Bug、通关测试和内容压缩
@@ -225,13 +225,17 @@ F009 已收口；后续正式提交前仍需基于最终版本复查敏感字段
 
 ### O13 F016 下潜结构、事件与敌人内容
 
-状态：Draft
+状态：Done
 
-目标：
+任务拆分：[M13-dive-events-enemies.md](./M13-dive-events-enemies.md)
 
-- 建立 8-10 层线性推进。
-- 接入浅层矿洞、赤热洞穴、地心核心。
-- 接入 3 个事件、4 种普通敌人和 1 个精英敌人。
+当前收口状态：
+
+- T13.1-T13.7 已完成，Core 已支持 9 层固定线性下潜、区域、遭遇完成、继续下潜和终局路线判断。
+- Core 已接入裂开的补给箱、被困的探险者和沉默祭坛事件规则。
+- Core 已接入热岩虫、矿洞蝠、裂石傀儡、灰烬祭司和黑冰守卫首版敌人行为。
+- Runtime 已暴露 Run 快照和 Run / Event 请求；最小战斗验证场景已展示层级、区域、遭遇和事件选项。
+- 已通过 `dotnet run --project tests\core\CoreEchoes.CoreTests.csproj`、`dotnet build --no-restore CoreEchoes.csproj` 和 Godot MCP 运行 `res://tests/combat/combat_scene_smoke_validation.tscn`。
 
 ### O14 F017 终局 Boss、真结局试炼与结局
 
@@ -273,11 +277,11 @@ F009 已收口；后续正式提交前仍需基于最终版本复查敏感字段
 ## 当前推荐下一步
 
 ```text
-O12 / F015 商店、奖励与牌组成长
+O14 / F017 终局 Boss、真结局试炼与结局
 ```
 
 实现时先读：
 
-1. `docs/features/F015-shop-rewards-deck-growth.md`
-2. `docs/01_GAME_DESIGN.md` 中奖励、商店、牌组成长和商店 P 键相关规则
-3. F014 Core / Runtime 中已暴露的商店馈赠、离店克制回响、地心印记和 Boss 回收记录入口
+1. `docs/features/F017-boss-trial-endings.md`
+2. `docs/01_GAME_DESIGN.md` 中最终 Boss、真结局试炼和结局相关规则
+3. F014-F016 Core / Runtime 中已暴露的地心印记、Boss 回收记录、终局路线和 Run 快照入口

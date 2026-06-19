@@ -50,6 +50,7 @@ public static class CombatResolver
         }
 
         var definition = CardCatalog.Get(card.CardId);
+        var cardCost = GetCardCost(state, card);
         var targetIndex = FindTargetIndex(state, definition, command.TargetEnemyId);
         if (targetIndex is null && definition.TargetType == CardTargetType.Enemy)
         {
@@ -61,7 +62,7 @@ public static class CombatResolver
             return CombatCommandResult.Rejected(CombatRejectionReason.InvalidTarget);
         }
 
-        if (state.Player.ActionPoints < definition.Cost)
+        if (state.Player.ActionPoints < cardCost)
         {
             return CombatCommandResult.Rejected(CombatRejectionReason.NotEnoughActionPoints);
         }
@@ -72,7 +73,7 @@ public static class CombatResolver
         }
 
         var events = new List<CombatEvent>();
-        SpendActionPoints(state, definition.Cost, card, events);
+        SpendActionPoints(state, cardCost, card, events);
         state.Piles.MutableHand.Remove(card);
 
         // 只有通过全部前置校验后才真正应用效果，保证拒绝命令不会留下半截状态。
@@ -383,6 +384,12 @@ public static class CombatResolver
         state.Temptation.IsShopVisitActive = false;
         state.Temptation.HasTouchedPKeyThisShopVisit = false;
         state.Progression.Shop.Clear();
+        if (state.Run.CurrentEncounter.Type == RunEncounterType.Shop)
+        {
+            state.Run.IsCurrentEncounterCompleted = true;
+            events.Add(new CombatEvent(CombatEventType.RunEncounterCompleted, state.Run.CurrentEncounter.EncounterId, string.Empty, state.Run.CurrentLayer));
+        }
+
         events.Add(new CombatEvent(CombatEventType.ShopVisitEnded, ShopLeaveSourceId, string.Empty, 1));
         return CombatCommandResult.AcceptedWith(events);
     }
@@ -584,6 +591,126 @@ public static class CombatResolver
         return CombatCommandResult.AcceptedWith(events);
     }
 
+    public static CombatCommandResult StartCurrentRunEncounter(CombatState state, int seed = 0)
+    {
+        var encounter = state.Run.CurrentEncounter;
+        var events = new List<CombatEvent>();
+
+        if (encounter.Type is RunEncounterType.NormalCombat or RunEncounterType.EliteCombat)
+        {
+            state.Piles = CombatStarter.CreatePilesFromProgression(state.Progression, seed);
+            state.MutableEnemies.Clear();
+            state.MutableEnemies.Add(CombatStarter.CreateEnemy(encounter.EnemyId));
+            state.Player = state.Player with
+            {
+                ActionPoints = state.Player.MaxActionPoints,
+                Block = 0
+            };
+            state.MutableTemporaryCardCostModifiers.Clear();
+            state.Phase = CombatPhase.PlayerTurn;
+            state.Outcome = CombatOutcome.InProgress;
+            state.DeathReason = CombatDeathReason.None;
+        }
+        else if (encounter.Type == RunEncounterType.Shop && !state.Temptation.IsShopVisitActive)
+        {
+            var shopResult = BeginShopVisit(state);
+            if (!shopResult.Accepted)
+            {
+                return shopResult;
+            }
+
+            events.AddRange(shopResult.Events);
+        }
+
+        events.Add(new CombatEvent(CombatEventType.RunEncounterStarted, encounter.EncounterId, encounter.EnemyId, state.Run.CurrentLayer));
+        return CombatCommandResult.AcceptedWith(events);
+    }
+
+    public static CombatCommandResult CompleteCurrentRunEncounter(CombatState state)
+    {
+        if (state.Run.IsCurrentEncounterCompleted)
+        {
+            return CombatCommandResult.Rejected(CombatRejectionReason.RunEncounterAlreadyCompleted);
+        }
+
+        state.Run.IsCurrentEncounterCompleted = true;
+        return CombatCommandResult.AcceptedWith(new[]
+        {
+            new CombatEvent(CombatEventType.RunEncounterCompleted, state.Run.CurrentEncounter.EncounterId, string.Empty, state.Run.CurrentLayer)
+        });
+    }
+
+    public static CombatCommandResult ContinueRun(CombatState state)
+    {
+        if (!state.Run.IsCurrentEncounterCompleted)
+        {
+            return CombatCommandResult.Rejected(CombatRejectionReason.RunEncounterNotCompleted);
+        }
+
+        if (state.Run.IsAtFinalLayer)
+        {
+            return CombatCommandResult.Rejected(CombatRejectionReason.RunAtFinalLayer);
+        }
+
+        var events = new List<CombatEvent>();
+        state.Run.CurrentLayer++;
+        state.Run.IsCurrentEncounterCompleted = false;
+        state.Progression.Reward.Clear();
+        ApplyRunDepthHeat(state, events);
+        var encounter = state.Run.CurrentEncounter;
+        events.Add(new CombatEvent(CombatEventType.RunAdvanced, encounter.EncounterId, encounter.EnemyId, state.Run.CurrentLayer));
+        return CombatCommandResult.AcceptedWith(events);
+    }
+
+    public static CombatCommandResult DecideFinaleRoute(CombatState state)
+    {
+        if (state.Run.CurrentEncounter.Type != RunEncounterType.FinaleEntrance)
+        {
+            return CombatCommandResult.Rejected(CombatRejectionReason.RunAtFinalLayer);
+        }
+
+        state.Run.FinaleRoute = state.Temptation.HasTouchedPKeyThisRun
+            ? RunFinaleRoute.Boss
+            : RunFinaleRoute.Trial;
+        return CombatCommandResult.AcceptedWith(new[]
+        {
+            new CombatEvent(CombatEventType.RunFinaleRouteDecided, state.Run.CurrentEncounter.EncounterId, state.Run.FinaleRoute.ToString(), state.Run.CurrentLayer)
+        });
+    }
+
+    public static CombatCommandResult SelectRunEventOption(CombatState state, RunEventChoiceCommand command)
+    {
+        var encounter = state.Run.CurrentEncounter;
+        if (encounter.Type != RunEncounterType.Event)
+        {
+            return CombatCommandResult.Rejected(CombatRejectionReason.NotRunEvent);
+        }
+
+        if (state.Run.IsCurrentEncounterCompleted)
+        {
+            return CombatCommandResult.Rejected(CombatRejectionReason.RunEncounterAlreadyCompleted);
+        }
+
+        var events = new List<CombatEvent>();
+        var accepted = encounter.EventId switch
+        {
+            RunEventId.CrackedSupplyChest => ResolveCrackedSupplyChest(state, command, events),
+            RunEventId.TrappedExplorer => ResolveTrappedExplorer(state, command, events),
+            RunEventId.SilentAltar => ResolveSilentAltar(state, command, events),
+            _ => CombatRejectionReason.InvalidRunEventOption
+        };
+
+        if (accepted != CombatRejectionReason.None)
+        {
+            return CombatCommandResult.Rejected(accepted);
+        }
+
+        state.Run.IsCurrentEncounterCompleted = true;
+        events.Add(new CombatEvent(CombatEventType.RunEventResolved, encounter.EncounterId, command.OptionId.ToString(), state.Run.CurrentLayer));
+        events.Add(new CombatEvent(CombatEventType.RunEncounterCompleted, encounter.EncounterId, string.Empty, state.Run.CurrentLayer));
+        return CombatCommandResult.AcceptedWith(events);
+    }
+
     /// <summary>
     /// 根据当前生命状态刷新战斗胜负。
     /// 可在单张卡牌或回合结算后重复调用，已结束战斗不会重复产出结束事件。
@@ -614,9 +741,163 @@ public static class CombatResolver
             state.Phase = CombatPhase.Complete;
             state.DeathReason = CombatDeathReason.None;
             events.Add(new CombatEvent(CombatEventType.CombatEnded, string.Empty, "victory", 1));
+            if (state.Run.CurrentEncounter.Type is RunEncounterType.NormalCombat or RunEncounterType.EliteCombat)
+            {
+                state.Run.IsCurrentEncounterCompleted = true;
+                events.Add(new CombatEvent(CombatEventType.RunEncounterCompleted, state.Run.CurrentEncounter.EncounterId, string.Empty, state.Run.CurrentLayer));
+            }
         }
 
         return CombatCommandResult.AcceptedWith(events);
+    }
+
+    private static CombatRejectionReason ResolveCrackedSupplyChest(
+        CombatState state,
+        RunEventChoiceCommand command,
+        List<CombatEvent> events
+    )
+    {
+        switch (command.OptionId)
+        {
+            case RunEventOptionId.CarefulOpen:
+                AddGold(state, 20, "event_cracked_supply_chest", events);
+                ChangeHeat(state, 10, "event_cracked_supply_chest", events);
+                return CombatRejectionReason.None;
+            case RunEventOptionId.CoolWithIce:
+                if (!HasIceCardInDeck(state))
+                {
+                    return CombatRejectionReason.EventConditionNotMet;
+                }
+
+                AddGold(state, 25, "event_cracked_supply_chest", events);
+                ChangeHeat(state, -5, "event_cracked_supply_chest", events);
+                return CombatRejectionReason.None;
+            case RunEventOptionId.TouchIt:
+                AddGold(state, 60, "event_cracked_supply_chest_touch", events);
+                RegisterEventPKeyTouch(state, "event_cracked_supply_chest_touch", 1, addDarkCard: false, upgradeDarkCard: false, events);
+                return CombatRejectionReason.None;
+            default:
+                return CombatRejectionReason.InvalidRunEventOption;
+        }
+    }
+
+    private static CombatRejectionReason ResolveTrappedExplorer(
+        CombatState state,
+        RunEventChoiceCommand command,
+        List<CombatEvent> events
+    )
+    {
+        switch (command.OptionId)
+        {
+            case RunEventOptionId.Dig:
+                DealDamageToPlayer(state, "event_trapped_explorer", 8, events);
+                AddRestraintEcho(state, 1, "event_trapped_explorer", events);
+                return CombatRejectionReason.None;
+            case RunEventOptionId.Leave:
+                return CombatRejectionReason.None;
+            case RunEventOptionId.TouchIt:
+                RegisterEventPKeyTouch(state, "event_trapped_explorer_touch", 1, addDarkCard: true, upgradeDarkCard: false, events);
+                return CombatRejectionReason.None;
+            default:
+                return CombatRejectionReason.InvalidRunEventOption;
+        }
+    }
+
+    private static CombatRejectionReason ResolveSilentAltar(
+        CombatState state,
+        RunEventChoiceCommand command,
+        List<CombatEvent> events
+    )
+    {
+        switch (command.OptionId)
+        {
+            case RunEventOptionId.IgnoreAltar:
+                AddRestraintEcho(state, 1, "event_silent_altar", events);
+                return CombatRejectionReason.None;
+            case RunEventOptionId.OfferCard:
+                if (string.IsNullOrWhiteSpace(command.DeckCardInstanceId)
+                    || state.Progression.FindDeckCard(command.DeckCardInstanceId) is null)
+                {
+                    return CombatRejectionReason.DeckCardNotFound;
+                }
+
+                if (state.Progression.Deck.Count <= RunProgressionRules.MinimumDeckSize)
+                {
+                    return CombatRejectionReason.DeckMinimumReached;
+                }
+
+                state.Progression.TryRemoveCard(command.DeckCardInstanceId, out var removed);
+                events.Add(new CombatEvent(CombatEventType.DeckCardRemoved, "event_silent_altar", removed.CardId, 0));
+                ChangeHeat(state, -10, "event_silent_altar", events);
+                return CombatRejectionReason.None;
+            case RunEventOptionId.TouchIt:
+                RegisterEventPKeyTouch(state, "event_silent_altar_touch", 2, addDarkCard: true, upgradeDarkCard: true, events);
+                return CombatRejectionReason.None;
+            default:
+                return CombatRejectionReason.InvalidRunEventOption;
+        }
+    }
+
+    private static void RegisterEventPKeyTouch(
+        CombatState state,
+        string sourceId,
+        int heartMarks,
+        bool addDarkCard,
+        bool upgradeDarkCard,
+        List<CombatEvent> events
+    )
+    {
+        RegisterPKeyTouch(state, sourceId, events);
+        AddHeartMarks(state, heartMarks, sourceId, events);
+        RecordBossRecovery(state, BossRecoveryRecordType.EventTouch, sourceId, events);
+
+        if (!addDarkCard)
+        {
+            return;
+        }
+
+        var card = AddDeckCard(state, CardCatalog.DarkCardIds[0], sourceId, events);
+        if (upgradeDarkCard && state.Progression.TryUpgradeCard(card.InstanceId, out var upgraded))
+        {
+            events.Add(new CombatEvent(CombatEventType.DeckCardUpgraded, sourceId, upgraded.CardId, 0));
+        }
+
+        RecordBossRecovery(state, BossRecoveryRecordType.DarkCardGift, sourceId, events);
+        events.Add(new CombatEvent(CombatEventType.DarkCardGiftRecorded, sourceId, "event", 1));
+    }
+
+    private static bool HasIceCardInDeck(CombatState state)
+    {
+        return state.Progression.Deck.Any(card => card.CardId is
+            CardIds.IceBlade
+            or CardIds.IceShield
+            or CardIds.IceBreath
+            or CardIds.WaterFlow
+            or CardIds.FrostSlash
+            or CardIds.ShatterIce
+            or CardIds.FrostArmor
+            or CardIds.ColdEntanglement
+            or CardIds.ColdSurge
+            or CardIds.FrozenBlood
+        );
+    }
+
+    private static void ApplyRunDepthHeat(CombatState state, List<CombatEvent> events)
+    {
+        var previousHeat = state.Heat;
+        state.Heat = CombatHeatRules.ClampHeat(previousHeat + CombatHeatRules.HeatOnDepthEnter);
+        events.Add(new CombatEvent(CombatEventType.HeatChanged, DepthEnterHeatSourceId, string.Empty, state.Heat - previousHeat));
+
+        if (state.Heat < CombatHeatRules.MaxHeat)
+        {
+            return;
+        }
+
+        state.Outcome = CombatOutcome.Defeat;
+        state.Phase = CombatPhase.Complete;
+        state.DeathReason = CombatDeathReason.HeatReachedMaximum;
+        events.Add(new CombatEvent(CombatEventType.HeatDeathTriggered, DepthEnterHeatSourceId, "heat", state.Heat));
+        events.Add(new CombatEvent(CombatEventType.CombatEnded, DepthEnterHeatSourceId, "heat_death", 1));
     }
 
     // 热值夹取和死亡入口集中在这里，避免卡牌、层间和事件各写一套上下限判断。
@@ -788,6 +1069,13 @@ public static class CombatResolver
         return result;
     }
 
+    private static int GetCardCost(CombatState state, CardInstance card)
+    {
+        var definition = CardCatalog.Get(card.CardId);
+        var modifier = state.TemporaryCardCostModifiers.TryGetValue(card.InstanceId, out var value) ? value : 0;
+        return Math.Max(0, definition.Cost + modifier);
+    }
+
     // 目标查找集中在这里，保证敌人卡不能命中空目标或已死亡敌人。
     private static int? FindTargetIndex(
         CombatState state,
@@ -902,22 +1190,53 @@ public static class CombatResolver
     // 只结算仍存活敌人的意图，已击败敌人不再造成伤害。
     private static void ResolveEnemyActions(CombatState state, List<CombatEvent> events)
     {
-        foreach (var enemy in state.Enemies.Where(enemy => enemy.Health > 0))
+        foreach (var enemy in state.Enemies.Where(enemy => enemy.Health > 0).ToList())
         {
             ResolveEnemyAttack(state, enemy, events);
         }
     }
 
-    // 敌人伤害先消耗玩家格挡，剩余部分才扣生命。
+    // 敌人伤害先消耗玩家格挡，剩余部分才扣生命；特殊敌人行为也集中在这里裁定。
     private static void ResolveEnemyAttack(
         CombatState state,
         EnemyCombatState enemy,
         List<CombatEvent> events
     )
     {
+        if (enemy.Id == EnemyIds.StoneGolem && enemy.FreezeStacks > 0)
+        {
+            var index = state.MutableEnemies.FindIndex(item => item.Id == enemy.Id);
+            state.MutableEnemies[index] = enemy with { FreezeStacks = enemy.FreezeStacks - 1 };
+            events.Add(new CombatEvent(CombatEventType.EnemyActionDelayed, enemy.Id, "freeze", 1));
+            return;
+        }
+
         var damage = enemy.Intent.Damage;
+        if (enemy.Id == EnemyIds.AshPriest && state.Heat >= CombatHeatRules.MediumHeatStart)
+        {
+            damage += 5;
+            events.Add(new CombatEvent(CombatEventType.WhisperHinted, enemy.Id, "heat", state.Heat));
+        }
+
+        if (enemy.Id == EnemyIds.BlackIceGuard && state.Temptation.HeartMarks > 0)
+        {
+            damage += 4;
+        }
+
+        if (enemy.Id == EnemyIds.CaveBat && state.Player.Block > 0)
+        {
+            var shredded = Math.Min(4, state.Player.Block);
+            state.Player = state.Player with { Block = state.Player.Block - shredded };
+            events.Add(new CombatEvent(CombatEventType.BlockUsed, enemy.Id, "shred", shredded));
+        }
+
         DealDamageToPlayer(state, sourceId: enemy.Id, damage, events);
         events.Add(new CombatEvent(CombatEventType.EnemyAttackResolved, enemy.Id, string.Empty, damage));
+
+        if (enemy.Id == EnemyIds.HeatRockWorm)
+        {
+            ChangeHeat(state, 3, enemy.Id, events);
+        }
     }
 
     // 下一玩家回合统一恢复行动点并抽基础手牌，保证回合入口状态一致。
@@ -943,9 +1262,28 @@ public static class CombatResolver
         }
 
         ClearBlockAtPlayerTurnStart(state, events);
+        state.MutableTemporaryCardCostModifiers.Clear();
         state.Player = state.Player with { ActionPoints = state.Player.MaxActionPoints };
         DrawCards(state, string.Empty, GetPlayerTurnDrawCount(state), events);
+        ApplyBlackIceGuardCostTax(state, events);
         events.Add(new CombatEvent(CombatEventType.TurnStarted, string.Empty, "player", state.TurnNumber));
+    }
+
+    private static void ApplyBlackIceGuardCostTax(CombatState state, List<CombatEvent> events)
+    {
+        if (!state.Enemies.Any(enemy => enemy.Id == EnemyIds.BlackIceGuard && enemy.Health > 0))
+        {
+            return;
+        }
+
+        if ((state.TurnNumber - 1) % 2 != 0 || state.Piles.Hand.Count == 0)
+        {
+            return;
+        }
+
+        var target = state.Piles.Hand[0];
+        state.MutableTemporaryCardCostModifiers[target.InstanceId] = 1;
+        events.Add(new CombatEvent(CombatEventType.CardCostIncreased, EnemyIds.BlackIceGuard, target.InstanceId, 1));
     }
 
     // F013 先接收调用方给出的区域热度；具体区域分布留给 F016。

@@ -51,6 +51,8 @@ public partial class CombatSceneSmokeValidation : Control
         Assert(controller.ProgressionStatusText.Contains("Deck 10"), "Combat scene should show initial run deck.");
         Assert(controller.RewardStatusText.Contains("Reward: none"), "Combat scene should show empty reward state.");
         Assert(controller.ShopStatusText.Contains("Shop: closed"), "Combat scene should show closed shop state.");
+        Assert(controller.RunStatusText.Contains("Layer 1"), "Combat scene should show initial run layer.");
+        Assert(controller.RunStatusText.Contains("Battle heat_rock_worm"), "Combat scene should show initial run encounter.");
 
         controller.RequestPKeyForSmokeTest();
         Assert(controller.PKeyHintText.Contains("confirm Combat"), "First P key request should show confirmation state.");
@@ -106,7 +108,7 @@ public partial class CombatSceneSmokeValidation : Control
         controller.StartCombat(12);
         controller.EndTurnWithHeatForSmokeTest();
         Assert(controller.PlayerStatusText.Contains("Turn 2"), "Heated end turn should still advance the turn.");
-        Assert(controller.HeatStatusText.Contains("Heat 4/100"), "Heated end turn should show turn-start heat increase.");
+        Assert(controller.HeatStatusText.Contains("Heat 7/100"), "Heated end turn should show turn-start and enemy heat increase.");
 
         controller.StartCombat(12);
         for (var index = 0; index < 7; index++)
@@ -194,6 +196,23 @@ public partial class CombatSceneSmokeValidation : Control
         Assert(controller.TemptationStatusText.Contains("Marks 1 / Echo 0"), "Dark shop gift should add one heart mark.");
         Assert(controller.PKeyHintText.Contains("Shop: it answered"), "Dark shop gift should mark this shop as touched.");
 
+        controller.StartCombat(12);
+        controller.CompleteRunEncounterForSmokeTest();
+        Assert(controller.RunStatusText.Contains("Done"), "Completing a run encounter should update run status.");
+        controller.ContinueRunForSmokeTest();
+        Assert(controller.RunStatusText.Contains("Layer 2"), "Continuing run should advance to layer 2.");
+        Assert(controller.RunStatusText.Contains("Battle cave_bat"), "Layer 2 should show cave bat encounter.");
+        Assert(controller.HeatStatusText.Contains("Heat 8/100"), "Continuing run should apply depth heat.");
+        controller.StartRunEncounterForSmokeTest();
+        Assert(controller.EnemyStatusText.Contains("HP 18/18"), "Starting layer 2 encounter should spawn cave bat.");
+        controller.CompleteRunEncounterForSmokeTest();
+        controller.ContinueRunForSmokeTest();
+        Assert(controller.RunStatusText.Contains("Layer 3"), "Continuing run should advance to event layer.");
+        Assert(controller.RunStatusText.Contains("Event CrackedSupplyChest"), "Layer 3 should show cracked supply chest event.");
+        controller.SelectCarefulEventForSmokeTest();
+        Assert(controller.RunStatusText.Contains("Done"), "Resolving event should complete the run event.");
+        Assert(controller.ProgressionStatusText.Contains("Gold 20"), "Careful chest event should grant gold through Runtime.");
+        Assert(controller.HeatStatusText.Contains("Heat 26/100"), "Careful chest event should add heat after two dives.");
         await SaveViewportScreenshot(new Vector2I(1920, 1080), "combat_validation_1920x1080.png");
         await SaveViewportScreenshot(new Vector2I(640, 360), "combat_validation_640x360.png");
 

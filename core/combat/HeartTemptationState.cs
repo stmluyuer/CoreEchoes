@@ -45,7 +45,12 @@ public enum BossRecoveryRecordType
     /// <summary>
     /// 获得暗黑卡的占位记录，后续由牌组成长和 Boss 回收功能细化。
     /// </summary>
-    DarkCardGift
+    DarkCardGift,
+
+    /// <summary>
+    /// 事件中触碰它，Boss 可读取来源补台词或强化。
+    /// </summary>
+    EventTouch
 }
 
 /// <summary>

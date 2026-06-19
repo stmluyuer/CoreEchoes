@@ -84,6 +84,41 @@ public sealed class CombatRuntime
 		return CreateResult(result);
 	}
 
+	public CombatRuntimeResult StartCurrentRunEncounter(int seed = 0)
+	{
+		var state = GetState();
+		var result = CombatResolver.StartCurrentRunEncounter(state, seed);
+		return CreateResult(result);
+	}
+
+	public CombatRuntimeResult CompleteCurrentRunEncounterForValidation()
+	{
+		var state = GetState();
+		var result = CombatResolver.CompleteCurrentRunEncounter(state);
+		return CreateResult(result);
+	}
+
+	public CombatRuntimeResult ContinueRun()
+	{
+		var state = GetState();
+		var result = CombatResolver.ContinueRun(state);
+		return CreateResult(result);
+	}
+
+	public CombatRuntimeResult SelectRunEventOption(RunEventOptionId optionId, string deckCardInstanceId = "")
+	{
+		var state = GetState();
+		var result = CombatResolver.SelectRunEventOption(state, new RunEventChoiceCommand(optionId, deckCardInstanceId));
+		return CreateResult(result);
+	}
+
+	public CombatRuntimeResult DecideFinaleRoute()
+	{
+		var state = GetState();
+		var result = CombatResolver.DecideFinaleRoute(state);
+		return CreateResult(result);
+	}
+
 	/// <summary>
 	/// 验证场景专用：将当前最小战斗推进到胜利，用于检查战斗后奖励链路。
 	/// 正式下潜流程接入后应由战斗结算自然进入奖励。
@@ -296,23 +331,41 @@ public sealed class CombatRuntime
 				state.Player.MaxActionPoints,
 				state.Player.ActionPoints
 			),
-			state.Piles.Hand.Select(CreateCardSnapshot).ToList(),
+			state.Piles.Hand.Select(card => CreateCardSnapshot(state, card)).ToList(),
 			state.Piles.DrawPile.Count,
 			state.Piles.DiscardPile.Count,
 			state.Enemies.Select(CreateEnemySnapshot).ToList(),
 			CreateTemptationSnapshot(state.Temptation),
-			CreateProgressionSnapshot(state.Progression)
+			CreateProgressionSnapshot(state.Progression),
+			CreateRunSnapshot(state.Run)
 		);
 	}
 
-	private static CardCombatSnapshot CreateCardSnapshot(CardInstance card)
+	private static RunSnapshot CreateRunSnapshot(RunState run)
+	{
+		var encounter = run.CurrentEncounter;
+		return new RunSnapshot(
+			run.CurrentLayer,
+			encounter.Region,
+			encounter.Type,
+			encounter.EncounterId,
+			encounter.NameKey,
+			encounter.EnemyId,
+			encounter.EventId,
+			encounter.TurnStartHeatIncrease,
+			run.IsCurrentEncounterCompleted,
+			run.FinaleRoute
+		);
+	}
+	private static CardCombatSnapshot CreateCardSnapshot(CombatState state, CardInstance card)
 	{
 		var definition = CardCatalog.Get(card.CardId);
+		var modifier = state.TemporaryCardCostModifiers.TryGetValue(card.InstanceId, out var value) ? value : 0;
 		return new CardCombatSnapshot(
 			card.InstanceId,
 			card.CardId,
 			definition.NameKey,
-			definition.Cost,
+			Math.Max(0, definition.Cost + modifier),
 			definition.TargetType
 		);
 	}
@@ -454,7 +507,21 @@ public sealed record CombatSnapshot(
 	int DiscardPileCount,
 	IReadOnlyList<EnemyCombatSnapshot> Enemies,
 	TemptationSnapshot Temptation,
-	RunProgressionSnapshot Progression
+	RunProgressionSnapshot Progression,
+	RunSnapshot Run
+);
+
+public sealed record RunSnapshot(
+	int CurrentLayer,
+	RunRegion Region,
+	RunEncounterType EncounterType,
+	string EncounterId,
+	string NameKey,
+	string EnemyId,
+	RunEventId EventId,
+	int TurnStartHeatIncrease,
+	bool IsCurrentEncounterCompleted,
+	RunFinaleRoute FinaleRoute
 );
 
 public sealed record RunProgressionSnapshot(

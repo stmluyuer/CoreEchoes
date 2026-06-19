@@ -50,12 +50,77 @@ public static class CombatStarter
                 Block: 0
             ),
             new CombatPiles(drawPile, hand, Array.Empty<CardInstance>()),
-            new[] { CreateHeatRockWorm() },
+            new[] { CreateEnemy(EnemyIds.HeatRockWorm) },
             heat: 0,
             CombatPhase.PlayerTurn,
             CombatOutcome.InProgress,
             turnNumber: 1
         );
+    }
+
+    public static CombatPiles CreatePilesFromProgression(RunProgressionState progression, int seed = 0)
+    {
+        var deck = progression.Deck
+            .Select(card => new CardInstance(card.InstanceId, card.CardId))
+            .ToList();
+        Shuffle(deck, seed);
+        var handCount = Math.Min(OpeningHandSize, deck.Count);
+        var hand = deck.Take(handCount).ToList();
+        var drawPile = deck.Skip(handCount).ToList();
+        return new CombatPiles(drawPile, hand, Array.Empty<CardInstance>());
+    }
+
+    public static EnemyCombatState CreateEnemy(string enemyId)
+    {
+        return enemyId switch
+        {
+            EnemyIds.HeatRockWorm => new EnemyCombatState(
+                EnemyIds.HeatRockWorm,
+                "enemy.heat_rock_worm.name",
+                MaxHealth: 24,
+                Health: 24,
+                Block: 0,
+                FreezeStacks: 0,
+                new EnemyIntent("attack", Damage: 6)
+            ),
+            EnemyIds.CaveBat => new EnemyCombatState(
+                EnemyIds.CaveBat,
+                "enemy.cave_bat.name",
+                MaxHealth: 18,
+                Health: 18,
+                Block: 0,
+                FreezeStacks: 0,
+                new EnemyIntent("attack_break_block", Damage: 4)
+            ),
+            EnemyIds.StoneGolem => new EnemyCombatState(
+                EnemyIds.StoneGolem,
+                "enemy.stone_golem.name",
+                MaxHealth: 42,
+                Health: 42,
+                Block: 0,
+                FreezeStacks: 0,
+                new EnemyIntent("heavy_attack", Damage: 10)
+            ),
+            EnemyIds.AshPriest => new EnemyCombatState(
+                EnemyIds.AshPriest,
+                "enemy.ash_priest.name",
+                MaxHealth: 30,
+                Health: 30,
+                Block: 0,
+                FreezeStacks: 0,
+                new EnemyIntent("heat_preach", Damage: 7)
+            ),
+            EnemyIds.BlackIceGuard => new EnemyCombatState(
+                EnemyIds.BlackIceGuard,
+                "enemy.black_ice_guard.name",
+                MaxHealth: 56,
+                Health: 56,
+                Block: 0,
+                FreezeStacks: 0,
+                new EnemyIntent("elite_strike", Damage: 10)
+            ),
+            _ => throw new ArgumentException($"Unknown enemy id: {enemyId}", nameof(enemyId))
+        };
     }
 
     // F012 首切片的 10 张初始牌组：4 冰刃、3 冰盾、2 冰之呼吸、1 水波流。
@@ -89,17 +154,4 @@ public static class CombatStarter
         }
     }
 
-    // 第一版普通敌人占位：固定攻击意图，便于先验证出牌、护盾和敌人伤害流程。
-    private static EnemyCombatState CreateHeatRockWorm()
-    {
-        return new EnemyCombatState(
-            "heat_rock_worm",
-            "enemy.heat_rock_worm.name",
-            MaxHealth: 24,
-            Health: 24,
-            Block: 0,
-            FreezeStacks: 0,
-            new EnemyIntent("attack", Damage: 6)
-        );
-    }
 }
