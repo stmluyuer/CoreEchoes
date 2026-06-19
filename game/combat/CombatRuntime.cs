@@ -85,6 +85,52 @@ public sealed class CombatRuntime
 	}
 
 	/// <summary>
+	/// 验证场景专用：将当前最小战斗推进到胜利，用于检查战斗后奖励链路。
+	/// 正式下潜流程接入后应由战斗结算自然进入奖励。
+	/// </summary>
+	/// <returns>Core 刷新胜利后的快照。</returns>
+	public CombatRuntimeResult CompleteCombatForValidation()
+	{
+		var state = GetState();
+		foreach (var enemy in state.MutableEnemies.ToList())
+		{
+			var index = state.MutableEnemies.FindIndex(item => item.Id == enemy.Id);
+			state.MutableEnemies[index] = enemy with { Health = 0 };
+		}
+
+		var result = CombatResolver.RefreshOutcome(state);
+		return CreateResult(result);
+	}
+
+	public CombatRuntimeResult GainGoldForValidation(int amount)
+	{
+		var state = GetState();
+		var result = CombatResolver.GainGold(state, amount, "validation_gold");
+		return CreateResult(result);
+	}
+
+	public CombatRuntimeResult GenerateCombatReward(int seed = 0)
+	{
+		var state = GetState();
+		var result = CombatResolver.GenerateCombatReward(state, seed);
+		return CreateResult(result);
+	}
+
+	public CombatRuntimeResult ClaimCombatReward(string candidateId)
+	{
+		var state = GetState();
+		var result = CombatResolver.ClaimCombatReward(state, candidateId);
+		return CreateResult(result);
+	}
+
+	public CombatRuntimeResult SkipCombatReward()
+	{
+		var state = GetState();
+		var result = CombatResolver.SkipCombatReward(state);
+		return CreateResult(result);
+	}
+
+	/// <summary>
 	/// 请求在战斗中触碰它。
 	/// 是否进入确认、是否结算收益都由 Core 裁定。
 	/// </summary>
@@ -163,6 +209,27 @@ public sealed class CombatRuntime
 		return CreateResult(result);
 	}
 
+	public CombatRuntimeResult PurchaseShopCard(string itemId)
+	{
+		var state = GetState();
+		var result = CombatResolver.PurchaseShopCard(state, itemId);
+		return CreateResult(result);
+	}
+
+	public CombatRuntimeResult UpgradeDeckCardInShop(string deckCardInstanceId)
+	{
+		var state = GetState();
+		var result = CombatResolver.UpgradeDeckCardInShop(state, deckCardInstanceId);
+		return CreateResult(result);
+	}
+
+	public CombatRuntimeResult RemoveDeckCardInShop(string deckCardInstanceId)
+	{
+		var state = GetState();
+		var result = CombatResolver.RemoveDeckCardInShop(state, deckCardInstanceId);
+		return CreateResult(result);
+	}
+
 	/// <summary>
 	/// 离开商店，未触碰它时由 Core 发放克制回响。
 	/// </summary>
@@ -233,7 +300,8 @@ public sealed class CombatRuntime
 			state.Piles.DrawPile.Count,
 			state.Piles.DiscardPile.Count,
 			state.Enemies.Select(CreateEnemySnapshot).ToList(),
-			CreateTemptationSnapshot(state.Temptation)
+			CreateTemptationSnapshot(state.Temptation),
+			CreateProgressionSnapshot(state.Progression)
 		);
 	}
 
@@ -278,6 +346,62 @@ public sealed class CombatRuntime
 			temptation.HasTouchedPKeyThisShopVisit,
 			temptation.BossRecoveryRecords.Count,
 			temptation.BossRecoveryRecords.Select(record => record.Type).ToList()
+		);
+	}
+
+	private static RunProgressionSnapshot CreateProgressionSnapshot(RunProgressionState progression)
+	{
+		return new RunProgressionSnapshot(
+			progression.Gold,
+			progression.Deck.Select(CreateDeckCardSnapshot).ToList(),
+			new CombatRewardSnapshot(
+				progression.Reward.IsAvailable,
+				progression.Reward.IsClaimed,
+				progression.Reward.GoldAmount,
+				progression.Reward.Candidates.Select(CreateRewardCandidateSnapshot).ToList()
+			),
+			new ShopSnapshot(
+				progression.Shop.IsActive,
+				progression.Shop.UpgradeUsed,
+				progression.Shop.RemoveUsed,
+				progression.Shop.Items.Select(CreateShopItemSnapshot).ToList()
+			)
+		);
+	}
+
+	private static DeckCardSnapshot CreateDeckCardSnapshot(DeckCardInstance card)
+	{
+		var definition = CardCatalog.Get(card.CardId);
+		return new DeckCardSnapshot(
+			card.InstanceId,
+			card.CardId,
+			definition.NameKey,
+			definition.Kind,
+			card.IsUpgraded
+		);
+	}
+
+	private static RewardCandidateSnapshot CreateRewardCandidateSnapshot(RewardCardCandidate candidate)
+	{
+		var definition = CardCatalog.Get(candidate.CardId);
+		return new RewardCandidateSnapshot(
+			candidate.CandidateId,
+			candidate.CardId,
+			definition.NameKey,
+			definition.Kind
+		);
+	}
+
+	private static ShopCardItemSnapshot CreateShopItemSnapshot(ShopCardItem item)
+	{
+		var definition = CardCatalog.Get(item.CardId);
+		return new ShopCardItemSnapshot(
+			item.ItemId,
+			item.CardId,
+			definition.NameKey,
+			definition.Kind,
+			item.Price,
+			item.IsPurchased
 		);
 	}
 }
@@ -329,7 +453,53 @@ public sealed record CombatSnapshot(
 	int DrawPileCount,
 	int DiscardPileCount,
 	IReadOnlyList<EnemyCombatSnapshot> Enemies,
-	TemptationSnapshot Temptation
+	TemptationSnapshot Temptation,
+	RunProgressionSnapshot Progression
+);
+
+public sealed record RunProgressionSnapshot(
+	int Gold,
+	IReadOnlyList<DeckCardSnapshot> Deck,
+	CombatRewardSnapshot Reward,
+	ShopSnapshot Shop
+);
+
+public sealed record DeckCardSnapshot(
+	string InstanceId,
+	string CardId,
+	string NameKey,
+	CardKind Kind,
+	bool IsUpgraded
+);
+
+public sealed record CombatRewardSnapshot(
+	bool IsAvailable,
+	bool IsClaimed,
+	int GoldAmount,
+	IReadOnlyList<RewardCandidateSnapshot> Candidates
+);
+
+public sealed record RewardCandidateSnapshot(
+	string CandidateId,
+	string CardId,
+	string NameKey,
+	CardKind Kind
+);
+
+public sealed record ShopSnapshot(
+	bool IsActive,
+	bool UpgradeUsed,
+	bool RemoveUsed,
+	IReadOnlyList<ShopCardItemSnapshot> Items
+);
+
+public sealed record ShopCardItemSnapshot(
+	string ItemId,
+	string CardId,
+	string NameKey,
+	CardKind Kind,
+	int Price,
+	bool IsPurchased
 );
 
 /// <summary>

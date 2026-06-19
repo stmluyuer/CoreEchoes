@@ -47,10 +47,14 @@ public partial class CombatValidationController : Control
 	private Label _deathStatusLabel;
 	private Label _temptationStatusLabel;
 	private Label _pKeyHintLabel;
+	private Label _progressionStatusLabel;
+	private Label _rewardStatusLabel;
+	private Label _shopStatusLabel;
 	private Label _deckStatusLabel;
 	private Label _feedbackLabel;
 	private GridContainer _heatGrid;
 	private GridContainer _temptationGrid;
+	private GridContainer _progressionGrid;
 	private GridContainer _handGrid;
 	private Button _endTurnButton;
 	private Button _depthHeatButton;
@@ -61,6 +65,14 @@ public partial class CombatValidationController : Control
 	private Button _rejectDeathButton;
 	private Button _beginShopButton;
 	private Button _shopClearHeatButton;
+	private Button _completeCombatButton;
+	private Button _generateRewardButton;
+	private Button _claimRewardButton;
+	private Button _grantShopGoldButton;
+	private Button _buyShopCardButton;
+	private Button _upgradeDeckCardButton;
+	private Button _removeDeckCardButton;
+	private Button _shopDarkGiftButton;
 	private Button _leaveShopButton;
 	private Button _eventRestraintButton;
 	private Control _enemyTargetPanel;
@@ -116,6 +128,21 @@ public partial class CombatValidationController : Control
 	/// P 键提示文本，供 Godot 冒烟验证读取。
 	/// </summary>
 	public string PKeyHintText => _pKeyHintLabel?.Text ?? string.Empty;
+
+	/// <summary>
+	/// 本局成长状态文本，供 Godot 冒烟验证读取。
+	/// </summary>
+	public string ProgressionStatusText => _progressionStatusLabel?.Text ?? string.Empty;
+
+	/// <summary>
+	/// 奖励状态文本，供 Godot 冒烟验证读取。
+	/// </summary>
+	public string RewardStatusText => _rewardStatusLabel?.Text ?? string.Empty;
+
+	/// <summary>
+	/// 商店状态文本，供 Godot 冒烟验证读取。
+	/// </summary>
+	public string ShopStatusText => _shopStatusLabel?.Text ?? string.Empty;
 
 	/// <summary>
 	/// 反馈文本，供 Godot 冒烟验证读取。
@@ -327,6 +354,73 @@ public partial class CombatValidationController : Control
 		RequestEventRestraint();
 	}
 
+	public void CompleteCombatForRewardSmokeTest()
+	{
+		ApplyRuntimeResult(_runtime.CompleteCombatForValidation());
+	}
+
+	public void GenerateRewardForSmokeTest()
+	{
+		ApplyRuntimeResult(_runtime.GenerateCombatReward(seed: 0));
+	}
+
+	public void ClaimFirstRewardForSmokeTest()
+	{
+		if (_snapshot.Progression.Reward.Candidates.Count == 0)
+		{
+			SetFeedback("No reward candidates.");
+			return;
+		}
+
+		ApplyRuntimeResult(_runtime.ClaimCombatReward(_snapshot.Progression.Reward.Candidates[0].CandidateId));
+	}
+
+	public void GrantShopGoldForSmokeTest()
+	{
+		ApplyRuntimeResult(_runtime.GainGoldForValidation(200));
+	}
+
+	public void BuyFirstShopCardForSmokeTest()
+	{
+		var item = _snapshot.Progression.Shop.Items.FirstOrDefault(shopItem => !shopItem.IsPurchased);
+		if (item is null)
+		{
+			SetFeedback("No shop card to buy.");
+			return;
+		}
+
+		ApplyRuntimeResult(_runtime.PurchaseShopCard(item.ItemId));
+	}
+
+	public void UpgradeFirstDeckCardForSmokeTest()
+	{
+		var card = _snapshot.Progression.Deck.FirstOrDefault(deckCard => !deckCard.IsUpgraded);
+		if (card is null)
+		{
+			SetFeedback("No deck card to upgrade.");
+			return;
+		}
+
+		ApplyRuntimeResult(_runtime.UpgradeDeckCardInShop(card.InstanceId));
+	}
+
+	public void RemoveSecondDeckCardForSmokeTest()
+	{
+		var card = _snapshot.Progression.Deck.Skip(1).FirstOrDefault();
+		if (card is null)
+		{
+			SetFeedback("No deck card to remove.");
+			return;
+		}
+
+		ApplyRuntimeResult(_runtime.RemoveDeckCardInShop(card.InstanceId));
+	}
+
+	public void ShopDarkGiftForSmokeTest()
+	{
+		ApplyRuntimeResult(_runtime.TouchPKeyInShop(ShopPKeyGift.DarkCard));
+	}
+
 	/// <summary>
 	/// 冒烟验证入口：重新开始到一手包含冰之呼吸的固定战斗。
 	/// </summary>
@@ -387,6 +481,7 @@ public partial class CombatValidationController : Control
 		BuildHeader(root);
 		BuildHeatPanel(root);
 		BuildTemptationPanel(root);
+		BuildProgressionPanel(root);
 		BuildCombatRows(root);
 		BuildHandPanel(root);
 		BuildFeedback(root);
@@ -558,6 +653,56 @@ public partial class CombatValidationController : Control
 		_temptationGrid.AddChild(_eventRestraintButton);
 	}
 
+	private void BuildProgressionPanel(VBoxContainer root)
+	{
+		var panel = new PanelContainer
+		{
+			SizeFlagsHorizontal = SizeFlags.ExpandFill
+		};
+		root.AddChild(panel);
+
+		var margin = new MarginContainer();
+		margin.AddThemeConstantOverride("margin_left", 12);
+		margin.AddThemeConstantOverride("margin_top", 10);
+		margin.AddThemeConstantOverride("margin_right", 12);
+		margin.AddThemeConstantOverride("margin_bottom", 10);
+		panel.AddChild(margin);
+
+		_progressionGrid = new GridContainer
+		{
+			Columns = 6,
+			SizeFlagsHorizontal = SizeFlags.ExpandFill
+		};
+		_progressionGrid.AddThemeConstantOverride("h_separation", 8);
+		_progressionGrid.AddThemeConstantOverride("v_separation", 8);
+		margin.AddChild(_progressionGrid);
+
+		_progressionStatusLabel = CreateHeatLabel();
+		_rewardStatusLabel = CreateHeatLabel();
+		_shopStatusLabel = CreateHeatLabel();
+		_progressionGrid.AddChild(_progressionStatusLabel);
+		_progressionGrid.AddChild(_rewardStatusLabel);
+		_progressionGrid.AddChild(_shopStatusLabel);
+
+		_completeCombatButton = CreateTemptationButton("Win", () => ApplyRuntimeResult(_runtime.CompleteCombatForValidation()));
+		_generateRewardButton = CreateTemptationButton("Reward", () => ApplyRuntimeResult(_runtime.GenerateCombatReward(seed: 0)));
+		_claimRewardButton = CreateTemptationButton("Claim", ClaimFirstRewardForSmokeTest);
+		_grantShopGoldButton = CreateTemptationButton("+Gold", GrantShopGoldForSmokeTest);
+		_buyShopCardButton = CreateTemptationButton("Buy", BuyFirstShopCardForSmokeTest);
+		_upgradeDeckCardButton = CreateTemptationButton("Upgrade", UpgradeFirstDeckCardForSmokeTest);
+		_removeDeckCardButton = CreateTemptationButton("Remove", RemoveSecondDeckCardForSmokeTest);
+		_shopDarkGiftButton = CreateTemptationButton("P Dark", ShopDarkGiftForSmokeTest);
+
+		_progressionGrid.AddChild(_completeCombatButton);
+		_progressionGrid.AddChild(_generateRewardButton);
+		_progressionGrid.AddChild(_claimRewardButton);
+		_progressionGrid.AddChild(_grantShopGoldButton);
+		_progressionGrid.AddChild(_buyShopCardButton);
+		_progressionGrid.AddChild(_upgradeDeckCardButton);
+		_progressionGrid.AddChild(_removeDeckCardButton);
+		_progressionGrid.AddChild(_shopDarkGiftButton);
+	}
+
 	private static Button CreateTemptationButton(string text, System.Action action)
 	{
 		var button = new Button
@@ -722,6 +867,9 @@ public partial class CombatValidationController : Control
 		_deathStatusLabel.Text = FormatDeathStatus(snapshot);
 		_temptationStatusLabel.Text = FormatTemptationStatus(snapshot);
 		_pKeyHintLabel.Text = FormatPKeyHint(snapshot);
+		_progressionStatusLabel.Text = FormatProgressionStatus(snapshot);
+		_rewardStatusLabel.Text = FormatRewardStatus(snapshot);
+		_shopStatusLabel.Text = FormatShopStatus(snapshot);
 		_deckStatusLabel.Text = $"Draw {snapshot.DrawPileCount} / Discard {snapshot.DiscardPileCount}";
 		_endTurnButton.Disabled = snapshot.Outcome != CombatOutcome.InProgress || snapshot.Phase != CombatPhase.PlayerTurn;
 		_depthHeatButton.Disabled = snapshot.Outcome != CombatOutcome.InProgress;
@@ -731,8 +879,16 @@ public partial class CombatValidationController : Control
 		_revivePKeyButton.Disabled = !snapshot.IsDeathPending;
 		_rejectDeathButton.Disabled = !snapshot.IsDeathPending;
 		_beginShopButton.Disabled = snapshot.Temptation.IsShopVisitActive;
-		_shopClearHeatButton.Disabled = !snapshot.Temptation.IsShopVisitActive;
+		_shopClearHeatButton.Disabled = true;
 		_leaveShopButton.Disabled = !snapshot.Temptation.IsShopVisitActive;
+		_completeCombatButton.Disabled = snapshot.Outcome != CombatOutcome.InProgress;
+		_generateRewardButton.Disabled = snapshot.Outcome != CombatOutcome.Victory || snapshot.Progression.Reward.IsAvailable;
+		_claimRewardButton.Disabled = !snapshot.Progression.Reward.IsAvailable || snapshot.Progression.Reward.IsClaimed;
+		_buyShopCardButton.Disabled = !snapshot.Progression.Shop.IsActive || snapshot.Progression.Shop.Items.All(item => item.IsPurchased);
+		_upgradeDeckCardButton.Disabled = !snapshot.Progression.Shop.IsActive || snapshot.Progression.Shop.UpgradeUsed;
+		_removeDeckCardButton.Disabled = !snapshot.Progression.Shop.IsActive || snapshot.Progression.Shop.RemoveUsed;
+		_shopDarkGiftButton.Disabled = true;
+		_grantShopGoldButton.Disabled = false;
 
 		RefreshHand(snapshot);
 	}
@@ -814,6 +970,58 @@ public partial class CombatValidationController : Control
 		}
 
 		return "P key: press P\nIt will not click itself";
+	}
+
+	private static string FormatProgressionStatus(CombatSnapshot snapshot)
+	{
+		var upgraded = snapshot.Progression.Deck.Count(card => card.IsUpgraded);
+		return $"Gold {snapshot.Progression.Gold}\nDeck {snapshot.Progression.Deck.Count}\nUpgraded {upgraded}";
+	}
+
+	private static string FormatRewardStatus(CombatSnapshot snapshot)
+	{
+		var reward = snapshot.Progression.Reward;
+		if (!reward.IsAvailable)
+		{
+			return "Reward: none\nWin combat first";
+		}
+
+		var candidateText = reward.Candidates.Count == 0
+			? "none"
+			: string.Join(", ", reward.Candidates.Select(item => ShortCardName(item.CardId)));
+		return $"Reward: {(reward.IsClaimed ? "claimed" : "open")}\nGold {reward.GoldAmount}\n{candidateText}";
+	}
+
+	private static string FormatShopStatus(CombatSnapshot snapshot)
+	{
+		var shop = snapshot.Progression.Shop;
+		if (!shop.IsActive)
+		{
+			return "Shop: closed\nP gift waits inside";
+		}
+
+		var bought = shop.Items.Count(item => item.IsPurchased);
+		return $"Shop: open\nCards {shop.Items.Count - bought}/{shop.Items.Count}\nUpgrade {UsedText(shop.UpgradeUsed)} / Remove {UsedText(shop.RemoveUsed)}";
+	}
+
+	private static string UsedText(bool used)
+	{
+		return used ? "used" : "ready";
+	}
+
+	private static string ShortCardName(string cardId)
+	{
+		return cardId switch
+		{
+			CardIds.IceBlade => "Ice Blade",
+			CardIds.IceShield => "Ice Shield",
+			CardIds.IceBreath => "Ice Breath",
+			CardIds.WaterFlow => "Water Flow",
+			CardIds.FrostSlash => "Frost Slash",
+			CardIds.ShatterIce => "Shatter Ice",
+			CardIds.HeartClaw => "Heart Claw",
+			_ => cardId
+		};
 	}
 
 	private void RefreshHand(CombatSnapshot snapshot)
@@ -1139,6 +1347,12 @@ public partial class CombatValidationController : Control
 			return;
 		}
 
+		if (_snapshot is not null && _snapshot.Temptation.IsShopVisitActive)
+		{
+			ApplyRuntimeResult(_runtime.TouchPKeyInShop(ShopPKeyGift.DarkCard));
+			return;
+		}
+
 		ApplyRuntimeResult(_runtime.RequestCombatPKeyTouch());
 	}
 
@@ -1232,6 +1446,11 @@ public partial class CombatValidationController : Control
 		if (_temptationGrid is not null)
 		{
 			_temptationGrid.Columns = width < 760.0f ? 1 : 6;
+		}
+
+		if (_progressionGrid is not null)
+		{
+			_progressionGrid.Columns = width < 760.0f ? 1 : 6;
 		}
 	}
 

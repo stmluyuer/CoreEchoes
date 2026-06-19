@@ -47,6 +47,10 @@ public partial class CombatSceneSmokeValidation : Control
         Assert(controller.DeathStatusText.Contains("Death pending: no"), "Combat scene should show idle death handoff state.");
         Assert(controller.TemptationStatusText.Contains("Marks 0 / Echo 0"), "Combat scene should show initial temptation status.");
         Assert(controller.PKeyHintText.Contains("press P"), "Combat scene should show P key hint.");
+        Assert(controller.ProgressionStatusText.Contains("Gold 0"), "Combat scene should show initial gold.");
+        Assert(controller.ProgressionStatusText.Contains("Deck 10"), "Combat scene should show initial run deck.");
+        Assert(controller.RewardStatusText.Contains("Reward: none"), "Combat scene should show empty reward state.");
+        Assert(controller.ShopStatusText.Contains("Shop: closed"), "Combat scene should show closed shop state.");
 
         controller.RequestPKeyForSmokeTest();
         Assert(controller.PKeyHintText.Contains("confirm Combat"), "First P key request should show confirmation state.");
@@ -155,6 +159,40 @@ public partial class CombatSceneSmokeValidation : Control
         controller.StartCombat(12);
         controller.EventRestraintForSmokeTest();
         Assert(controller.TemptationStatusText.Contains("Marks 0 / Echo 1"), "Event refusal should grant restraint echo.");
+
+        controller.StartCombat(12);
+        controller.CompleteCombatForRewardSmokeTest();
+        Assert(controller.PlayerStatusText.Contains("HP 60/60"), "Validation victory should leave player readable.");
+        controller.GenerateRewardForSmokeTest();
+        Assert(controller.ProgressionStatusText.Contains("Gold 30"), "Combat reward should grant gold.");
+        Assert(controller.RewardStatusText.Contains("Reward: open"), "Combat reward should show open reward choices.");
+        controller.ClaimFirstRewardForSmokeTest();
+        Assert(controller.ProgressionStatusText.Contains("Deck 11"), "Claimed reward should add a deck card.");
+        Assert(controller.RewardStatusText.Contains("Reward: claimed"), "Claimed reward should be marked claimed.");
+        Assert(controller.FeedbackText.Contains("CombatRewardClaimed"), "Reward claim should expose Core reward event.");
+
+        controller.StartCombat(12);
+        controller.GrantShopGoldForSmokeTest();
+        Assert(controller.ProgressionStatusText.Contains("Gold 200"), "Validation gold should be visible before shop actions.");
+        controller.BeginShopForSmokeTest();
+        Assert(controller.ShopStatusText.Contains("Shop: open"), "Shop should open through Runtime.");
+        Assert(controller.ShopStatusText.Contains("Cards 3/3"), "Shop should show three card items.");
+        controller.BuyFirstShopCardForSmokeTest();
+        Assert(controller.ProgressionStatusText.Contains("Deck 11"), "Buying a shop card should add a deck card.");
+        Assert(controller.ProgressionStatusText.Contains("Gold 170"), "Buying a shop card should spend gold.");
+        Assert(controller.ShopStatusText.Contains("Cards 2/3"), "Purchased shop card should no longer be available.");
+        controller.UpgradeFirstDeckCardForSmokeTest();
+        Assert(controller.ProgressionStatusText.Contains("Gold 120"), "Upgrading should spend gold.");
+        Assert(controller.ProgressionStatusText.Contains("Upgraded 1"), "Upgrading should mark a deck card.");
+        Assert(controller.ShopStatusText.Contains("Upgrade used"), "Shop should show upgrade service as used.");
+        controller.RemoveSecondDeckCardForSmokeTest();
+        Assert(controller.ProgressionStatusText.Contains("Gold 80"), "Removing should spend gold.");
+        Assert(controller.ProgressionStatusText.Contains("Deck 10"), "Removing should remove a deck card after the purchase.");
+        Assert(controller.ShopStatusText.Contains("Remove used"), "Shop should show remove service as used.");
+        controller.ShopDarkGiftForSmokeTest();
+        Assert(controller.ProgressionStatusText.Contains("Deck 11"), "Dark shop gift should add a dark card.");
+        Assert(controller.TemptationStatusText.Contains("Marks 1 / Echo 0"), "Dark shop gift should add one heart mark.");
+        Assert(controller.PKeyHintText.Contains("Shop: it answered"), "Dark shop gift should mark this shop as touched.");
 
         await SaveViewportScreenshot(new Vector2I(1920, 1080), "combat_validation_1920x1080.png");
         await SaveViewportScreenshot(new Vector2I(640, 360), "combat_validation_640x360.png");

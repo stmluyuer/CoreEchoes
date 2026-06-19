@@ -29,6 +29,31 @@ public static class CardIds
     /// 水波流：单体伤害并施加冻结。
     /// </summary>
     public const string WaterFlow = "water_flow";
+
+    public const string FrostSlash = "frost_slash";
+    public const string ShatterIce = "shatter_ice";
+    public const string FrostArmor = "frost_armor";
+    public const string ColdEntanglement = "cold_entanglement";
+    public const string ColdSurge = "cold_surge";
+    public const string FrozenBlood = "frozen_blood";
+    public const string SteadyDescent = "steady_descent";
+    public const string RecenterBreath = "recenter_breath";
+
+    public const string HeartClaw = "heart_claw";
+    public const string BlackBloodReturn = "black_blood_return";
+    public const string BorrowedCold = "borrowed_cold";
+    public const string EchoTrade = "echo_trade";
+
+    public const string CalmEcho = "calm_echo";
+    public const string GuardHeart = "guard_heart";
+    public const string SurfaceMemory = "surface_memory";
+}
+
+public enum CardKind
+{
+    Normal,
+    Dark,
+    Echo
 }
 
 /// <summary>
@@ -77,7 +102,9 @@ public enum CardEffectType
     /// <summary>
     /// 造成伤害并施加冻结。
     /// </summary>
-    DamageAndFreeze
+    DamageAndFreeze,
+
+    Unimplemented
 }
 
 /// <summary>
@@ -89,12 +116,16 @@ public enum CardEffectType
 /// <param name="Cost">打出卡牌消耗的行动点。</param>
 /// <param name="TargetType">卡牌目标类型。</param>
 /// <param name="EffectType">卡牌效果分类。</param>
+/// <param name="Kind">卡牌来源类型，用于奖励、商店和解锁卡池。</param>
+/// <param name="IsCombatEffectImplemented">该卡牌当前是否拥有可执行战斗效果。</param>
 public sealed record CardDefinition(
     string Id,
     string NameKey,
     int Cost,
     CardTargetType TargetType,
-    CardEffectType EffectType
+    CardEffectType EffectType,
+    CardKind Kind = CardKind.Normal,
+    bool IsCombatEffectImplemented = false
 );
 
 /// <summary>
@@ -104,6 +135,37 @@ public sealed record CardDefinition(
 public static class CardCatalog
 {
     // F012 首切片的最小卡牌池，数值来自功能文档的验收范围。
+    public static readonly IReadOnlyList<string> NormalCardIds = Array.AsReadOnly(new[]
+    {
+        CardIds.IceBlade,
+        CardIds.FrostSlash,
+        CardIds.WaterFlow,
+        CardIds.ShatterIce,
+        CardIds.IceShield,
+        CardIds.FrostArmor,
+        CardIds.ColdEntanglement,
+        CardIds.IceBreath,
+        CardIds.ColdSurge,
+        CardIds.FrozenBlood,
+        CardIds.SteadyDescent,
+        CardIds.RecenterBreath
+    });
+
+    public static readonly IReadOnlyList<string> DarkCardIds = Array.AsReadOnly(new[]
+    {
+        CardIds.HeartClaw,
+        CardIds.BlackBloodReturn,
+        CardIds.BorrowedCold,
+        CardIds.EchoTrade
+    });
+
+    public static readonly IReadOnlyList<string> EchoCardIds = Array.AsReadOnly(new[]
+    {
+        CardIds.CalmEcho,
+        CardIds.GuardHeart,
+        CardIds.SurfaceMemory
+    });
+
     private static readonly Dictionary<string, CardDefinition> Definitions = new()
     {
         [CardIds.IceBlade] = new(
@@ -111,29 +173,48 @@ public static class CardCatalog
             "card.ice_blade.name",
             1,
             CardTargetType.Enemy,
-            CardEffectType.Damage
+            CardEffectType.Damage,
+            IsCombatEffectImplemented: true
         ),
         [CardIds.IceShield] = new(
             CardIds.IceShield,
             "card.ice_shield.name",
             1,
             CardTargetType.Self,
-            CardEffectType.GainBlock
+            CardEffectType.GainBlock,
+            IsCombatEffectImplemented: true
         ),
         [CardIds.IceBreath] = new(
             CardIds.IceBreath,
             "card.ice_breath.name",
             0,
             CardTargetType.None,
-            CardEffectType.Draw
+            CardEffectType.Draw,
+            IsCombatEffectImplemented: true
         ),
         [CardIds.WaterFlow] = new(
             CardIds.WaterFlow,
             "card.water_flow.name",
             1,
             CardTargetType.Enemy,
-            CardEffectType.DamageAndFreeze
-        )
+            CardEffectType.DamageAndFreeze,
+            IsCombatEffectImplemented: true
+        ),
+        [CardIds.FrostSlash] = CreateUnimplemented(CardIds.FrostSlash, "card.frost_slash.name", 2, CardTargetType.Enemy),
+        [CardIds.ShatterIce] = CreateUnimplemented(CardIds.ShatterIce, "card.shatter_ice.name", 2, CardTargetType.Enemy),
+        [CardIds.FrostArmor] = CreateUnimplemented(CardIds.FrostArmor, "card.frost_armor.name", 2, CardTargetType.Self),
+        [CardIds.ColdEntanglement] = CreateUnimplemented(CardIds.ColdEntanglement, "card.cold_entanglement.name", 1, CardTargetType.Self),
+        [CardIds.ColdSurge] = CreateUnimplemented(CardIds.ColdSurge, "card.cold_surge.name", 2, CardTargetType.None),
+        [CardIds.FrozenBlood] = CreateUnimplemented(CardIds.FrozenBlood, "card.frozen_blood.name", 1, CardTargetType.None),
+        [CardIds.SteadyDescent] = CreateUnimplemented(CardIds.SteadyDescent, "card.steady_descent.name", 1, CardTargetType.Self),
+        [CardIds.RecenterBreath] = CreateUnimplemented(CardIds.RecenterBreath, "card.recenter_breath.name", 1, CardTargetType.None),
+        [CardIds.HeartClaw] = CreateUnimplemented(CardIds.HeartClaw, "card.heart_claw.name", 1, CardTargetType.Enemy, CardKind.Dark),
+        [CardIds.BlackBloodReturn] = CreateUnimplemented(CardIds.BlackBloodReturn, "card.black_blood_return.name", 1, CardTargetType.Self, CardKind.Dark),
+        [CardIds.BorrowedCold] = CreateUnimplemented(CardIds.BorrowedCold, "card.borrowed_cold.name", 0, CardTargetType.None, CardKind.Dark),
+        [CardIds.EchoTrade] = CreateUnimplemented(CardIds.EchoTrade, "card.echo_trade.name", 0, CardTargetType.None, CardKind.Dark),
+        [CardIds.CalmEcho] = CreateUnimplemented(CardIds.CalmEcho, "card.calm_echo.name", 0, CardTargetType.None, CardKind.Echo),
+        [CardIds.GuardHeart] = CreateUnimplemented(CardIds.GuardHeart, "card.guard_heart.name", 1, CardTargetType.Self, CardKind.Echo),
+        [CardIds.SurfaceMemory] = CreateUnimplemented(CardIds.SurfaceMemory, "card.surface_memory.name", 2, CardTargetType.None, CardKind.Echo)
     };
     private static readonly IReadOnlyDictionary<string, CardDefinition> ReadOnlyDefinitions =
         new ReadOnlyDictionary<string, CardDefinition>(Definitions);
@@ -157,5 +238,16 @@ public static class CardCatalog
         }
 
         throw new ArgumentException($"Unknown card id: {id}", nameof(id));
+    }
+
+    private static CardDefinition CreateUnimplemented(
+        string id,
+        string nameKey,
+        int cost,
+        CardTargetType targetType,
+        CardKind kind = CardKind.Normal
+    )
+    {
+        return new CardDefinition(id, nameKey, cost, targetType, CardEffectType.Unimplemented, kind);
     }
 }

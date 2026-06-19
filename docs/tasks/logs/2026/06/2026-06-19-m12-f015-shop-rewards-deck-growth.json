@@ -1,0 +1,155 @@
+﻿{
+  "id": "2026-06-19-m12-f015-shop-rewards-deck-growth",
+  "date": "2026-06-19",
+  "status": "completed",
+  "source": "Codex",
+  "request": "完成 T12 全部内容，并 review。",
+  "scope": {
+    "summary": "完成 M12 / F015 商店、奖励与牌组成长：接入 Core 金币、长期牌组、战斗奖励、商店购买 / 升级 / 删除、暗黑卡加入牌组、回响卡池解锁，扩展 Runtime Progression 快照和最小验证场景，并收口文档状态。",
+    "related_feature": "F015",
+    "related_milestone": "O12 / M12 / T12.1-T12.8",
+    "affected_layers": {
+      "core_rules": true,
+      "runtime": true,
+      "input": false,
+      "scene": true,
+      "ui_presentation": true,
+      "assets_config": false,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "core/combat/CardCatalog.cs",
+      "summary": "补齐 12 张普通卡、4 张暗黑卡和 3 张回响卡的稳定 CardId、类型分类和首版可执行状态；未实现战斗效果的卡牌可被奖励 / 商店引用但不会在战斗中崩溃。"
+    },
+    {
+      "path": "core/combat/RunProgressionState.cs",
+      "summary": "新增金币、长期牌组、奖励状态、商店状态、价格、奖励金币、最小牌组保护和回响卡池解锁规则。"
+    },
+    {
+      "path": "core/combat/CombatState.cs",
+      "summary": "在最小验证链路中挂载 Progression 状态，后续完整 Run 流程可再提升为独立一局状态。"
+    },
+    {
+      "path": "core/combat/CombatCommand.cs",
+      "summary": "扩展奖励、商店、金币、牌组成长、升级、删除和未实现卡牌相关事件与拒绝原因。"
+    },
+    {
+      "path": "core/combat/CombatResolver.cs",
+      "summary": "实现金币增减、战斗奖励生成 / 领取 / 跳过、商店商品生成、购买、升级标记、删除、暗黑卡加入牌组、离店克制回响和未实现卡牌拒绝。"
+    },
+    {
+      "path": "game/combat/CombatRuntime.cs",
+      "summary": "新增 ProgressionSnapshot、奖励 / 商店请求转发、购买 / 升级 / 删除请求转发，以及验证场景专用胜利和加金币入口。"
+    },
+    {
+      "path": "game/combat/CombatValidationController.cs",
+      "summary": "扩展最小战斗验证场景，显示金币、长期牌组、奖励候选、商店商品和服务状态，并提供奖励、购买、升级、删除和商店暗黑馈赠验证入口。"
+    },
+    {
+      "path": "tests/core/Program.cs",
+      "summary": "新增 Core 和 Runtime 测试，覆盖金币、奖励、购买、升级、删除、暗黑卡加入、回响卡池解锁、非法请求状态不变和未实现卡牌拒绝。"
+    },
+    {
+      "path": "tests/combat/CombatSceneSmokeValidation.cs",
+      "summary": "扩展 Godot 场景冒烟，覆盖奖励生成 / 领取、商店购买、升级、删除、商店暗黑馈赠和新增 Progression 面板截图。"
+    },
+    {
+      "path": "docs/features/F015-shop-rewards-deck-growth.md",
+      "summary": "同步 F015 状态为 Done，记录首版固定数值、完成内容、验证和剩余取舍。"
+    },
+    {
+      "path": "docs/06_FEATURE_DESIGN.md",
+      "summary": "同步 F015 状态为 Done。"
+    },
+    {
+      "path": "docs/02_BACKLOG.md",
+      "summary": "同步 O12 Done，并把推荐下一任务切换到 O13 / F016。"
+    },
+    {
+      "path": "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "summary": "同步 O12 收口状态、验证证据和后续边界。"
+    },
+    {
+      "path": "docs/tasks/M12-shop-rewards-deck-growth.md",
+      "summary": "同步 M12 完成状态、完成记录、验证、风险和下一步 O13 提示。"
+    },
+    {
+      "path": "docs/tasks/README.md",
+      "summary": "同步任务目录主线摘要，标记 F015 已完成。"
+    },
+    {
+      "path": "README.md",
+      "summary": "同步项目当前状态和推荐下一步。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "high",
+    "notes": "金币、奖励、牌组增删改、商店交易、暗黑卡加入、地心印记和克制回响仍由 Core 裁定。Runtime 只转发请求并发布快照；验证场景只展示状态和发送意图。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "dotnet run --project tests\\core\\CoreEchoes.CoreTests.csproj",
+        "result": "passed",
+        "notes": "输出 [CoreTests] Passed，覆盖新增 T12 Core / Runtime 测试，并确认 F012-F014 既有规则测试继续通过。"
+      },
+      {
+        "command": "dotnet build --no-restore CoreEchoes.csproj",
+        "result": "passed",
+        "notes": "主项目编译成功，0 warnings，0 errors；输出到 .godot/mono/temp/bin/Debug/CoreEchoes.dll。"
+      },
+      {
+        "command": "Godot MCP run_project scene=res://tests/combat/combat_scene_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "Godot 运行战斗冒烟；MCP 未保留退出后的控制台输出，但截图文件刷新到本轮时间戳，且截图保存位于 smoke 脚本所有断言之后。"
+      },
+      {
+        "command": "Get-ChildItem -Force screenshots | Select-Object Name,Length,LastWriteTime",
+        "result": "passed",
+        "notes": "确认 combat_validation_1920x1080.png 与 combat_validation_640x360.png 在本轮运行后刷新到 2026-06-19 12:29:48。"
+      },
+      {
+        "command": "git diff --check",
+        "result": "passed",
+        "notes": "最终 diff 空白检查通过。"
+      }
+    ],
+    "manual_checks": [
+      "查看 1920x1080 截图，确认新增 Progression 面板、奖励 / 商店状态、敌我信息和手牌区域可见，未明显重叠。",
+      "查看 640x360 截图，确认小视口下新增 Progression 面板和战斗信息仍可辨认，未明显重叠。",
+      "确认 CombatValidationController 只调用 CombatRuntime，不直接修改金币、牌组、奖励、商店、印记或回响。",
+      "完成代码 review 自检：Core 不引用 Godot；Runtime 不重复实现商店价格、金币扣减或牌组增删规则；UI / 场景不裁定核心结果。"
+    ],
+    "not_run_reason": ""
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库没有可用的任务日志生成器；不手工刷新生成索引。screenshots/ 为本地验证输出，不作为正式资源提交。"
+  },
+  "commit_decision": {
+    "decision": "should_commit",
+    "reason": "本次为复杂 Core / Runtime / 场景 / 文档切片，项目约定完成复杂任务并通过验证后默认创建本地 commit；本次提交只纳入 T12 / F015 相关文件。",
+    "included_files": [],
+    "excluded_files": [
+      "screenshots/ 下本轮 Godot 冒烟生成的截图输出",
+      ".godot/、bin/、obj/、Build/ 等本地生成物"
+    ],
+    "commit_message": "完成商店奖励牌组成长",
+    "committed": true
+  },
+  "risks": [
+    "卡牌升级首版只记录升级标记，不改变战斗数值；真实升级效果需要后续补规则和测试。",
+    "奖励和商店候选使用确定性首版生成，尚未做权重随机、刷新或内容表。",
+    "长期成长状态当前挂在 CombatState.Progression 上以复用最小验证链路，F016 完整 Run 流程落地时可能需要提升为独立一局状态对象。",
+    "Godot MCP 战斗冒烟退出后未保留控制台输出，本轮以截图刷新和 smoke 断言顺序作为场景验证证据。",
+    "当前验证场景不是正式商店 UI 或正式战斗 HUD，正式表现仍待 F018。"
+  ],
+  "followups": [
+    "进入 O13 / F016，接入 8-10 层线性下潜、事件内容、敌人内容和区域热度分布。",
+    "后续 F017 基于 BossRecoveryRecords 和暗黑卡记录生成地心之影强化。",
+    "后续 F018 制作正式商店 UI、战斗 HUD、低语、P 键图标和关键音效。",
+    "调参阶段评估商店价格、奖励金币、候选生成和升级真实效果。"
+  ]
+}

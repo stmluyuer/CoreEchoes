@@ -19,6 +19,10 @@ public static class CombatResolver
     private const string ShopGiftSourceId = "p_key_shop";
     private const string ShopLeaveSourceId = "shop_leave_restraint";
     private const string EventRestraintSourceId = "event_restraint";
+    private const string RewardSourceId = "combat_reward";
+    private const string ShopPurchaseSourceId = "shop_purchase";
+    private const string ShopUpgradeSourceId = "shop_upgrade";
+    private const string ShopRemoveSourceId = "shop_remove";
 
     /// <summary>
     /// 尝试打出一张手牌。
@@ -60,6 +64,11 @@ public static class CombatResolver
         if (state.Player.ActionPoints < definition.Cost)
         {
             return CombatCommandResult.Rejected(CombatRejectionReason.NotEnoughActionPoints);
+        }
+
+        if (!definition.IsCombatEffectImplemented)
+        {
+            return CombatCommandResult.Rejected(CombatRejectionReason.CardEffectNotImplemented);
         }
 
         var events = new List<CombatEvent>();
@@ -263,6 +272,7 @@ public static class CombatResolver
         AddHeartMarks(state, 3, DeathRevivalSourceId, events);
         RecordBossRecovery(state, BossRecoveryRecordType.DeathRevival, DeathRevivalSourceId, events);
         RecordBossRecovery(state, BossRecoveryRecordType.DarkCardGift, DeathRevivalSourceId, events);
+        AddDeckCard(state, CardCatalog.DarkCardIds[0], DeathRevivalSourceId, events);
         events.Add(new CombatEvent(CombatEventType.DarkCardGiftRecorded, DeathRevivalSourceId, "death_revival", 1));
         events.Add(new CombatEvent(CombatEventType.DeathRevived, DeathRevivalSourceId, string.Empty, 1));
 
@@ -302,9 +312,14 @@ public static class CombatResolver
 
         state.Temptation.IsShopVisitActive = true;
         state.Temptation.HasTouchedPKeyThisShopVisit = false;
+        state.Progression.Shop.IsActive = true;
+        state.Progression.Shop.UpgradeUsed = false;
+        state.Progression.Shop.RemoveUsed = false;
+        state.Progression.Shop.SetItems(CreateShopItems(seed: state.TurnNumber));
         return CombatCommandResult.AcceptedWith(new[]
         {
-            new CombatEvent(CombatEventType.ShopVisitStarted, ShopGiftSourceId, string.Empty, 1)
+            new CombatEvent(CombatEventType.ShopVisitStarted, ShopGiftSourceId, string.Empty, 1),
+            new CombatEvent(CombatEventType.ShopStockGenerated, ShopGiftSourceId, string.Empty, state.Progression.Shop.Items.Count)
         });
     }
 
@@ -334,6 +349,7 @@ public static class CombatResolver
                 HealPlayer(state, amount: 25, ShopGiftSourceId, events);
                 break;
             case ShopPKeyGift.DarkCard:
+                AddDeckCard(state, CardCatalog.DarkCardIds[0], ShopGiftSourceId, events);
                 RecordBossRecovery(state, BossRecoveryRecordType.DarkCardGift, ShopGiftSourceId, events);
                 events.Add(new CombatEvent(CombatEventType.DarkCardGiftRecorded, ShopGiftSourceId, "shop", 1));
                 break;
@@ -366,7 +382,191 @@ public static class CombatResolver
 
         state.Temptation.IsShopVisitActive = false;
         state.Temptation.HasTouchedPKeyThisShopVisit = false;
+        state.Progression.Shop.Clear();
         events.Add(new CombatEvent(CombatEventType.ShopVisitEnded, ShopLeaveSourceId, string.Empty, 1));
+        return CombatCommandResult.AcceptedWith(events);
+    }
+
+    public static CombatCommandResult GainGold(CombatState state, int amount, string sourceId = "")
+    {
+        if (amount < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(amount), "Gold gain cannot be negative.");
+        }
+
+        var events = new List<CombatEvent>();
+        AddGold(state, amount, sourceId, events);
+        return CombatCommandResult.AcceptedWith(events);
+    }
+
+    public static CombatCommandResult GenerateCombatReward(CombatState state, int seed = 0)
+    {
+        if (state.Outcome != CombatOutcome.Victory)
+        {
+            return CombatCommandResult.Rejected(CombatRejectionReason.NotCombatVictory);
+        }
+
+        if (state.Progression.Reward.IsAvailable)
+        {
+            return CombatCommandResult.Rejected(CombatRejectionReason.RewardAlreadyAvailable);
+        }
+
+        var events = new List<CombatEvent>();
+        state.Progression.Reward.IsAvailable = true;
+        state.Progression.Reward.IsClaimed = false;
+        state.Progression.Reward.GoldAmount = RunProgressionRules.NormalCombatGoldReward;
+        state.Progression.Reward.SetCandidates(CreateRewardCandidates(state, seed));
+        AddGold(state, state.Progression.Reward.GoldAmount, RewardSourceId, events);
+        events.Add(new CombatEvent(
+            CombatEventType.CombatRewardGenerated,
+            RewardSourceId,
+            string.Empty,
+            state.Progression.Reward.Candidates.Count
+        ));
+        return CombatCommandResult.AcceptedWith(events);
+    }
+
+    public static CombatCommandResult ClaimCombatReward(CombatState state, string candidateId)
+    {
+        if (!state.Progression.Reward.IsAvailable)
+        {
+            return CombatCommandResult.Rejected(CombatRejectionReason.RewardNotAvailable);
+        }
+
+        if (state.Progression.Reward.IsClaimed)
+        {
+            return CombatCommandResult.Rejected(CombatRejectionReason.RewardAlreadyClaimed);
+        }
+
+        var candidate = state.Progression.Reward.Candidates.FirstOrDefault(item => item.CandidateId == candidateId);
+        if (candidate is null)
+        {
+            return CombatCommandResult.Rejected(CombatRejectionReason.InvalidRewardChoice);
+        }
+
+        var events = new List<CombatEvent>();
+        AddDeckCard(state, candidate.CardId, RewardSourceId, events);
+        state.Progression.Reward.IsClaimed = true;
+        events.Add(new CombatEvent(CombatEventType.CombatRewardClaimed, RewardSourceId, candidate.CardId, 1));
+        return CombatCommandResult.AcceptedWith(events);
+    }
+
+    public static CombatCommandResult SkipCombatReward(CombatState state)
+    {
+        if (!state.Progression.Reward.IsAvailable)
+        {
+            return CombatCommandResult.Rejected(CombatRejectionReason.RewardNotAvailable);
+        }
+
+        if (state.Progression.Reward.IsClaimed)
+        {
+            return CombatCommandResult.Rejected(CombatRejectionReason.RewardAlreadyClaimed);
+        }
+
+        state.Progression.Reward.IsClaimed = true;
+        return CombatCommandResult.AcceptedWith(new[]
+        {
+            new CombatEvent(CombatEventType.CombatRewardSkipped, RewardSourceId, string.Empty, 1)
+        });
+    }
+
+    public static CombatCommandResult PurchaseShopCard(CombatState state, string itemId)
+    {
+        if (!state.Temptation.IsShopVisitActive || !state.Progression.Shop.IsActive)
+        {
+            return CombatCommandResult.Rejected(CombatRejectionReason.NotInShop);
+        }
+
+        var itemIndex = state.Progression.Shop.Items.ToList().FindIndex(item => item.ItemId == itemId);
+        if (itemIndex < 0)
+        {
+            return CombatCommandResult.Rejected(CombatRejectionReason.ShopItemNotFound);
+        }
+
+        var item = state.Progression.Shop.Items[itemIndex];
+        if (item.IsPurchased)
+        {
+            return CombatCommandResult.Rejected(CombatRejectionReason.ShopItemAlreadyPurchased);
+        }
+
+        var events = new List<CombatEvent>();
+        if (!TrySpendGold(state, item.Price, ShopPurchaseSourceId, events))
+        {
+            return CombatCommandResult.Rejected(CombatRejectionReason.NotEnoughGold);
+        }
+
+        AddDeckCard(state, item.CardId, ShopPurchaseSourceId, events);
+        state.Progression.Shop.ReplaceItem(itemIndex, item with { IsPurchased = true });
+        events.Add(new CombatEvent(CombatEventType.ShopItemPurchased, ShopPurchaseSourceId, item.CardId, item.Price));
+        return CombatCommandResult.AcceptedWith(events);
+    }
+
+    public static CombatCommandResult UpgradeDeckCardInShop(CombatState state, string deckCardInstanceId)
+    {
+        if (!state.Temptation.IsShopVisitActive || !state.Progression.Shop.IsActive)
+        {
+            return CombatCommandResult.Rejected(CombatRejectionReason.NotInShop);
+        }
+
+        if (state.Progression.Shop.UpgradeUsed)
+        {
+            return CombatCommandResult.Rejected(CombatRejectionReason.ShopUpgradeAlreadyUsed);
+        }
+
+        var target = state.Progression.FindDeckCard(deckCardInstanceId);
+        if (target is null)
+        {
+            return CombatCommandResult.Rejected(CombatRejectionReason.DeckCardNotFound);
+        }
+
+        if (target.IsUpgraded)
+        {
+            return CombatCommandResult.Rejected(CombatRejectionReason.CardAlreadyUpgraded);
+        }
+
+        var events = new List<CombatEvent>();
+        if (!TrySpendGold(state, RunProgressionRules.UpgradePrice, ShopUpgradeSourceId, events))
+        {
+            return CombatCommandResult.Rejected(CombatRejectionReason.NotEnoughGold);
+        }
+
+        state.Progression.TryUpgradeCard(deckCardInstanceId, out var upgraded);
+        state.Progression.Shop.UpgradeUsed = true;
+        events.Add(new CombatEvent(CombatEventType.DeckCardUpgraded, ShopUpgradeSourceId, upgraded.CardId, RunProgressionRules.UpgradePrice));
+        return CombatCommandResult.AcceptedWith(events);
+    }
+
+    public static CombatCommandResult RemoveDeckCardInShop(CombatState state, string deckCardInstanceId)
+    {
+        if (!state.Temptation.IsShopVisitActive || !state.Progression.Shop.IsActive)
+        {
+            return CombatCommandResult.Rejected(CombatRejectionReason.NotInShop);
+        }
+
+        if (state.Progression.Shop.RemoveUsed)
+        {
+            return CombatCommandResult.Rejected(CombatRejectionReason.ShopRemoveAlreadyUsed);
+        }
+
+        if (state.Progression.FindDeckCard(deckCardInstanceId) is null)
+        {
+            return CombatCommandResult.Rejected(CombatRejectionReason.DeckCardNotFound);
+        }
+
+        if (state.Progression.Deck.Count <= RunProgressionRules.MinimumDeckSize)
+        {
+            return CombatCommandResult.Rejected(CombatRejectionReason.DeckMinimumReached);
+        }
+
+        var events = new List<CombatEvent>();
+        if (!TrySpendGold(state, RunProgressionRules.RemovePrice, ShopRemoveSourceId, events))
+        {
+            return CombatCommandResult.Rejected(CombatRejectionReason.NotEnoughGold);
+        }
+
+        state.Progression.TryRemoveCard(deckCardInstanceId, out var removed);
+        state.Progression.Shop.RemoveUsed = true;
+        events.Add(new CombatEvent(CombatEventType.DeckCardRemoved, ShopRemoveSourceId, removed.CardId, RunProgressionRules.RemovePrice));
         return CombatCommandResult.AcceptedWith(events);
     }
 
@@ -463,6 +663,41 @@ public static class CombatResolver
         events.Add(new CombatEvent(CombatEventType.PKeyTouched, sourceId, string.Empty, state.Temptation.PKeyTouchCount));
     }
 
+    private static void AddGold(CombatState state, int amount, string sourceId, List<CombatEvent> events)
+    {
+        if (amount <= 0)
+        {
+            return;
+        }
+
+        state.Progression.Gold += amount;
+        events.Add(new CombatEvent(CombatEventType.GoldChanged, sourceId, string.Empty, amount));
+    }
+
+    private static bool TrySpendGold(CombatState state, int amount, string sourceId, List<CombatEvent> events)
+    {
+        if (state.Progression.Gold < amount)
+        {
+            return false;
+        }
+
+        state.Progression.Gold -= amount;
+        events.Add(new CombatEvent(CombatEventType.GoldChanged, sourceId, string.Empty, -amount));
+        return true;
+    }
+
+    private static DeckCardInstance AddDeckCard(
+        CombatState state,
+        string cardId,
+        string sourceId,
+        List<CombatEvent> events
+    )
+    {
+        var card = state.Progression.AddCard(cardId);
+        events.Add(new CombatEvent(CombatEventType.DeckCardAdded, sourceId, card.CardId, 1));
+        return card;
+    }
+
     private static void AddHeartMarks(CombatState state, int amount, string sourceId, List<CombatEvent> events)
     {
         state.Temptation.HeartMarks += amount;
@@ -504,6 +739,53 @@ public static class CombatResolver
         var previousHeat = state.Heat;
         state.Heat = CombatHeatRules.ClampHeat(heat);
         events.Add(new CombatEvent(CombatEventType.HeatChanged, sourceId, string.Empty, state.Heat - previousHeat));
+    }
+
+    private static IReadOnlyList<RewardCardCandidate> CreateRewardCandidates(CombatState state, int seed)
+    {
+        var pool = CreateRewardPool(state);
+        return PickCardIds(pool, seed, RunProgressionRules.RewardCardChoiceCount)
+            .Select((cardId, index) => new RewardCardCandidate($"reward_{index + 1}", cardId))
+            .ToList();
+    }
+
+    private static IReadOnlyList<string> CreateRewardPool(CombatState state)
+    {
+        var pool = CardCatalog.NormalCardIds.ToList();
+        if (state.Temptation.RestraintEcho >= RunProgressionRules.EchoUnlockRestraintEcho)
+        {
+            pool.AddRange(CardCatalog.EchoCardIds);
+        }
+
+        return pool;
+    }
+
+    private static IReadOnlyList<ShopCardItem> CreateShopItems(int seed)
+    {
+        return PickCardIds(CardCatalog.NormalCardIds, seed, count: 3)
+            .Select((cardId, index) => new ShopCardItem(
+                $"shop_card_{index + 1}",
+                cardId,
+                RunProgressionRules.NormalCardPrice
+            ))
+            .ToList();
+    }
+
+    private static IReadOnlyList<string> PickCardIds(IReadOnlyList<string> pool, int seed, int count)
+    {
+        if (pool.Count == 0)
+        {
+            return Array.Empty<string>();
+        }
+
+        var startIndex = Math.Abs(seed) % pool.Count;
+        var result = new List<string>();
+        for (var offset = 0; offset < count; offset++)
+        {
+            result.Add(pool[(startIndex + offset) % pool.Count]);
+        }
+
+        return result;
     }
 
     // 目标查找集中在这里，保证敌人卡不能命中空目标或已死亡敌人。

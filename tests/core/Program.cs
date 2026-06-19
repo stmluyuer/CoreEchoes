@@ -34,6 +34,26 @@ temptationTests.LeavingShopUntouchedGrantsRestraintEcho();
 temptationTests.LeavingShopAfterTouchDoesNotGrantRestraintEcho();
 temptationTests.EventRefusalGrantsRestraintEcho();
 
+var progressionTests = new RunProgressionTests();
+progressionTests.DefaultProgressionStartsWithInitialDeckAndZeroGold();
+progressionTests.GainGoldAddsGoldChangedEvent();
+progressionTests.CombatRewardRequiresVictory();
+progressionTests.CombatRewardGeneratesGoldAndThreeCandidates();
+progressionTests.ClaimRewardAddsCandidateToDeckAndPreventsRepeatClaim();
+progressionTests.CombatRewardCannotBeGeneratedTwiceForSameVictory();
+progressionTests.InvalidRewardChoiceKeepsDeckUnchanged();
+progressionTests.EchoCardsEnterRewardPoolAtTwoRestraintEcho();
+progressionTests.ShopVisitGeneratesThreeCardItems();
+progressionTests.PurchaseShopCardSpendsGoldAddsDeckCardAndPreventsRepeatPurchase();
+progressionTests.PurchaseShopCardRejectsInsufficientGoldWithoutChangingState();
+progressionTests.UpgradeDeckCardSpendsGoldAndMarksInstance();
+progressionTests.UpgradeDeckCardRejectsRepeatedUpgrade();
+progressionTests.RemoveDeckCardSpendsGoldAndRemovesInstance();
+progressionTests.RemoveDeckCardProtectsMinimumDeckSize();
+progressionTests.ShopDarkCardGiftAddsDarkCardToDeck();
+progressionTests.DeathRevivalAddsDarkCardToDeck();
+progressionTests.UnimplementedCardsAreRejectedWithoutThrowing();
+
 var playCardTests = new CombatPlayCardTests();
 playCardTests.IceBladeDamagesEnemySpendsActionPointAndMovesToDiscard();
 playCardTests.IceShieldGrantsBlockSpendsActionPointAndMovesToDiscard();
@@ -65,6 +85,8 @@ runtimeTests.CombatPKeyRequestForwardsConfirmationAndSnapshot();
 runtimeTests.CombatPKeyConfirmForwardsGiftAndSnapshot();
 runtimeTests.DeathRevivalRequestForwardsToCoreAndUpdatesSnapshot();
 runtimeTests.ShopGiftAndLeaveRequestsForwardToCore();
+runtimeTests.RewardRequestsForwardToCoreAndUpdateProgressionSnapshot();
+runtimeTests.ShopPurchaseUpgradeAndRemoveRequestsForwardToCore();
 
 Console.WriteLine("[CoreTests] Passed.");
 
@@ -906,8 +928,360 @@ internal sealed class CombatTurnTests
     }
 }
 
+internal sealed class RunProgressionTests
+{
+    public void DefaultProgressionStartsWithInitialDeckAndZeroGold()
+    {
+        // Given 新局或默认验证状态
+        var state = CombatStarter.StartDefault(seed: 12);
+
+        // Then 金币为首版默认值，长期牌组包含初始牌组卡牌实例
+        AssertEqual(0, state.Progression.Gold, "Initial gold");
+        AssertEqual(10, state.Progression.Deck.Count, "Initial run deck count");
+        AssertEqual(4, state.Progression.Deck.Count(card => card.CardId == CardIds.IceBlade), "Initial run deck ice blade count");
+        AssertTrue(state.Progression.Deck.Select(card => card.InstanceId).Distinct().Count() == state.Progression.Deck.Count, "Deck instance ids should be unique.");
+    }
+
+    public void GainGoldAddsGoldChangedEvent()
+    {
+        // Given 玩家金币为 0
+        var state = CombatStarter.StartDefault(seed: 12);
+
+        // When Core 结算获得金币
+        var result = CombatResolver.GainGold(state, 25, "test_gold");
+
+        // Then 金币增加并产出金币变化事件
+        AssertTrue(result.Accepted, $"Expected accepted gold gain, got {result.RejectionReason}.");
+        AssertEqual(25, state.Progression.Gold, "Gold after gain");
+        AssertTrue(result.Events.Any(item => item.Type == CombatEventType.GoldChanged && item.Amount == 25), "Missing gold changed event.");
+    }
+
+    public void CombatRewardRequiresVictory()
+    {
+        // Given 战斗尚未胜利
+        var state = CombatStarter.StartDefault(seed: 12);
+
+        // When 请求生成战斗奖励
+        var result = CombatResolver.GenerateCombatReward(state, seed: 0);
+
+        // Then Core 拒绝请求，金币和奖励状态不变
+        AssertTrue(!result.Accepted, "Expected reward generation to be rejected before victory.");
+        AssertEqual(CombatRejectionReason.NotCombatVictory, result.RejectionReason, "Reward before victory rejection");
+        AssertEqual(0, state.Progression.Gold, "Gold after rejected reward");
+        AssertTrue(!state.Progression.Reward.IsAvailable, "Reward should not become available before victory.");
+    }
+
+    public void CombatRewardGeneratesGoldAndThreeCandidates()
+    {
+        // Given 战斗胜利
+        var state = CombatStarter.StartDefault(seed: 12);
+        TestCombatHelpers.MarkVictory(state);
+
+        // When Core 生成奖励
+        var result = CombatResolver.GenerateCombatReward(state, seed: 0);
+
+        // Then 玩家获得金币并看到 3 张奖励候选
+        AssertTrue(result.Accepted, $"Expected accepted reward generation, got {result.RejectionReason}.");
+        AssertEqual(RunProgressionRules.NormalCombatGoldReward, state.Progression.Gold, "Gold after reward");
+        AssertTrue(state.Progression.Reward.IsAvailable, "Reward should be available.");
+        AssertTrue(!state.Progression.Reward.IsClaimed, "Reward should start unclaimed.");
+        AssertEqual(3, state.Progression.Reward.Candidates.Count, "Reward candidate count");
+        AssertTrue(state.Progression.Reward.Candidates.All(item => CardCatalog.Get(item.CardId).Kind == CardKind.Normal), "Reward should start with normal cards.");
+        AssertTrue(result.Events.Any(item => item.Type == CombatEventType.CombatRewardGenerated && item.Amount == 3), "Missing reward generated event.");
+        AssertTrue(result.Events.Any(item => item.Type == CombatEventType.GoldChanged && item.Amount == RunProgressionRules.NormalCombatGoldReward), "Missing reward gold event.");
+    }
+
+    public void ClaimRewardAddsCandidateToDeckAndPreventsRepeatClaim()
+    {
+        // Given 已生成奖励候选
+        var state = CombatStarter.StartDefault(seed: 12);
+        TestCombatHelpers.MarkVictory(state);
+        var reward = CombatResolver.GenerateCombatReward(state, seed: 0);
+        AssertTrue(reward.Accepted, $"Expected accepted reward generation, got {reward.RejectionReason}.");
+        var candidate = state.Progression.Reward.Candidates[0];
+        var previousDeckCount = state.Progression.Deck.Count;
+
+        // When 选择奖励候选之一
+        var result = CombatResolver.ClaimCombatReward(state, candidate.CandidateId);
+
+        // Then 该卡加入长期牌组，奖励不能重复领取
+        AssertTrue(result.Accepted, $"Expected accepted reward claim, got {result.RejectionReason}.");
+        AssertEqual(previousDeckCount + 1, state.Progression.Deck.Count, "Deck count after reward claim");
+        AssertTrue(state.Progression.Deck.Any(card => card.CardId == candidate.CardId), "Reward card should be in deck.");
+        AssertTrue(state.Progression.Reward.IsClaimed, "Reward should be claimed.");
+        AssertTrue(result.Events.Any(item => item.Type == CombatEventType.DeckCardAdded), "Missing deck card added event.");
+
+        var repeat = CombatResolver.ClaimCombatReward(state, candidate.CandidateId);
+        AssertTrue(!repeat.Accepted, "Expected repeat reward claim to be rejected.");
+        AssertEqual(CombatRejectionReason.RewardAlreadyClaimed, repeat.RejectionReason, "Repeat reward claim rejection");
+        AssertEqual(previousDeckCount + 1, state.Progression.Deck.Count, "Deck count after repeat reward claim");
+    }
+
+    public void InvalidRewardChoiceKeepsDeckUnchanged()
+    {
+        // Given 已生成奖励候选
+        var state = CombatStarter.StartDefault(seed: 12);
+        TestCombatHelpers.MarkVictory(state);
+        var reward = CombatResolver.GenerateCombatReward(state, seed: 0);
+        AssertTrue(reward.Accepted, $"Expected accepted reward generation, got {reward.RejectionReason}.");
+        var previousDeckCount = state.Progression.Deck.Count;
+
+        // When 选择不在候选中的卡牌
+        var result = CombatResolver.ClaimCombatReward(state, "missing_candidate");
+
+        // Then Core 拒绝请求，牌组不变
+        AssertTrue(!result.Accepted, "Expected invalid reward claim to be rejected.");
+        AssertEqual(CombatRejectionReason.InvalidRewardChoice, result.RejectionReason, "Invalid reward choice rejection");
+        AssertEqual(previousDeckCount, state.Progression.Deck.Count, "Deck count after invalid reward claim");
+        AssertTrue(!state.Progression.Reward.IsClaimed, "Invalid choice should not claim reward.");
+    }
+
+    public void CombatRewardCannotBeGeneratedTwiceForSameVictory()
+    {
+        // Given 同一场战斗胜利已经生成并领取过奖励
+        var state = CombatStarter.StartDefault(seed: 12);
+        TestCombatHelpers.MarkVictory(state);
+        var reward = CombatResolver.GenerateCombatReward(state, seed: 0);
+        AssertTrue(reward.Accepted, $"Expected accepted reward generation, got {reward.RejectionReason}.");
+        var claim = CombatResolver.ClaimCombatReward(state, state.Progression.Reward.Candidates[0].CandidateId);
+        AssertTrue(claim.Accepted, $"Expected accepted reward claim, got {claim.RejectionReason}.");
+        var goldAfterClaim = state.Progression.Gold;
+
+        // When 再次请求生成奖励
+        var repeat = CombatResolver.GenerateCombatReward(state, seed: 1);
+
+        // Then Core 拒绝请求，避免重复刷金币和候选
+        AssertTrue(!repeat.Accepted, "Expected repeated reward generation to be rejected.");
+        AssertEqual(CombatRejectionReason.RewardAlreadyAvailable, repeat.RejectionReason, "Repeated reward generation rejection");
+        AssertEqual(goldAfterClaim, state.Progression.Gold, "Gold after repeated reward generation");
+    }
+
+    public void EchoCardsEnterRewardPoolAtTwoRestraintEcho()
+    {
+        // Given 克制回响达到 2
+        var state = CombatStarter.StartDefault(seed: 12);
+        state.Temptation.RestraintEcho = 2;
+        TestCombatHelpers.MarkVictory(state);
+
+        // When 生成后续奖励候选
+        var result = CombatResolver.GenerateCombatReward(state, seed: CardCatalog.NormalCardIds.Count);
+
+        // Then 回响卡牌可以进入候选池
+        AssertTrue(result.Accepted, $"Expected accepted echo reward generation, got {result.RejectionReason}.");
+        AssertTrue(state.Progression.Reward.Candidates.Any(item => CardCatalog.Get(item.CardId).Kind == CardKind.Echo), "Reward candidates should include echo cards after restraint unlock.");
+    }
+
+    public void ShopVisitGeneratesThreeCardItems()
+    {
+        // Given 玩家开始一次商店访问
+        var state = CombatStarter.StartDefault(seed: 12);
+
+        // When Core 打开商店
+        var result = CombatResolver.BeginShopVisit(state);
+
+        // Then 可读取 3 张普通卡商品、价格和购买状态
+        AssertTrue(result.Accepted, $"Expected accepted shop begin, got {result.RejectionReason}.");
+        AssertTrue(state.Progression.Shop.IsActive, "Shop should be active.");
+        AssertEqual(3, state.Progression.Shop.Items.Count, "Shop item count");
+        AssertTrue(state.Progression.Shop.Items.All(item => item.Price == RunProgressionRules.NormalCardPrice), "Shop normal card price");
+        AssertTrue(state.Progression.Shop.Items.All(item => CardCatalog.Get(item.CardId).Kind == CardKind.Normal), "Shop should stock normal cards.");
+        AssertTrue(state.Progression.Shop.Items.All(item => !item.IsPurchased), "Shop items should start unsold.");
+    }
+
+    public void PurchaseShopCardSpendsGoldAddsDeckCardAndPreventsRepeatPurchase()
+    {
+        // Given 玩家金币足够且商店有普通卡商品
+        var state = CombatStarter.StartDefault(seed: 12);
+        var gold = CombatResolver.GainGold(state, RunProgressionRules.NormalCardPrice, "test_gold");
+        AssertTrue(gold.Accepted, $"Expected accepted gold gain, got {gold.RejectionReason}.");
+        var begin = CombatResolver.BeginShopVisit(state);
+        AssertTrue(begin.Accepted, $"Expected accepted shop begin, got {begin.RejectionReason}.");
+        var item = state.Progression.Shop.Items[0];
+        var previousDeckCount = state.Progression.Deck.Count;
+
+        // When 购买商店普通卡
+        var result = CombatResolver.PurchaseShopCard(state, item.ItemId);
+
+        // Then 金币减少，卡牌加入长期牌组，商品不可重复购买
+        AssertTrue(result.Accepted, $"Expected accepted shop purchase, got {result.RejectionReason}.");
+        AssertEqual(0, state.Progression.Gold, "Gold after shop purchase");
+        AssertEqual(previousDeckCount + 1, state.Progression.Deck.Count, "Deck count after shop purchase");
+        AssertTrue(state.Progression.Deck.Any(card => card.CardId == item.CardId), "Purchased card should be in deck.");
+        AssertTrue(state.Progression.Shop.Items[0].IsPurchased, "Shop item should be marked purchased.");
+
+        var repeat = CombatResolver.PurchaseShopCard(state, item.ItemId);
+        AssertTrue(!repeat.Accepted, "Expected repeat purchase to be rejected.");
+        AssertEqual(CombatRejectionReason.ShopItemAlreadyPurchased, repeat.RejectionReason, "Repeat purchase rejection");
+        AssertEqual(previousDeckCount + 1, state.Progression.Deck.Count, "Deck count after repeat purchase");
+    }
+
+    public void PurchaseShopCardRejectsInsufficientGoldWithoutChangingState()
+    {
+        // Given 玩家金币不足且商店有普通卡商品
+        var state = CombatStarter.StartDefault(seed: 12);
+        var begin = CombatResolver.BeginShopVisit(state);
+        AssertTrue(begin.Accepted, $"Expected accepted shop begin, got {begin.RejectionReason}.");
+        var item = state.Progression.Shop.Items[0];
+        var previousDeckCount = state.Progression.Deck.Count;
+
+        // When 购买商店普通卡
+        var result = CombatResolver.PurchaseShopCard(state, item.ItemId);
+
+        // Then Core 拒绝请求，金币、牌组和商品状态不变
+        AssertTrue(!result.Accepted, "Expected insufficient gold purchase to be rejected.");
+        AssertEqual(CombatRejectionReason.NotEnoughGold, result.RejectionReason, "Insufficient gold purchase rejection");
+        AssertEqual(0, state.Progression.Gold, "Gold after rejected purchase");
+        AssertEqual(previousDeckCount, state.Progression.Deck.Count, "Deck count after rejected purchase");
+        AssertTrue(!state.Progression.Shop.Items[0].IsPurchased, "Shop item should remain unsold.");
+    }
+
+    public void UpgradeDeckCardSpendsGoldAndMarksInstance()
+    {
+        // Given 玩家金币足够且目标卡未升级
+        var state = CombatStarter.StartDefault(seed: 12);
+        CombatResolver.GainGold(state, RunProgressionRules.UpgradePrice, "test_gold");
+        CombatResolver.BeginShopVisit(state);
+        var target = state.Progression.Deck[0];
+
+        // When 升级目标卡牌
+        var result = CombatResolver.UpgradeDeckCardInShop(state, target.InstanceId);
+
+        // Then 金币减少，目标实例标记为已升级
+        AssertTrue(result.Accepted, $"Expected accepted upgrade, got {result.RejectionReason}.");
+        AssertEqual(0, state.Progression.Gold, "Gold after upgrade");
+        var upgraded = state.Progression.FindDeckCard(target.InstanceId);
+        AssertTrue(upgraded is not null && upgraded.IsUpgraded, "Target card should be upgraded.");
+        AssertTrue(state.Progression.Shop.UpgradeUsed, "Shop upgrade should be marked used.");
+        AssertTrue(result.Events.Any(item => item.Type == CombatEventType.DeckCardUpgraded), "Missing deck card upgraded event.");
+    }
+
+    public void UpgradeDeckCardRejectsRepeatedUpgrade()
+    {
+        // Given 目标卡已升级
+        var state = CombatStarter.StartDefault(seed: 12);
+        CombatResolver.GainGold(state, RunProgressionRules.UpgradePrice * 2, "test_gold");
+        CombatResolver.BeginShopVisit(state);
+        var target = state.Progression.Deck[0];
+        var first = CombatResolver.UpgradeDeckCardInShop(state, target.InstanceId);
+        AssertTrue(first.Accepted, $"Expected accepted first upgrade, got {first.RejectionReason}.");
+
+        // When 再次升级
+        var result = CombatResolver.UpgradeDeckCardInShop(state, target.InstanceId);
+
+        // Then Core 拒绝请求，金币和牌组不变
+        AssertTrue(!result.Accepted, "Expected repeat upgrade to be rejected.");
+        AssertEqual(CombatRejectionReason.ShopUpgradeAlreadyUsed, result.RejectionReason, "Repeat upgrade rejection");
+        AssertEqual(RunProgressionRules.UpgradePrice, state.Progression.Gold, "Gold after rejected repeat upgrade");
+    }
+
+    public void RemoveDeckCardSpendsGoldAndRemovesInstance()
+    {
+        // Given 玩家金币足够且牌组张数安全
+        var state = CombatStarter.StartDefault(seed: 12);
+        CombatResolver.GainGold(state, RunProgressionRules.RemovePrice, "test_gold");
+        CombatResolver.BeginShopVisit(state);
+        var target = state.Progression.Deck[0];
+        var previousDeckCount = state.Progression.Deck.Count;
+
+        // When 删除目标卡牌
+        var result = CombatResolver.RemoveDeckCardInShop(state, target.InstanceId);
+
+        // Then 金币减少，目标实例从长期牌组移除
+        AssertTrue(result.Accepted, $"Expected accepted remove, got {result.RejectionReason}.");
+        AssertEqual(0, state.Progression.Gold, "Gold after remove");
+        AssertEqual(previousDeckCount - 1, state.Progression.Deck.Count, "Deck count after remove");
+        AssertTrue(state.Progression.FindDeckCard(target.InstanceId) is null, "Removed card should be gone.");
+        AssertTrue(state.Progression.Shop.RemoveUsed, "Shop remove should be marked used.");
+        AssertTrue(result.Events.Any(item => item.Type == CombatEventType.DeckCardRemoved), "Missing deck card removed event.");
+    }
+
+    public void RemoveDeckCardProtectsMinimumDeckSize()
+    {
+        // Given 删除后会低于最小牌组张数
+        var state = CombatStarter.StartDefault(seed: 12);
+        while (state.Progression.Deck.Count > RunProgressionRules.MinimumDeckSize)
+        {
+            var card = state.Progression.Deck[0];
+            state.Progression.TryRemoveCard(card.InstanceId, out _);
+        }
+
+        CombatResolver.GainGold(state, RunProgressionRules.RemovePrice, "test_gold");
+        CombatResolver.BeginShopVisit(state);
+        var target = state.Progression.Deck[0];
+
+        // When 请求删除
+        var result = CombatResolver.RemoveDeckCardInShop(state, target.InstanceId);
+
+        // Then Core 拒绝请求
+        AssertTrue(!result.Accepted, "Expected minimum deck remove to be rejected.");
+        AssertEqual(CombatRejectionReason.DeckMinimumReached, result.RejectionReason, "Minimum deck remove rejection");
+        AssertEqual(RunProgressionRules.MinimumDeckSize, state.Progression.Deck.Count, "Deck count after rejected minimum remove");
+    }
+
+    public void ShopDarkCardGiftAddsDarkCardToDeck()
+    {
+        // Given 玩家在商店选择暗黑卡馈赠
+        var state = CombatStarter.StartDefault(seed: 12);
+        var begin = CombatResolver.BeginShopVisit(state);
+        AssertTrue(begin.Accepted, $"Expected accepted shop begin, got {begin.RejectionReason}.");
+        var previousDeckCount = state.Progression.Deck.Count;
+
+        // When Core 结算
+        var result = CombatResolver.TouchPKeyInShop(state, ShopPKeyGift.DarkCard);
+
+        // Then 地心印记 +1，长期牌组增加 1 张暗黑卡，并记录 Boss 回收
+        AssertTrue(result.Accepted, $"Expected accepted dark shop gift, got {result.RejectionReason}.");
+        AssertEqual(previousDeckCount + 1, state.Progression.Deck.Count, "Deck count after dark shop gift");
+        AssertTrue(CardCatalog.Get(state.Progression.Deck[^1].CardId).Kind == CardKind.Dark, "Dark shop gift should add dark card.");
+        AssertEqual(1, state.Temptation.HeartMarks, "Heart marks after dark shop gift");
+        AssertTrue(state.Temptation.BossRecoveryRecords.Any(record => record.Type == BossRecoveryRecordType.DarkCardGift), "Dark shop gift should record boss recovery.");
+    }
+
+    public void DeathRevivalAddsDarkCardToDeck()
+    {
+        // Given 玩家进入死亡入口
+        var state = CombatStarter.StartDefault(seed: 12);
+        state.Player = state.Player with { Health = 0 };
+        var defeat = CombatResolver.RefreshOutcome(state);
+        AssertTrue(defeat.Accepted, $"Expected accepted defeat refresh, got {defeat.RejectionReason}.");
+        var previousDeckCount = state.Progression.Deck.Count;
+
+        // When 死亡时触碰它
+        var result = CombatResolver.ReviveFromDeathWithPKey(state);
+
+        // Then 暗黑卡进入长期牌组
+        AssertTrue(result.Accepted, $"Expected accepted death revival, got {result.RejectionReason}.");
+        AssertEqual(previousDeckCount + 1, state.Progression.Deck.Count, "Deck count after death dark gift");
+        AssertTrue(CardCatalog.Get(state.Progression.Deck[^1].CardId).Kind == CardKind.Dark, "Death revival should add dark card.");
+    }
+
+    public void UnimplementedCardsAreRejectedWithoutThrowing()
+    {
+        // Given 未接战斗效果的卡牌进入手牌
+        var state = CombatStarter.StartDefault(seed: 12);
+        state.Piles.MutableHand.Add(new CardInstance("unimplemented_frost_slash", CardIds.FrostSlash));
+
+        // When 玩家尝试打出它
+        var result = CombatResolver.PlayCard(state, new PlayCardCommand("unimplemented_frost_slash", state.Enemies[0].Id));
+
+        // Then Core 拒绝请求而不是抛异常或留下半截状态
+        AssertTrue(!result.Accepted, "Expected unimplemented card to be rejected.");
+        AssertEqual(CombatRejectionReason.CardEffectNotImplemented, result.RejectionReason, "Unimplemented card rejection");
+        AssertTrue(state.Piles.Hand.Any(card => card.InstanceId == "unimplemented_frost_slash"), "Unimplemented card should remain in hand.");
+        AssertEqual(3, state.Player.ActionPoints, "Action points after unimplemented card rejection");
+    }
+}
+
 internal static class TestCombatHelpers
 {
+    public static void MarkVictory(CombatState state)
+    {
+        state.MutableEnemies[0] = state.Enemies[0] with { Health = 0 };
+        var result = CombatResolver.RefreshOutcome(state);
+        AssertTrue(result.Accepted, $"Expected accepted victory refresh, got {result.RejectionReason}.");
+        AssertEqual(CombatOutcome.Victory, state.Outcome, "Marked victory outcome");
+    }
+
     public static CardInstance EnsureCardInHand(CombatState state, string cardId)
     {
         var handCard = state.Piles.Hand.FirstOrDefault(card => card.CardId == cardId);
@@ -984,6 +1358,10 @@ internal sealed class CombatRuntimeTests
         AssertEqual(0, snapshot.Temptation.RestraintEcho, "Runtime restraint echo");
         AssertEqual(PKeyConfirmationContext.None, snapshot.Temptation.PendingPKeyConfirmation, "Runtime pending P key confirmation");
         AssertEqual(0, snapshot.Temptation.BossRecoveryRecordCount, "Runtime boss recovery records");
+        AssertEqual(0, snapshot.Progression.Gold, "Runtime initial gold");
+        AssertEqual(10, snapshot.Progression.Deck.Count, "Runtime initial run deck count");
+        AssertTrue(!snapshot.Progression.Reward.IsAvailable, "Runtime reward should start unavailable.");
+        AssertTrue(!snapshot.Progression.Shop.IsActive, "Runtime shop should start inactive.");
         AssertEqual(5, snapshot.Hand.Count, "Runtime hand count");
         AssertEqual(1, snapshot.Enemies.Count, "Runtime enemy count");
         AssertEqual(24, snapshot.Enemies[0].Health, "Runtime enemy health");
@@ -1183,6 +1561,63 @@ internal sealed class CombatRuntimeTests
         // Then 获得克制回响
         AssertTrue(untouchedLeave.Accepted, $"Expected accepted runtime untouched shop leave, got {untouchedLeave.RejectionReason}.");
         AssertEqual(1, untouchedLeave.Snapshot.Temptation.RestraintEcho, "Runtime restraint echo after untouched shop leave");
+    }
+
+    public void RewardRequestsForwardToCoreAndUpdateProgressionSnapshot()
+    {
+        // Given Runtime 通过验证入口结束战斗
+        var runtime = new CombatRuntime();
+        runtime.StartDefaultCombat(seed: 12);
+        var victory = runtime.CompleteCombatForValidation();
+        AssertTrue(victory.Accepted, $"Expected accepted validation victory, got {victory.RejectionReason}.");
+        AssertEqual(CombatOutcome.Victory, victory.Snapshot.Outcome, "Runtime validation victory outcome");
+
+        // When Runtime 请求生成和领取奖励
+        var reward = runtime.GenerateCombatReward(seed: 0);
+        AssertTrue(reward.Accepted, $"Expected accepted runtime reward, got {reward.RejectionReason}.");
+        AssertEqual(RunProgressionRules.NormalCombatGoldReward, reward.Snapshot.Progression.Gold, "Runtime reward gold");
+        AssertTrue(reward.Snapshot.Progression.Reward.IsAvailable, "Runtime reward should be available.");
+        AssertEqual(3, reward.Snapshot.Progression.Reward.Candidates.Count, "Runtime reward candidates");
+
+        var candidate = reward.Snapshot.Progression.Reward.Candidates[0];
+        var claim = runtime.ClaimCombatReward(candidate.CandidateId);
+
+        // Then 快照暴露牌组成长和奖励领取状态
+        AssertTrue(claim.Accepted, $"Expected accepted runtime reward claim, got {claim.RejectionReason}.");
+        AssertTrue(claim.Snapshot.Progression.Reward.IsClaimed, "Runtime reward should be claimed.");
+        AssertEqual(11, claim.Snapshot.Progression.Deck.Count, "Runtime deck count after reward");
+        AssertTrue(claim.Snapshot.Progression.Deck.Any(card => card.CardId == candidate.CardId), "Runtime deck should include reward card.");
+    }
+
+    public void ShopPurchaseUpgradeAndRemoveRequestsForwardToCore()
+    {
+        // Given Runtime 开始商店并获得验证金币
+        var runtime = new CombatRuntime();
+        runtime.StartDefaultCombat(seed: 12);
+        var gold = runtime.GainGoldForValidation(200);
+        AssertTrue(gold.Accepted, $"Expected accepted validation gold, got {gold.RejectionReason}.");
+        var begin = runtime.BeginShopVisit();
+        AssertTrue(begin.Accepted, $"Expected accepted runtime shop begin, got {begin.RejectionReason}.");
+        AssertEqual(3, begin.Snapshot.Progression.Shop.Items.Count, "Runtime shop item count");
+
+        // When Runtime 转发购买、升级和删除请求
+        var item = begin.Snapshot.Progression.Shop.Items[0];
+        var purchase = runtime.PurchaseShopCard(item.ItemId);
+        AssertTrue(purchase.Accepted, $"Expected accepted runtime shop purchase, got {purchase.RejectionReason}.");
+        AssertTrue(purchase.Snapshot.Progression.Shop.Items[0].IsPurchased, "Runtime shop item purchased flag");
+        AssertEqual(11, purchase.Snapshot.Progression.Deck.Count, "Runtime deck count after purchase");
+
+        var upgradeTarget = purchase.Snapshot.Progression.Deck[0];
+        var upgrade = runtime.UpgradeDeckCardInShop(upgradeTarget.InstanceId);
+        AssertTrue(upgrade.Accepted, $"Expected accepted runtime shop upgrade, got {upgrade.RejectionReason}.");
+        AssertTrue(upgrade.Snapshot.Progression.Shop.UpgradeUsed, "Runtime shop upgrade used flag");
+        AssertTrue(upgrade.Snapshot.Progression.Deck.First(card => card.InstanceId == upgradeTarget.InstanceId).IsUpgraded, "Runtime upgraded deck card flag");
+
+        var removeTarget = upgrade.Snapshot.Progression.Deck[1];
+        var remove = runtime.RemoveDeckCardInShop(removeTarget.InstanceId);
+        AssertTrue(remove.Accepted, $"Expected accepted runtime shop remove, got {remove.RejectionReason}.");
+        AssertTrue(remove.Snapshot.Progression.Shop.RemoveUsed, "Runtime shop remove used flag");
+        AssertTrue(remove.Snapshot.Progression.Deck.All(card => card.InstanceId != removeTarget.InstanceId), "Runtime removed deck card should disappear.");
     }
 }
 

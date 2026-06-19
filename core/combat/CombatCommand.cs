@@ -65,7 +65,35 @@ public enum CombatRejectionReason
     /// <summary>
     /// 当前已经处于商店访问流程。
     /// </summary>
-    ShopVisitAlreadyActive
+    ShopVisitAlreadyActive,
+
+    NotCombatVictory,
+
+    RewardAlreadyAvailable,
+
+    RewardNotAvailable,
+
+    RewardAlreadyClaimed,
+
+    InvalidRewardChoice,
+
+    NotEnoughGold,
+
+    ShopItemNotFound,
+
+    ShopItemAlreadyPurchased,
+
+    DeckCardNotFound,
+
+    DeckMinimumReached,
+
+    CardAlreadyUpgraded,
+
+    ShopUpgradeAlreadyUsed,
+
+    ShopRemoveAlreadyUsed,
+
+    CardEffectNotImplemented
 }
 
 /// <summary>
@@ -215,7 +243,25 @@ public enum CombatEventType
     /// <summary>
     /// 商店访问结束。
     /// </summary>
-    ShopVisitEnded
+    ShopVisitEnded,
+
+    GoldChanged,
+
+    DeckCardAdded,
+
+    DeckCardRemoved,
+
+    DeckCardUpgraded,
+
+    CombatRewardGenerated,
+
+    CombatRewardClaimed,
+
+    CombatRewardSkipped,
+
+    ShopStockGenerated,
+
+    ShopItemPurchased
 }
 
 /// <summary>

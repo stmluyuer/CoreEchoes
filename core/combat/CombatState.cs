@@ -317,6 +317,7 @@ public sealed class CombatState
     /// <param name="turnNumber">当前回合数。</param>
     /// <param name="deathReason">当前死亡入口来源。</param>
     /// <param name="temptation">本局 P 键诱惑、印记和回响状态。</param>
+    /// <param name="progression">本局金币、长期牌组、奖励和商店状态。</param>
     public CombatState(
         PlayerCombatState player,
         CombatPiles piles,
@@ -326,7 +327,8 @@ public sealed class CombatState
         CombatOutcome outcome,
         int turnNumber,
         CombatDeathReason deathReason = CombatDeathReason.None,
-        HeartTemptationState temptation = null!
+        HeartTemptationState temptation = null!,
+        RunProgressionState progression = null!
     )
     {
         Player = player;
@@ -339,6 +341,7 @@ public sealed class CombatState
         TurnNumber = turnNumber;
         DeathReason = deathReason;
         Temptation = temptation ?? new HeartTemptationState();
+        Progression = progression ?? RunProgressionState.CreateDefault();
     }
 
     /// <summary>
@@ -399,6 +402,12 @@ public sealed class CombatState
     /// 本局 P 键诱惑、地心印记、克制回响和 Boss 回收记录。
     /// </summary>
     public HeartTemptationState Temptation { get; }
+
+    /// <summary>
+    /// 本局金币、长期牌组、奖励和商店状态。
+    /// F015 首版仍挂在 CombatState 上，后续完整 Run 流程可提升为独立一局状态。
+    /// </summary>
+    public RunProgressionState Progression { get; }
 
     /// <summary>
     /// 当前回合数，从 1 开始。
