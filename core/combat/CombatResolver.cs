@@ -23,6 +23,9 @@ public static class CombatResolver
     private const string ShopPurchaseSourceId = "shop_purchase";
     private const string ShopUpgradeSourceId = "shop_upgrade";
     private const string ShopRemoveSourceId = "shop_remove";
+    private const string FinaleSourceId = "finale";
+    private const string FinaleTrialSourceId = "finale_trial";
+    private const string FinaleBossSourceId = "earthcore_shadow";
 
     /// <summary>
     /// 尝试打出一张手牌。
@@ -293,10 +296,12 @@ public static class CombatResolver
         }
 
         state.Temptation.DeathRejected = true;
-        return CombatCommandResult.AcceptedWith(new[]
+        var events = new List<CombatEvent>
         {
             new CombatEvent(CombatEventType.DeathRejected, DeathRejectSourceId, state.DeathReason.ToString(), 1)
-        });
+        };
+        DecideEnding(state, FinaleEndingType.Death, DeathRejectSourceId, events);
+        return CombatCommandResult.AcceptedWith(events);
     }
 
     /// <summary>
@@ -666,7 +671,7 @@ public static class CombatResolver
     {
         if (state.Run.CurrentEncounter.Type != RunEncounterType.FinaleEntrance)
         {
-            return CombatCommandResult.Rejected(CombatRejectionReason.RunAtFinalLayer);
+            return CombatCommandResult.Rejected(CombatRejectionReason.NotRunFinaleEntrance);
         }
 
         state.Run.FinaleRoute = state.Temptation.HasTouchedPKeyThisRun
@@ -676,6 +681,81 @@ public static class CombatResolver
         {
             new CombatEvent(CombatEventType.RunFinaleRouteDecided, state.Run.CurrentEncounter.EncounterId, state.Run.FinaleRoute.ToString(), state.Run.CurrentLayer)
         });
+    }
+
+    public static CombatCommandResult EnterFinale(CombatState state)
+    {
+        if (state.Run.CurrentEncounter.Type != RunEncounterType.FinaleEntrance)
+        {
+            return CombatCommandResult.Rejected(CombatRejectionReason.NotRunFinaleEntrance);
+        }
+
+        var routeResult = DecideFinaleRoute(state);
+        if (!routeResult.Accepted)
+        {
+            return routeResult;
+        }
+
+        var events = new List<CombatEvent>(routeResult.Events);
+        state.Finale.Route = state.Run.FinaleRoute;
+        if (state.Finale.Route == RunFinaleRoute.Boss)
+        {
+            StartFinaleBoss(state, events);
+        }
+        else
+        {
+            StartFinaleTrial(state, events);
+        }
+
+        events.Add(new CombatEvent(CombatEventType.FinaleStarted, FinaleSourceId, state.Finale.Route.ToString(), state.Run.CurrentLayer));
+        return CombatCommandResult.AcceptedWith(events);
+    }
+
+    public static CombatCommandResult AdvanceTrialRound(CombatState state)
+    {
+        if (state.Finale.Phase != FinalePhase.Trial)
+        {
+            return CombatCommandResult.Rejected(CombatRejectionReason.NotFinaleTrial);
+        }
+
+        var events = new List<CombatEvent>();
+        ChangeHeat(state, amount: 12, FinaleTrialSourceId, events);
+        if (state.Outcome == CombatOutcome.Defeat)
+        {
+            return CombatCommandResult.AcceptedWith(events);
+        }
+
+        state.Finale.Trial.CompletedRounds++;
+        events.Add(new CombatEvent(
+            CombatEventType.FinaleTrialRoundAdvanced,
+            FinaleTrialSourceId,
+            string.Empty,
+            state.Finale.Trial.CompletedRounds
+        ));
+
+        if (state.Finale.Trial.CompletedRounds >= FinaleTrialState.RequiredCompletedRounds)
+        {
+            DecideEnding(state, FinaleEndingType.TrueEnding, FinaleTrialSourceId, events);
+        }
+        else
+        {
+            state.Finale.Trial.CurrentRound++;
+        }
+
+        return CombatCommandResult.AcceptedWith(events);
+    }
+
+    public static CombatCommandResult TouchPKeyInTrial(CombatState state)
+    {
+        if (state.Finale.Phase != FinalePhase.Trial)
+        {
+            return CombatCommandResult.Rejected(CombatRejectionReason.NotFinaleTrial);
+        }
+
+        var events = new List<CombatEvent>();
+        RegisterPKeyTouch(state, FinaleTrialSourceId, events);
+        DecideEnding(state, FinaleEndingType.IncompleteTruth, FinaleTrialSourceId, events);
+        return CombatCommandResult.AcceptedWith(events);
     }
 
     public static CombatCommandResult SelectRunEventOption(CombatState state, RunEventChoiceCommand command)
@@ -737,10 +817,20 @@ public static class CombatResolver
 
         if (state.Enemies.All(enemy => enemy.Health <= 0))
         {
+            if (TryResolveBossRebirth(state, events))
+            {
+                return CombatCommandResult.AcceptedWith(events);
+            }
+
             state.Outcome = CombatOutcome.Victory;
             state.Phase = CombatPhase.Complete;
             state.DeathReason = CombatDeathReason.None;
             events.Add(new CombatEvent(CombatEventType.CombatEnded, string.Empty, "victory", 1));
+            if (state.Finale.Phase == FinalePhase.Boss)
+            {
+                DecideEnding(state, FinaleEndingType.IncompleteTruth, FinaleBossSourceId, events);
+            }
+
             if (state.Run.CurrentEncounter.Type is RunEncounterType.NormalCombat or RunEncounterType.EliteCombat)
             {
                 state.Run.IsCurrentEncounterCompleted = true;
@@ -1203,6 +1293,16 @@ public static class CombatResolver
         List<CombatEvent> events
     )
     {
+        if (enemy.Id == EnemyIds.EarthcoreShadow
+            && enemy.FreezeStacks > 0
+            && state.Finale.Boss.HasAbility(FinaleBossAbility.ClearFreeze))
+        {
+            var index = state.MutableEnemies.FindIndex(item => item.Id == enemy.Id);
+            enemy = enemy with { FreezeStacks = 0 };
+            state.MutableEnemies[index] = enemy;
+            events.Add(new CombatEvent(CombatEventType.FinaleBossAbilityResolved, enemy.Id, "ClearFreeze", 1));
+        }
+
         if (enemy.Id == EnemyIds.StoneGolem && enemy.FreezeStacks > 0)
         {
             var index = state.MutableEnemies.FindIndex(item => item.Id == enemy.Id);
@@ -1221,6 +1321,11 @@ public static class CombatResolver
         if (enemy.Id == EnemyIds.BlackIceGuard && state.Temptation.HeartMarks > 0)
         {
             damage += 4;
+        }
+
+        if (enemy.Id == EnemyIds.EarthcoreShadow && state.Finale.Boss.HasAbility(FinaleBossAbility.HighDamageStrike))
+        {
+            damage += 6;
         }
 
         if (enemy.Id == EnemyIds.CaveBat && state.Player.Block > 0)
@@ -1250,6 +1355,7 @@ public static class CombatResolver
         state.Phase = CombatPhase.PlayerTurn;
 
         ApplyTurnStartHeat(state, playerTurnHeatIncrease, events);
+        ApplyFinaleBossTurnStartHeat(state, events);
         if (state.Outcome != CombatOutcome.InProgress)
         {
             return;
@@ -1324,6 +1430,13 @@ public static class CombatResolver
     private static int GetPlayerTurnDrawCount(CombatState state)
     {
         var penalty = state.HeatStage == HeatStage.High ? CombatHeatRules.HighHeatDrawPenalty : 0;
+        if (state.Finale.Phase == FinalePhase.Boss
+            && state.Finale.Boss.HasAbility(FinaleBossAbility.DrawSuppression)
+            && state.TurnNumber % 3 == 0)
+        {
+            penalty++;
+        }
+
         return System.Math.Max(0, CombatStarter.OpeningHandSize - penalty);
     }
 
@@ -1421,6 +1534,170 @@ public static class CombatResolver
         var enemy = state.MutableEnemies[targetIndex];
         state.MutableEnemies[targetIndex] = enemy with { FreezeStacks = enemy.FreezeStacks + stacks };
         events.Add(new CombatEvent(CombatEventType.FreezeApplied, card.InstanceId, enemy.Id, stacks));
+    }
+
+    private static void StartFinaleBoss(CombatState state, List<CombatEvent> events)
+    {
+        var boss = CreateFinaleBoss(state);
+        state.Finale.Phase = FinalePhase.Boss;
+        state.Finale.Ending = FinaleEndingType.None;
+        state.Finale.Boss = boss;
+        state.Finale.Trial = new FinaleTrialState();
+
+        var intentDamage = boss.HasAbility(FinaleBossAbility.HighDamageStrike) ? 18 : 12;
+        state.MutableEnemies.Clear();
+        state.MutableEnemies.Add(new EnemyCombatState(
+            EnemyIds.EarthcoreShadow,
+            "enemy.earthcore_shadow.name",
+            boss.MaxHealth,
+            boss.Health,
+            Block: 0,
+            FreezeStacks: 0,
+            new EnemyIntent("shadow_strike", intentDamage)
+        ));
+        state.Heat = CombatHeatRules.ClampHeat(40);
+        state.Phase = CombatPhase.PlayerTurn;
+        state.Outcome = CombatOutcome.InProgress;
+        state.DeathReason = CombatDeathReason.None;
+        state.Player = state.Player with
+        {
+            ActionPoints = state.Player.MaxActionPoints,
+            Block = 0
+        };
+        events.Add(new CombatEvent(CombatEventType.HeatChanged, FinaleBossSourceId, string.Empty, state.Heat));
+    }
+
+    private static FinaleBossState CreateFinaleBoss(CombatState state)
+    {
+        var maxHealth = 120;
+        var abilities = new List<FinaleBossAbility>();
+        var marks = state.Temptation.HeartMarks;
+        if (marks >= 1)
+        {
+            maxHealth += 20;
+        }
+
+        if (marks >= 2)
+        {
+            abilities.Add(FinaleBossAbility.TurnStartHeat);
+        }
+
+        if (marks >= 3)
+        {
+            abilities.Add(FinaleBossAbility.HighDamageStrike);
+        }
+
+        if (marks >= 4)
+        {
+            abilities.Add(FinaleBossAbility.ClearFreeze);
+        }
+
+        if (marks >= 5)
+        {
+            abilities.Add(FinaleBossAbility.DrawSuppression);
+        }
+
+        if (marks >= 6)
+        {
+            abilities.Add(FinaleBossAbility.SecondPhaseHeatRise);
+        }
+
+        if (state.Temptation.DeathRevivalUsed
+            || state.Temptation.BossRecoveryRecords.Any(record => record.Type == BossRecoveryRecordType.DeathRevival))
+        {
+            abilities.Add(FinaleBossAbility.HeartRebirth);
+        }
+
+        foreach (var card in state.Progression.Deck)
+        {
+            switch (card.CardId)
+            {
+                case CardIds.HeartClaw:
+                    abilities.Add(FinaleBossAbility.HighDamageStrike);
+                    break;
+                case CardIds.BlackBloodReturn:
+                    abilities.Add(FinaleBossAbility.HeatBloodRecovery);
+                    break;
+                case CardIds.BorrowedCold:
+                    abilities.Add(FinaleBossAbility.ClearFreeze);
+                    break;
+                case CardIds.EchoTrade:
+                    abilities.Add(FinaleBossAbility.ExtraAction);
+                    break;
+            }
+        }
+
+        return new FinaleBossState(maxHealth, abilities);
+    }
+
+    private static void StartFinaleTrial(CombatState state, List<CombatEvent> events)
+    {
+        state.Finale.Phase = FinalePhase.Trial;
+        state.Finale.Ending = FinaleEndingType.None;
+        state.Finale.Boss = new FinaleBossState(1, Array.Empty<FinaleBossAbility>());
+        state.Finale.Trial = new FinaleTrialState();
+        state.MutableEnemies.Clear();
+        state.Heat = CombatHeatRules.MinHeat;
+        state.Phase = CombatPhase.PlayerTurn;
+        state.Outcome = CombatOutcome.InProgress;
+        state.DeathReason = CombatDeathReason.None;
+        events.Add(new CombatEvent(CombatEventType.WhisperHinted, FinaleTrialSourceId, "trial", 1));
+    }
+
+    private static bool TryResolveBossRebirth(CombatState state, List<CombatEvent> events)
+    {
+        if (state.Finale.Phase != FinalePhase.Boss || !state.Finale.Boss.RebirthAvailable)
+        {
+            return false;
+        }
+
+        var bossIndex = state.MutableEnemies.FindIndex(enemy => enemy.Id == EnemyIds.EarthcoreShadow);
+        if (bossIndex < 0 || state.MutableEnemies[bossIndex].Health > 0)
+        {
+            return false;
+        }
+
+        var revivedHealth = state.Finale.Boss.MaxHealth / 2;
+        state.Finale.Boss.Health = revivedHealth;
+        state.Finale.Boss.RebirthAvailable = false;
+        var revived = state.MutableEnemies[bossIndex] with { Health = revivedHealth };
+        state.MutableEnemies[bossIndex] = revived;
+        events.Add(new CombatEvent(CombatEventType.FinaleBossReborn, FinaleBossSourceId, string.Empty, revivedHealth));
+        return true;
+    }
+
+    private static void ApplyFinaleBossTurnStartHeat(CombatState state, List<CombatEvent> events)
+    {
+        if (state.Finale.Phase != FinalePhase.Boss)
+        {
+            return;
+        }
+
+        if (state.Finale.Boss.HasAbility(FinaleBossAbility.TurnStartHeat))
+        {
+            ChangeHeat(state, 3, FinaleBossSourceId, events);
+        }
+
+        if (state.Finale.Boss.HasAbility(FinaleBossAbility.SecondPhaseHeatRise))
+        {
+            ChangeHeat(state, 4, FinaleBossSourceId, events);
+        }
+    }
+
+    private static void DecideEnding(
+        CombatState state,
+        FinaleEndingType ending,
+        string sourceId,
+        List<CombatEvent> events
+    )
+    {
+        state.Finale.Phase = FinalePhase.Ending;
+        state.Finale.Ending = ending;
+        state.Phase = CombatPhase.Complete;
+        state.Outcome = ending == FinaleEndingType.Death
+            ? CombatOutcome.Defeat
+            : CombatOutcome.Victory;
+        events.Add(new CombatEvent(CombatEventType.FinaleEndingDecided, sourceId, ending.ToString(), 1));
     }
 
 }

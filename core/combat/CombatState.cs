@@ -330,7 +330,8 @@ public sealed class CombatState
         CombatDeathReason deathReason = CombatDeathReason.None,
         HeartTemptationState temptation = null!,
         RunProgressionState progression = null!,
-        RunState run = null!
+        RunState run = null!,
+        FinaleState finale = null!
     )
     {
         Player = player;
@@ -345,6 +346,7 @@ public sealed class CombatState
         Temptation = temptation ?? new HeartTemptationState();
         Progression = progression ?? RunProgressionState.CreateDefault();
         Run = run ?? RunState.CreateDefault();
+        Finale = finale ?? new FinaleState();
     }
 
     /// <summary>
@@ -416,6 +418,11 @@ public sealed class CombatState
     /// 本局下潜层级、区域和当前遭遇状态。
     /// </summary>
     public RunState Run { get; }
+
+    /// <summary>
+    /// 本局终局 Boss、试炼和结局状态。
+    /// </summary>
+    public FinaleState Finale { get; }
 
     public IReadOnlyDictionary<string, int> TemporaryCardCostModifiers => _temporaryCardCostModifiers;
 

@@ -53,6 +53,7 @@ public partial class CombatSceneSmokeValidation : Control
         Assert(controller.ShopStatusText.Contains("Shop: closed"), "Combat scene should show closed shop state.");
         Assert(controller.RunStatusText.Contains("Layer 1"), "Combat scene should show initial run layer.");
         Assert(controller.RunStatusText.Contains("Battle heat_rock_worm"), "Combat scene should show initial run encounter.");
+        Assert(controller.FinaleStatusText.Contains("not started"), "Combat scene should show idle finale state.");
 
         controller.RequestPKeyForSmokeTest();
         Assert(controller.PKeyHintText.Contains("confirm Combat"), "First P key request should show confirmation state.");
@@ -213,12 +214,44 @@ public partial class CombatSceneSmokeValidation : Control
         Assert(controller.RunStatusText.Contains("Done"), "Resolving event should complete the run event.");
         Assert(controller.ProgressionStatusText.Contains("Gold 20"), "Careful chest event should grant gold through Runtime.");
         Assert(controller.HeatStatusText.Contains("Heat 26/100"), "Careful chest event should add heat after two dives.");
+
+        controller.StartCombat(12);
+        AdvanceRunToFinale(controller);
+        Assert(controller.RunStatusText.Contains("Layer 9"), "Run should reach finale entrance.");
+        Assert(controller.RunStatusText.Contains("Finale Entrance"), "Run should show finale entrance.");
+        controller.DecideFinaleRouteForSmokeTest();
+        Assert(controller.FinaleStatusText.Contains("Finale: Trial"), "Untouched finale should enter trial.");
+        for (var index = 0; index < 5; index++)
+        {
+            controller.AdvanceTrialForSmokeTest();
+        }
+        Assert(controller.FinaleStatusText.Contains("TrueEnding"), "Trial should reach true ending after five rounds.");
+        Assert(controller.FeedbackText.Contains("FinaleEndingDecided"), "Trial ending should expose finale ending event.");
+
+        controller.StartCombat(12);
+        controller.RequestPKeyForSmokeTest();
+        controller.ConfirmPKeyForSmokeTest();
+        AdvanceRunToFinale(controller);
+        controller.DecideFinaleRouteForSmokeTest();
+        Assert(controller.FinaleStatusText.Contains("Finale: Boss"), "Touched finale should enter boss route.");
+        Assert(controller.FinaleStatusText.Contains("HP 140/140"), "One heart mark should increase boss health.");
+        Assert(controller.EnemyStatusText.Contains("HP 140/140"), "Boss enemy should be visible in combat status.");
+
         await SaveViewportScreenshot(new Vector2I(1920, 1080), "combat_validation_1920x1080.png");
         await SaveViewportScreenshot(new Vector2I(640, 360), "combat_validation_640x360.png");
 
         controller.QueueFree();
         GD.Print("[CombatSceneSmokeValidation] Passed.");
         GetTree().Quit();
+    }
+
+    private static void AdvanceRunToFinale(CombatValidationController controller)
+    {
+        for (var layer = 1; layer < 9; layer++)
+        {
+            controller.CompleteRunEncounterForSmokeTest();
+            controller.ContinueRunForSmokeTest();
+        }
     }
 
     private async System.Threading.Tasks.Task SaveViewportScreenshot(Vector2I size, string fileName)

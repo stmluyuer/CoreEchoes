@@ -103,6 +103,10 @@ public enum CombatRejectionReason
 
     RunAtFinalLayer,
 
+    NotRunFinaleEntrance,
+
+    NotFinaleTrial,
+
     NotRunCombatEncounter,
 
     NotRunEvent,
@@ -288,6 +292,16 @@ public enum CombatEventType
     RunEncounterCompleted,
 
     RunFinaleRouteDecided,
+
+    FinaleStarted,
+
+    FinaleBossReborn,
+
+    FinaleBossAbilityResolved,
+
+    FinaleTrialRoundAdvanced,
+
+    FinaleEndingDecided,
 
     RunEventResolved,
 

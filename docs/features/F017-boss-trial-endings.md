@@ -2,7 +2,7 @@
 
 ## 元数据
 
-- 状态：Draft
+- 状态：Done
 - 优先级：P0
 - 适用阶段：MVP 终局内容
 - 主要层：Core / 规则、Runtime、场景、UI、音频表现、测试
@@ -152,3 +152,11 @@
 1. 先做 Core 的路线和结局判定测试。
 2. Boss 第一版可以只实现 1-2 个回收能力，确保主题成立。
 3. 试炼可以复用战斗回合和热值规则，避免另写一套状态机。
+
+## 实现收口记录
+
+- 当前已完成最小可验证切片：Core 终局状态、Boss / 试炼 / 结局枚举、终局入口、地心之影 Boss、地心印记强化、暗黑卡回收能力、地心回生、真结局试炼和 3 个结局。
+- Runtime 已暴露 Finale 快照，并转发进入终局、推进试炼和试炼中 P 键请求。
+- 最小战斗验证场景已展示终局阶段、路线、Boss 血量 / 能力、试炼回合和结局结果。
+- 已验证：`dotnet run --project tests\core\CoreEchoes.CoreTests.csproj`、`dotnet build --no-restore CoreEchoes.csproj`、Godot MCP 运行 `res://tests/combat/combat_scene_smoke_validation.tscn` 并刷新 1920x1080 / 640x360 截图。
+- 剩余给 F018 / O16：正式战斗 HUD、正式低语与音效、结局演出、Boss 具体数值和通关节奏调参。

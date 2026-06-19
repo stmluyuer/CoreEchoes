@@ -86,6 +86,18 @@ runTests.CrackedSupplyChestOptionsResolveAndRejectMissingIce();
 runTests.TrappedExplorerAndSilentAltarOptionsResolve();
 runTests.EnemySpecialBehaviorsResolveInCore();
 
+var finaleTests = new FinaleTests();
+finaleTests.EnterFinaleSelectsTrialForUntouchedRun();
+finaleTests.EnterFinaleSelectsBossForTouchedRun();
+finaleTests.EnterFinaleRejectsNonFinaleEncounter();
+finaleTests.RejectingDeathPKeyDecidesDeathEnding();
+finaleTests.BossGenerationUsesHeartMarkStrengths();
+finaleTests.BossGenerationReadsDeathRevivalAndDarkCards();
+finaleTests.BossRebirthRestoresHalfHealthOnce();
+finaleTests.BorrowedColdRecoveryClearsBossFreeze();
+finaleTests.TrialAdvancesHeatAndReachesTrueEnding();
+finaleTests.TouchingItDuringTrialDecidesIncompleteTruthEnding();
+
 var runtimeTests = new CombatRuntimeTests();
 runtimeTests.StartDefaultCombatExposesReadableSnapshot();
 runtimeTests.PlayCardRequestForwardsToCoreAndUpdatesSnapshot();
@@ -99,6 +111,8 @@ runtimeTests.DeathRevivalRequestForwardsToCoreAndUpdatesSnapshot();
 runtimeTests.ShopGiftAndLeaveRequestsForwardToCore();
 runtimeTests.RewardRequestsForwardToCoreAndUpdateProgressionSnapshot();
 runtimeTests.ShopPurchaseUpgradeAndRemoveRequestsForwardToCore();
+runtimeTests.FinaleRequestsForwardToCoreAndExposeTrialSnapshot();
+runtimeTests.FinaleRequestsExposeBossSnapshot();
 
 Console.WriteLine("[CoreTests] Passed.");
 
@@ -1681,6 +1695,228 @@ internal sealed class RunFlowTests
     }
 }
 
+internal sealed class FinaleTests
+{
+    public void EnterFinaleSelectsTrialForUntouchedRun()
+    {
+        // Given 玩家从未触碰它并抵达终局入口
+        var state = CreateFinaleEntranceState();
+
+        // When Core 进入终局
+        var result = CombatResolver.EnterFinale(state);
+
+        // Then 进入地心回响试炼路线
+        AssertTrue(result.Accepted, $"Expected finale enter, got {result.RejectionReason}.");
+        AssertEqual(RunFinaleRoute.Trial, state.Run.FinaleRoute, "Untouched finale route");
+        AssertEqual(FinalePhase.Trial, state.Finale.Phase, "Untouched finale phase");
+        AssertEqual(1, state.Finale.Trial.CurrentRound, "Trial starting round");
+        AssertEqual(0, state.Enemies.Count, "Trial should not spawn boss enemy");
+        AssertTrue(result.Events.Any(item => item.Type == CombatEventType.FinaleStarted && item.TargetId == "Trial"), "Missing trial finale event.");
+    }
+
+    public void EnterFinaleSelectsBossForTouchedRun()
+    {
+        // Given 玩家曾触碰它并抵达终局入口
+        var state = CreateFinaleEntranceState();
+        state.Temptation.HasTouchedPKeyThisRun = true;
+        state.Temptation.HeartMarks = 1;
+
+        // When Core 进入终局
+        var result = CombatResolver.EnterFinale(state);
+
+        // Then 进入地心之影 Boss 路线
+        AssertTrue(result.Accepted, $"Expected boss finale, got {result.RejectionReason}.");
+        AssertEqual(RunFinaleRoute.Boss, state.Run.FinaleRoute, "Touched finale route");
+        AssertEqual(FinalePhase.Boss, state.Finale.Phase, "Touched finale phase");
+        AssertEqual(1, state.Enemies.Count, "Boss enemy count");
+        AssertEqual(EnemyIds.EarthcoreShadow, state.Enemies[0].Id, "Boss enemy id");
+        AssertEqual(40, state.Heat, "Boss starting heat");
+    }
+
+    public void EnterFinaleRejectsNonFinaleEncounter()
+    {
+        // Given 当前不是终局入口
+        var state = CombatStarter.StartDefault(seed: 12);
+
+        // When 请求进入终局
+        var result = CombatResolver.EnterFinale(state);
+
+        // Then Core 拒绝且保持未开始终局
+        AssertTrue(!result.Accepted, "Expected non-finale enter to be rejected.");
+        AssertEqual(CombatRejectionReason.NotRunFinaleEntrance, result.RejectionReason, "Non-finale rejection");
+        AssertEqual(FinalePhase.NotStarted, state.Finale.Phase, "Finale phase after rejection");
+    }
+
+    public void RejectingDeathPKeyDecidesDeathEnding()
+    {
+        // Given 玩家已进入死亡选择入口
+        var state = CreateFinaleEntranceState();
+        state.Player = state.Player with { Health = 0 };
+        var death = CombatResolver.RefreshOutcome(state);
+        AssertTrue(death.Accepted, $"Expected death refresh, got {death.RejectionReason}.");
+
+        // When 玩家拒绝触碰它
+        var result = CombatResolver.RejectDeathPKey(state);
+
+        // Then Core 产出死亡结局
+        AssertTrue(result.Accepted, $"Expected death rejection, got {result.RejectionReason}.");
+        AssertEqual(FinalePhase.Ending, state.Finale.Phase, "Death ending phase");
+        AssertEqual(FinaleEndingType.Death, state.Finale.Ending, "Death ending type");
+        AssertTrue(result.Events.Any(item => item.Type == CombatEventType.FinaleEndingDecided && item.TargetId == "Death"), "Missing death ending event.");
+    }
+
+    public void BossGenerationUsesHeartMarkStrengths()
+    {
+        // Given 玩家有 6 层地心印记
+        var state = CreateFinaleEntranceState();
+        state.Temptation.HasTouchedPKeyThisRun = true;
+        state.Temptation.HeartMarks = 6;
+
+        // When 进入 Boss 终局
+        var result = CombatResolver.EnterFinale(state);
+
+        // Then Boss 获得印记强化后的生命和能力
+        AssertTrue(result.Accepted, $"Expected boss finale, got {result.RejectionReason}.");
+        AssertEqual(140, state.Finale.Boss.MaxHealth, "Boss max health with mark 1");
+        AssertTrue(state.Finale.Boss.Abilities.Contains(FinaleBossAbility.TurnStartHeat), "Boss should gain mark 2 heat ability.");
+        AssertTrue(state.Finale.Boss.Abilities.Contains(FinaleBossAbility.HighDamageStrike), "Boss should gain mark 3 strike ability.");
+        AssertTrue(state.Finale.Boss.Abilities.Contains(FinaleBossAbility.ClearFreeze), "Boss should gain mark 4 clear freeze ability.");
+        AssertTrue(state.Finale.Boss.Abilities.Contains(FinaleBossAbility.DrawSuppression), "Boss should gain mark 5 draw suppression ability.");
+        AssertTrue(state.Finale.Boss.Abilities.Contains(FinaleBossAbility.SecondPhaseHeatRise), "Boss should gain mark 6 second phase ability.");
+    }
+
+    public void BossGenerationReadsDeathRevivalAndDarkCards()
+    {
+        // Given 玩家曾死亡复活并获得过暗黑卡
+        var state = CreateFinaleEntranceState();
+        state.Temptation.HasTouchedPKeyThisRun = true;
+        state.Temptation.HeartMarks = 3;
+        state.Temptation.DeathRevivalUsed = true;
+        state.Progression.AddCard(CardIds.BorrowedCold);
+        state.Progression.AddCard(CardIds.BlackBloodReturn);
+        state.Progression.AddCard(CardIds.EchoTrade);
+
+        // When 进入 Boss 终局
+        var result = CombatResolver.EnterFinale(state);
+
+        // Then Boss 读取死亡复活和暗黑卡回收能力
+        AssertTrue(result.Accepted, $"Expected boss finale, got {result.RejectionReason}.");
+        AssertTrue(state.Finale.Boss.Abilities.Contains(FinaleBossAbility.HeartRebirth), "Boss should gain heart rebirth.");
+        AssertTrue(state.Finale.Boss.Abilities.Contains(FinaleBossAbility.ClearFreeze), "Borrowed cold should let boss clear freeze.");
+        AssertTrue(state.Finale.Boss.Abilities.Contains(FinaleBossAbility.HeatBloodRecovery), "Black blood should add heat recovery.");
+        AssertTrue(state.Finale.Boss.Abilities.Contains(FinaleBossAbility.ExtraAction), "Echo trade should add extra action.");
+    }
+
+    public void BossRebirthRestoresHalfHealthOnce()
+    {
+        // Given Boss 拥有地心回生
+        var state = CreateFinaleEntranceState();
+        state.Temptation.HasTouchedPKeyThisRun = true;
+        state.Temptation.DeathRevivalUsed = true;
+        var enter = CombatResolver.EnterFinale(state);
+        AssertTrue(enter.Accepted, $"Expected boss finale, got {enter.RejectionReason}.");
+        state.MutableEnemies[0] = state.MutableEnemies[0] with { Health = 0 };
+
+        // When 刷新胜负
+        var result = CombatResolver.RefreshOutcome(state);
+
+        // Then Boss 第一次死亡回复 50% 最大生命，战斗继续
+        AssertTrue(result.Accepted, $"Expected outcome refresh, got {result.RejectionReason}.");
+        AssertEqual(CombatOutcome.InProgress, state.Outcome, "Boss rebirth should keep combat running");
+        AssertEqual(state.Finale.Boss.MaxHealth / 2, state.Finale.Boss.Health, "Boss rebirth health");
+        AssertTrue(!state.Finale.Boss.RebirthAvailable, "Boss rebirth should be consumed.");
+        AssertTrue(result.Events.Any(item => item.Type == CombatEventType.FinaleBossReborn), "Missing boss rebirth event.");
+
+        // When 再次击败 Boss
+        state.MutableEnemies[0] = state.MutableEnemies[0] with { Health = 0 };
+        var final = CombatResolver.RefreshOutcome(state);
+
+        // Then 进入残缺真相结局
+        AssertTrue(final.Accepted, $"Expected final boss defeat, got {final.RejectionReason}.");
+        AssertEqual(FinaleEndingType.IncompleteTruth, state.Finale.Ending, "Boss defeat ending");
+    }
+
+    public void BorrowedColdRecoveryClearsBossFreeze()
+    {
+        // Given Boss 拥有清除冻结能力且被冻结
+        var state = CreateFinaleEntranceState();
+        state.Temptation.HasTouchedPKeyThisRun = true;
+        state.Progression.AddCard(CardIds.BorrowedCold);
+        var enter = CombatResolver.EnterFinale(state);
+        AssertTrue(enter.Accepted, $"Expected boss finale, got {enter.RejectionReason}.");
+        state.MutableEnemies[0] = state.MutableEnemies[0] with { FreezeStacks = 2 };
+
+        // When 结束玩家回合
+        var result = CombatResolver.EndPlayerTurn(state);
+
+        // Then Boss 清除冻结并继续行动
+        AssertTrue(result.Accepted, $"Expected boss turn, got {result.RejectionReason}.");
+        AssertEqual(0, state.Enemies[0].FreezeStacks, "Boss freeze stacks after recovery");
+        AssertTrue(result.Events.Any(item => item.Type == CombatEventType.FinaleBossAbilityResolved && item.TargetId == "ClearFreeze"), "Missing boss clear freeze event.");
+    }
+
+    public void TrialAdvancesHeatAndReachesTrueEnding()
+    {
+        // Given 玩家进入真结局试炼
+        var state = CreateFinaleEntranceState();
+        var enter = CombatResolver.EnterFinale(state);
+        AssertTrue(enter.Accepted, $"Expected trial finale, got {enter.RejectionReason}.");
+
+        // When 推进 5 个试炼回合
+        for (var index = 0; index < 5; index++)
+        {
+            var advance = CombatResolver.AdvanceTrialRound(state);
+            AssertTrue(advance.Accepted, $"Expected trial advance {index + 1}, got {advance.RejectionReason}.");
+        }
+
+        // Then Core 进入真结局
+        AssertEqual(60, state.Heat, "Trial heat after five rounds");
+        AssertEqual(FinalePhase.Ending, state.Finale.Phase, "Trial ending phase");
+        AssertEqual(FinaleEndingType.TrueEnding, state.Finale.Ending, "Trial true ending");
+        AssertEqual(CombatOutcome.Victory, state.Outcome, "Trial true ending outcome");
+    }
+
+    public void TouchingItDuringTrialDecidesIncompleteTruthEnding()
+    {
+        // Given 玩家进入真结局试炼
+        var state = CreateFinaleEntranceState();
+        var enter = CombatResolver.EnterFinale(state);
+        AssertTrue(enter.Accepted, $"Expected trial finale, got {enter.RejectionReason}.");
+
+        // When 试炼中按 P
+        var result = CombatResolver.TouchPKeyInTrial(state);
+
+        // Then 真结局失败并进入残缺真相结局
+        AssertTrue(result.Accepted, $"Expected trial P key, got {result.RejectionReason}.");
+        AssertEqual(FinalePhase.Ending, state.Finale.Phase, "Trial P key ending phase");
+        AssertEqual(FinaleEndingType.IncompleteTruth, state.Finale.Ending, "Trial P key ending");
+        AssertTrue(state.Temptation.HasTouchedPKeyThisRun, "Trial P key should record touch.");
+    }
+
+    private static CombatState CreateFinaleEntranceState()
+    {
+        var encounter = new RunEncounterDefinition(
+            9,
+            RunRegion.HeartCore,
+            RunEncounterType.FinaleEntrance,
+            "finale_entrance",
+            "run.encounter.finale",
+            TurnStartHeatIncrease: 4
+        );
+
+        return new CombatState(
+            new PlayerCombatState(60, 60, 3, 3, 0),
+            CombatStarter.CreatePilesFromProgression(RunProgressionState.CreateDefault(), seed: 12),
+            Array.Empty<EnemyCombatState>(),
+            heat: 0,
+            CombatPhase.PlayerTurn,
+            CombatOutcome.InProgress,
+            turnNumber: 1,
+            run: RunState.CreateForValidation(encounter)
+        );
+    }
+}
+
 internal sealed class CombatRuntimeTests
 {
     public void StartDefaultCombatExposesReadableSnapshot()
@@ -1964,6 +2200,69 @@ internal sealed class CombatRuntimeTests
         AssertTrue(remove.Accepted, $"Expected accepted runtime shop remove, got {remove.RejectionReason}.");
         AssertTrue(remove.Snapshot.Progression.Shop.RemoveUsed, "Runtime shop remove used flag");
         AssertTrue(remove.Snapshot.Progression.Deck.All(card => card.InstanceId != removeTarget.InstanceId), "Runtime removed deck card should disappear.");
+    }
+
+    public void FinaleRequestsForwardToCoreAndExposeTrialSnapshot()
+    {
+        // Given Runtime 推进到终局入口且从未触碰它
+        var runtime = new CombatRuntime();
+        runtime.StartDefaultCombat(seed: 12);
+        AdvanceRuntimeToFinale(runtime);
+
+        // When Runtime 请求进入终局
+        var enter = runtime.EnterFinale();
+
+        // Then 快照暴露试炼路线和试炼进度
+        AssertTrue(enter.Accepted, $"Expected runtime trial finale, got {enter.RejectionReason}.");
+        AssertEqual(FinalePhase.Trial, enter.Snapshot.Finale.Phase, "Runtime finale phase");
+        AssertEqual(RunFinaleRoute.Trial, enter.Snapshot.Finale.Route, "Runtime finale route");
+        AssertEqual(1, enter.Snapshot.Finale.TrialCurrentRound, "Runtime trial current round");
+        AssertEqual(FinaleEndingType.None, enter.Snapshot.Finale.Ending, "Runtime trial initial ending");
+
+        // When 推进 5 个试炼回合
+        CombatRuntimeResult advance = enter;
+        for (var index = 0; index < 5; index++)
+        {
+            advance = runtime.AdvanceTrialRound();
+            AssertTrue(advance.Accepted, $"Expected runtime trial advance {index + 1}, got {advance.RejectionReason}.");
+        }
+
+        // Then Runtime 快照显示真结局
+        AssertEqual(FinalePhase.Ending, advance.Snapshot.Finale.Phase, "Runtime trial ending phase");
+        AssertEqual(FinaleEndingType.TrueEnding, advance.Snapshot.Finale.Ending, "Runtime true ending");
+    }
+
+    public void FinaleRequestsExposeBossSnapshot()
+    {
+        // Given Runtime 已触碰它并推进到终局入口
+        var runtime = new CombatRuntime();
+        runtime.StartDefaultCombat(seed: 12);
+        var request = runtime.RequestCombatPKeyTouch();
+        AssertTrue(request.Accepted, $"Expected runtime P key request, got {request.RejectionReason}.");
+        var confirm = runtime.ConfirmPKeyTouch();
+        AssertTrue(confirm.Accepted, $"Expected runtime P key confirm, got {confirm.RejectionReason}.");
+        AdvanceRuntimeToFinale(runtime);
+
+        // When Runtime 请求进入终局
+        var enter = runtime.EnterFinale();
+
+        // Then 快照暴露 Boss 路线、Boss 生命和能力摘要
+        AssertTrue(enter.Accepted, $"Expected runtime boss finale, got {enter.RejectionReason}.");
+        AssertEqual(FinalePhase.Boss, enter.Snapshot.Finale.Phase, "Runtime boss phase");
+        AssertEqual(RunFinaleRoute.Boss, enter.Snapshot.Finale.Route, "Runtime boss route");
+        AssertEqual(140, enter.Snapshot.Finale.BossMaxHealth, "Runtime boss max health");
+        AssertTrue(enter.Snapshot.Enemies.Any(enemy => enemy.Id == EnemyIds.EarthcoreShadow), "Runtime snapshot should include boss enemy.");
+    }
+
+    private static void AdvanceRuntimeToFinale(CombatRuntime runtime)
+    {
+        while (runtime.GetSnapshot().Run.CurrentLayer < 9)
+        {
+            var complete = runtime.CompleteCurrentRunEncounterForValidation();
+            AssertTrue(complete.Accepted, $"Expected runtime encounter completion, got {complete.RejectionReason}.");
+            var next = runtime.ContinueRun();
+            AssertTrue(next.Accepted, $"Expected runtime continue, got {next.RejectionReason}.");
+        }
     }
 }
 

@@ -119,6 +119,15 @@ public static class CombatStarter
                 FreezeStacks: 0,
                 new EnemyIntent("elite_strike", Damage: 10)
             ),
+            EnemyIds.EarthcoreShadow => new EnemyCombatState(
+                EnemyIds.EarthcoreShadow,
+                "enemy.earthcore_shadow.name",
+                MaxHealth: 120,
+                Health: 120,
+                Block: 0,
+                FreezeStacks: 0,
+                new EnemyIntent("shadow_strike", Damage: 12)
+            ),
             _ => throw new ArgumentException($"Unknown enemy id: {enemyId}", nameof(enemyId))
         };
     }

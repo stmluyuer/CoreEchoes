@@ -21,7 +21,7 @@ O00 F001 工程基础与文档基线 [Done]
 -> O11 F014 P 键诱惑、地心印记与克制回响 [Done]
 -> O12 F015 商店、奖励与牌组成长 [Done]
 -> O13 F016 下潜结构、事件与敌人内容 [Done]
--> O14 F017 终局 Boss、真结局试炼与结局 [Draft]
+-> O14 F017 终局 Boss、真结局试炼与结局 [Done]
 -> O15 F018 战斗 UI、低语反馈与表现 [Draft]
 -> O16 调参、修 Bug、通关测试和内容压缩
 -> O17 Windows Desktop 导出、启动冒烟和提交材料
@@ -239,13 +239,22 @@ F009 已收口；后续正式提交前仍需基于最终版本复查敏感字段
 
 ### O14 F017 终局 Boss、真结局试炼与结局
 
-状态：Draft
+状态：Done
+
+任务拆分：[M14-boss-trial-endings.md](./M14-boss-trial-endings.md)
 
 目标：
 
 - 根据玩家是否触碰过它进入地心之影或真结局试炼。
 - Boss 根据地心印记、死亡复活和暗黑卡牌记录动态强化。
 - 接入死亡结局、残缺真相结局和真结局。
+
+当前收口状态：
+
+- T14.1-T14.6 已完成，Core 已支持终局路线、地心之影、印记强化、暗黑卡回收能力、地心回生、真结局试炼和 3 个结局。
+- Runtime 已暴露 Finale 快照和终局请求；最小战斗验证场景已展示 Boss / 试炼 / 结局状态。
+- 已通过 `dotnet run --project tests\core\CoreEchoes.CoreTests.csproj`、`dotnet build --no-restore CoreEchoes.csproj` 和 Godot MCP 运行 `res://tests/combat/combat_scene_smoke_validation.tscn`。
+- 正式战斗 HUD、P 键低语反馈、终局音画演出和最终调参留给 F018 / O16。
 
 ### O15 F018 战斗 UI、低语反馈与表现
 
@@ -277,11 +286,11 @@ F009 已收口；后续正式提交前仍需基于最终版本复查敏感字段
 ## 当前推荐下一步
 
 ```text
-O14 / F017 终局 Boss、真结局试炼与结局
+O15 / F018 战斗 UI、低语反馈与表现
 ```
 
 实现时先读：
 
-1. `docs/features/F017-boss-trial-endings.md`
-2. `docs/01_GAME_DESIGN.md` 中最终 Boss、真结局试炼和结局相关规则
-3. F014-F016 Core / Runtime 中已暴露的地心印记、Boss 回收记录、终局路线和 Run 快照入口
+1. `docs/features/F018-battle-ui-whisper-feedback.md`
+2. `docs/01_GAME_DESIGN.md` 中 UI 与反馈规则、P 键机制和美术音效方向
+3. F012-F017 Core / Runtime 中已暴露的战斗、热值、诱惑、Run 和 Finale 快照入口

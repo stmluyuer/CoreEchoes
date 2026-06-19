@@ -56,6 +56,7 @@ public static class EnemyIds
     public const string StoneGolem = "stone_golem";
     public const string AshPriest = "ash_priest";
     public const string BlackIceGuard = "black_ice_guard";
+    public const string EarthcoreShadow = "earthcore_shadow";
 }
 
 public sealed record RunEncounterDefinition(

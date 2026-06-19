@@ -119,6 +119,27 @@ public sealed class CombatRuntime
 		return CreateResult(result);
 	}
 
+	public CombatRuntimeResult EnterFinale()
+	{
+		var state = GetState();
+		var result = CombatResolver.EnterFinale(state);
+		return CreateResult(result);
+	}
+
+	public CombatRuntimeResult AdvanceTrialRound()
+	{
+		var state = GetState();
+		var result = CombatResolver.AdvanceTrialRound(state);
+		return CreateResult(result);
+	}
+
+	public CombatRuntimeResult TouchPKeyInTrial()
+	{
+		var state = GetState();
+		var result = CombatResolver.TouchPKeyInTrial(state);
+		return CreateResult(result);
+	}
+
 	/// <summary>
 	/// 验证场景专用：将当前最小战斗推进到胜利，用于检查战斗后奖励链路。
 	/// 正式下潜流程接入后应由战斗结算自然进入奖励。
@@ -337,7 +358,8 @@ public sealed class CombatRuntime
 			state.Enemies.Select(CreateEnemySnapshot).ToList(),
 			CreateTemptationSnapshot(state.Temptation),
 			CreateProgressionSnapshot(state.Progression),
-			CreateRunSnapshot(state.Run)
+			CreateRunSnapshot(state.Run),
+			CreateFinaleSnapshot(state.Finale)
 		);
 	}
 
@@ -357,6 +379,23 @@ public sealed class CombatRuntime
 			run.FinaleRoute
 		);
 	}
+
+	private static FinaleSnapshot CreateFinaleSnapshot(FinaleState finale)
+	{
+		return new FinaleSnapshot(
+			finale.Phase,
+			finale.Route,
+			finale.Ending,
+			finale.Boss.MaxHealth,
+			finale.Boss.Health,
+			finale.Boss.RebirthAvailable,
+			finale.Boss.Abilities.ToList(),
+			finale.Trial.CurrentRound,
+			finale.Trial.CompletedRounds,
+			FinaleTrialState.RequiredCompletedRounds
+		);
+	}
+
 	private static CardCombatSnapshot CreateCardSnapshot(CombatState state, CardInstance card)
 	{
 		var definition = CardCatalog.Get(card.CardId);
@@ -508,7 +547,8 @@ public sealed record CombatSnapshot(
 	IReadOnlyList<EnemyCombatSnapshot> Enemies,
 	TemptationSnapshot Temptation,
 	RunProgressionSnapshot Progression,
-	RunSnapshot Run
+	RunSnapshot Run,
+	FinaleSnapshot Finale
 );
 
 public sealed record RunSnapshot(
@@ -522,6 +562,19 @@ public sealed record RunSnapshot(
 	int TurnStartHeatIncrease,
 	bool IsCurrentEncounterCompleted,
 	RunFinaleRoute FinaleRoute
+);
+
+public sealed record FinaleSnapshot(
+	FinalePhase Phase,
+	RunFinaleRoute Route,
+	FinaleEndingType Ending,
+	int BossMaxHealth,
+	int BossHealth,
+	bool BossRebirthAvailable,
+	IReadOnlyList<FinaleBossAbility> BossAbilities,
+	int TrialCurrentRound,
+	int TrialCompletedRounds,
+	int TrialRequiredRounds
 );
 
 public sealed record RunProgressionSnapshot(

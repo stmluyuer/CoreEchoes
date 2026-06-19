@@ -10,6 +10,7 @@
 - [M11-p-key-mark-restraint.md](./M11-p-key-mark-restraint.md)：F014 P 键诱惑、地心印记与克制回响的里程碑任务拆分。
 - [M12-shop-rewards-deck-growth.md](./M12-shop-rewards-deck-growth.md)：F015 商店、奖励与牌组成长的里程碑任务拆分。
 - [M13-dive-events-enemies.md](./M13-dive-events-enemies.md)：F016 下潜结构、事件与敌人内容的里程碑任务拆分。
+- [M14-boss-trial-endings.md](./M14-boss-trial-endings.md)：F017 终局 Boss、真结局试炼与结局的里程碑任务拆分。
 - [TEMPLATE_MILESTONE.md](./TEMPLATE_MILESTONE.md)：后续新增具体里程碑时使用的模板。
 - [TEMPLATE_WORK_HANDOFF.md](./TEMPLATE_WORK_HANDOFF.md)：重型流程或多人交接时使用的工作内容提交模板。
 - [TEMPLATE_TASK_LOG.json](./TEMPLATE_TASK_LOG.json)：值得追踪的工作切片所使用的结构化任务日志模板。
@@ -34,7 +35,7 @@
 -> F014 P 键诱惑、地心印记与克制回响（详见 [M11](./M11-p-key-mark-restraint.md)）
 -> F015 商店、奖励与牌组成长已完成（详见 [M12](./M12-shop-rewards-deck-growth.md)）
 -> F016 下潜结构、事件与敌人内容已完成（详见 [M13](./M13-dive-events-enemies.md)）
--> F017 终局 Boss、真结局试炼与结局
+-> F017 终局 Boss、真结局试炼与结局（详见 [M14](./M14-boss-trial-endings.md)）
 -> F018 战斗 UI、低语反馈与表现
 -> 调参、修 Bug、导出和提交材料
 ```

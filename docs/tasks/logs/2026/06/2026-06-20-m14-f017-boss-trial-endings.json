@@ -1,0 +1,165 @@
+{
+  "id": "2026-06-20-m14-f017-boss-trial-endings",
+  "date": "2026-06-20",
+  "status": "completed",
+  "source": "AI / Codex",
+  "request": "拆分 F017 任务并执行：实现终局 Boss、真结局试炼与结局。",
+  "scope": {
+    "summary": "完成 M14/F017 任务拆分，并实现 Core 终局路线、地心之影 Boss、印记强化、暗黑卡回收能力、地心回生、真结局试炼、3 个结局、Runtime Finale 快照和最小验证场景展示。",
+    "related_feature": "F017 终局 Boss、真结局试炼与结局",
+    "related_milestone": "M14 / O14",
+    "affected_layers": {
+      "core_rules": true,
+      "runtime": true,
+      "input": true,
+      "scene": true,
+      "ui_presentation": true,
+      "assets_config": false,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "docs/tasks/M14-boss-trial-endings.md",
+      "summary": "新增并收口 F017 里程碑拆分，记录 T14.1-T14.6、验证计划、完成状态和后续 F018 交接提示。"
+    },
+    {
+      "path": "core/combat/FinaleState.cs",
+      "summary": "新增终局阶段、结局类型、Boss 能力、Boss 状态、试炼状态和本局终局状态。"
+    },
+    {
+      "path": "core/combat/CombatState.cs",
+      "summary": "将 FinaleState 挂入权威 CombatState。"
+    },
+    {
+      "path": "core/combat/CombatCommand.cs",
+      "summary": "补充终局拒绝原因和 Finale 规则事件类型。"
+    },
+    {
+      "path": "core/combat/CombatResolver.cs",
+      "summary": "实现进入终局、Boss 生成、印记强化、暗黑卡回收、地心回生、试炼推进、试炼中 P 键和结局判定。"
+    },
+    {
+      "path": "core/combat/CombatStarter.cs",
+      "summary": "注册地心之影敌人 ID 的首版敌人定义。"
+    },
+    {
+      "path": "core/combat/RunState.cs",
+      "summary": "新增地心之影敌人稳定 ID。"
+    },
+    {
+      "path": "game/combat/CombatRuntime.cs",
+      "summary": "增加进入终局、推进试炼、试炼中 P 键请求转发，并发布 Finale 快照。"
+    },
+    {
+      "path": "game/combat/CombatValidationController.cs",
+      "summary": "最小验证场景增加终局状态展示、终局入口、试炼推进和试炼 P 键验证入口。"
+    },
+    {
+      "path": "tests/core/Program.cs",
+      "summary": "补充 Core 和 Runtime 终局路线、Boss 强化、暗黑卡回收、地心回生、试炼和结局回归测试。"
+    },
+    {
+      "path": "tests/combat/CombatSceneSmokeValidation.cs",
+      "summary": "扩展 Godot 冒烟，覆盖试炼真结局路线和触碰后的 Boss 路线。"
+    },
+    {
+      "path": "README.md",
+      "summary": "同步 F017 完成状态和下一步 F018。"
+    },
+    {
+      "path": "docs/02_BACKLOG.md",
+      "summary": "同步当前阶段、P0 状态、风险和推荐下一任务。"
+    },
+    {
+      "path": "docs/06_FEATURE_DESIGN.md",
+      "summary": "将 F017 状态更新为 Done。"
+    },
+    {
+      "path": "docs/features/F017-boss-trial-endings.md",
+      "summary": "补充 F017 实现收口记录。"
+    },
+    {
+      "path": "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "summary": "将 O14/F017 标记完成，并推荐 O15/F018。"
+    },
+    {
+      "path": "docs/tasks/README.md",
+      "summary": "加入 M14 任务入口。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "high",
+    "notes": "终局路线、Boss 强化、暗黑卡回收、试炼回合、死亡、胜利和结局均由 Core 裁定；Runtime 只转发请求并映射快照；验证场景只展示状态和发送意图。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "dotnet run --project tests\\core\\CoreEchoes.CoreTests.csproj",
+        "result": "passed",
+        "notes": "覆盖既有 F012-F016 回归，以及 F017 Core / Runtime 终局路线、Boss、试炼和结局测试。"
+      },
+      {
+        "command": "dotnet build --no-restore CoreEchoes.csproj",
+        "result": "passed",
+        "notes": "主项目构建通过，0 warning / 0 error。"
+      },
+      {
+        "command": "Godot MCP run_project res://tests/combat/combat_scene_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "Godot 冒烟场景运行结束并刷新 screenshots/combat_validation_1920x1080.png 与 screenshots/combat_validation_640x360.png；MCP 未保留退出后的 debug output。"
+      }
+    ],
+    "manual_checks": [
+      "确认截图文件已生成且时间戳刷新。",
+      "使用 view_image 目检 1920x1080 与 640x360 截图，终局 Boss 状态、路线、热值、印记和验证按钮可见。",
+      "检查文档状态源：F017 / O14 / M14 已同步为完成，下一步指向 F018。"
+    ],
+    "not_run_reason": "未执行全量导出、正式通关测试或正式 UI 手感检查；F017 目标是 Core/Runtime/验证场景最小终局切片，正式 HUD、音画表现和通关调参留给 F018 / O16。"
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库尚未建立任务日志生成器；Godot 冒烟刷新了被忽略的 screenshots/ 验证截图，不作为正式提交资源。"
+  },
+  "commit_decision": {
+    "decision": "should_commit",
+    "reason": "M14 是跨 Core / Runtime / UI / 测试 / 文档的完整可回退切片，项目约定复杂任务完成后默认创建本地 commit。",
+    "included_files": [
+      "core/combat/FinaleState.cs",
+      "core/combat/CombatState.cs",
+      "core/combat/CombatCommand.cs",
+      "core/combat/CombatResolver.cs",
+      "core/combat/CombatStarter.cs",
+      "core/combat/RunState.cs",
+      "game/combat/CombatRuntime.cs",
+      "game/combat/CombatValidationController.cs",
+      "tests/core/Program.cs",
+      "tests/combat/CombatSceneSmokeValidation.cs",
+      "README.md",
+      "docs/02_BACKLOG.md",
+      "docs/06_FEATURE_DESIGN.md",
+      "docs/features/F017-boss-trial-endings.md",
+      "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "docs/tasks/README.md",
+      "docs/tasks/M14-boss-trial-endings.md",
+      "docs/tasks/logs/2026/06/2026-06-20-m14-f017-boss-trial-endings.json"
+    ],
+    "excluded_files": [
+      "screenshots/combat_validation_1920x1080.png",
+      "screenshots/combat_validation_640x360.png"
+    ],
+    "commit_message": "完成终局Boss试炼结局",
+    "committed": false
+  },
+  "risks": [
+    "Boss 数值、特殊技能节奏和试炼热值节奏为首版可验证值，仍需 O16 通关调参。",
+    "最小验证场景仍沿用部分热岩虫标题和占位素材显示 Boss，正式 HUD / 美术 / 低语反馈留给 F018。",
+    "结局文本、本地化、音效和演出尚未正式制作。",
+    "Godot MCP 没有保留退出后的 debug output，本轮以截图刷新、测试断言和进程正常退出作为场景冒烟证据。"
+  ],
+  "followups": [
+    "推进 O15 / F018：基于 Combat / Temptation / Run / Finale 快照制作正式第一人称战斗 HUD、P 键诱惑、低语反馈和关键音效。",
+    "O16 对 Boss 攻击、印记强化、试炼热值和通关时长做人工通关调参。",
+    "为结局文本和低语文本确定本地化或数据入口。"
+  ]
+}

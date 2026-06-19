@@ -51,6 +51,7 @@ public partial class CombatValidationController : Control
 	private Label _runStatusLabel;
 	private Label _rewardStatusLabel;
 	private Label _shopStatusLabel;
+	private Label _finaleStatusLabel;
 	private Label _deckStatusLabel;
 	private Label _feedbackLabel;
 	private GridContainer _heatGrid;
@@ -80,6 +81,8 @@ public partial class CombatValidationController : Control
 	private Button _eventCarefulButton;
 	private Button _eventTouchButton;
 	private Button _finaleRouteButton;
+	private Button _trialAdvanceButton;
+	private Button _trialPKeyButton;
 	private Button _leaveShopButton;
 	private Button _eventRestraintButton;
 	private Control _enemyTargetPanel;
@@ -142,6 +145,8 @@ public partial class CombatValidationController : Control
 	public string ProgressionStatusText => _progressionStatusLabel?.Text ?? string.Empty;
 
 	public string RunStatusText => _runStatusLabel?.Text ?? string.Empty;
+
+	public string FinaleStatusText => _finaleStatusLabel?.Text ?? string.Empty;
 
 	/// <summary>
 	/// 奖励状态文本，供 Godot 冒烟验证读取。
@@ -457,7 +462,17 @@ public partial class CombatValidationController : Control
 
 	public void DecideFinaleRouteForSmokeTest()
 	{
-		ApplyRuntimeResult(_runtime.DecideFinaleRoute());
+		ApplyRuntimeResult(_runtime.EnterFinale());
+	}
+
+	public void AdvanceTrialForSmokeTest()
+	{
+		ApplyRuntimeResult(_runtime.AdvanceTrialRound());
+	}
+
+	public void TrialPKeyForSmokeTest()
+	{
+		ApplyRuntimeResult(_runtime.TouchPKeyInTrial());
 	}
 
 	/// <summary>
@@ -720,10 +735,12 @@ public partial class CombatValidationController : Control
 		_runStatusLabel = CreateHeatLabel();
 		_rewardStatusLabel = CreateHeatLabel();
 		_shopStatusLabel = CreateHeatLabel();
+		_finaleStatusLabel = CreateHeatLabel();
 		_progressionGrid.AddChild(_progressionStatusLabel);
 		_progressionGrid.AddChild(_runStatusLabel);
 		_progressionGrid.AddChild(_rewardStatusLabel);
 		_progressionGrid.AddChild(_shopStatusLabel);
+		_progressionGrid.AddChild(_finaleStatusLabel);
 
 		_completeCombatButton = CreateTemptationButton("Win", () => ApplyRuntimeResult(_runtime.CompleteCombatForValidation()));
 		_generateRewardButton = CreateTemptationButton("Reward", () => ApplyRuntimeResult(_runtime.GenerateCombatReward(seed: 0)));
@@ -739,6 +756,8 @@ public partial class CombatValidationController : Control
 		_eventCarefulButton = CreateTemptationButton("Event Safe", SelectCarefulEventForSmokeTest);
 		_eventTouchButton = CreateTemptationButton("Event P", SelectTouchEventForSmokeTest);
 		_finaleRouteButton = CreateTemptationButton("Finale", DecideFinaleRouteForSmokeTest);
+		_trialAdvanceButton = CreateTemptationButton("Trial +1", AdvanceTrialForSmokeTest);
+		_trialPKeyButton = CreateTemptationButton("Trial P", TrialPKeyForSmokeTest);
 
 		_progressionGrid.AddChild(_completeCombatButton);
 		_progressionGrid.AddChild(_generateRewardButton);
@@ -754,6 +773,8 @@ public partial class CombatValidationController : Control
 		_progressionGrid.AddChild(_eventCarefulButton);
 		_progressionGrid.AddChild(_eventTouchButton);
 		_progressionGrid.AddChild(_finaleRouteButton);
+		_progressionGrid.AddChild(_trialAdvanceButton);
+		_progressionGrid.AddChild(_trialPKeyButton);
 	}
 
 	private static Button CreateTemptationButton(string text, System.Action action)
@@ -924,6 +945,7 @@ public partial class CombatValidationController : Control
 		_runStatusLabel.Text = FormatRunStatus(snapshot);
 		_rewardStatusLabel.Text = FormatRewardStatus(snapshot);
 		_shopStatusLabel.Text = FormatShopStatus(snapshot);
+		_finaleStatusLabel.Text = FormatFinaleStatus(snapshot);
 		_deckStatusLabel.Text = $"Draw {snapshot.DrawPileCount} / Discard {snapshot.DiscardPileCount}";
 		_endTurnButton.Disabled = snapshot.Outcome != CombatOutcome.InProgress || snapshot.Phase != CombatPhase.PlayerTurn;
 		_depthHeatButton.Disabled = snapshot.Outcome != CombatOutcome.InProgress;
@@ -948,7 +970,9 @@ public partial class CombatValidationController : Control
 		_startRunEncounterButton.Disabled = snapshot.Run.EncounterType == RunEncounterType.FinaleEntrance;
 		_eventCarefulButton.Disabled = snapshot.Run.EncounterType != RunEncounterType.Event || snapshot.Run.IsCurrentEncounterCompleted;
 		_eventTouchButton.Disabled = snapshot.Run.EncounterType != RunEncounterType.Event || snapshot.Run.IsCurrentEncounterCompleted;
-		_finaleRouteButton.Disabled = snapshot.Run.EncounterType != RunEncounterType.FinaleEntrance;
+		_finaleRouteButton.Disabled = snapshot.Run.EncounterType != RunEncounterType.FinaleEntrance || snapshot.Finale.Phase != FinalePhase.NotStarted;
+		_trialAdvanceButton.Disabled = snapshot.Finale.Phase != FinalePhase.Trial;
+		_trialPKeyButton.Disabled = snapshot.Finale.Phase != FinalePhase.Trial;
 
 		RefreshHand(snapshot);
 	}
@@ -1043,6 +1067,30 @@ public partial class CombatValidationController : Control
 		var run = snapshot.Run;
 		var route = run.FinaleRoute == RunFinaleRoute.Unknown ? "Route ?" : $"Route {run.FinaleRoute}";
 		return $"Layer {run.CurrentLayer} {FormatRegion(run.Region)}\n{FormatEncounter(run)}\n{(run.IsCurrentEncounterCompleted ? "Done" : "Open")} / {route}";
+	}
+
+	private static string FormatFinaleStatus(CombatSnapshot snapshot)
+	{
+		var finale = snapshot.Finale;
+		if (finale.Phase == FinalePhase.NotStarted)
+		{
+			return "Finale: not started\nReach the core";
+		}
+
+		if (finale.Phase == FinalePhase.Boss)
+		{
+			var abilities = finale.BossAbilities.Count == 0
+				? "none"
+				: string.Join(",", finale.BossAbilities);
+			return $"Finale: Boss\nHP {finale.BossHealth}/{finale.BossMaxHealth}\nAbilities {abilities}";
+		}
+
+		if (finale.Phase == FinalePhase.Trial)
+		{
+			return $"Finale: Trial\nRound {finale.TrialCurrentRound}\nDone {finale.TrialCompletedRounds}/{finale.TrialRequiredRounds}";
+		}
+
+		return $"Finale: Ending\n{finale.Ending}";
 	}
 
 	private static string FormatRegion(RunRegion region)
@@ -1434,6 +1482,12 @@ public partial class CombatValidationController : Control
 		if (_snapshot is not null && _snapshot.IsDeathPending)
 		{
 			ApplyRuntimeResult(_runtime.ReviveFromDeathWithPKey());
+			return;
+		}
+
+		if (_snapshot is not null && _snapshot.Finale.Phase == FinalePhase.Trial)
+		{
+			ApplyRuntimeResult(_runtime.TouchPKeyInTrial());
 			return;
 		}
 
