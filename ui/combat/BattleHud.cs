@@ -1,0 +1,884 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using EarthcoreEchoes.Core.Combat;
+using EarthcoreEchoes.Game.Combat;
+using Godot;
+
+/// <summary>
+/// 正式战斗 HUD 首版。
+/// 只消费 CombatRuntime 快照和事件，负责展示第一人称战斗状态、低语和 P 键请求入口。
+/// </summary>
+public partial class BattleHud : Control
+{
+    private const string CaveBackgroundPath = "res://assets/ui/placeholders/combat/battle_cave_background_placeholder.png";
+    private const string EnemyPlaceholderPath = "res://assets/ui/placeholders/combat/enemy_heat_rock_worm_placeholder.png";
+    private const string IceBladeCardPath = "res://assets/ui/placeholders/combat/card_ice_blade_placeholder.png";
+    private const string IceBreathCardPath = "res://assets/ui/placeholders/combat/card_ice_breath_placeholder.png";
+    private const string IceShieldCardPath = "res://assets/ui/placeholders/combat/card_ice_shield_placeholder.png";
+    private const string WaterWaveCardPath = "res://assets/ui/placeholders/combat/card_water_wave_placeholder.png";
+
+    private static readonly Color StonePanel = new(0.09f, 0.095f, 0.105f, 0.88f);
+    private static readonly Color StoneBorder = new(0.45f, 0.48f, 0.52f, 0.82f);
+    private static readonly Color HeartRed = new(0.72f, 0.08f, 0.09f, 1f);
+    private static readonly Color HeartRedDim = new(0.24f, 0.035f, 0.045f, 0.92f);
+    private static readonly Color EchoBlue = new(0.25f, 0.66f, 0.92f, 1f);
+    private static readonly Color FrostText = new(0.82f, 0.94f, 1f, 1f);
+
+    private readonly List<Button> _cardButtons = new();
+    private readonly List<PanelContainer> _enemyPanels = new();
+
+    private CombatRuntime _runtime;
+    private CombatSnapshot _snapshot;
+    private Label _playerStatusLabel;
+    private Label _heatStatusLabel;
+    private ProgressBar _heatBar;
+    private Label _runStatusLabel;
+    private Label _goldLabel;
+    private Label _enemyStatusLabel;
+    private HBoxContainer _enemyRow;
+    private Label _actionPointLabel;
+    private Label _drawPileLabel;
+    private Label _discardPileLabel;
+    private HBoxContainer _handRow;
+    private Button _endTurnButton;
+    private Button _pKeyButton;
+    private Label _pKeyHintLabel;
+    private Label _heartMarkLabel;
+    private Label _restraintEchoLabel;
+    private Label _whisperLabel;
+    private Label _feedbackLabel;
+    private ColorRect _lowHealthEdge;
+    private ColorRect _heatEdge;
+
+    public override void _Ready()
+    {
+        BuildLayout();
+        ApplyEmptyState();
+    }
+
+    public override void _UnhandledInput(InputEvent @event)
+    {
+        if (@event.IsActionPressed(InputActions.Temptation) || @event.IsActionPressed(InputActions.PPressed))
+        {
+            RequestPKeyFromKeyboard();
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+
+        if (_snapshot?.Temptation.PendingPKeyConfirmation != PKeyConfirmationContext.None)
+        {
+            if (@event.IsActionPressed(InputActions.Confirm))
+            {
+                ConfirmPKeyForSmokeTest();
+                GetViewport().SetInputAsHandled();
+            }
+            else if (@event.IsActionPressed(InputActions.Cancel))
+            {
+                CancelPKeyForSmokeTest();
+                GetViewport().SetInputAsHandled();
+            }
+        }
+    }
+
+    public string PlayerStatusText => _playerStatusLabel?.Text ?? string.Empty;
+
+    public string HeatStatusText => _heatStatusLabel?.Text ?? string.Empty;
+
+    public string RunStatusText => _runStatusLabel?.Text ?? string.Empty;
+
+    public string EnemyStatusText => _enemyStatusLabel?.Text ?? string.Empty;
+
+    public string ActionStatusText => _actionPointLabel?.Text ?? string.Empty;
+
+    public string PKeyHintText => _pKeyHintLabel?.Text ?? string.Empty;
+
+    public string WhisperText => _whisperLabel?.Text ?? string.Empty;
+
+    public string FeedbackText => _feedbackLabel?.Text ?? string.Empty;
+
+    public int HandCardCount => _cardButtons.Count;
+
+    public bool HeartMarkVisible => _heartMarkLabel?.Visible == true;
+
+    public bool RestraintEchoVisible => _restraintEchoLabel?.Visible == true;
+
+    public bool PKeyDangerVisible => _pKeyButton?.HasThemeColorOverride("font_color") == true;
+
+    public void AttachRuntime(CombatRuntime runtime)
+    {
+        if (_runtime is not null)
+        {
+            _runtime.SnapshotChanged -= ApplySnapshot;
+        }
+
+        _runtime = runtime;
+        if (_runtime is not null)
+        {
+            _runtime.SnapshotChanged += ApplySnapshot;
+        }
+    }
+
+    public CombatSnapshot StartDefaultCombatForSmokeTest(int seed = 0)
+    {
+        var runtime = new CombatRuntime();
+        AttachRuntime(runtime);
+        return runtime.StartDefaultCombat(seed);
+    }
+
+    public void ApplySnapshot(CombatSnapshot snapshot)
+    {
+        _snapshot = snapshot;
+        if (_playerStatusLabel is null)
+        {
+            return;
+        }
+
+        _playerStatusLabel.Text = $"HP {snapshot.Player.Health}/{snapshot.Player.MaxHealth}  护盾 {snapshot.Player.Block}";
+        _heatStatusLabel.Text = $"热值 {snapshot.Heat}/100  {FormatHeatStage(snapshot.HeatStage)}";
+        _heatBar.Value = snapshot.Heat;
+        _runStatusLabel.Text = $"第 {snapshot.Run.CurrentLayer} 层  {FormatEncounter(snapshot.Run)}";
+        _goldLabel.Text = $"金币 {snapshot.Progression.Gold}";
+        _actionPointLabel.Text = $"AP {snapshot.Player.ActionPoints}/{snapshot.Player.MaxActionPoints}";
+        _drawPileLabel.Text = $"抽牌 {snapshot.DrawPileCount}";
+        _discardPileLabel.Text = $"弃牌 {snapshot.DiscardPileCount}";
+        _endTurnButton.Disabled = snapshot.Outcome != CombatOutcome.InProgress || snapshot.Phase != CombatPhase.PlayerTurn;
+
+        RefreshEnemies(snapshot);
+        RefreshHand(snapshot);
+        RefreshTemptation(snapshot);
+        RefreshEdges(snapshot);
+    }
+
+    public void ApplyRuntimeResult(CombatRuntimeResult result)
+    {
+        ApplySnapshot(result.Snapshot);
+        _feedbackLabel.Text = result.Accepted
+            ? FormatEvents(result.Events)
+            : $"请求被拒绝：{result.RejectionReason}";
+    }
+
+    public void ClickPKeyForSmokeTest()
+    {
+        HandlePKeyMousePressed();
+    }
+
+    public void RequestPKeyForSmokeTest()
+    {
+        RequestPKeyFromKeyboard();
+    }
+
+    public void ConfirmPKeyForSmokeTest()
+    {
+        if (_runtime is null)
+        {
+            SetFeedback("没有可用 Runtime。");
+            return;
+        }
+
+        ApplyRuntimeResult(_runtime.ConfirmPKeyTouch());
+    }
+
+    public void CancelPKeyForSmokeTest()
+    {
+        if (_runtime is null)
+        {
+            SetFeedback("没有可用 Runtime。");
+            return;
+        }
+
+        ApplyRuntimeResult(_runtime.CancelPKeyTouch());
+    }
+
+    public void EndTurnForSmokeTest()
+    {
+        RequestEndTurn();
+    }
+
+    public void ApplyRuntimeResultForSmokeTestApplyDepthHeat()
+    {
+        if (_runtime is null)
+        {
+            SetFeedback("没有可用 Runtime。");
+            return;
+        }
+
+        ApplyRuntimeResult(_runtime.ApplyDepthHeat());
+    }
+
+    public void BeginAndLeaveShopForSmokeTest()
+    {
+        if (_runtime is null)
+        {
+            SetFeedback("没有可用 Runtime。");
+            return;
+        }
+
+        ApplyRuntimeResult(_runtime.BeginShopVisit());
+        ApplyRuntimeResult(_runtime.LeaveShop());
+    }
+
+    private void BuildLayout()
+    {
+        SetAnchorsPreset(LayoutPreset.FullRect);
+        SetOffsetsPreset(LayoutPreset.FullRect);
+        Theme = ResourceLoader.Load<Theme>("res://ui/common/default_theme.tres");
+
+        var background = new TextureRect
+        {
+            Name = "CaveBackground",
+            Texture = LoadTexture(CaveBackgroundPath),
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
+        background.SetAnchorsPreset(LayoutPreset.FullRect);
+        background.SetOffsetsPreset(LayoutPreset.FullRect);
+        AddChild(background);
+
+        var dimmer = new ColorRect
+        {
+            Name = "Dimmer",
+            Color = new Color(0.02f, 0.025f, 0.03f, 0.45f),
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
+        dimmer.SetAnchorsPreset(LayoutPreset.FullRect);
+        dimmer.SetOffsetsPreset(LayoutPreset.FullRect);
+        AddChild(dimmer);
+
+        _lowHealthEdge = CreateEdgeOverlay("LowHealthEdge", new Color(0.64f, 0.02f, 0.035f, 0.22f));
+        _heatEdge = CreateEdgeOverlay("HeatEdge", new Color(0.8f, 0.19f, 0.04f, 0.18f));
+
+        var root = new MarginContainer { Name = "BattleHudRoot" };
+        root.SetAnchorsPreset(LayoutPreset.FullRect);
+        root.SetOffsetsPreset(LayoutPreset.FullRect);
+        root.AddThemeConstantOverride("margin_left", 18);
+        root.AddThemeConstantOverride("margin_top", 14);
+        root.AddThemeConstantOverride("margin_right", 18);
+        root.AddThemeConstantOverride("margin_bottom", 14);
+        AddChild(root);
+
+        var vertical = new VBoxContainer { Name = "BattleHudColumns" };
+        vertical.AddThemeConstantOverride("separation", 10);
+        root.AddChild(vertical);
+
+        vertical.AddChild(BuildTopBar());
+
+        var battlefield = BuildBattlefield();
+        battlefield.SizeFlagsVertical = SizeFlags.ExpandFill;
+        vertical.AddChild(battlefield);
+
+        vertical.AddChild(BuildBottomBar());
+    }
+
+    private Control BuildTopBar()
+    {
+        var panel = CreatePanel("TopResourceBar");
+        panel.CustomMinimumSize = new Vector2(0, 58);
+
+        var margin = CreateMargin(14, 8, 14, 8);
+        panel.AddChild(margin);
+
+        var row = new HBoxContainer { Name = "TopResourceRow" };
+        row.AddThemeConstantOverride("separation", 10);
+        margin.AddChild(row);
+
+        _playerStatusLabel = CreateStatusLabel("PlayerStatus", "HP --/--  护盾 --", 176);
+        _heatStatusLabel = CreateStatusLabel("HeatStatus", "热值 --/100", 126);
+        _heatBar = new ProgressBar
+        {
+            Name = "HeatBar",
+            MinValue = 0,
+            MaxValue = 100,
+            Value = 0,
+            CustomMinimumSize = new Vector2(110, 20),
+            ShowPercentage = false,
+        };
+        _runStatusLabel = CreateStatusLabel("RunStatus", "第 - 层", 190);
+        _goldLabel = CreateStatusLabel("GoldStatus", "金币 0", 84);
+        var pauseButton = new Button
+        {
+            Name = "PauseButton",
+            Text = "暂停",
+            CustomMinimumSize = new Vector2(76, 34),
+            Disabled = true,
+            FocusMode = FocusModeEnum.None,
+        };
+
+        row.AddChild(_playerStatusLabel);
+        row.AddChild(_heatStatusLabel);
+        row.AddChild(_heatBar);
+        row.AddChild(_runStatusLabel);
+        row.AddChild(_goldLabel);
+        row.AddChild(CreateSpacer());
+        row.AddChild(pauseButton);
+        return panel;
+    }
+
+    private Control BuildBattlefield()
+    {
+        var layer = new Control { Name = "FirstPersonBattlefield" };
+        layer.CustomMinimumSize = new Vector2(0, 132);
+
+        _whisperLabel = new Label
+        {
+            Name = "WhisperLabel",
+            Text = "它沉在角落里。",
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+        };
+        _whisperLabel.AddThemeFontSizeOverride("font_size", 24);
+        _whisperLabel.AddThemeColorOverride("font_color", new Color(1f, 0.78f, 0.78f, 0.95f));
+        _whisperLabel.SetAnchorsPreset(LayoutPreset.CenterTop);
+        _whisperLabel.OffsetLeft = -260;
+        _whisperLabel.OffsetRight = 260;
+        _whisperLabel.OffsetTop = 8;
+        _whisperLabel.OffsetBottom = 58;
+        layer.AddChild(_whisperLabel);
+
+        _enemyRow = new HBoxContainer { Name = "EnemyRow" };
+        _enemyRow.Alignment = BoxContainer.AlignmentMode.Center;
+        _enemyRow.AddThemeConstantOverride("separation", 18);
+        _enemyRow.SetAnchorsPreset(LayoutPreset.Center);
+        _enemyRow.OffsetLeft = -330;
+        _enemyRow.OffsetTop = -86;
+        _enemyRow.OffsetRight = 330;
+        _enemyRow.OffsetBottom = 110;
+        layer.AddChild(_enemyRow);
+
+        _enemyStatusLabel = new Label
+        {
+            Name = "EnemySummary",
+            Text = "敌人 --",
+            HorizontalAlignment = HorizontalAlignment.Center,
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+        };
+        _enemyStatusLabel.AddThemeColorOverride("font_color", FrostText);
+        _enemyStatusLabel.SetAnchorsPreset(LayoutPreset.CenterBottom);
+        _enemyStatusLabel.OffsetLeft = -280;
+        _enemyStatusLabel.OffsetTop = -52;
+        _enemyStatusLabel.OffsetRight = 280;
+        _enemyStatusLabel.OffsetBottom = -4;
+        layer.AddChild(_enemyStatusLabel);
+
+        _feedbackLabel = new Label
+        {
+            Name = "FeedbackLabel",
+            Text = "等待行动。",
+            HorizontalAlignment = HorizontalAlignment.Left,
+            VerticalAlignment = VerticalAlignment.Bottom,
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+        };
+        _feedbackLabel.AddThemeColorOverride("font_color", new Color(0.86f, 0.9f, 0.92f, 0.95f));
+        _feedbackLabel.SetAnchorsPreset(LayoutPreset.BottomLeft);
+        _feedbackLabel.OffsetLeft = 4;
+        _feedbackLabel.OffsetTop = -64;
+        _feedbackLabel.OffsetRight = 340;
+        _feedbackLabel.OffsetBottom = -4;
+        layer.AddChild(_feedbackLabel);
+
+        return layer;
+    }
+
+    private Control BuildBottomBar()
+    {
+        var panel = CreatePanel("BottomActionBar");
+        panel.CustomMinimumSize = new Vector2(0, 150);
+        var margin = CreateMargin(12, 10, 12, 10);
+        panel.AddChild(margin);
+
+        var row = new HBoxContainer { Name = "BottomActionRow" };
+        row.AddThemeConstantOverride("separation", 10);
+        margin.AddChild(row);
+
+        var pileColumn = new VBoxContainer { Name = "PileColumn", CustomMinimumSize = new Vector2(112, 0) };
+        pileColumn.AddThemeConstantOverride("separation", 8);
+        _actionPointLabel = CreateStatusLabel("ActionPointStatus", "AP -/-", 104);
+        _drawPileLabel = CreateStatusLabel("DrawPileStatus", "抽牌 --", 104);
+        _discardPileLabel = CreateStatusLabel("DiscardPileStatus", "弃牌 --", 104);
+        pileColumn.AddChild(_actionPointLabel);
+        pileColumn.AddChild(_drawPileLabel);
+        pileColumn.AddChild(_discardPileLabel);
+
+        _handRow = new HBoxContainer { Name = "HandRow" };
+        _handRow.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        _handRow.Alignment = BoxContainer.AlignmentMode.Center;
+        _handRow.AddThemeConstantOverride("separation", 8);
+
+        var actionColumn = new VBoxContainer { Name = "ActionColumn", CustomMinimumSize = new Vector2(154, 0) };
+        actionColumn.AddThemeConstantOverride("separation", 8);
+        _endTurnButton = new Button
+        {
+            Name = "EndTurnButton",
+            Text = "结束回合",
+            CustomMinimumSize = new Vector2(132, 42),
+        };
+        _endTurnButton.Pressed += RequestEndTurn;
+
+        _pKeyButton = new Button
+        {
+            Name = "PKeyButton",
+            Text = "P",
+            TooltipText = "悬停只查看提示；按键盘 P 才能触碰它。",
+            CustomMinimumSize = new Vector2(76, 54),
+            FocusMode = FocusModeEnum.None,
+            MouseDefaultCursorShape = CursorShape.Help,
+        };
+        _pKeyButton.Pressed += HandlePKeyMousePressed;
+        _pKeyButton.MouseEntered += () => SetFeedback("它不能被鼠标触碰。按键盘 P。");
+
+        _pKeyHintLabel = new Label
+        {
+            Name = "PKeyHint",
+            Text = "键盘 P：触碰它",
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+        };
+        _pKeyHintLabel.AddThemeFontSizeOverride("font_size", 14);
+        _heartMarkLabel = CreateSmallStatus("HeartMarkStatus", "地心印记 0", HeartRed);
+        _restraintEchoLabel = CreateSmallStatus("RestraintEchoStatus", "克制回响 0", EchoBlue);
+
+        actionColumn.AddChild(_endTurnButton);
+        actionColumn.AddChild(_pKeyButton);
+        actionColumn.AddChild(_pKeyHintLabel);
+        actionColumn.AddChild(_heartMarkLabel);
+        actionColumn.AddChild(_restraintEchoLabel);
+
+        row.AddChild(pileColumn);
+        row.AddChild(_handRow);
+        row.AddChild(actionColumn);
+        return panel;
+    }
+
+    private void RefreshEnemies(CombatSnapshot snapshot)
+    {
+        foreach (var panel in _enemyPanels)
+        {
+            panel.QueueFree();
+        }
+
+        _enemyPanels.Clear();
+
+        var summaries = new List<string>();
+        foreach (var enemy in snapshot.Enemies.Take(3))
+        {
+            var panel = CreatePanel($"Enemy_{enemy.Id}");
+            panel.CustomMinimumSize = new Vector2(148, 166);
+            var margin = CreateMargin(8, 8, 8, 8);
+            var column = new VBoxContainer();
+            column.AddThemeConstantOverride("separation", 4);
+            var sprite = new TextureRect
+            {
+                Texture = LoadTexture(EnemyPlaceholderPath),
+                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+                CustomMinimumSize = new Vector2(96, 72),
+            };
+            var nameLabel = CreateCenteredLabel(FormatNameKey(enemy.NameKey), 15);
+            var hpLabel = CreateCenteredLabel($"HP {enemy.Health}/{enemy.MaxHealth}", 14);
+            var intentLabel = CreateCenteredLabel($"意图 {enemy.IntentId} {enemy.IntentDamage}", 14);
+            column.AddChild(sprite);
+            column.AddChild(nameLabel);
+            column.AddChild(hpLabel);
+            column.AddChild(intentLabel);
+            margin.AddChild(column);
+            panel.AddChild(margin);
+            _enemyRow.AddChild(panel);
+            _enemyPanels.Add(panel);
+            summaries.Add($"{FormatNameKey(enemy.NameKey)} HP {enemy.Health}/{enemy.MaxHealth} Intent {enemy.IntentId} {enemy.IntentDamage}");
+        }
+
+        _enemyStatusLabel.Text = summaries.Count == 0 ? "敌人：无" : string.Join(" | ", summaries);
+    }
+
+    private void RefreshHand(CombatSnapshot snapshot)
+    {
+        foreach (var button in _cardButtons)
+        {
+            button.QueueFree();
+        }
+
+        _cardButtons.Clear();
+
+        foreach (var card in snapshot.Hand.Take(6))
+        {
+            var button = new Button
+            {
+                Name = $"Card_{card.InstanceId}",
+                CustomMinimumSize = new Vector2(112, 126),
+                TooltipText = "首版点击默认请求打出；目标牌会选择首个敌人。",
+                Disabled = snapshot.Outcome != CombatOutcome.InProgress || snapshot.Phase != CombatPhase.PlayerTurn,
+            };
+            button.Pressed += () => RequestPlayCard(card);
+
+            var column = new VBoxContainer();
+            column.AddThemeConstantOverride("separation", 3);
+            var art = new TextureRect
+            {
+                Texture = LoadCardTexture(card.CardId),
+                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+                CustomMinimumSize = new Vector2(94, 54),
+                MouseFilter = MouseFilterEnum.Ignore,
+            };
+            var title = CreateCenteredLabel(FormatNameKey(card.NameKey), 13);
+            var cost = CreateCenteredLabel($"费用 {card.Cost}", 13);
+            var target = CreateCenteredLabel(FormatTarget(card.TargetType), 12);
+            column.AddChild(art);
+            column.AddChild(title);
+            column.AddChild(cost);
+            column.AddChild(target);
+            button.AddChild(column);
+            _handRow.AddChild(button);
+            _cardButtons.Add(button);
+        }
+    }
+
+    private void RefreshTemptation(CombatSnapshot snapshot)
+    {
+        var temptation = snapshot.Temptation;
+        _heartMarkLabel.Visible = temptation.HasTouchedPKeyThisRun;
+        _heartMarkLabel.Text = $"地心印记 {temptation.HeartMarks}";
+        _restraintEchoLabel.Visible = temptation.RestraintEcho > 0;
+        _restraintEchoLabel.Text = $"克制回响 {temptation.RestraintEcho}";
+
+        var danger = GetDangerLevel(snapshot);
+        _pKeyButton.Text = danger >= 2 ? "P!" : "P";
+        _pKeyButton.AddThemeColorOverride("font_color", danger > 0 ? new Color(1f, 0.72f, 0.72f) : new Color(0.72f, 0.58f, 0.58f));
+        _pKeyButton.AddThemeStyleboxOverride("normal", CreatePKeyStyle(danger));
+        _pKeyButton.AddThemeStyleboxOverride("hover", CreatePKeyStyle(Math.Max(danger, 1)));
+        _pKeyButton.AddThemeStyleboxOverride("pressed", CreatePKeyStyle(Math.Max(danger, 1)));
+
+        _pKeyHintLabel.Text = temptation.PendingPKeyConfirmation != PKeyConfirmationContext.None
+            ? $"等待确认：Enter 确认 / Esc 退开（{temptation.PendingPKeyConfirmation}）"
+            : "键盘 P：触碰它";
+
+        _whisperLabel.Text = ChooseWhisper(snapshot).Text;
+    }
+
+    private void RefreshEdges(CombatSnapshot snapshot)
+    {
+        var lowHealth = snapshot.Player.Health * 100 <= snapshot.Player.MaxHealth * 30;
+        var highHeat = snapshot.Heat >= 70;
+        _lowHealthEdge.Visible = lowHealth || snapshot.IsDeathPending;
+        _heatEdge.Visible = highHeat;
+    }
+
+    private void RequestPKeyFromKeyboard()
+    {
+        if (_runtime is null)
+        {
+            SetFeedback("没有可用 Runtime。");
+            return;
+        }
+
+        ApplyRuntimeResult(_runtime.RequestCombatPKeyTouch());
+    }
+
+    private void RequestEndTurn()
+    {
+        if (_runtime is null)
+        {
+            SetFeedback("没有可用 Runtime。");
+            return;
+        }
+
+        ApplyRuntimeResult(_runtime.EndTurn());
+    }
+
+    private void RequestPlayCard(CardCombatSnapshot card)
+    {
+        if (_runtime is null)
+        {
+            SetFeedback("没有可用 Runtime。");
+            return;
+        }
+
+        var targetId = card.TargetType == CardTargetType.Enemy
+            ? _snapshot?.Enemies.FirstOrDefault(enemy => enemy.Health > 0)?.Id ?? string.Empty
+            : string.Empty;
+        ApplyRuntimeResult(_runtime.PlayCard(card.InstanceId, targetId));
+    }
+
+    private void HandlePKeyMousePressed()
+    {
+        SetFeedback("鼠标碰不到它。请按键盘 P。");
+    }
+
+    private void SetFeedback(string text)
+    {
+        if (_feedbackLabel is not null)
+        {
+            _feedbackLabel.Text = text;
+        }
+    }
+
+    private void ApplyEmptyState()
+    {
+        _playerStatusLabel.Text = "HP --/--  护盾 --";
+        _heatStatusLabel.Text = "热值 --/100";
+        _runStatusLabel.Text = "第 - 层";
+        _goldLabel.Text = "金币 --";
+        _actionPointLabel.Text = "AP -/-";
+        _drawPileLabel.Text = "抽牌 --";
+        _discardPileLabel.Text = "弃牌 --";
+        _heartMarkLabel.Visible = false;
+        _restraintEchoLabel.Visible = false;
+        _lowHealthEdge.Visible = false;
+        _heatEdge.Visible = false;
+    }
+
+    private static WhisperLine ChooseWhisper(CombatSnapshot snapshot)
+    {
+        if (snapshot.Temptation.PendingPKeyConfirmation != PKeyConfirmationContext.None)
+        {
+            return new WhisperLine(LocalizationKeys.BattleWhisperConfirm, "它在等你点头。Enter 确认，Esc 退开。");
+        }
+
+        if (snapshot.IsDeathPending)
+        {
+            return new WhisperLine(LocalizationKeys.BattleWhisperDeath, "只剩心跳。它说：按 P。");
+        }
+
+        if (snapshot.Heat >= 70)
+        {
+            return new WhisperLine(LocalizationKeys.BattleWhisperHeatHigh, "太热了。它在右下角发亮。");
+        }
+
+        if (snapshot.Player.Health * 100 <= snapshot.Player.MaxHealth * 30)
+        {
+            return new WhisperLine(LocalizationKeys.BattleWhisperLowHealth, "呼吸变浅了。它还在。");
+        }
+
+        if (snapshot.Temptation.HeartMarks >= 5)
+        {
+            return new WhisperLine(LocalizationKeys.BattleWhisperMarked, "裂纹在牌边蔓延。它记得每一次。");
+        }
+
+        if (snapshot.Temptation.RestraintEcho > 0)
+        {
+            return new WhisperLine(LocalizationKeys.BattleWhisperEcho, "冷蓝的回响压住了低语。");
+        }
+
+        return new WhisperLine(LocalizationKeys.BattleWhisperIdle, "它沉在角落里。");
+    }
+
+    private static int GetDangerLevel(CombatSnapshot snapshot)
+    {
+        if (snapshot.IsDeathPending || snapshot.Player.Health <= 0)
+        {
+            return 3;
+        }
+
+        if (snapshot.Heat >= 70 || snapshot.Player.Health * 100 <= snapshot.Player.MaxHealth * 30)
+        {
+            return 2;
+        }
+
+        if (snapshot.Temptation.HeartMarks > 0 || snapshot.Temptation.RestraintEcho > 0)
+        {
+            return 1;
+        }
+
+        return 0;
+    }
+
+    private static string FormatEvents(IReadOnlyList<CombatEvent> events)
+    {
+        if (events.Count == 0)
+        {
+            return "请求已接受。";
+        }
+
+        return string.Join(" / ", events.Select(item =>
+            item.Amount == 0
+                ? item.Type.ToString()
+                : $"{item.Type}:{item.Amount.ToString(CultureInfo.InvariantCulture)}"));
+    }
+
+    private static string FormatHeatStage(HeatStage stage)
+    {
+        return stage switch
+        {
+            HeatStage.Low => "低温",
+            HeatStage.Medium => "升温",
+            HeatStage.High => "高热",
+            HeatStage.DeathThreshold => "死亡阈值",
+            _ => stage.ToString(),
+        };
+    }
+
+    private static string FormatEncounter(RunSnapshot run)
+    {
+        return run.EncounterType switch
+        {
+            RunEncounterType.NormalCombat => $"战斗 {run.EnemyId}",
+            RunEncounterType.EliteCombat => $"精英 {run.EnemyId}",
+            RunEncounterType.Event => $"事件 {run.EventId}",
+            RunEncounterType.FinaleEntrance => "地心入口",
+            _ => run.EncounterType.ToString(),
+        };
+    }
+
+    private static string FormatTarget(CardTargetType targetType)
+    {
+        return targetType switch
+        {
+            CardTargetType.Enemy => "目标：敌人",
+            CardTargetType.Self => "目标：自身",
+            CardTargetType.None => "无目标",
+            _ => targetType.ToString(),
+        };
+    }
+
+    private static string FormatNameKey(string key)
+    {
+        if (string.IsNullOrWhiteSpace(key))
+        {
+            return "--";
+        }
+
+        var parts = key.Split('.', StringSplitOptions.RemoveEmptyEntries);
+        var tail = parts.LastOrDefault() ?? key;
+        if (tail.Equals("name", StringComparison.OrdinalIgnoreCase) && parts.Length >= 2)
+        {
+            tail = parts[^2];
+        }
+
+        return tail.Replace('_', ' ');
+    }
+
+    private static Texture2D LoadCardTexture(string cardId)
+    {
+        var path = cardId switch
+        {
+            "ice_blade" => IceBladeCardPath,
+            "ice_breath" => IceBreathCardPath,
+            "ice_shield" => IceShieldCardPath,
+            "water_wave" => WaterWaveCardPath,
+            _ => IceBladeCardPath,
+        };
+
+        return LoadTexture(path);
+    }
+
+    private static Texture2D LoadTexture(string path)
+    {
+        return ResourceLoader.Load<Texture2D>(path);
+    }
+
+    private static PanelContainer CreatePanel(string name)
+    {
+        var panel = new PanelContainer { Name = name };
+        panel.AddThemeStyleboxOverride("panel", CreatePanelStyle());
+        return panel;
+    }
+
+    private static StyleBoxFlat CreatePanelStyle()
+    {
+        var style = new StyleBoxFlat
+        {
+            BgColor = StonePanel,
+            BorderColor = StoneBorder,
+            ContentMarginLeft = 8,
+            ContentMarginTop = 8,
+            ContentMarginRight = 8,
+            ContentMarginBottom = 8,
+        };
+        style.SetBorderWidthAll(1);
+        style.SetCornerRadiusAll(6);
+        return style;
+    }
+
+    private static StyleBoxFlat CreatePKeyStyle(int danger)
+    {
+        var style = new StyleBoxFlat
+        {
+            BgColor = danger == 0 ? HeartRedDim : new Color(0.48f + danger * 0.08f, 0.02f, 0.04f, 0.96f),
+            BorderColor = danger == 0 ? new Color(0.46f, 0.12f, 0.12f, 0.9f) : HeartRed,
+        };
+        style.SetBorderWidthAll(danger > 0 ? 3 : 1);
+        style.SetCornerRadiusAll(6);
+        return style;
+    }
+
+    private static MarginContainer CreateMargin(int left, int top, int right, int bottom)
+    {
+        var margin = new MarginContainer();
+        margin.AddThemeConstantOverride("margin_left", left);
+        margin.AddThemeConstantOverride("margin_top", top);
+        margin.AddThemeConstantOverride("margin_right", right);
+        margin.AddThemeConstantOverride("margin_bottom", bottom);
+        return margin;
+    }
+
+    private static Label CreateStatusLabel(string name, string text, float minimumWidth)
+    {
+        var label = new Label
+        {
+            Name = name,
+            Text = text,
+            CustomMinimumSize = new Vector2(minimumWidth, 0),
+            VerticalAlignment = VerticalAlignment.Center,
+            ClipText = true,
+        };
+        label.AddThemeColorOverride("font_color", FrostText);
+        label.AddThemeFontSizeOverride("font_size", 16);
+        return label;
+    }
+
+    private static Label CreateSmallStatus(string name, string text, Color color)
+    {
+        var label = new Label
+        {
+            Name = name,
+            Text = text,
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+        };
+        label.AddThemeFontSizeOverride("font_size", 14);
+        label.AddThemeColorOverride("font_color", color);
+        return label;
+    }
+
+    private static Label CreateCenteredLabel(string text, int fontSize)
+    {
+        var label = new Label
+        {
+            Text = text,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
+        label.AddThemeFontSizeOverride("font_size", fontSize);
+        label.AddThemeColorOverride("font_color", FrostText);
+        return label;
+    }
+
+    private static Control CreateSpacer()
+    {
+        return new Control
+        {
+            Name = "Spacer",
+            SizeFlagsHorizontal = SizeFlags.ExpandFill,
+        };
+    }
+
+    private ColorRect CreateEdgeOverlay(string name, Color color)
+    {
+        var overlay = new ColorRect
+        {
+            Name = name,
+            Color = color,
+            Visible = false,
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
+        overlay.SetAnchorsPreset(LayoutPreset.FullRect);
+        overlay.SetOffsetsPreset(LayoutPreset.FullRect);
+        AddChild(overlay);
+        return overlay;
+    }
+
+    private sealed record WhisperLine(string Key, string Text);
+}

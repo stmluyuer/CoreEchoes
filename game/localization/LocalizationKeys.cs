@@ -57,6 +57,16 @@ public static class LocalizationKeys
     public const string HudModalBody = "UI_HUD_MODAL_BODY";
     public const string HudClose = "UI_HUD_CLOSE";
 
+    // 战斗 HUD 低语文案 key。
+    // F018 首版先在 BattleHud 中使用中文文案，同时保留这些 key 便于后续迁入翻译表。
+    public const string BattleWhisperIdle = "UI_BATTLE_WHISPER_IDLE";
+    public const string BattleWhisperHeatHigh = "UI_BATTLE_WHISPER_HEAT_HIGH";
+    public const string BattleWhisperLowHealth = "UI_BATTLE_WHISPER_LOW_HEALTH";
+    public const string BattleWhisperDeath = "UI_BATTLE_WHISPER_DEATH";
+    public const string BattleWhisperConfirm = "UI_BATTLE_WHISPER_CONFIRM";
+    public const string BattleWhisperMarked = "UI_BATTLE_WHISPER_MARKED";
+    public const string BattleWhisperEcho = "UI_BATTLE_WHISPER_ECHO";
+
     // 暂停菜单文案。
     public const string PauseTitle = "UI_PAUSE_TITLE";
     public const string PauseResume = "UI_PAUSE_RESUME";

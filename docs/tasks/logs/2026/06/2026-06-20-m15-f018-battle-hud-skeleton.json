@@ -1,0 +1,153 @@
+{
+  "id": "2026-06-20-m15-f018-battle-hud-skeleton",
+  "date": "2026-06-20",
+  "status": "completed",
+  "source": "AI / Codex",
+  "request": "先拆分所有 task 到 M15，然后执行 1A 正式战斗 HUD 骨架和 2A 中文低语文本 + 本地化 key 预留。",
+  "scope": {
+    "summary": "完成 M15/F018 全量任务拆分，并实现 T15.1 正式战斗 HUD 骨架：第一人称战斗 HUD、快照刷新、手牌和敌人显示、P 键鼠标 / 键盘边界、中文低语占位、印记 / 回响显示和三档分辨率 HUD 冒烟截图。",
+    "related_feature": "F018 战斗 UI、低语反馈与表现",
+    "related_milestone": "M15 / O15",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": true,
+      "input": true,
+      "scene": true,
+      "ui_presentation": true,
+      "assets_config": false,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "docs/tasks/M15-battle-ui-whisper-feedback.md",
+      "summary": "新增 F018 / O15 的完整 M15 里程碑拆分，覆盖 T15.1-T15.6、权威边界、验证计划和 T15.1 完成记录。"
+    },
+    {
+      "path": "docs/tasks/README.md",
+      "summary": "将 M15 任务文件加入任务目录入口，并把执行主线链接到 F018 任务拆分。"
+    },
+    {
+      "path": "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "summary": "将 O15/F018 标记为进行中，并记录 T15.1 正式战斗 HUD 骨架完成状态。"
+    },
+    {
+      "path": "docs/06_FEATURE_DESIGN.md",
+      "summary": "将 F018 状态更新为 In Progress。"
+    },
+    {
+      "path": "docs/features/F018-battle-ui-whisper-feedback.md",
+      "summary": "同步 F018 进行中状态，并补充 T15.1 HUD 骨架实现进度。"
+    },
+    {
+      "path": "docs/02_BACKLOG.md",
+      "summary": "同步当前阶段、O15 状态、推荐下一步和剩余风险。"
+    },
+    {
+      "path": "README.md",
+      "summary": "同步当前项目状态：F018 已完成首个正式 HUD 骨架切片。"
+    },
+    {
+      "path": "game/localization/LocalizationKeys.cs",
+      "summary": "为 F018 首版中文低语预留集中本地化 key。"
+    },
+    {
+      "path": "ui/combat/BattleHud.cs",
+      "summary": "新增正式战斗 HUD 控制器，消费 CombatRuntime 快照，展示生命、护盾、热值、行动点、手牌、敌人意图、P 键、印记、回响和低语，并区分鼠标点击 P 与键盘 P 请求。"
+    },
+    {
+      "path": "ui/combat/battle_hud.tscn",
+      "summary": "新增正式战斗 HUD 场景入口。"
+    },
+    {
+      "path": "tests/combat/BattleHudSmokeValidation.cs",
+      "summary": "新增 HUD 冒烟验证，覆盖快照展示、P 键鼠标 / 键盘边界、确认 / 取消、中文低语、克制回响和三档截图保存。"
+    },
+    {
+      "path": "tests/combat/battle_hud_smoke_validation.tscn",
+      "summary": "新增 HUD 冒烟验证场景。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "medium",
+    "notes": "F018 首切片只消费 CombatSnapshot 和 CombatRuntime 请求；P 键是否触发、是否加印记、是否确认、热值、生命、卡牌、商店、Boss、试炼和结局仍由 Core / Runtime 裁定。UI 只展示状态、发送意图和播放反馈。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "dotnet build --no-restore CoreEchoes.csproj",
+        "result": "passed",
+        "notes": "主项目构建通过，0 warning / 0 error。"
+      },
+      {
+        "command": "dotnet run --project tests\\core\\CoreEchoes.CoreTests.csproj",
+        "result": "passed",
+        "notes": "既有 Core 规则回归通过，确认 F018 首切片未改 Core 规则。"
+      },
+      {
+        "command": "Godot MCP run_project res://tests/combat/battle_hud_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "新增 HUD 冒烟写入 screenshots/battle_hud_smoke_result.txt = PASSED，并刷新 battle_hud_1920x1080.png、battle_hud_1280x720.png、battle_hud_640x360.png。"
+      },
+      {
+        "command": "Godot MCP run_project res://tests/combat/combat_scene_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "既有战斗综合冒烟运行结束并刷新 combat_validation_1920x1080.png 与 combat_validation_640x360.png；MCP 未保留退出后的 debug output。"
+      }
+    ],
+    "manual_checks": [
+      "使用 view_image 目检 screenshots/battle_hud_640x360.png：顶部资源栏、中场敌人、底部手牌、结束回合和右下 P 键没有明显重叠。",
+      "确认 screenshots/battle_hud_1920x1080.png、screenshots/battle_hud_1280x720.png、screenshots/battle_hud_640x360.png 均已生成且时间戳刷新。",
+      "确认 M15、F018、Backlog、执行顺序和 README 状态同步为 F018 In Progress / T15.1 已完成。"
+    ],
+    "not_run_reason": "未执行全量通关、Windows 导出、正式音效检查或最终美术验收；本轮目标是 M15 任务拆分和 T15.1 正式 HUD 骨架。"
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库尚未建立任务日志生成器；Godot 冒烟刷新了被忽略的 screenshots/ 验证截图和结果日志，不作为正式提交资源。"
+  },
+  "commit_decision": {
+    "decision": "should_commit",
+    "reason": "M15/T15.1 是跨 UI、输入、场景、测试和文档的完整可回退切片，项目约定复杂任务完成后默认创建本地 commit。",
+    "included_files": [
+      "README.md",
+      "docs/02_BACKLOG.md",
+      "docs/06_FEATURE_DESIGN.md",
+      "docs/features/F018-battle-ui-whisper-feedback.md",
+      "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "docs/tasks/README.md",
+      "docs/tasks/M15-battle-ui-whisper-feedback.md",
+      "docs/tasks/logs/2026/06/2026-06-20-m15-f018-battle-hud-skeleton.json",
+      "game/localization/LocalizationKeys.cs",
+      "ui/combat/BattleHud.cs",
+      "ui/combat/battle_hud.tscn",
+      "tests/combat/BattleHudSmokeValidation.cs",
+      "tests/combat/battle_hud_smoke_validation.tscn"
+    ],
+    "excluded_files": [
+      "screenshots/battle_hud_smoke_result.txt",
+      "screenshots/battle_hud_1920x1080.png",
+      "screenshots/battle_hud_1280x720.png",
+      "screenshots/battle_hud_640x360.png",
+      "screenshots/combat_validation_1920x1080.png",
+      "screenshots/combat_validation_640x360.png",
+      "core/combat/FinaleState.cs.uid",
+      "core/combat/RunProgressionState.cs.uid",
+      "core/combat/RunState.cs.uid"
+    ],
+    "commit_message": "完成战斗HUD骨架",
+    "committed": false
+  },
+  "risks": [
+    "T15.1 只完成正式 HUD 骨架；完整拖拽手感、正式商店 UI、终局演出、音效和边缘反馈仍需 T15.2-T15.6。",
+    "低语文本首版为中文常量并预留 key，尚未写入完整翻译表或生成 Translation 资源。",
+    "HUD 当前使用占位美术和简化 key 名显示，正式素材、授权记录和最终视觉 polish 仍需后续收口。",
+    "Godot MCP 对既有 combat smoke 没有保留退出后的 debug output，本轮以截图刷新、HUD 结果日志和进程正常退出作为场景冒烟证据。"
+  ],
+  "followups": [
+    "推进 T15.2：补正式 HUD 的手牌拖拽 polish、出牌目标反馈、结束回合反馈和 Core 拒绝反馈。",
+    "推进 T15.3-T15.4：补 P 键低语危险反馈、边缘状态反馈和关键音效接入。",
+    "推进 T15.5：把奖励、商店、Boss、试炼和结局状态接入正式 HUD 或轻量弹层。",
+    "O16 对战斗 HUD 可读性、通关节奏和最终导出前体验做人工检查。"
+  ]
+}

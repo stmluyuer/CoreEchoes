@@ -35,7 +35,7 @@
 | F015 | [商店、奖励与牌组成长](./features/F015-shop-rewards-deck-growth.md) | Done | P0 | O12 | Core 奖励 / 商店 / 牌组成长、Runtime 快照和最小验证场景已完成。 |
 | F016 | [下潜结构、事件与敌人内容](./features/F016-dive-events-enemies.md) | Done | P0 | O13 | 9 层固定线性推进、3 个事件、4 种普通敌人、1 个精英、Runtime 快照和验证场景已完成。 |
 | F017 | [终局 Boss、真结局试炼与结局](./features/F017-boss-trial-endings.md) | Done | P0 | O14 | Core 终局路线、地心之影、印记强化、暗黑卡回收、地心回生、真结局试炼、3 个结局、Runtime 快照和验证场景已完成。 |
-| F018 | [战斗 UI、低语反馈与表现](./features/F018-battle-ui-whisper-feedback.md) | Draft | P1 | O15 | 战斗 HUD、P 键图标、低语、印记/回响显示、关键音效和视觉反馈。 |
+| F018 | [战斗 UI、低语反馈与表现](./features/F018-battle-ui-whisper-feedback.md) | In Progress | P1 | O15 | 战斗 HUD、P 键图标、低语、印记/回响显示、关键音效和视觉反馈；T15.1 正式 HUD 骨架已完成。 |
 
 ## 功能文档边界
 

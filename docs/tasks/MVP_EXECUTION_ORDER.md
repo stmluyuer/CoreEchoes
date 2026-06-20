@@ -22,7 +22,7 @@ O00 F001 工程基础与文档基线 [Done]
 -> O12 F015 商店、奖励与牌组成长 [Done]
 -> O13 F016 下潜结构、事件与敌人内容 [Done]
 -> O14 F017 终局 Boss、真结局试炼与结局 [Done]
--> O15 F018 战斗 UI、低语反馈与表现 [Draft]
+-> O15 F018 战斗 UI、低语反馈与表现 [In Progress]
 -> O16 调参、修 Bug、通关测试和内容压缩
 -> O17 Windows Desktop 导出、启动冒烟和提交材料
 ```
@@ -258,12 +258,20 @@ F009 已收口；后续正式提交前仍需基于最终版本复查敏感字段
 
 ### O15 F018 战斗 UI、低语反馈与表现
 
-状态：Draft
+状态：In Progress
+
+任务拆分：[M15-battle-ui-whisper-feedback.md](./M15-battle-ui-whisper-feedback.md)
 
 目标：
 
 - 建立正式战斗 HUD、手牌、敌人意图、P 键图标、地心印记、克制回响和低语反馈。
 - 接入关键音效和表现反馈，但不裁定规则结果。
+
+当前收口状态：
+
+- T15.1 正式战斗 HUD 骨架已完成；新增 `ui/combat/battle_hud.tscn`、HUD 控制脚本和 Godot HUD 冒烟场景。
+- 首版低语文本采用中文文案并预留本地化 key；鼠标点击 P 键只提示，键盘 P 才发送 Runtime 请求。
+- 已通过主项目构建、Core 测试、HUD 冒烟和既有战斗冒烟。
 
 ## 收尾阶段
 
