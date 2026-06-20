@@ -12,12 +12,26 @@ using Godot;
 /// </summary>
 public partial class BattleHud : Control
 {
-    private const string CaveBackgroundPath = "res://assets/ui/placeholders/combat/battle_cave_background_placeholder.png";
+    private const string CombatBackgroundPath = "res://assets/ui/placeholders/generated/backgrounds/background_red_cavern.png";
+    private const string EarthcoreBackgroundPath = "res://assets/ui/placeholders/generated/backgrounds/background_earthcore.png";
+    private const string DeathChoiceBackgroundPath = "res://assets/ui/placeholders/generated/backgrounds/background_death_choice.png";
     private const string EnemyPlaceholderPath = "res://assets/ui/placeholders/combat/enemy_heat_rock_worm_placeholder.png";
+    private const string CaveBatEnemyPath = "res://assets/ui/placeholders/generated/enemies/enemy_cave_bat_256.png";
+    private const string EarthcoreShadowEnemyPath = "res://assets/ui/placeholders/generated/enemies/boss_earthcore_shadow_512.png";
     private const string IceBladeCardPath = "res://assets/ui/placeholders/combat/card_ice_blade_placeholder.png";
     private const string IceBreathCardPath = "res://assets/ui/placeholders/combat/card_ice_breath_placeholder.png";
     private const string IceShieldCardPath = "res://assets/ui/placeholders/combat/card_ice_shield_placeholder.png";
     private const string WaterWaveCardPath = "res://assets/ui/placeholders/combat/card_water_wave_placeholder.png";
+    private const string PKeySafeIconPath = "res://assets/ui/placeholders/generated/icons/p_key_safe.png";
+    private const string PKeyDangerIconPath = "res://assets/ui/placeholders/generated/icons/p_key_danger.png";
+    private const string PKeyHighRiskIconPath = "res://assets/ui/placeholders/generated/icons/p_key_high_risk.png";
+    private const string PKeyNearDeathIconPath = "res://assets/ui/placeholders/generated/icons/p_key_near_death.png";
+    private const string HealthBarIconPath = "res://assets/ui/placeholders/generated/ui/bar_health.png";
+    private const string ShieldBarIconPath = "res://assets/ui/placeholders/generated/ui/bar_shield.png";
+    private const string HeatBarIconPath = "res://assets/ui/placeholders/generated/ui/bar_heat.png";
+    private const string ActionPointIconPath = "res://assets/ui/placeholders/generated/ui/icon_action_point.png";
+    private const string CardFrameNormalPath = "res://assets/ui/placeholders/generated/ui/card_frame_normal.png";
+    private const string CardFrameDarkPath = "res://assets/ui/placeholders/generated/ui/card_frame_dark.png";
 
     private static readonly Color StonePanel = new(0.09f, 0.095f, 0.105f, 0.88f);
     private static readonly Color StoneBorder = new(0.45f, 0.48f, 0.52f, 0.82f);
@@ -29,6 +43,7 @@ public partial class BattleHud : Control
     private readonly List<Button> _cardButtons = new();
     private readonly List<PanelContainer> _enemyPanels = new();
     private readonly Dictionary<string, Button> _flowActionButtons = new();
+    private readonly List<string> _visibleEnemyTexturePaths = new();
 
     private CombatRuntime _runtime;
     private RunFlowRuntime _runFlowRuntime;
@@ -59,10 +74,15 @@ public partial class BattleHud : Control
     private Label _feedbackLabel;
     private Label _progressStatusLabel;
     private HFlowContainer _flowActionContainer;
+    private TextureRect _backgroundTexture;
     private ColorRect _lowHealthEdge;
     private ColorRect _heatEdge;
     private ColorRect _markEdge;
     private ColorRect _echoEdge;
+    private string _activeBackgroundPath = string.Empty;
+    private string _activePKeyIconPath = string.Empty;
+    private int _generatedStatusIconCount;
+    private bool _usesGeneratedCardFrame;
 
     public override void _Ready()
     {
@@ -138,6 +158,16 @@ public partial class BattleHud : Control
     public int FlowActionCountForSmokeTest => _flowActionButtons.Count;
 
     public CombatSnapshot SnapshotForSmokeTest => _snapshot;
+
+    public string ActiveBackgroundPathForSmokeTest => _activeBackgroundPath;
+
+    public string ActivePKeyIconPathForSmokeTest => _activePKeyIconPath;
+
+    public int GeneratedStatusIconCountForSmokeTest => _generatedStatusIconCount;
+
+    public bool UsesGeneratedCardFrameForSmokeTest => _usesGeneratedCardFrame;
+
+    public string VisibleEnemyTexturePathsForSmokeTest => string.Join("|", _visibleEnemyTexturePaths);
 
     public event Action ReturnToMenuRequested = delegate { };
 
@@ -250,6 +280,7 @@ public partial class BattleHud : Control
         RefreshHand(snapshot);
         RefreshTemptation(snapshot);
         RefreshEdges(snapshot);
+        RefreshBackground(snapshot);
         RefreshProgression(snapshot);
         RefreshFlowActions(snapshot);
         RefreshCombatControlVisibility(snapshot);
@@ -435,17 +466,20 @@ public partial class BattleHud : Control
         SetAnchorsPreset(LayoutPreset.FullRect);
         SetOffsetsPreset(LayoutPreset.FullRect);
         Theme = ResourceLoader.Load<Theme>("res://ui/common/default_theme.tres");
+        _generatedStatusIconCount = 0;
 
+        _activeBackgroundPath = CombatBackgroundPath;
         var background = new TextureRect
         {
             Name = "CaveBackground",
-            Texture = LoadTexture(CaveBackgroundPath),
+            Texture = LoadTexture(_activeBackgroundPath),
             ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
             MouseFilter = MouseFilterEnum.Ignore,
         };
         background.SetAnchorsPreset(LayoutPreset.FullRect);
         background.SetOffsetsPreset(LayoutPreset.FullRect);
+        _backgroundTexture = background;
         AddChild(background);
 
         var dimmer = new ColorRect
@@ -531,7 +565,10 @@ public partial class BattleHud : Control
             FocusMode = FocusModeEnum.None,
         };
 
+        row.AddChild(CreateGeneratedIcon("HealthBarIcon", HealthBarIconPath, new Vector2(32, 24)));
         row.AddChild(_playerStatusLabel);
+        row.AddChild(CreateGeneratedIcon("ShieldBarIcon", ShieldBarIconPath, new Vector2(32, 24)));
+        row.AddChild(CreateGeneratedIcon("HeatBarIcon", HeatBarIconPath, new Vector2(32, 24)));
         row.AddChild(_heatStatusLabel);
         row.AddChild(_heatBar);
         row.AddChild(_runStatusLabel);
@@ -655,11 +692,14 @@ public partial class BattleHud : Control
 
         _pileColumn = new VBoxContainer { Name = "PileColumn", CustomMinimumSize = new Vector2(112, 0) };
         _pileColumn.AddThemeConstantOverride("separation", 8);
+        var actionPointIcon = CreateGeneratedIcon("ActionPointIcon", ActionPointIconPath, new Vector2(34, 34));
+        actionPointIcon.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
         _actionPointLabel = CreateStatusLabel(
             "ActionPointStatus",
             LocalizationService.Format(LocalizationKeys.BattleActionPointStatus, "-", "-"),
             104
         );
+        _pileColumn.AddChild(actionPointIcon);
         _drawPileLabel = CreateStatusLabel(
             "DrawPileStatus",
             LocalizationService.Format(LocalizationKeys.BattleDrawPileStatus, "--"),
@@ -698,6 +738,9 @@ public partial class BattleHud : Control
             FocusMode = FocusModeEnum.None,
             MouseDefaultCursorShape = CursorShape.Help,
         };
+        _activePKeyIconPath = PKeySafeIconPath;
+        _pKeyButton.Icon = LoadTexture(_activePKeyIconPath);
+        _pKeyButton.ExpandIcon = true;
         _pKeyButton.Pressed += HandlePKeyMousePressed;
         _pKeyButton.MouseEntered += () => SetFeedback(LocalizationService.Text(LocalizationKeys.BattleFeedbackPKeyMouse));
 
@@ -739,41 +782,69 @@ public partial class BattleHud : Control
         }
 
         _enemyPanels.Clear();
+        _visibleEnemyTexturePaths.Clear();
 
         var summaries = new List<string>();
+        if (snapshot.Finale.Phase == FinalePhase.Boss)
+        {
+            AddEnemyPresentation(
+                "FinaleBoss_EarthcoreShadow",
+                EarthcoreShadowEnemyPath,
+                "Earthcore Shadow",
+                $"HP {snapshot.Finale.BossHealth}/{snapshot.Finale.BossMaxHealth}",
+                $"Abilities {snapshot.Finale.BossAbilities.Count}"
+            );
+            _enemyStatusLabel.Text = LocalizationService.Format(
+                LocalizationKeys.BattleFinaleBoss,
+                snapshot.Finale.BossHealth,
+                snapshot.Finale.BossMaxHealth,
+                snapshot.Finale.BossAbilities.Count
+            );
+            return;
+        }
+
         foreach (var enemy in snapshot.Enemies.Take(3))
         {
-            var panel = CreatePanel($"Enemy_{enemy.Id}");
-            panel.CustomMinimumSize = new Vector2(148, 166);
-            var margin = CreateMargin(8, 8, 8, 8);
-            var column = new VBoxContainer();
-            column.AddThemeConstantOverride("separation", 4);
-            var sprite = new TextureRect
-            {
-                Texture = LoadTexture(EnemyPlaceholderPath),
-                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-                StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-                CustomMinimumSize = new Vector2(96, 72),
-            };
             var enemyName = LocalizeNameKey(enemy.NameKey);
-            var nameLabel = CreateCenteredLabel(enemyName, 15);
-            var hpLabel = CreateCenteredLabel($"HP {enemy.Health}/{enemy.MaxHealth}", 14);
-            var intentLabel = CreateCenteredLabel(
-                LocalizationService.Format(LocalizationKeys.BattleEnemyIntent, FormatIntentId(enemy.IntentId), enemy.IntentDamage),
-                14
+            AddEnemyPresentation(
+                $"Enemy_{enemy.Id}",
+                GetEnemyTexturePath(enemy, snapshot),
+                enemyName,
+                $"HP {enemy.Health}/{enemy.MaxHealth}",
+                LocalizationService.Format(LocalizationKeys.BattleEnemyIntent, FormatIntentId(enemy.IntentId), enemy.IntentDamage)
             );
-            column.AddChild(sprite);
-            column.AddChild(nameLabel);
-            column.AddChild(hpLabel);
-            column.AddChild(intentLabel);
-            margin.AddChild(column);
-            panel.AddChild(margin);
-            _enemyRow.AddChild(panel);
-            _enemyPanels.Add(panel);
             summaries.Add($"{enemyName} HP {enemy.Health}/{enemy.MaxHealth} Intent {FormatIntentId(enemy.IntentId)} {enemy.IntentDamage}");
         }
 
         _enemyStatusLabel.Text = summaries.Count == 0 ? LocalizationService.Text(LocalizationKeys.BattleEnemyNone) : string.Join(" | ", summaries);
+    }
+
+    private void AddEnemyPresentation(string nodeName, string texturePath, string title, string hpText, string intentText)
+    {
+        var panel = CreatePanel(nodeName);
+        panel.CustomMinimumSize = new Vector2(148, 166);
+        var margin = CreateMargin(8, 8, 8, 8);
+        var column = new VBoxContainer();
+        column.AddThemeConstantOverride("separation", 4);
+        var sprite = new TextureRect
+        {
+            Texture = LoadTexture(texturePath),
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            CustomMinimumSize = new Vector2(96, 72),
+        };
+        var nameLabel = CreateCenteredLabel(title, 15);
+        var hpLabel = CreateCenteredLabel(hpText, 14);
+        var intentLabel = CreateCenteredLabel(intentText, 14);
+        column.AddChild(sprite);
+        column.AddChild(nameLabel);
+        column.AddChild(hpLabel);
+        column.AddChild(intentLabel);
+        margin.AddChild(column);
+        panel.AddChild(margin);
+        _enemyRow.AddChild(panel);
+        _enemyPanels.Add(panel);
+        _visibleEnemyTexturePaths.Add(texturePath);
     }
 
     private void RefreshHand(CombatSnapshot snapshot)
@@ -803,6 +874,17 @@ public partial class BattleHud : Control
 
             var column = new VBoxContainer();
             column.AddThemeConstantOverride("separation", 3);
+            var frame = new TextureRect
+            {
+                Name = "CardFrame",
+                Texture = LoadTexture(GetCardFramePath(card.CardId)),
+                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                StretchMode = TextureRect.StretchModeEnum.Scale,
+                MouseFilter = MouseFilterEnum.Ignore,
+            };
+            frame.SetAnchorsPreset(LayoutPreset.FullRect);
+            frame.SetOffsetsPreset(LayoutPreset.FullRect);
+            _usesGeneratedCardFrame = true;
             var art = new TextureRect
             {
                 Texture = LoadCardTexture(card.CardId),
@@ -818,7 +900,14 @@ public partial class BattleHud : Control
             column.AddChild(title);
             column.AddChild(cost);
             column.AddChild(target);
-            button.AddChild(column);
+
+            var contentMargin = CreateMargin(7, 10, 7, 8);
+            contentMargin.MouseFilter = MouseFilterEnum.Ignore;
+            contentMargin.SetAnchorsPreset(LayoutPreset.FullRect);
+            contentMargin.SetOffsetsPreset(LayoutPreset.FullRect);
+            contentMargin.AddChild(column);
+            button.AddChild(frame);
+            button.AddChild(contentMargin);
             _handRow.AddChild(button);
             _cardButtons.Add(button);
         }
@@ -835,7 +924,9 @@ public partial class BattleHud : Control
 
         var danger = GetDangerLevel(snapshot);
         _pKeyDangerLevel = danger;
+        _activePKeyIconPath = GetPKeyIconPath(danger);
         _pKeyButton.Text = danger >= 2 ? "P!" : "P";
+        _pKeyButton.Icon = LoadTexture(_activePKeyIconPath);
         _pKeyButton.AddThemeColorOverride("font_color", danger > 0 ? new Color(1f, 0.72f, 0.72f) : new Color(0.72f, 0.58f, 0.58f));
         _pKeyButton.AddThemeStyleboxOverride("normal", CreatePKeyStyle(danger));
         _pKeyButton.AddThemeStyleboxOverride("hover", CreatePKeyStyle(Math.Max(danger, 1)));
@@ -856,6 +947,21 @@ public partial class BattleHud : Control
         _heatEdge.Visible = highHeat;
         _markEdge.Visible = snapshot.Temptation.HeartMarks > 0;
         _echoEdge.Visible = snapshot.Temptation.RestraintEcho > 0;
+    }
+
+    private void RefreshBackground(CombatSnapshot snapshot)
+    {
+        var path = GetBackgroundPath(snapshot);
+        if (string.Equals(_activeBackgroundPath, path, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        _activeBackgroundPath = path;
+        if (_backgroundTexture is not null)
+        {
+            _backgroundTexture.Texture = LoadTexture(path);
+        }
     }
 
     private void RefreshProgression(CombatSnapshot snapshot)
@@ -1497,6 +1603,68 @@ public partial class BattleHud : Control
         return LoadTexture(path);
     }
 
+    private static string GetBackgroundPath(CombatSnapshot snapshot)
+    {
+        if (snapshot.IsDeathPending)
+        {
+            return DeathChoiceBackgroundPath;
+        }
+
+        if (snapshot.Finale.Phase != FinalePhase.NotStarted || snapshot.Run.Region == RunRegion.HeartCore)
+        {
+            return EarthcoreBackgroundPath;
+        }
+
+        return CombatBackgroundPath;
+    }
+
+    private static string GetEnemyTexturePath(EnemyCombatSnapshot enemy, CombatSnapshot snapshot)
+    {
+        if (snapshot.Finale.Phase == FinalePhase.Boss
+            || ContainsIgnoreCase(enemy.Id, "shadow")
+            || ContainsIgnoreCase(enemy.NameKey, "shadow")
+            || ContainsIgnoreCase(enemy.Id, "earthcore"))
+        {
+            return EarthcoreShadowEnemyPath;
+        }
+
+        if (ContainsIgnoreCase(enemy.Id, "cave_bat") || ContainsIgnoreCase(enemy.NameKey, "cave_bat"))
+        {
+            return CaveBatEnemyPath;
+        }
+
+        return EnemyPlaceholderPath;
+    }
+
+    private static string GetPKeyIconPath(int danger)
+    {
+        return danger switch
+        {
+            >= 3 => PKeyNearDeathIconPath,
+            2 => PKeyHighRiskIconPath,
+            1 => PKeyDangerIconPath,
+            _ => PKeySafeIconPath,
+        };
+    }
+
+    private static string GetCardFramePath(string cardId)
+    {
+        return IsDarkCardId(cardId) ? CardFrameDarkPath : CardFrameNormalPath;
+    }
+
+    private static bool IsDarkCardId(string cardId)
+    {
+        return cardId is CardIds.HeartClaw
+            or CardIds.BlackBloodReturn
+            or CardIds.BorrowedCold
+            or CardIds.EchoTrade;
+    }
+
+    private static bool ContainsIgnoreCase(string text, string value)
+    {
+        return text?.Contains(value, StringComparison.OrdinalIgnoreCase) == true;
+    }
+
     private static Texture2D LoadTexture(string path)
     {
         return ResourceLoader.Load<Texture2D>(path);
@@ -1535,6 +1703,20 @@ public partial class BattleHud : Control
         style.SetBorderWidthAll(danger > 0 ? 3 : 1);
         style.SetCornerRadiusAll(6);
         return style;
+    }
+
+    private TextureRect CreateGeneratedIcon(string name, string path, Vector2 size)
+    {
+        _generatedStatusIconCount++;
+        return new TextureRect
+        {
+            Name = name,
+            Texture = LoadTexture(path),
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            CustomMinimumSize = size,
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
     }
 
     private static MarginContainer CreateMargin(int left, int top, int right, int bottom)

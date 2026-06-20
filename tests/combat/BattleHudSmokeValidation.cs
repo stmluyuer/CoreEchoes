@@ -58,6 +58,10 @@ public partial class BattleHudSmokeValidation : Control
         Assert(_hud.EnemyStatusText.Contains("HP 24/24"), "HUD should show enemy health.");
         Assert(_hud.EnemyStatusText.Contains("Intent attack 6"), "HUD should show enemy intent.");
         Assert(_hud.HandCardCount > 0, "HUD should create hand cards.");
+        Assert(_hud.ActiveBackgroundPathForSmokeTest.Contains("background_red_cavern.png"), "HUD should use generated O17 combat background.");
+        Assert(_hud.ActivePKeyIconPathForSmokeTest.Contains("p_key_safe.png"), "HUD should use generated O17 safe P-key icon.");
+        Assert(_hud.GeneratedStatusIconCountForSmokeTest >= 4, "HUD should use generated O17 status icons.");
+        Assert(_hud.UsesGeneratedCardFrameForSmokeTest, "HUD should use generated O17 card frame assets.");
         Assert(!_hud.HeartMarkVisible, "HUD should hide heart marks before first touch.");
         Assert(!_hud.RestraintEchoVisible, "HUD should hide restraint echo before it is gained.");
         Assert(_hud.PKeyHintText.Contains("Keyboard P"), "HUD should show localized keyboard P hint.");
@@ -113,6 +117,7 @@ public partial class BattleHudSmokeValidation : Control
         Assert(_hud.HeatStatusText.Contains("Heat 72/100"), "HUD should show high heat after depth heat.");
         Assert(_hud.WhisperText.Contains("hot"), "High heat should show localized whisper.");
         Assert(_hud.PKeyDangerVisible, "High heat should push P key into danger style.");
+        Assert(_hud.ActivePKeyIconPathForSmokeTest.Contains("p_key_high_risk.png"), "High heat should use generated O17 high-risk P-key icon.");
         Assert(_hud.HeatEdgeVisible, "High heat should show heat edge feedback.");
 
         _hud.StartDefaultCombatForSmokeTest(12);
@@ -134,12 +139,14 @@ public partial class BattleHudSmokeValidation : Control
         _hud.StartDefaultCombatForSmokeTest(12);
         _hud.AdvanceToTrialFinaleForSmokeTest();
         Assert(_hud.ProgressStatusText.Contains("Finale: Trial"), "Trial finale should be visible in formal HUD.");
+        Assert(_hud.ActiveBackgroundPathForSmokeTest.Contains("background_earthcore.png"), "Trial finale should use generated O17 earthcore background.");
         _hud.AdvanceTrialToTrueEndingForSmokeTest();
         Assert(_hud.ProgressStatusText.Contains("Ending: TrueEnding"), "True ending should be visible in formal HUD.");
 
         _hud.StartDefaultCombatForSmokeTest(12);
         _hud.AdvanceToBossFinaleForSmokeTest();
         Assert(_hud.ProgressStatusText.Contains("Finale: Boss"), "Boss finale should be visible in formal HUD.");
+        Assert(_hud.VisibleEnemyTexturePathsForSmokeTest.Contains("boss_earthcore_shadow_512.png"), "Boss finale should use generated O17 earthcore shadow art.");
 
         LocalizationService.ApplySettings(UserSettings.Default with { Language = LocalizationService.ChineseLanguage });
         _hud.StartDefaultCombatForSmokeTest(12);
