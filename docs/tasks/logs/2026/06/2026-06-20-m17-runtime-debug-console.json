@@ -1,0 +1,180 @@
+{
+  "id": "2026-06-20-m17-runtime-debug-console",
+  "date": "2026-06-20",
+  "status": "completed",
+  "source": "AI / Codex",
+  "request": "完成 docs/tasks/M17-runtime-debug-console.md，并 commit + push。",
+  "scope": {
+    "summary": "完成 F019 运行时调试控制台首版适配：只读 Runtime provider、项目诊断命令、事件 / 日志缓冲、命令历史、焦点处理、导出禁用边界、控制台冒烟验证和文档收口。",
+    "related_feature": "F019 运行时调试控制台适配",
+    "related_milestone": "M17 / O17-A",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": true,
+      "input": true,
+      "scene": true,
+      "ui_presentation": true,
+      "assets_config": true,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "game/debug/RuntimeConsole.cs",
+      "summary": "重构命令注册，新增 status / combat / player / cards / enemies / run / reward / shop / pkey / finale / events / logs 只读命令，加入固定容量日志和事件缓冲、命令历史、焦点处理、响应式面板和正式导出默认禁用策略。"
+    },
+    {
+      "path": "game/debug/CombatRuntimeDebugProvider.cs",
+      "summary": "新增只读 Runtime 调试 provider 接口和 CombatRuntime / RunFlowRuntime 快照适配器。"
+    },
+    {
+      "path": "ui/combat/BattleHud.cs",
+      "summary": "Battle HUD 在接入 CombatRuntime / RunFlowRuntime 时显式注册控制台 provider，并把 Runtime 事件摘要写入控制台事件缓冲。"
+    },
+    {
+      "path": "game/combat/CombatValidationController.cs",
+      "summary": "旧战斗验证场景注册只读 CombatRuntime provider，并记录 Runtime 事件摘要。"
+    },
+    {
+      "path": "tests/debug/RuntimeConsoleSmokeValidation.cs",
+      "summary": "新增控制台冒烟验证，覆盖空 provider、Runtime provider、项目快照命令、事件缓冲、日志筛选、历史和 provider 注销。"
+    },
+    {
+      "path": "tests/debug/runtime_console_smoke_validation.tscn",
+      "summary": "新增控制台冒烟验证场景。"
+    },
+    {
+      "path": "project.godot",
+      "summary": "补充反引号触发 console 输入动作，保留 Shift+反引号。"
+    },
+    {
+      "path": "README.md",
+      "summary": "同步 F019 完成状态和当前调试控制台能力。"
+    },
+    {
+      "path": "docs/features/F019-runtime-debug-console.md",
+      "summary": "状态更新为 Done，记录已实现能力、未进入首版的日志文件导出 / 隐藏开关 / 命令解析单测。"
+    },
+    {
+      "path": "docs/tasks/M17-runtime-debug-console.md",
+      "summary": "状态更新为 Done，记录 T17.1-T17.6 完成情况、验证证据和剩余风险。"
+    },
+    {
+      "path": "docs/02_BACKLOG.md",
+      "summary": "标记 F019 Done，推荐下一步回到 O17 Windows Desktop 导出。"
+    },
+    {
+      "path": "docs/06_FEATURE_DESIGN.md",
+      "summary": "功能索引中 F019 状态更新为 Done。"
+    },
+    {
+      "path": "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "summary": "执行顺序中 O17-A F019 更新为 Done，并补充收口状态。"
+    },
+    {
+      "path": "docs/README.md",
+      "summary": "登记 F019 功能文档入口。"
+    },
+    {
+      "path": "docs/features/README.md",
+      "summary": "登记 F019 功能目录入口。"
+    },
+    {
+      "path": "docs/tasks/README.md",
+      "summary": "登记 M17 任务入口并更新执行主线状态。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "medium",
+    "notes": "控制台读取 Runtime 快照和事件摘要，但不调用 PlayCard、EndTurn、TouchPKeyInShop、AdvanceTrialRound、CompleteCombatForValidation 等会改变权威状态的方法；生命、热值、卡牌、金币、奖励、P 键、Boss、试炼和结局仍由 Core / Runtime 裁定。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "dotnet run --project tests\\core\\CoreEchoes.CoreTests.csproj",
+        "result": "passed",
+        "notes": "[CoreTests] Passed."
+      },
+      {
+        "command": "dotnet build --no-restore CoreEchoes.csproj",
+        "result": "passed",
+        "notes": "主项目构建通过，0 warning / 0 error。"
+      },
+      {
+        "command": "Godot MCP run_project res://tests/input/input_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "Debug output 显示 [InputSmokeValidation] Passed. requests=20，确认 console 输入动作仍存在。"
+      },
+      {
+        "command": "Godot MCP run_project res://tests/debug/runtime_console_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "screenshots/runtime_console_smoke_result.txt = PASSED；覆盖空 provider、RunFlow provider、只读命令、events、logs 和 history。"
+      },
+      {
+        "command": "Godot MCP run_project res://tests/combat/battle_hud_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "screenshots/battle_hud_smoke_result.txt = PASSED；确认 HUD 输入、P 键和终局展示未被控制台接入破坏。"
+      },
+      {
+        "command": "Godot MCP run_project res://tests/combat/run_flow_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "screenshots/run_flow_smoke_result.txt = PASSED；覆盖奖励、事件、商店、Boss / 试炼和结局链路。"
+      },
+      {
+        "command": "git diff --check",
+        "result": "passed",
+        "notes": "无空白错误；仅提示 README.md 和 CombatValidationController.cs 下次 Git 触碰时 CRLF 会转换为 LF。"
+      }
+    ],
+    "manual_checks": [],
+    "not_run_reason": "未在 Windows Desktop 正式导出包中验证控制台禁用表现；该检查属于下一步 O17 导出冒烟。"
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库尚未建立可用任务日志生成器；未手工维护 ai-change-log.json 或 AI_CHANGELOG.html。Godot 冒烟刷新 screenshots/ 下被 .gitignore 忽略的 result 文本、截图和 .import 文件，不作为正式提交资源。"
+  },
+  "commit_decision": {
+    "decision": "should_commit",
+    "reason": "用户明确要求 commit + push；本轮为完整 M17 可回退切片，包含代码、测试、配置、文档和任务日志。",
+    "included_files": [
+      "README.md",
+      "docs/02_BACKLOG.md",
+      "docs/06_FEATURE_DESIGN.md",
+      "docs/README.md",
+      "docs/features/README.md",
+      "docs/features/F019-runtime-debug-console.md",
+      "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "docs/tasks/README.md",
+      "docs/tasks/M17-runtime-debug-console.md",
+      "docs/tasks/logs/2026/06/2026-06-20-m17-runtime-debug-console.json",
+      "game/combat/CombatValidationController.cs",
+      "game/debug/CombatRuntimeDebugProvider.cs",
+      "game/debug/CombatRuntimeDebugProvider.cs.uid",
+      "game/debug/RuntimeConsole.cs",
+      "project.godot",
+      "tests/debug/RuntimeConsoleSmokeValidation.cs",
+      "tests/debug/RuntimeConsoleSmokeValidation.cs.uid",
+      "tests/debug/runtime_console_smoke_validation.tscn",
+      "ui/combat/BattleHud.cs"
+    ],
+    "excluded_files": [
+      "scenes/simple_mcp_scene.tscn",
+      "screenshots/*.png",
+      "screenshots/*result*.txt",
+      "screenshots/*.import",
+      ".godot/**"
+    ],
+    "commit_message": "完成运行时调试控制台适配",
+    "committed": true
+  },
+  "risks": [
+    "正式 Windows 导出包中的控制台禁用表现尚未在导出包内实测，需要 O17 导出冒烟确认。",
+    "首版没有实现日志文件导出或隐藏诊断开关；当前仅提供运行时内存缓冲。",
+    "命令解析仍在 RuntimeConsole 内部，若后续命令继续增多，可再提取为纯 C# 命令层补单测。"
+  ],
+  "followups": [
+    "O17 导出 Windows Desktop 包后，确认 release 导出中 console 输入动作不会打开调试控制台。",
+    "使用 RuntimeConsole 辅助真实手打一局复核 15-25 分钟节奏、P 键诱惑强度和 Boss / 试炼难度。",
+    "如需要诊断文件导出，再单独设计 user:// 输出、敏感字段过滤和导出文件忽略规则。"
+  ]
+}

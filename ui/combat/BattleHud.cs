@@ -32,6 +32,7 @@ public partial class BattleHud : Control
 
     private CombatRuntime _runtime;
     private RunFlowRuntime _runFlowRuntime;
+    private IRuntimeDebugProvider _debugProvider;
     private CombatSnapshot _snapshot;
     private bool _shopGiftChoicesVisible;
     private int _pKeyDangerLevel;
@@ -67,6 +68,11 @@ public partial class BattleHud : Control
     {
         BuildLayout();
         ApplyEmptyState();
+    }
+
+    public override void _ExitTree()
+    {
+        UnregisterDebugProvider();
     }
 
     public override void _UnhandledInput(InputEvent @event)
@@ -137,6 +143,12 @@ public partial class BattleHud : Control
 
     public void AttachRuntime(CombatRuntime runtime)
     {
+        _runFlowRuntime = null;
+        AttachCombatRuntime(runtime);
+    }
+
+    private void AttachCombatRuntime(CombatRuntime runtime)
+    {
         if (_runtime is not null)
         {
             _runtime.SnapshotChanged -= ApplySnapshot;
@@ -147,6 +159,8 @@ public partial class BattleHud : Control
         {
             _runtime.SnapshotChanged += ApplySnapshot;
         }
+
+        RegisterDebugProviderForCurrentRuntime();
     }
 
     /// <summary>
@@ -155,7 +169,7 @@ public partial class BattleHud : Control
     public void AttachRunFlowRuntime(RunFlowRuntime runtime)
     {
         _runFlowRuntime = runtime;
-        AttachRuntime(runtime?.CombatRuntime);
+        AttachCombatRuntime(runtime?.CombatRuntime);
     }
 
     public CombatSnapshot StartNewRunForSmokeTest(int seed = 0)
@@ -227,6 +241,7 @@ public partial class BattleHud : Control
     public void ApplyRuntimeResult(CombatRuntimeResult result)
     {
         ApplySnapshot(result.Snapshot);
+        GetRuntimeConsole()?.RecordRuntimeEvents(result.Events, "battle_hud");
         _feedbackLabel.Text = result.Accepted
             ? FormatEvents(result.Events)
             : $"请求被拒绝：{result.RejectionReason}";
@@ -1209,6 +1224,36 @@ public partial class BattleHud : Control
     {
         _lastAudioRequestId = audioId;
         GetNodeOrNull<AudioManager>("/root/AudioManager")?.RequestSfx(audioId);
+    }
+
+    private void RegisterDebugProviderForCurrentRuntime()
+    {
+        UnregisterDebugProvider();
+        if (_runtime is null)
+        {
+            return;
+        }
+
+        _debugProvider = _runFlowRuntime is not null
+            ? new CombatRuntimeDebugProvider("BattleHud.RunFlowRuntime", _runFlowRuntime)
+            : new CombatRuntimeDebugProvider("BattleHud.CombatRuntime", _runtime);
+        GetRuntimeConsole()?.RegisterDebugProvider(_debugProvider);
+    }
+
+    private void UnregisterDebugProvider()
+    {
+        if (_debugProvider is null)
+        {
+            return;
+        }
+
+        GetRuntimeConsole()?.UnregisterDebugProvider(_debugProvider);
+        _debugProvider = null;
+    }
+
+    private RuntimeConsole GetRuntimeConsole()
+    {
+        return GetNodeOrNull<RuntimeConsole>("/root/RuntimeConsole");
     }
 
     private static WhisperLine ChooseWhisper(CombatSnapshot snapshot)

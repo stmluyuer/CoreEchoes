@@ -87,6 +87,7 @@ public partial class CombatValidationController : Control
 	private Button _eventRestraintButton;
 	private Control _enemyTargetPanel;
 	private CombatSnapshot _snapshot;
+	private IRuntimeDebugProvider _debugProvider;
 	private bool _hasPendingDrag;
 	private bool _isDraggingCard;
 	private Vector2 _pendingDragStartPosition;
@@ -174,6 +175,12 @@ public partial class CombatValidationController : Control
 		SetOffsetsPreset(LayoutPreset.FullRect);
 		BuildLayout();
 		StartCombat(DefaultSeed);
+		RegisterDebugProvider();
+	}
+
+	public override void _ExitTree()
+	{
+		UnregisterDebugProvider();
 	}
 
 	public override void _Input(InputEvent @event)
@@ -1543,6 +1550,7 @@ public partial class CombatValidationController : Control
 	private void ApplyRuntimeResult(CombatRuntimeResult result)
 	{
 		ApplySnapshot(result.Snapshot);
+		GetRuntimeConsole()?.RecordRuntimeEvents(result.Events, "combat_validation");
 
 		if (!result.Accepted)
 		{
@@ -1551,6 +1559,29 @@ public partial class CombatValidationController : Control
 		}
 
 		SetFeedback(FormatEvents(result.Events));
+	}
+
+	private void RegisterDebugProvider()
+	{
+		UnregisterDebugProvider();
+		_debugProvider = new CombatRuntimeDebugProvider("CombatValidation.CombatRuntime", _runtime);
+		GetRuntimeConsole()?.RegisterDebugProvider(_debugProvider);
+	}
+
+	private void UnregisterDebugProvider()
+	{
+		if (_debugProvider is null)
+		{
+			return;
+		}
+
+		GetRuntimeConsole()?.UnregisterDebugProvider(_debugProvider);
+		_debugProvider = null;
+	}
+
+	private RuntimeConsole GetRuntimeConsole()
+	{
+		return GetNodeOrNull<RuntimeConsole>("/root/RuntimeConsole");
 	}
 
 	private string FormatEvents(IReadOnlyList<CombatEvent> events)

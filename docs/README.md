@@ -52,6 +52,7 @@
 - [features/F016-dive-events-enemies.md](./features/F016-dive-events-enemies.md)：下潜结构、事件与敌人内容。
 - [features/F017-boss-trial-endings.md](./features/F017-boss-trial-endings.md)：终局 Boss、真结局试炼与结局。
 - [features/F018-battle-ui-whisper-feedback.md](./features/F018-battle-ui-whisper-feedback.md)：战斗 UI、低语反馈与表现。
+- [features/F019-runtime-debug-console.md](./features/F019-runtime-debug-console.md)：运行时调试控制台适配。
 - [features/TEMPLATE-feature-design.md](./features/TEMPLATE-feature-design.md)：后续功能文档模板。
 - [tasks/README.md](./tasks/README.md)：任务目录说明。
 - [tasks/MVP_EXECUTION_ORDER.md](./tasks/MVP_EXECUTION_ORDER.md)：MVP 执行顺序。

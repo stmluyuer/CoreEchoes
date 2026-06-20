@@ -25,6 +25,7 @@ O00 F001 工程基础与文档基线 [Done]
 -> O15 F018 战斗 UI、低语反馈与表现 [Done]
 -> O16-B 完整可通关 Run 流程 [Done]
 -> O16-C 人工通关调参、修 Bug 和内容压缩 [Done]
+-> O17-A F019 运行时调试控制台适配 [Done]
 -> O17 Windows Desktop 导出、启动冒烟和提交材料
 ```
 
@@ -313,6 +314,29 @@ F009 已收口；后续正式提交前仍需基于最终版本复查敏感字段
 - 已修复结局阶段仍显示手牌、结束回合和 P 键导致下一步误导的问题，结局动作改为“返回主菜单（完成本局）”。
 - 当前环境无法完成真实手打一局计时；O17 导出前仍建议按检查清单人工复核 15-25 分钟节奏、数值压力和首局理解成本。
 
+### O17-A F019 运行时调试控制台适配
+
+状态：Done
+
+任务拆分：[M17-runtime-debug-console.md](./M17-runtime-debug-console.md)
+
+目标：
+
+- 基于现有 `RuntimeConsole`，接入只读 Runtime / Combat / Run / P 键 / 终局快照命令。
+- 增加最近事件、日志缓冲、命令历史、焦点处理和导出开关边界。
+- 服务 O17 导出前人工复核和后续开发定位问题，但不改变任何玩法规则或权威状态。
+
+首个验收：
+
+- 在 Battle HUD 启动完整 Run 后，打开控制台执行 `combat`、`run`、`pkey` 和 `finale`，能看到当前只读状态摘要；关闭控制台后 HUD 输入不受影响。
+
+当前收口状态：
+
+- 已新增 `IRuntimeDebugProvider` / `CombatRuntimeDebugProvider`，由 Battle HUD 和旧战斗验证场景显式注册当前只读 Runtime 快照来源。
+- `RuntimeConsole` 已支持 `status`、`combat`、`player`、`cards`、`enemies`、`run`、`reward`、`shop`、`pkey`、`finale`、`events` 和 `logs` 等只读命令；无 provider 或快照不可用时输出空状态。
+- 已接入固定容量日志 / 事件缓冲、命令历史、打开 / 关闭焦点处理、640x360 面板尺寸适配和正式导出默认禁用策略；首版仍固定不提供可改状态命令。
+- 已通过 Core 测试、主项目构建、输入冒烟、控制台冒烟、Battle HUD 冒烟和完整 Run 冒烟。
+
 ### O17 Windows Desktop 导出、启动冒烟和提交材料
 
 目标：
@@ -332,3 +356,4 @@ O17 Windows Desktop 导出、启动冒烟和提交材料
 1. `docs/01_GAME_DESIGN.md`
 2. `docs/02_BACKLOG.md`
 3. `docs/tasks/O16-C-playtest-tuning-checklist.md` 的剩余人工复核项
+4. 若需要用调试控制台辅助复核，读取 `docs/features/F019-runtime-debug-console.md` 和 `docs/tasks/M17-runtime-debug-console.md`
