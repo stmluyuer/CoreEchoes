@@ -1,0 +1,115 @@
+{
+  "id": "2026-06-20-o17-ai-placeholder-art-assets",
+  "date": "2026-06-20",
+  "status": "completed",
+  "source": "AI / Codex",
+  "request": "为 O17 导出和提交材料生成、整理并收尾 AI 占位图资源。",
+  "scope": {
+    "summary": "补齐 P 键四状态、矿洞蝠、地心之影 Boss、赤热洞穴、地心核心、死亡背景和基础 UI 件占位资源，并对 P 键 / 地心印记边缘做暖色调清理，补充资源说明。",
+    "related_feature": "F008-resource-organization / F018-battle-ui-whisper-feedback",
+    "related_milestone": "O17-export-submission-materials",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": false,
+      "input": false,
+      "scene": false,
+      "ui_presentation": true,
+      "assets_config": true,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "assets/ui/placeholders/generated/backgrounds/",
+      "summary": "整理赤热洞穴、地心核心和死亡选择三张 1920x1080 背景占位图。"
+    },
+    {
+      "path": "assets/ui/placeholders/generated/enemies/",
+      "summary": "整理矿洞蝠和地心之影 Boss 透明占位图，并保留 256 / 512 画布版本用于 UI 接入。"
+    },
+    {
+      "path": "assets/ui/placeholders/generated/icons/",
+      "summary": "整理 P 键安全、危险、高危、濒死四状态图标和四状态整表，并清理边缘偏绿 / 黄褐色污染。"
+    },
+    {
+      "path": "assets/ui/placeholders/generated/ui/",
+      "summary": "整理普通 / 暗黑卡框、热值条、生命条、护盾条、行动点、地心印记和冻结图标；清理地心印记图标暖色边缘。"
+    },
+    {
+      "path": "assets/ui/placeholders/generated/raw/",
+      "summary": "保留 AI 生成原图和资产表原始输出，供后续重新裁切、抠图或替换。"
+    },
+    {
+      "path": "assets/ui/placeholders/generated/README.md",
+      "summary": "新增 AI 占位图使用说明、当前资产清单、后续接入建议和已知限制。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/06/2026-06-20-o17-ai-placeholder-art-assets.json",
+      "summary": "记录本次资产整理、验证证据、风险和提交决策。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "low",
+    "notes": "本次只新增 / 整理表现层占位图片和说明文档，不接入 Core 规则，不改变生命、热值、行动点、卡牌、P 键、印记、Boss 或结局裁定。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "python --version",
+        "result": "passed",
+        "notes": "本地 Python 版本为 3.12.6。"
+      },
+      {
+        "command": "python -c \"import PIL; print(PIL.__version__)\"",
+        "result": "passed",
+        "notes": "Pillow 版本为 10.4.0，可用于 PNG 边缘调色和像素抽样检查。"
+      },
+      {
+        "command": "Python Pillow color cleanup for generated P-key and heart-mark PNGs",
+        "result": "passed",
+        "notes": "对 P 键图标、P 键整表、地心印记图标和 UI 整表做限定范围暖色边缘清理；未处理 Core / 场景 / Runtime 文件。"
+      },
+      {
+        "command": "Python Pillow resize for generated background PNGs",
+        "result": "passed",
+        "notes": "将三张生成背景从 1672x941 规范缩放为 1920x1080，保持 16:9 背景用途。"
+      },
+      {
+        "command": "git status --short",
+        "result": "passed",
+        "notes": "确认当前改动集中在生成占位 PNG、generated/README.md 和本任务日志。"
+      }
+    ],
+    "manual_checks": [
+      "使用 view_image 目检 p_key_near_death.png、icon_heart_mark.png、ui_asset_sheet.png、p_key_states_sheet.png，确认主体仍可读，边缘偏色已收敛到暗红 / 橙红方向。",
+      "使用 view_image 目检 boss_earthcore_shadow_512.png 和 background_red_cavern.png，确认 Boss 剪影与赤热洞穴背景可作为 O17 占位视觉。"
+    ],
+    "not_run_reason": "本次资源尚未接入 Godot 场景或 Battle HUD，因此未运行场景冒烟；后续接入 UI 资源路径时需要再跑战斗 HUD 和分辨率验证。"
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库尚未建立任务日志生成器；未手工编辑 ai-change-log.json 或 AI_CHANGELOG.html。"
+  },
+  "commit_decision": {
+    "decision": "should_commit",
+    "reason": "本次是 O17 前资源占位切片，涉及新增 / 修改资产和任务日志；按项目约定，复杂或资源类改动完成验证后应创建本地提交。",
+    "included_files": [
+      "assets/ui/placeholders/generated/",
+      "docs/tasks/logs/2026/06/2026-06-20-o17-ai-placeholder-art-assets.json"
+    ],
+    "excluded_files": [],
+    "commit_message": "补充 O17 占位美术资源",
+    "committed": true
+  },
+  "risks": [
+    "AI 占位图仅供临时使用，不代表最终美术品质。",
+    "P 键濒死态和地心印记图标缩放时仍可能出现轻微暖黄边，正式接入前建议在 HUD 实际尺寸下复查。",
+    "UI 基础件来自整表裁切，尚未确认九宫格拉伸和多分辨率布局表现。",
+    "资源尚未接入 Battle HUD / Boss / 背景切换，游戏内效果仍需后续验证。"
+  ],
+  "followups": [
+    "把四档 P 键图标、行动点、热值条、生命 / 护盾条接入 Battle HUD。",
+    "用 enemy_cave_bat_256.png 和 boss_earthcore_shadow_512.png 替换对应战斗表现占位。",
+    "接入三张背景后运行 Battle HUD 冒烟和 1280x720 / 1600x900 / 1920x1080 分辨率检查。"
+  ]
+}
