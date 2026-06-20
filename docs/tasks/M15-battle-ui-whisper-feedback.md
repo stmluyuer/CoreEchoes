@@ -8,9 +8,9 @@
 
 ## 当前状态
 
-- 状态：进行中
-- 已完成：M15 全量任务拆分已完成；T15.1 正式战斗 HUD 骨架已完成；低语文本第一版采用中文文本并预留本地化 key。
-- 缺口：T15.2-T15.6 仍待完成，包括出牌请求 polish、P 键低语危险反馈、边缘反馈、音效、商店 / 终局表现入口和 F018 完整收口。
+- 状态：已完成
+- 已完成：M15 全量任务拆分和 T15.1-T15.6 已完成；正式 HUD、手牌请求、P 键低语、边缘反馈、音频请求、奖励 / 商店 / 终局状态入口、文档和任务日志均已收口。
+- 缺口：无阻塞缺口；正式美术、正式音效素材、完整本地化、通关节奏和导出前体验 polish 进入 O16 / O17。
 
 ## 前置条件
 
@@ -212,16 +212,19 @@
 - `dotnet build --no-restore CoreEchoes.csproj`
 - Godot 运行战斗 HUD 冒烟场景和必要的既有战斗冒烟场景。
 
-## 第一执行切片
+## 执行结果
 
-当前执行：T15.2 手牌、出牌和回合请求链路。
+T15.1-T15.6 已完成。
 
-已完成的 T15.1 约定：
+完成约定：
 
 - 低语文本第一版使用中文文本，并集中预留本地化 key。
 - 正式 HUD 使用 `Control` 根节点，作为战斗场景 CanvasLayer / Overlay 的内容挂载；首版测试直接实例化 HUD 场景。
 - P 键图标鼠标点击只显示提示或反馈，不调用 Runtime 的 P 键请求。
 - 键盘 P 调用 Runtime 的 P 键请求，并通过快照 / 事件刷新 UI。
+- 手牌点击可以向 Runtime 请求出牌；目标牌首版选择首个可用敌人，Core 拒绝时显示拒绝原因。
+- 高热值、低生命、印记和克制回响通过低语、边缘色和 P 键危险样式反馈。
+- 奖励、商店、Boss、试炼和结局状态进入正式 HUD 的流程状态面板。
 
 ## 验证总计划
 
@@ -242,9 +245,9 @@
 
 ## 完成记录
 
-- 当前已完成任务拆分和 T15.1 正式战斗 HUD 骨架。
-- 改动文件：`docs/tasks/M15-battle-ui-whisper-feedback.md`、`docs/tasks/README.md`、`docs/tasks/MVP_EXECUTION_ORDER.md`、`docs/06_FEATURE_DESIGN.md`、`docs/features/F018-battle-ui-whisper-feedback.md`、`docs/02_BACKLOG.md`、`README.md`、`game/localization/LocalizationKeys.cs`、`ui/combat/BattleHud.cs`、`ui/combat/battle_hud.tscn`、`tests/combat/BattleHudSmokeValidation.cs`、`tests/combat/battle_hud_smoke_validation.tscn`、`docs/tasks/logs/2026/06/2026-06-20-m15-f018-battle-hud-skeleton.json`。
+- 当前已完成任务拆分和 T15.1-T15.6 实现。
+- 改动文件：`docs/tasks/M15-battle-ui-whisper-feedback.md`、`docs/tasks/README.md`、`docs/tasks/MVP_EXECUTION_ORDER.md`、`docs/06_FEATURE_DESIGN.md`、`docs/features/F018-battle-ui-whisper-feedback.md`、`docs/02_BACKLOG.md`、`README.md`、`game/localization/LocalizationKeys.cs`、`ui/combat/BattleHud.cs`、`ui/combat/battle_hud.tscn`、`tests/combat/BattleHudSmokeValidation.cs`、`tests/combat/battle_hud_smoke_validation.tscn`、`docs/tasks/logs/2026/06/2026-06-20-m15-f018-battle-hud-skeleton.json`、`docs/tasks/logs/2026/06/2026-06-20-m15-f018-battle-ui-complete.json`。
 - 验证命令：`dotnet build --no-restore CoreEchoes.csproj` 通过；`dotnet run --project tests\core\CoreEchoes.CoreTests.csproj` 通过；Godot MCP 运行 `res://tests/combat/battle_hud_smoke_validation.tscn` 通过并刷新三档 HUD 截图；Godot MCP 运行 `res://tests/combat/combat_scene_smoke_validation.tscn` 刷新既有战斗验证截图。
-- 手动检查：已目检 `screenshots/battle_hud_640x360.png`，顶部资源栏、中场敌人、底部手牌、结束回合和右下 P 键没有明显重叠。
-- 剩余风险：正式美术、音效、完整本地化、拖拽手感、商店 / 终局正式表现和最终通关节奏仍需后续切片 / O16 收口。
-- Git commit 状态和中文 commit 信息：待提交；提交信息建议为 `完成战斗HUD骨架`。
+- 手动检查：已目检 `screenshots/battle_hud_640x360.png`，新增流程状态面板、顶部资源栏、中场敌人、底部手牌、结束回合和右下 P 键没有明显重叠。
+- 剩余风险：正式美术、正式音效素材、完整本地化、拖拽手感 polish、终局长演出和最终通关节奏仍需 O16 / O17 收口。
+- Git commit 状态和中文 commit 信息：待提交；提交信息建议为 `完成战斗UI低语表现`。

@@ -22,7 +22,7 @@ O00 F001 工程基础与文档基线 [Done]
 -> O12 F015 商店、奖励与牌组成长 [Done]
 -> O13 F016 下潜结构、事件与敌人内容 [Done]
 -> O14 F017 终局 Boss、真结局试炼与结局 [Done]
--> O15 F018 战斗 UI、低语反馈与表现 [In Progress]
+-> O15 F018 战斗 UI、低语反馈与表现 [Done]
 -> O16 调参、修 Bug、通关测试和内容压缩
 -> O17 Windows Desktop 导出、启动冒烟和提交材料
 ```
@@ -258,7 +258,7 @@ F009 已收口；后续正式提交前仍需基于最终版本复查敏感字段
 
 ### O15 F018 战斗 UI、低语反馈与表现
 
-状态：In Progress
+状态：Done
 
 任务拆分：[M15-battle-ui-whisper-feedback.md](./M15-battle-ui-whisper-feedback.md)
 
@@ -269,9 +269,9 @@ F009 已收口；后续正式提交前仍需基于最终版本复查敏感字段
 
 当前收口状态：
 
-- T15.1 正式战斗 HUD 骨架已完成；新增 `ui/combat/battle_hud.tscn`、HUD 控制脚本和 Godot HUD 冒烟场景。
-- 首版低语文本采用中文文案并预留本地化 key；鼠标点击 P 键只提示，键盘 P 才发送 Runtime 请求。
-- 已通过主项目构建、Core 测试、HUD 冒烟和既有战斗冒烟。
+- T15.1-T15.6 已完成；新增 `ui/combat/battle_hud.tscn`、HUD 控制脚本和 Godot HUD 冒烟场景。
+- 正式 HUD 已支持战斗状态展示、手牌点击出牌、结束回合、Core 拒绝反馈、P 键鼠标 / 键盘边界、中文低语、低生命 / 高热值 / 印记 / 回响边缘反馈、音频请求、奖励 / 商店 / 终局状态入口。
+- 已通过主项目构建、Core 测试、HUD 冒烟和既有战斗冒烟；HUD 冒烟刷新 1920x1080 / 1280x720 / 640x360 截图。
 
 ## 收尾阶段
 
@@ -294,11 +294,11 @@ F009 已收口；后续正式提交前仍需基于最终版本复查敏感字段
 ## 当前推荐下一步
 
 ```text
-O15 / F018 战斗 UI、低语反馈与表现
+O16 调参、修 Bug、通关测试和内容压缩
 ```
 
 实现时先读：
 
-1. `docs/features/F018-battle-ui-whisper-feedback.md`
-2. `docs/01_GAME_DESIGN.md` 中 UI 与反馈规则、P 键机制和美术音效方向
-3. F012-F017 Core / Runtime 中已暴露的战斗、热值、诱惑、Run 和 Finale 快照入口
+1. `docs/01_GAME_DESIGN.md`
+2. `docs/02_BACKLOG.md`
+3. `docs/tasks/M15-battle-ui-whisper-feedback.md` 的完成记录和剩余风险

@@ -1,0 +1,142 @@
+{
+  "id": "2026-06-20-m15-f018-battle-ui-complete",
+  "date": "2026-06-20",
+  "status": "completed",
+  "source": "AI / Codex",
+  "request": "继续，直到完成 T15。",
+  "scope": {
+    "summary": "完成 M15/F018 的 T15.2-T15.6：正式 HUD 出牌和回合请求、Core 拒绝反馈、P 键低语危险反馈、低生命 / 高热值 / 印记 / 回响边缘反馈、音频请求、奖励 / 商店 / Boss / 试炼 / 结局状态入口、三档分辨率截图和文档收口。",
+    "related_feature": "F018 战斗 UI、低语反馈与表现",
+    "related_milestone": "M15 / O15",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": true,
+      "input": true,
+      "scene": true,
+      "ui_presentation": true,
+      "assets_config": false,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "ui/combat/BattleHud.cs",
+      "summary": "扩展正式 HUD：点击出牌、结束回合、非法目标拒绝反馈、P 键危险状态、低语、低血 / 高热 / 印记 / 回响边缘反馈、AudioManager 请求、奖励 / 商店 / 终局状态面板和 smoke 辅助入口。"
+    },
+    {
+      "path": "tests/combat/BattleHudSmokeValidation.cs",
+      "summary": "扩展 HUD 冒烟，覆盖出牌、非法目标拒绝、结束回合、低生命、高热值、印记、克制回响、音频请求、奖励、商店、试炼、真结局和 Boss 状态展示。"
+    },
+    {
+      "path": "README.md",
+      "summary": "同步 F018 完成状态和下一步 O16。"
+    },
+    {
+      "path": "docs/02_BACKLOG.md",
+      "summary": "将当前阶段切换到 O16 调参、修 Bug、通关测试和内容压缩，并更新 F018 风险。"
+    },
+    {
+      "path": "docs/06_FEATURE_DESIGN.md",
+      "summary": "将 F018 状态更新为 Done。"
+    },
+    {
+      "path": "docs/features/F018-battle-ui-whisper-feedback.md",
+      "summary": "同步 F018 Done，并记录 T15.1-T15.6 实现进度和后续 polish 归属。"
+    },
+    {
+      "path": "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "summary": "将 O15/F018 标记完成，当前推荐下一步切换到 O16。"
+    },
+    {
+      "path": "docs/tasks/README.md",
+      "summary": "同步任务主线，标记 F018 已完成并进入调参、修 Bug、导出和提交材料。"
+    },
+    {
+      "path": "docs/tasks/M15-battle-ui-whisper-feedback.md",
+      "summary": "收口 M15，记录 T15.1-T15.6 完成、验证结果、剩余风险和提交建议。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/06/2026-06-20-m15-f018-battle-ui-complete.json",
+      "summary": "新增本轮 F018 完成任务日志。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "medium",
+    "notes": "本轮仍未修改 Core 规则。HUD 只通过 CombatRuntime 请求出牌、结束回合、P 键、奖励、商店和终局操作，并展示 CombatSnapshot；生命、热值、卡牌效果、印记、回响、奖励、商店、Boss、试炼和结局全部由 Core / Runtime 裁定。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "dotnet build --no-restore CoreEchoes.csproj",
+        "result": "passed",
+        "notes": "主项目构建通过，0 warning / 0 error。"
+      },
+      {
+        "command": "dotnet run --project tests\\core\\CoreEchoes.CoreTests.csproj",
+        "result": "passed",
+        "notes": "既有 Core 规则回归通过，确认 F018 完成切片未改 Core 规则。"
+      },
+      {
+        "command": "Godot MCP run_project res://tests/combat/battle_hud_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "新增 / 扩展 HUD 冒烟写入 screenshots/battle_hud_smoke_result.txt = PASSED，并刷新 battle_hud_1920x1080.png、battle_hud_1280x720.png、battle_hud_640x360.png。"
+      },
+      {
+        "command": "Godot MCP run_project res://tests/combat/combat_scene_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "既有战斗综合冒烟运行结束并刷新 combat_validation_1920x1080.png 与 combat_validation_640x360.png；MCP 未保留退出后的 debug output。"
+      },
+      {
+        "command": "git diff --check",
+        "result": "passed",
+        "notes": "仅报告 README.md 和 docs/tasks/MVP_EXECUTION_ORDER.md 的 CRLF/LF 转换提示；未发现尾随空白或 whitespace error。"
+      }
+    ],
+    "manual_checks": [
+      "使用 view_image 目检 screenshots/battle_hud_640x360.png：新增流程状态面板、顶部资源栏、中场敌人、底部手牌、结束回合和右下 P 键没有明显重叠。"
+    ],
+    "not_run_reason": "未执行全量通关和 Windows 导出；它们属于 O16 / O17。"
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库尚未建立任务日志生成器；Godot 冒烟刷新了被忽略的 screenshots/ 验证截图和结果日志，不作为正式提交资源。"
+  },
+  "commit_decision": {
+    "decision": "should_commit",
+    "reason": "M15/F018 完成是跨 UI、输入、场景、测试和文档的完整可回退切片，项目约定复杂任务完成后默认创建本地 commit。",
+    "included_files": [
+      "README.md",
+      "docs/02_BACKLOG.md",
+      "docs/06_FEATURE_DESIGN.md",
+      "docs/features/F018-battle-ui-whisper-feedback.md",
+      "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "docs/tasks/README.md",
+      "docs/tasks/M15-battle-ui-whisper-feedback.md",
+      "docs/tasks/logs/2026/06/2026-06-20-m15-f018-battle-ui-complete.json",
+      "ui/combat/BattleHud.cs",
+      "tests/combat/BattleHudSmokeValidation.cs"
+    ],
+    "excluded_files": [
+      "screenshots/battle_hud_smoke_result.txt",
+      "screenshots/battle_hud_1920x1080.png",
+      "screenshots/battle_hud_1280x720.png",
+      "screenshots/battle_hud_640x360.png",
+      "core/combat/FinaleState.cs.uid",
+      "core/combat/RunProgressionState.cs.uid",
+      "core/combat/RunState.cs.uid"
+    ],
+    "commit_message": "完成战斗UI低语表现",
+    "committed": false
+  },
+  "risks": [
+    "HUD 的拖拽手感仍是 MVP 级，当前正式 HUD 以点击默认首个敌人为主，完整拖拽 polish 可在 O16 修 Bug 阶段继续。",
+    "低语和音频为占位级表现：中文文本已集中，音频请求复用现有占位 SFX / UI 音效，正式素材和完整本地化留给 O16 / O17。",
+    "流程状态面板能展示奖励、商店、Boss、试炼和结局，但正式商店 UI 和终局长演出仍不是本轮目标。",
+    "三档截图目检证明不明显重叠，但最终通关手感、字体大小和首局可理解性仍需要 O16 人工通关检查。"
+  ],
+  "followups": [
+    "O16 进行完整通关测试，重点检查一局 15 至 25 分钟节奏、P 键诱惑和 Boss / 试炼热值压力。",
+    "O16 修复 HUD 小屏字体、拖拽手感、卡牌 hover 和终局/商店表现中暴露的实际问题。",
+    "O17 导出 Windows Desktop 包并复查提交材料、截图、GIF 和页面文案。"
+  ]
+}

@@ -31,6 +31,8 @@ public partial class BattleHud : Control
 
     private CombatRuntime _runtime;
     private CombatSnapshot _snapshot;
+    private int _pKeyDangerLevel;
+    private string _lastAudioRequestId = string.Empty;
     private Label _playerStatusLabel;
     private Label _heatStatusLabel;
     private ProgressBar _heatBar;
@@ -49,8 +51,11 @@ public partial class BattleHud : Control
     private Label _restraintEchoLabel;
     private Label _whisperLabel;
     private Label _feedbackLabel;
+    private Label _progressStatusLabel;
     private ColorRect _lowHealthEdge;
     private ColorRect _heatEdge;
+    private ColorRect _markEdge;
+    private ColorRect _echoEdge;
 
     public override void _Ready()
     {
@@ -104,7 +109,19 @@ public partial class BattleHud : Control
 
     public bool RestraintEchoVisible => _restraintEchoLabel?.Visible == true;
 
-    public bool PKeyDangerVisible => _pKeyButton?.HasThemeColorOverride("font_color") == true;
+    public bool PKeyDangerVisible => _pKeyDangerLevel > 0;
+
+    public bool LowHealthEdgeVisible => _lowHealthEdge?.Visible == true;
+
+    public bool HeatEdgeVisible => _heatEdge?.Visible == true;
+
+    public bool MarkEdgeVisible => _markEdge?.Visible == true;
+
+    public bool EchoEdgeVisible => _echoEdge?.Visible == true;
+
+    public string ProgressStatusText => _progressStatusLabel?.Text ?? string.Empty;
+
+    public string LastAudioRequestIdForSmokeTest => _lastAudioRequestId;
 
     public void AttachRuntime(CombatRuntime runtime)
     {
@@ -149,6 +166,7 @@ public partial class BattleHud : Control
         RefreshHand(snapshot);
         RefreshTemptation(snapshot);
         RefreshEdges(snapshot);
+        RefreshProgression(snapshot);
     }
 
     public void ApplyRuntimeResult(CombatRuntimeResult result)
@@ -157,6 +175,7 @@ public partial class BattleHud : Control
         _feedbackLabel.Text = result.Accepted
             ? FormatEvents(result.Events)
             : $"请求被拒绝：{result.RejectionReason}";
+        PlayFeedbackAudio(result);
     }
 
     public void ClickPKeyForSmokeTest()
@@ -196,6 +215,30 @@ public partial class BattleHud : Control
         RequestEndTurn();
     }
 
+    public void PlayFirstCardForSmokeTest()
+    {
+        var card = _snapshot?.Hand.FirstOrDefault();
+        if (card is null)
+        {
+            SetFeedback("没有可用手牌。");
+            return;
+        }
+
+        RequestPlayCard(card);
+    }
+
+    public void PlayFirstCardWithInvalidTargetForSmokeTest()
+    {
+        var card = _snapshot?.Hand.FirstOrDefault(item => item.TargetType == CardTargetType.Enemy);
+        if (card is null || _runtime is null)
+        {
+            SetFeedback("没有可用敌方目标手牌。");
+            return;
+        }
+
+        ApplyRuntimeResult(_runtime.PlayCard(card.InstanceId, "missing_enemy"));
+    }
+
     public void ApplyRuntimeResultForSmokeTestApplyDepthHeat()
     {
         if (_runtime is null)
@@ -217,6 +260,83 @@ public partial class BattleHud : Control
 
         ApplyRuntimeResult(_runtime.BeginShopVisit());
         ApplyRuntimeResult(_runtime.LeaveShop());
+    }
+
+    public void BeginShopForSmokeTest()
+    {
+        if (_runtime is null)
+        {
+            SetFeedback("没有可用 Runtime。");
+            return;
+        }
+
+        ApplyRuntimeResult(_runtime.BeginShopVisit());
+    }
+
+    public void CompleteCombatAndGenerateRewardForSmokeTest()
+    {
+        if (_runtime is null)
+        {
+            SetFeedback("没有可用 Runtime。");
+            return;
+        }
+
+        ApplyRuntimeResult(_runtime.CompleteCombatForValidation());
+        ApplyRuntimeResult(_runtime.GenerateCombatReward(12));
+    }
+
+    public void AdvanceToTrialFinaleForSmokeTest()
+    {
+        if (_runtime is null)
+        {
+            SetFeedback("没有可用 Runtime。");
+            return;
+        }
+
+        AdvanceRunToFinaleEntrance();
+        ApplyRuntimeResult(_runtime.EnterFinale());
+    }
+
+    public void AdvanceTrialToTrueEndingForSmokeTest()
+    {
+        if (_runtime is null)
+        {
+            SetFeedback("没有可用 Runtime。");
+            return;
+        }
+
+        for (var index = 0; index < 5; index++)
+        {
+            ApplyRuntimeResult(_runtime.AdvanceTrialRound());
+        }
+    }
+
+    public void AdvanceToBossFinaleForSmokeTest()
+    {
+        if (_runtime is null)
+        {
+            SetFeedback("没有可用 Runtime。");
+            return;
+        }
+
+        ApplyRuntimeResult(_runtime.RequestCombatPKeyTouch());
+        ApplyRuntimeResult(_runtime.ConfirmPKeyTouch());
+        AdvanceRunToFinaleEntrance();
+        ApplyRuntimeResult(_runtime.EnterFinale());
+    }
+
+    public void ApplyLowHealthSnapshotForSmokeTest()
+    {
+        if (_snapshot is null)
+        {
+            SetFeedback("没有可用快照。");
+            return;
+        }
+
+        ApplySnapshot(_snapshot with
+        {
+            Player = _snapshot.Player with { Health = Math.Max(1, _snapshot.Player.MaxHealth / 5) },
+        });
     }
 
     private void BuildLayout()
@@ -249,6 +369,8 @@ public partial class BattleHud : Control
 
         _lowHealthEdge = CreateEdgeOverlay("LowHealthEdge", new Color(0.64f, 0.02f, 0.035f, 0.22f));
         _heatEdge = CreateEdgeOverlay("HeatEdge", new Color(0.8f, 0.19f, 0.04f, 0.18f));
+        _markEdge = CreateEdgeOverlay("MarkEdge", new Color(0.78f, 0.02f, 0.05f, 0.12f));
+        _echoEdge = CreateEdgeOverlay("EchoEdge", new Color(0.12f, 0.55f, 0.86f, 0.13f));
 
         var root = new MarginContainer { Name = "BattleHudRoot" };
         root.SetAnchorsPreset(LayoutPreset.FullRect);
@@ -378,6 +500,29 @@ public partial class BattleHud : Control
         _feedbackLabel.OffsetRight = 340;
         _feedbackLabel.OffsetBottom = -4;
         layer.AddChild(_feedbackLabel);
+
+        var progressPanel = CreatePanel("ProgressStatusPanel");
+        progressPanel.AnchorLeft = 1.0f;
+        progressPanel.AnchorRight = 1.0f;
+        progressPanel.AnchorTop = 0.0f;
+        progressPanel.AnchorBottom = 0.0f;
+        progressPanel.OffsetLeft = -336;
+        progressPanel.OffsetTop = 72;
+        progressPanel.OffsetRight = -4;
+        progressPanel.OffsetBottom = 182;
+        var progressMargin = CreateMargin(10, 8, 10, 8);
+        _progressStatusLabel = new Label
+        {
+            Name = "ProgressStatus",
+            Text = "流程：战斗中",
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        _progressStatusLabel.AddThemeFontSizeOverride("font_size", 14);
+        _progressStatusLabel.AddThemeColorOverride("font_color", FrostText);
+        progressMargin.AddChild(_progressStatusLabel);
+        progressPanel.AddChild(progressMargin);
+        layer.AddChild(progressPanel);
 
         return layer;
     }
@@ -544,6 +689,7 @@ public partial class BattleHud : Control
         _restraintEchoLabel.Text = $"克制回响 {temptation.RestraintEcho}";
 
         var danger = GetDangerLevel(snapshot);
+        _pKeyDangerLevel = danger;
         _pKeyButton.Text = danger >= 2 ? "P!" : "P";
         _pKeyButton.AddThemeColorOverride("font_color", danger > 0 ? new Color(1f, 0.72f, 0.72f) : new Color(0.72f, 0.58f, 0.58f));
         _pKeyButton.AddThemeStyleboxOverride("normal", CreatePKeyStyle(danger));
@@ -563,6 +709,38 @@ public partial class BattleHud : Control
         var highHeat = snapshot.Heat >= 70;
         _lowHealthEdge.Visible = lowHealth || snapshot.IsDeathPending;
         _heatEdge.Visible = highHeat;
+        _markEdge.Visible = snapshot.Temptation.HeartMarks > 0;
+        _echoEdge.Visible = snapshot.Temptation.RestraintEcho > 0;
+    }
+
+    private void RefreshProgression(CombatSnapshot snapshot)
+    {
+        var lines = new List<string>();
+        if (snapshot.Progression.Reward.IsAvailable)
+        {
+            var rewardState = snapshot.Progression.Reward.IsClaimed ? "已领取" : "可选";
+            lines.Add($"奖励：{rewardState} {snapshot.Progression.Reward.Candidates.Count} 张 / 金币 {snapshot.Progression.Reward.GoldAmount}");
+        }
+
+        if (snapshot.Progression.Shop.IsActive || snapshot.Temptation.IsShopVisitActive)
+        {
+            var availableItems = snapshot.Progression.Shop.Items.Count(item => !item.IsPurchased);
+            var upgrade = snapshot.Progression.Shop.UpgradeUsed ? "升级已用" : "可升级";
+            var remove = snapshot.Progression.Shop.RemoveUsed ? "删除已用" : "可删除";
+            lines.Add($"商店：开放 卡牌 {availableItems}/{snapshot.Progression.Shop.Items.Count} {upgrade} {remove}");
+        }
+
+        if (snapshot.Finale.Phase != FinalePhase.NotStarted || snapshot.Finale.Ending != FinaleEndingType.None)
+        {
+            lines.Add(FormatFinaleStatus(snapshot.Finale));
+        }
+
+        if (lines.Count == 0)
+        {
+            lines.Add($"流程：{FormatEncounter(snapshot.Run)}");
+        }
+
+        _progressStatusLabel.Text = string.Join("\n", lines);
     }
 
     private void RequestPKeyFromKeyboard()
@@ -604,6 +782,7 @@ public partial class BattleHud : Control
     private void HandlePKeyMousePressed()
     {
         SetFeedback("鼠标碰不到它。请按键盘 P。");
+        PlayUiAudio(AudioManager.UiCancelId);
     }
 
     private void SetFeedback(string text)
@@ -627,6 +806,61 @@ public partial class BattleHud : Control
         _restraintEchoLabel.Visible = false;
         _lowHealthEdge.Visible = false;
         _heatEdge.Visible = false;
+        _markEdge.Visible = false;
+        _echoEdge.Visible = false;
+        _progressStatusLabel.Text = "流程：等待战斗";
+    }
+
+    private void AdvanceRunToFinaleEntrance()
+    {
+        for (var layer = 1; layer < 9; layer++)
+        {
+            ApplyRuntimeResult(_runtime.CompleteCurrentRunEncounterForValidation());
+            ApplyRuntimeResult(_runtime.ContinueRun());
+        }
+    }
+
+    private void PlayFeedbackAudio(CombatRuntimeResult result)
+    {
+        if (!result.Accepted)
+        {
+            PlayUiAudio(AudioManager.UiCancelId);
+            return;
+        }
+
+        if (result.Events.Any(item =>
+            item.Type == CombatEventType.PKeyTouched
+            || item.Type == CombatEventType.HeartMarkChanged
+            || item.Type == CombatEventType.WhisperHinted))
+        {
+            PlaySfx(AudioManager.PlaceholderHitId);
+            return;
+        }
+
+        if (result.Events.Any(item =>
+            item.Type == CombatEventType.CardDiscarded
+            || item.Type == CombatEventType.DamageDealt
+            || item.Type == CombatEventType.BlockGained
+            || item.Type == CombatEventType.HeatChanged
+            || item.Type == CombatEventType.CombatRewardGenerated
+            || item.Type == CombatEventType.ShopVisitStarted
+            || item.Type == CombatEventType.FinaleStarted
+            || item.Type == CombatEventType.FinaleEndingDecided))
+        {
+            PlayUiAudio(AudioManager.UiConfirmId);
+        }
+    }
+
+    private void PlayUiAudio(string audioId)
+    {
+        _lastAudioRequestId = audioId;
+        GetNodeOrNull<AudioManager>("/root/AudioManager")?.RequestUiSound(audioId);
+    }
+
+    private void PlaySfx(string audioId)
+    {
+        _lastAudioRequestId = audioId;
+        GetNodeOrNull<AudioManager>("/root/AudioManager")?.RequestSfx(audioId);
     }
 
     private static WhisperLine ChooseWhisper(CombatSnapshot snapshot)
@@ -718,6 +952,18 @@ public partial class BattleHud : Control
             RunEncounterType.Event => $"事件 {run.EventId}",
             RunEncounterType.FinaleEntrance => "地心入口",
             _ => run.EncounterType.ToString(),
+        };
+    }
+
+    private static string FormatFinaleStatus(FinaleSnapshot finale)
+    {
+        return finale.Phase switch
+        {
+            FinalePhase.NotStarted => "终局：未开始",
+            FinalePhase.Boss => $"终局：Boss HP {finale.BossHealth}/{finale.BossMaxHealth} 能力 {finale.BossAbilities.Count}",
+            FinalePhase.Trial => $"终局：试炼 {finale.TrialCompletedRounds}/{finale.TrialRequiredRounds}",
+            FinalePhase.Ending => $"结局：{finale.Ending}",
+            _ => $"终局：{finale.Phase}",
         };
     }
 

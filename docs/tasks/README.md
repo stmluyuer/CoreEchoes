@@ -37,7 +37,7 @@
 -> F015 商店、奖励与牌组成长已完成（详见 [M12](./M12-shop-rewards-deck-growth.md)）
 -> F016 下潜结构、事件与敌人内容已完成（详见 [M13](./M13-dive-events-enemies.md)）
 -> F017 终局 Boss、真结局试炼与结局已完成（详见 [M14](./M14-boss-trial-endings.md)）
--> F018 战斗 UI、低语反馈与表现（详见 [M15](./M15-battle-ui-whisper-feedback.md)）
+-> F018 战斗 UI、低语反馈与表现已完成（详见 [M15](./M15-battle-ui-whisper-feedback.md)）
 -> 调参、修 Bug、导出和提交材料
 ```
 

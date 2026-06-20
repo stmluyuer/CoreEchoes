@@ -79,7 +79,28 @@ public partial class BattleHudSmokeValidation : Control
         Assert(_hud.PKeyHintText.Contains("等待确认"), "Fresh combat should request first P key confirmation.");
         _hud.ConfirmPKeyForSmokeTest();
         Assert(_hud.HeartMarkVisible, "Confirmed P key touch should show heart marks.");
+        Assert(_hud.MarkEdgeVisible, "Confirmed P key touch should show mark edge feedback.");
         Assert(_hud.FeedbackText.Contains("HeartMarkChanged"), "Confirmed P key touch should expose heart mark event.");
+        Assert(_hud.LastAudioRequestIdForSmokeTest == AudioManager.PlaceholderHitId, "P key touch should request whisper SFX.");
+
+        _hud.StartDefaultCombatForSmokeTest(12);
+        _hud.PlayFirstCardForSmokeTest();
+        Assert(_hud.ActionStatusText.Contains("AP 2/3"), "Clicking first card should refresh action points.");
+        Assert(_hud.EnemyStatusText.Contains("HP 18/24"), "Clicking first enemy card should damage the enemy.");
+        Assert(_hud.LastAudioRequestIdForSmokeTest == AudioManager.UiConfirmId, "Accepted card play should request UI confirm audio.");
+
+        _hud.StartDefaultCombatForSmokeTest(12);
+        _hud.PlayFirstCardWithInvalidTargetForSmokeTest();
+        Assert(_hud.FeedbackText.Contains("InvalidTarget"), "Invalid target should show Core rejection feedback.");
+        Assert(_hud.LastAudioRequestIdForSmokeTest == AudioManager.UiCancelId, "Rejected request should request UI cancel audio.");
+
+        _hud.EndTurnForSmokeTest();
+        Assert(_hud.PlayerStatusText.Contains("HP 54/60"), "Ending turn should show enemy damage through Runtime.");
+        Assert(_hud.ActionStatusText.Contains("AP 3/3"), "Ending turn should start the next player turn.");
+
+        _hud.ApplyLowHealthSnapshotForSmokeTest();
+        Assert(_hud.LowHealthEdgeVisible, "Low health snapshot should show low health edge.");
+        Assert(_hud.WhisperText.Contains("呼吸"), "Low health snapshot should show low health whisper.");
 
         _hud.StartDefaultCombatForSmokeTest(12);
         for (var index = 0; index < 9; index++)
@@ -90,11 +111,33 @@ public partial class BattleHudSmokeValidation : Control
         Assert(_hud.HeatStatusText.Contains("热值 72/100"), "HUD should show high heat after depth heat.");
         Assert(_hud.WhisperText.Contains("太热"), "High heat should show Chinese whisper.");
         Assert(_hud.PKeyDangerVisible, "High heat should push P key into danger style.");
+        Assert(_hud.HeatEdgeVisible, "High heat should show heat edge feedback.");
 
         _hud.StartDefaultCombatForSmokeTest(12);
         _hud.BeginAndLeaveShopForSmokeTest();
         Assert(_hud.RestraintEchoVisible, "Leaving shop untouched should show restraint echo.");
+        Assert(_hud.EchoEdgeVisible, "Restraint echo should show cold blue edge feedback.");
         Assert(_hud.WhisperText.Contains("冷蓝"), "Restraint echo should show Chinese echo whisper.");
+
+        _hud.StartDefaultCombatForSmokeTest(12);
+        _hud.CompleteCombatAndGenerateRewardForSmokeTest();
+        Assert(_hud.ProgressStatusText.Contains("奖励：可选"), "Reward state should be visible in formal HUD.");
+        Assert(_hud.ProgressStatusText.Contains("金币 30"), "Reward state should show reward gold.");
+
+        _hud.StartDefaultCombatForSmokeTest(12);
+        _hud.BeginShopForSmokeTest();
+        Assert(_hud.ProgressStatusText.Contains("商店：开放"), "Shop state should be visible in formal HUD.");
+        Assert(_hud.ProgressStatusText.Contains("卡牌 3/3"), "Shop state should show stock count.");
+
+        _hud.StartDefaultCombatForSmokeTest(12);
+        _hud.AdvanceToTrialFinaleForSmokeTest();
+        Assert(_hud.ProgressStatusText.Contains("终局：试炼"), "Trial finale should be visible in formal HUD.");
+        _hud.AdvanceTrialToTrueEndingForSmokeTest();
+        Assert(_hud.ProgressStatusText.Contains("结局：TrueEnding"), "True ending should be visible in formal HUD.");
+
+        _hud.StartDefaultCombatForSmokeTest(12);
+        _hud.AdvanceToBossFinaleForSmokeTest();
+        Assert(_hud.ProgressStatusText.Contains("终局：Boss"), "Boss finale should be visible in formal HUD.");
 
         await SaveViewportScreenshot(new Vector2I(1920, 1080), "battle_hud_1920x1080.png");
         await SaveViewportScreenshot(new Vector2I(1280, 720), "battle_hud_1280x720.png");
