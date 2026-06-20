@@ -1,0 +1,161 @@
+{
+  "id": "2026-06-20-o16-c-playtest-closeout",
+  "date": "2026-06-20",
+  "status": "completed",
+  "source": "AI / Codex",
+  "request": "继续推进《地心回响》项目，完成 O16-C：人工通关调参、Bug 修复和提交前体验收口；处理遗留未提交杂项、创建检查清单、运行回归、做最小必要修复、记录日志并创建中文本地 commit。",
+  "scope": {
+    "summary": "完成 O16-C 自动体验收口：处理 Godot UID 与历史临时场景遗留，新增提交前通关体验检查清单，修复结局阶段战斗控件误导，扩展完整 Run 冒烟截图覆盖事件 / 商店 / 结局三档分辨率，并同步 Backlog / 执行顺序 / README。",
+    "related_feature": "O16-C 人工通关调参、修 Bug 和内容压缩",
+    "related_milestone": "O16 / 提交前体验收口",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": false,
+      "input": false,
+      "scene": false,
+      "ui_presentation": true,
+      "assets_config": false,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "ui/combat/BattleHud.cs",
+      "summary": "非战斗阶段隐藏战斗手牌、AP / 抽牌 / 弃牌和结束回合；P 键只在战斗、死亡、商店、试炼等可响应上下文出现；结局动作突出“返回主菜单（完成本局）”。"
+    },
+    {
+      "path": "tests/combat/RunFlowSmokeValidation.cs",
+      "summary": "新增结局阶段不显示手牌的断言，并刷新事件、商店、结局的 1920x1080 / 1280x720 / 640x360 截图。"
+    },
+    {
+      "path": "docs/tasks/O16-C-playtest-tuning-checklist.md",
+      "summary": "新增 O16-C 通关体验、调参、三档分辨率和 O17 前人工复核检查清单。"
+    },
+    {
+      "path": "docs/02_BACKLOG.md",
+      "summary": "标记 O16-C 自动收口完成，推荐下一步切换到 O17 导出准备，并保留真实手打复核风险。"
+    },
+    {
+      "path": "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "summary": "登记 O16-C Done、完成状态、验证收口和 O17 推荐下一步。"
+    },
+    {
+      "path": "docs/tasks/README.md",
+      "summary": "登记 O16-C 检查清单并同步当前执行主线。"
+    },
+    {
+      "path": "README.md",
+      "summary": "同步 O16-C 自动体验收口状态和 O17 推荐下一步。"
+    },
+    {
+      "path": "core/combat/FinaleState.cs.uid",
+      "summary": "纳入 Godot 自动生成的 C# 资源 UID，保持与已提交 .cs.uid 约定一致。"
+    },
+    {
+      "path": "core/combat/RunProgressionState.cs.uid",
+      "summary": "纳入 Godot 自动生成的 C# 资源 UID，保持与已提交 .cs.uid 约定一致。"
+    },
+    {
+      "path": "core/combat/RunState.cs.uid",
+      "summary": "纳入 Godot 自动生成的 C# 资源 UID，保持与已提交 .cs.uid 约定一致。"
+    },
+    {
+      "path": "tests/combat/BattleHudSmokeValidation.cs.uid",
+      "summary": "纳入 Godot 自动生成的 C# 资源 UID，保持测试脚本 UID 追踪一致。"
+    },
+    {
+      "path": "ui/combat/BattleHud.cs.uid",
+      "summary": "纳入 Godot 自动生成的 C# 资源 UID，保持 HUD 场景脚本资源引用稳定。"
+    },
+    {
+      "path": "scenes/simple_mcp_scene.tscn",
+      "summary": "确认是已从 O16-B 移除的历史 MCP 临时验证场景，本轮清理 untracked 副本，不恢复版本控制。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "low",
+    "notes": "本轮未修改 Core 规则、数值或 Runtime 裁定。生命、热值、卡牌、奖励、事件、商店、P 键、印记、Boss、试炼和结局仍由 Core 裁定；RunFlowRuntime 仍只编排流程和转发请求；HUD 只根据快照展示合法控件并发送玩家意图。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "dotnet run --project tests\\core\\CoreEchoes.CoreTests.csproj",
+        "result": "passed",
+        "notes": "[CoreTests] Passed."
+      },
+      {
+        "command": "dotnet build --no-restore CoreEchoes.csproj",
+        "result": "passed",
+        "notes": "主项目构建通过，0 warning / 0 error。"
+      },
+      {
+        "command": "Godot MCP run_project res://tests/combat/run_flow_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "screenshots/run_flow_smoke_result.txt = PASSED；刷新 run_flow_event/shop/ending 的 1920x1080、1280x720、640x360 截图。MCP debug output 未稳定抓到短生命周期场景输出，以 result 文件和截图时间戳为证据。"
+      },
+      {
+        "command": "Godot MCP run_project res://tests/combat/battle_hud_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "screenshots/battle_hud_smoke_result.txt = PASSED；刷新 battle_hud_1920x1080.png、battle_hud_1280x720.png、battle_hud_640x360.png。"
+      },
+      {
+        "command": "Godot MCP run_project res://tests/combat/combat_scene_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "刷新 combat_validation_1920x1080.png 与 combat_validation_640x360.png；MCP debug output 未稳定抓到短生命周期场景输出，以刷新截图为证据。"
+      },
+      {
+        "command": "Godot MCP run_project res://tests/scene_flow/scene_flow_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "Debug output 打印 [SceneFlowSmokeValidation] Passed.，finalErrors 为空。"
+      }
+    ],
+    "manual_checks": [
+      "使用 view_image 目检 run_flow_event_640x360.png / 1280x720.png：事件选项可见，未发现主要按钮遮挡。",
+      "使用 view_image 目检 run_flow_shop_640x360.png / 1280x720.png：商店动作可读，P 键位于右下角，作为商店馈赠入口保留。",
+      "使用 view_image 目检 run_flow_ending_640x360.png / 1280x720.png / 1920x1080.png：结局阶段不再显示手牌、结束回合和 P 键；返回主菜单文案可见。",
+      "真实手打一局无法由当前 Codex 环境完成；已用自动冒烟、截图目检和 O16-C 清单记录交接证据。"
+    ],
+    "not_run_reason": "未进行真实手打一局 15-25 分钟计时，也未执行 Windows Desktop 最终导出；前者受当前环境无法人工操作完整游戏限制，后者属于下一步 O17 范围。"
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库尚未建立可用任务日志生成器或 task-log schema；未手工维护 docs/tasks/ai-change-log.json 或 AI_CHANGELOG.html。Godot 冒烟刷新 screenshots/ 下被 .gitignore 忽略的截图、result 文本和 .import 文件，不作为正式提交资源。"
+  },
+  "commit_decision": {
+    "decision": "should_commit",
+    "reason": "O16-C 涉及 UI、Godot 冒烟、任务文档、任务日志和项目状态文档，属于可回退的体验收口切片；用户明确要求创建中文本地 commit。",
+    "included_files": [
+      "README.md",
+      "core/combat/FinaleState.cs.uid",
+      "core/combat/RunProgressionState.cs.uid",
+      "core/combat/RunState.cs.uid",
+      "docs/02_BACKLOG.md",
+      "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "docs/tasks/README.md",
+      "docs/tasks/O16-C-playtest-tuning-checklist.md",
+      "docs/tasks/logs/2026/06/2026-06-20-o16-c-playtest-closeout.json",
+      "tests/combat/BattleHudSmokeValidation.cs.uid",
+      "tests/combat/RunFlowSmokeValidation.cs",
+      "ui/combat/BattleHud.cs",
+      "ui/combat/BattleHud.cs.uid"
+    ],
+    "excluded_files": [
+      "scenes/simple_mcp_scene.tscn",
+      "screenshots/*.png",
+      "screenshots/*result*.txt",
+      "screenshots/*.import"
+    ],
+    "commit_message": "完成O16-C体验收口",
+    "committed": true
+  },
+  "risks": [
+    "真实手打一局 15-25 分钟节奏、数值压力、P 键诱惑强度和首局可理解性仍需 O17 导出前按清单人工复核。",
+    "商店和事件按钮在 640x360 可读但偏紧；底部调试事件文字仍有视觉噪声，当前不阻塞导出，可作为 O17 前可选 polish。",
+    "本轮未调整金币、商店价格、奖励、敌人血量 / 伤害、Boss / 试炼数值，因为缺少真实手打数据，避免凭空猜数值。"
+  ],
+  "followups": [
+    "O17 导出 Windows Desktop 包后，先做启动、主菜单、正式战斗入口和完整流程冒烟。",
+    "按 docs/tasks/O16-C-playtest-tuning-checklist.md 手打一局并记录 15-25 分钟节奏、误解点、P 键触碰诱因和 Boss / 试炼难度。",
+    "若人工复核发现卡死、严重不可读或关键数值问题，先做最小修复再提交导出材料。"
+  ]
+}

@@ -43,10 +43,12 @@ public partial class BattleHud : Control
     private Label _goldLabel;
     private Label _enemyStatusLabel;
     private HBoxContainer _enemyRow;
+    private VBoxContainer _pileColumn;
     private Label _actionPointLabel;
     private Label _drawPileLabel;
     private Label _discardPileLabel;
     private HBoxContainer _handRow;
+    private VBoxContainer _actionColumn;
     private Button _endTurnButton;
     private Button _pKeyButton;
     private Label _pKeyHintLabel;
@@ -219,6 +221,7 @@ public partial class BattleHud : Control
         RefreshEdges(snapshot);
         RefreshProgression(snapshot);
         RefreshFlowActions(snapshot);
+        RefreshCombatControlVisibility(snapshot);
     }
 
     public void ApplyRuntimeResult(CombatRuntimeResult result)
@@ -606,22 +609,22 @@ public partial class BattleHud : Control
         row.AddThemeConstantOverride("separation", 10);
         margin.AddChild(row);
 
-        var pileColumn = new VBoxContainer { Name = "PileColumn", CustomMinimumSize = new Vector2(112, 0) };
-        pileColumn.AddThemeConstantOverride("separation", 8);
+        _pileColumn = new VBoxContainer { Name = "PileColumn", CustomMinimumSize = new Vector2(112, 0) };
+        _pileColumn.AddThemeConstantOverride("separation", 8);
         _actionPointLabel = CreateStatusLabel("ActionPointStatus", "AP -/-", 104);
         _drawPileLabel = CreateStatusLabel("DrawPileStatus", "抽牌 --", 104);
         _discardPileLabel = CreateStatusLabel("DiscardPileStatus", "弃牌 --", 104);
-        pileColumn.AddChild(_actionPointLabel);
-        pileColumn.AddChild(_drawPileLabel);
-        pileColumn.AddChild(_discardPileLabel);
+        _pileColumn.AddChild(_actionPointLabel);
+        _pileColumn.AddChild(_drawPileLabel);
+        _pileColumn.AddChild(_discardPileLabel);
 
         _handRow = new HBoxContainer { Name = "HandRow" };
         _handRow.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _handRow.Alignment = BoxContainer.AlignmentMode.Center;
         _handRow.AddThemeConstantOverride("separation", 8);
 
-        var actionColumn = new VBoxContainer { Name = "ActionColumn", CustomMinimumSize = new Vector2(154, 0) };
-        actionColumn.AddThemeConstantOverride("separation", 8);
+        _actionColumn = new VBoxContainer { Name = "ActionColumn", CustomMinimumSize = new Vector2(154, 0) };
+        _actionColumn.AddThemeConstantOverride("separation", 8);
         _endTurnButton = new Button
         {
             Name = "EndTurnButton",
@@ -652,15 +655,15 @@ public partial class BattleHud : Control
         _heartMarkLabel = CreateSmallStatus("HeartMarkStatus", "地心印记 0", HeartRed);
         _restraintEchoLabel = CreateSmallStatus("RestraintEchoStatus", "克制回响 0", EchoBlue);
 
-        actionColumn.AddChild(_endTurnButton);
-        actionColumn.AddChild(_pKeyButton);
-        actionColumn.AddChild(_pKeyHintLabel);
-        actionColumn.AddChild(_heartMarkLabel);
-        actionColumn.AddChild(_restraintEchoLabel);
+        _actionColumn.AddChild(_endTurnButton);
+        _actionColumn.AddChild(_pKeyButton);
+        _actionColumn.AddChild(_pKeyHintLabel);
+        _actionColumn.AddChild(_heartMarkLabel);
+        _actionColumn.AddChild(_restraintEchoLabel);
 
-        row.AddChild(pileColumn);
+        row.AddChild(_pileColumn);
         row.AddChild(_handRow);
-        row.AddChild(actionColumn);
+        row.AddChild(_actionColumn);
         return panel;
     }
 
@@ -714,6 +717,11 @@ public partial class BattleHud : Control
 
         _cardButtons.Clear();
 
+        if (!ShouldShowCombatHand(snapshot))
+        {
+            return;
+        }
+
         foreach (var card in snapshot.Hand.Take(6))
         {
             var button = new Button
@@ -751,9 +759,10 @@ public partial class BattleHud : Control
     private void RefreshTemptation(CombatSnapshot snapshot)
     {
         var temptation = snapshot.Temptation;
-        _heartMarkLabel.Visible = temptation.HasTouchedPKeyThisRun;
+        var pKeyAvailable = IsPKeyAvailable(snapshot);
+        _heartMarkLabel.Visible = pKeyAvailable && temptation.HasTouchedPKeyThisRun;
         _heartMarkLabel.Text = $"地心印记 {temptation.HeartMarks}";
-        _restraintEchoLabel.Visible = temptation.RestraintEcho > 0;
+        _restraintEchoLabel.Visible = pKeyAvailable && temptation.RestraintEcho > 0;
         _restraintEchoLabel.Text = $"克制回响 {temptation.RestraintEcho}";
 
         var danger = GetDangerLevel(snapshot);
@@ -831,7 +840,7 @@ public partial class BattleHud : Control
 
         if (snapshot.Finale.Phase == FinalePhase.Ending)
         {
-            AddFlowAction("return_menu", "返回主菜单", () => ReturnToMenuRequested());
+            AddFlowAction("return_menu", "返回主菜单（完成本局）", () => ReturnToMenuRequested(), emphasized: true);
             return;
         }
 
@@ -972,19 +981,78 @@ public partial class BattleHud : Control
         ApplyRuntimeResult(_runFlowRuntime.ContinueToNextEncounter(seed));
     }
 
-    private void AddFlowAction(string actionId, string text, Action action)
+    private void AddFlowAction(string actionId, string text, Action action, bool emphasized = false)
     {
         var button = new Button
         {
             Name = actionId,
             Text = text,
-            CustomMinimumSize = new Vector2(112, 30),
+            CustomMinimumSize = emphasized ? new Vector2(186, 42) : new Vector2(112, 30),
             FocusMode = FocusModeEnum.All,
         };
-        button.AddThemeFontSizeOverride("font_size", 13);
+        button.AddThemeFontSizeOverride("font_size", emphasized ? 15 : 13);
         button.Pressed += action;
         _flowActionContainer.AddChild(button);
         _flowActionButtons.Add(actionId, button);
+    }
+
+    private void RefreshCombatControlVisibility(CombatSnapshot snapshot)
+    {
+        var showCombatHand = ShouldShowCombatHand(snapshot);
+        var showPKey = IsPKeyAvailable(snapshot);
+
+        if (_pileColumn is not null)
+        {
+            _pileColumn.Visible = showCombatHand;
+        }
+
+        if (_handRow is not null)
+        {
+            _handRow.Visible = showCombatHand || showPKey;
+        }
+
+        if (_endTurnButton is not null)
+        {
+            _endTurnButton.Visible = showCombatHand;
+        }
+
+        if (_pKeyButton is not null)
+        {
+            _pKeyButton.Visible = showPKey;
+        }
+
+        if (_pKeyHintLabel is not null)
+        {
+            _pKeyHintLabel.Visible = showPKey;
+        }
+
+        if (_actionColumn is not null)
+        {
+            _actionColumn.Visible = showCombatHand
+                || showPKey
+                || _heartMarkLabel.Visible
+                || _restraintEchoLabel.Visible;
+        }
+    }
+
+    private static bool ShouldShowCombatHand(CombatSnapshot snapshot)
+    {
+        return snapshot.Outcome == CombatOutcome.InProgress
+            && snapshot.Phase == CombatPhase.PlayerTurn
+            && snapshot.Enemies.Any(enemy => enemy.Health > 0);
+    }
+
+    private static bool IsPKeyAvailable(CombatSnapshot snapshot)
+    {
+        if (snapshot.Finale.Phase == FinalePhase.Ending)
+        {
+            return false;
+        }
+
+        return ShouldShowCombatHand(snapshot)
+            || snapshot.IsDeathPending
+            || snapshot.Finale.Phase == FinalePhase.Trial
+            || snapshot.Progression.Shop.IsActive;
     }
 
     private void RequestPKeyFromKeyboard()
@@ -997,6 +1065,12 @@ public partial class BattleHud : Control
 
         if (_runFlowRuntime is not null)
         {
+            if (_snapshot is null || !IsPKeyAvailable(_snapshot))
+            {
+                SetFeedback("这里不能直接按 P；请先选择当前流程按钮。");
+                return;
+            }
+
             if (_snapshot.IsDeathPending)
             {
                 ApplyRuntimeResult(_runFlowRuntime.ReviveFromDeathWithPKey());

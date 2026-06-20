@@ -62,8 +62,10 @@ public partial class RunFlowSmokeValidation : Control
         Assert(_hud.SnapshotForSmokeTest.Finale.Route == RunFinaleRoute.Boss, "Touched run should enter boss route.");
         _hud.CompleteCurrentCombatForRunSmokeTest();
         Assert(_hud.SnapshotForSmokeTest.Finale.Ending == FinaleEndingType.IncompleteTruth, "Boss victory should reach incomplete truth ending.");
+        Assert(_hud.HandCardCount == 0, "Ending should hide combat hand cards to avoid misleading the next action.");
 
         await SaveViewportScreenshot(new Vector2I(1920, 1080), "run_flow_ending_1920x1080.png");
+        await SaveViewportScreenshot(new Vector2I(1280, 720), "run_flow_ending_1280x720.png");
         await SaveViewportScreenshot(new Vector2I(640, 360), "run_flow_ending_640x360.png");
 
         WriteResult("PASSED");
@@ -74,6 +76,7 @@ public partial class RunFlowSmokeValidation : Control
     private async System.Threading.Tasks.Task AdvanceHudToFinale(bool saveShopScreenshots)
     {
         var shopScreenshotSaved = false;
+        var eventScreenshotSaved = false;
         while (_hud.SnapshotForSmokeTest.Run.CurrentLayer < 9)
         {
             var snapshot = _hud.SnapshotForSmokeTest;
@@ -94,6 +97,13 @@ public partial class RunFlowSmokeValidation : Control
                         _ => throw new InvalidOperationException("Unknown event in default run."),
                     };
                     Assert(_hud.HasFlowActionForSmokeTest(action), $"Event action missing on layer {snapshot.Run.CurrentLayer}.");
+                    if (saveShopScreenshots && !eventScreenshotSaved)
+                    {
+                        await SaveViewportScreenshot(new Vector2I(1920, 1080), "run_flow_event_1920x1080.png");
+                        await SaveViewportScreenshot(new Vector2I(1280, 720), "run_flow_event_1280x720.png");
+                        await SaveViewportScreenshot(new Vector2I(640, 360), "run_flow_event_640x360.png");
+                        eventScreenshotSaved = true;
+                    }
                     _hud.PressFlowActionForSmokeTest(action);
                     break;
                 case RunEncounterType.Shop:
@@ -102,6 +112,7 @@ public partial class RunFlowSmokeValidation : Control
                     if (saveShopScreenshots && !shopScreenshotSaved)
                     {
                         await SaveViewportScreenshot(new Vector2I(1920, 1080), "run_flow_shop_1920x1080.png");
+                        await SaveViewportScreenshot(new Vector2I(1280, 720), "run_flow_shop_1280x720.png");
                         await SaveViewportScreenshot(new Vector2I(640, 360), "run_flow_shop_640x360.png");
                         shopScreenshotSaved = true;
                     }
