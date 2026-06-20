@@ -5,7 +5,7 @@
   "source": "AI / Codex",
   "request": "使用 O17 占位美术资源到游戏中，并在检查后 commit + push。",
   "scope": {
-    "summary": "将已生成的 O17 占位美术接入正式 Battle HUD：背景、P 键状态图标、状态图标、卡牌框、矿洞蝠映射和 Boss 展示，并补充 HUD 冒烟断言。",
+    "summary": "将已生成的 O17 占位美术接入正式 Battle HUD：背景、P 键状态图标、状态图标、卡牌框、矿洞蝠映射和 Boss 展示，并补充 HUD 冒烟断言；同步必要的本地化导入资源以保证 HUD 冒烟可在干净分支通过。",
     "related_feature": "F018-battle-ui-whisper-feedback / F008-resource-organization",
     "related_milestone": "O17-export-submission-materials",
     "affected_layers": {
@@ -26,6 +26,14 @@
     {
       "path": "tests/combat/BattleHudSmokeValidation.cs",
       "summary": "扩展 HUD 冒烟，断言 O17 背景、P 键图标、状态图标、卡框、终局地心背景和 Boss 图资源已进入正式 HUD。"
+    },
+    {
+      "path": "assets/localization/ui.en.translation",
+      "summary": "同步 Godot 生成的英文本地化导入资源，保证干净分支 HUD 冒烟读取到现有英文 UI 文案。"
+    },
+    {
+      "path": "assets/localization/ui.zh_CN.translation",
+      "summary": "同步 Godot 生成的中文本地化导入资源，保证干净分支 HUD 冒烟读取到现有中文 UI 文案。"
     },
     {
       "path": "docs/tasks/logs/2026/06/2026-06-20-o17-placeholder-art-hud-integration.json",
@@ -75,6 +83,8 @@
     "included_files": [
       "ui/combat/BattleHud.cs",
       "tests/combat/BattleHudSmokeValidation.cs",
+      "assets/localization/ui.en.translation",
+      "assets/localization/ui.zh_CN.translation",
       "docs/tasks/logs/2026/06/2026-06-20-o17-placeholder-art-hud-integration.json"
     ],
     "excluded_files": [],
