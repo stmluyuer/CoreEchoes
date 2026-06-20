@@ -1,0 +1,93 @@
+{
+  "id": "2026-06-20-o17-placeholder-art-hud-integration",
+  "date": "2026-06-20",
+  "status": "completed",
+  "source": "AI / Codex",
+  "request": "使用 O17 占位美术资源到游戏中，并在检查后 commit + push。",
+  "scope": {
+    "summary": "将已生成的 O17 占位美术接入正式 Battle HUD：背景、P 键状态图标、状态图标、卡牌框、矿洞蝠映射和 Boss 展示，并补充 HUD 冒烟断言。",
+    "related_feature": "F018-battle-ui-whisper-feedback / F008-resource-organization",
+    "related_milestone": "O17-export-submission-materials",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": false,
+      "input": false,
+      "scene": false,
+      "ui_presentation": true,
+      "assets_config": true,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "ui/combat/BattleHud.cs",
+      "summary": "正式 HUD 改用 O17 生成背景；按死亡 / 终局状态切换背景；P 键按危险等级切换四态图标；顶部状态、行动点和手牌卡框使用生成 UI 资源；Boss 阶段显示地心之影占位图，矿洞蝠敌人预留生成图映射。"
+    },
+    {
+      "path": "tests/combat/BattleHudSmokeValidation.cs",
+      "summary": "扩展 HUD 冒烟，断言 O17 背景、P 键图标、状态图标、卡框、终局地心背景和 Boss 图资源已进入正式 HUD。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/06/2026-06-20-o17-placeholder-art-hud-integration.json",
+      "summary": "记录本轮 UI 资源接入范围、验证、风险和提交决策。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "low",
+    "notes": "本次只改变表现层资源选择和 HUD 展示，不修改 Core 规则、Runtime 结算、输入意图、生命、热值、行动点、P 键印记、Boss 强化、试炼或结局裁定。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "dotnet build --no-restore CoreEchoes.csproj",
+        "result": "passed",
+        "notes": "主项目 C# 构建通过，0 warning / 0 error。"
+      },
+      {
+        "command": "Godot MCP run_project scene=res://tests/combat/battle_hud_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "HUD 冒烟结果文件 screenshots/battle_hud_smoke_result.txt 为 PASSED；验证新 O17 资源路径断言并刷新三档截图。"
+      },
+      {
+        "command": "dotnet run --project tests\\core\\CoreEchoes.CoreTests.csproj",
+        "result": "passed",
+        "notes": "Core 规则回归通过，确认本次表现层改动未破坏纯规则测试。"
+      },
+      {
+        "command": "git diff --check",
+        "result": "passed",
+        "notes": "未发现空白错误。"
+      }
+    ],
+    "manual_checks": [
+      "目检 screenshots/battle_hud_1280x720.png：O17 赤热洞穴背景、P 键图标、卡框和状态图标已显示，主要文本和按钮未明显重叠。",
+      "目检 screenshots/battle_hud_640x360.png：低分辨率下新资源可见，布局偏紧但未发现阻塞操作的遮挡。"
+    ],
+    "not_run_reason": ""
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库尚未建立可复跑任务日志生成器；未手工编辑 ai-change-log.json 或 AI_CHANGELOG.html。"
+  },
+  "commit_decision": {
+    "decision": "should_commit",
+    "reason": "用户明确要求检查后 commit + push；本轮为 O17 UI 资源接入切片，改动集中且已通过相关验证。",
+    "included_files": [
+      "ui/combat/BattleHud.cs",
+      "tests/combat/BattleHudSmokeValidation.cs",
+      "docs/tasks/logs/2026/06/2026-06-20-o17-placeholder-art-hud-integration.json"
+    ],
+    "excluded_files": [],
+    "commit_message": "接入O17占位美术资源",
+    "committed": true
+  },
+  "risks": [
+    "O17 资源仍是临时 AI 占位美术，不代表最终美术品质。",
+    "640x360 下顶部小图标较小，当前不阻塞操作，但导出包人工体验时仍建议复核。",
+    "矿洞蝠图已按敌人 ID 映射，需在完整 Run 进入对应层时继续人工目检实际效果。"
+  ],
+  "followups": [
+    "O17 导出包中按 O16-C 清单继续手打一局，复核新背景和 P 键图标是否提升诱惑感且不遮挡操作。",
+    "若 640x360 截图仍显拥挤，优先压缩顶部状态图标或调小流程状态面板。"
+  ]
+}
