@@ -6,9 +6,9 @@
 
 ## 当前状态
 
-- 状态：Ready
-- 已完成：F019 只读控制台、Runtime provider、日志 / 事件缓冲和控制台冒烟验证。
-- 缺口：没有 `dbg` 可变指令、安全开关、检查点、调试专用 Runtime / Core 入口、可变指令测试和导出禁用验证。
+- 状态：Done
+- 已完成：F019 只读控制台、Runtime provider、日志 / 事件缓冲和控制台冒烟验证；F020 `dbg` 可变指令、安全门、默认检查点、Core / Runtime 调试入口、状态 / 流程 / 内容 / 诊断辅助命令、Core 测试和 Godot 冒烟验证。
+- 缺口：多命名检查点、`dbg ending`、`dbg run goto`、细粒度 deck / hand / enemy 指令、resolution / locale / audio 辅助仍按可延后项处理。
 
 ## 前置条件
 
@@ -267,10 +267,25 @@ RuntimeConsole 输入 dbg 指令
 
 ## 完成记录
 
-当前仅完成功能设计和任务拆分，尚未实现。
+已完成 F020 MVP 实现：
+
+- 新增 `CombatDebugResolver`，集中处理调试状态设置、检查点深拷贝、战斗胜利和牌组添加。
+- `CombatRuntime` / `RunFlowRuntime` 暴露调试专用入口；`RuntimeConsole` 通过 `IRuntimeDebugCommandTarget` 转发，不直接修改 Core 状态。
+- `RuntimeConsole` 新增 `dbg` 命名空间，支持安全门、默认检查点、热值 / 生命 / 金币 / P 键、战斗胜利、重置战斗、下潜推进、终局入口、奖励、商店、牌组添加、击败敌人、dump 和截图辅助。
+- 可变指令在 Editor / Debug build 可用，正式导出默认禁用；每次可变指令写入 `[debug mutation]` 日志。
+- 已补充 Core / Runtime 测试和控制台冒烟验证。
+
+已验证：
+
+- `dotnet run --project tests\core\CoreEchoes.CoreTests.csproj`
+- `dotnet build --no-restore CoreEchoes.csproj`
+- Godot MCP 运行 `res://tests/debug/runtime_console_smoke_validation.tscn`
+- Godot MCP 运行 `res://tests/combat/battle_hud_smoke_validation.tscn`
+- Godot MCP 运行 `res://tests/combat/run_flow_smoke_validation.tscn`
+- `git diff --check` 无 whitespace 错误，仅有既有/工作区行尾提示。
 
 建议后续提交信息：
 
 ```text
-设计开发期控制台调试指令
+实现开发期控制台调试指令
 ```

@@ -15,6 +15,7 @@
 - [M16-polish-playtest-content-cut.md](./M16-polish-playtest-content-cut.md)：O16-B 完整可通关 Run 流程的里程碑任务拆分。
 - [O16-C-playtest-tuning-checklist.md](./O16-C-playtest-tuning-checklist.md)：O16-C 人工通关调参、Bug 修复和提交前体验收口检查清单。
 - [M17-runtime-debug-console.md](./M17-runtime-debug-console.md)：F019 运行时调试控制台适配的里程碑任务拆分。
+- [M18-dev-debug-commands.md](./M18-dev-debug-commands.md)：F020 开发期控制台调试指令的里程碑任务拆分。
 - [TEMPLATE_MILESTONE.md](./TEMPLATE_MILESTONE.md)：后续新增具体里程碑时使用的模板。
 - [TEMPLATE_WORK_HANDOFF.md](./TEMPLATE_WORK_HANDOFF.md)：重型流程或多人交接时使用的工作内容提交模板。
 - [TEMPLATE_TASK_LOG.json](./TEMPLATE_TASK_LOG.json)：值得追踪的工作切片所使用的结构化任务日志模板。
@@ -44,6 +45,7 @@
 -> O16-B 完整可通关 Run 流程已完成（详见 [M16](./M16-polish-playtest-content-cut.md)）
 -> O16-C 人工通关调参、修 Bug 和内容压缩已完成自动收口（详见 [O16-C 检查清单](./O16-C-playtest-tuning-checklist.md)）
 -> O17-A 运行时调试控制台适配已完成（详见 [M17](./M17-runtime-debug-console.md)）
+-> O17-B 开发期控制台调试指令已完成（详见 [M18](./M18-dev-debug-commands.md)）
 -> O17 导出和提交材料
 ```
 

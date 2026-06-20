@@ -29,7 +29,6 @@ public partial class RuntimeConsole : CanvasLayer
     private const int DefaultEventsCount = 10;
     private const int DefaultLogsCount = 20;
     private const bool TraceEnabled = false;
-    private const bool AllowMutatingCommands = false;
     private const bool ConsoleEnabledInExport = false;
 
     private Control _root;
@@ -38,6 +37,7 @@ public partial class RuntimeConsole : CanvasLayer
     private LineEdit _input;
     private bool _consoleVisible;
     private bool _consoleEnabled;
+    private bool _allowMutatingCommands;
     private Font _monoFont;
     private int _currentFontSize = FontSize;
     private IRuntimeDebugProvider _debugProvider;
@@ -66,6 +66,7 @@ public partial class RuntimeConsole : CanvasLayer
         ProcessMode = ProcessModeEnum.Always;  // 始终处理
         Layer = 128;
         _consoleEnabled = ShouldEnableConsole();
+        _allowMutatingCommands = ShouldAllowMutatingCommands();
         
         // 构建UI
         BuildUi();
@@ -255,7 +256,7 @@ public partial class RuntimeConsole : CanvasLayer
                 lines.Add($"  {name,-8} {_commands[name].Description}");
             }
 
-            lines.Add($"mutating commands: {(AllowMutatingCommands ? "enabled" : "disabled")}");
+            lines.Add($"mutating commands: {(_allowMutatingCommands ? "enabled" : "disabled")} (use dbg help)");
             return string.Join("\n", lines);
         });
         RegisterCommand("clear", "清空输出。", _ =>
@@ -284,6 +285,7 @@ public partial class RuntimeConsole : CanvasLayer
         RegisterCommand("finale", "显示终局摘要。", _ => WithSnapshot(FormatFinale));
         RegisterCommand("events", "显示最近事件：events [count]。", FormatEventsCommand);
         RegisterCommand("logs", "显示日志：logs [level] [count]。", FormatLogsCommand);
+        RegisterCommand("dbg", "开发期可变调试指令：dbg help。", HandleDebugCommand);
     }
 
     private void OnInputGuiInput(InputEvent @event)
@@ -359,7 +361,7 @@ public partial class RuntimeConsole : CanvasLayer
             $"paused {paused} | visible {_consoleVisible} | enabled {_consoleEnabled}",
             $"provider {provider} | snapshot {snapshotState}",
             $"commands {_commands.Count} | logs {_logs.Count}/{MaxLogEntries} | events {_events.Count}/{MaxEventEntries}",
-            $"trace {(TraceEnabled ? "on" : "off")} | mutating {(AllowMutatingCommands ? "on" : "off")}");
+            $"trace {(TraceEnabled ? "on" : "off")} | mutating {(_allowMutatingCommands ? "on" : "off")}");
     }
 
     private static string FormatCombat(CombatSnapshot snapshot)
@@ -511,6 +513,423 @@ public partial class RuntimeConsole : CanvasLayer
         return string.Join("\n", lines);
     }
 
+    private string HandleDebugCommand(string[] args)
+    {
+        if (args.Length == 0 || IsArg(args, 0, "help"))
+        {
+            return FormatDebugHelp();
+        }
+
+        if (IsArg(args, 0, "status"))
+        {
+            return FormatDebugStatus();
+        }
+
+        if (IsArg(args, 0, "dump"))
+        {
+            return FormatDebugDump(args);
+        }
+
+        if (IsArg(args, 0, "screenshot"))
+        {
+            return SaveDebugScreenshot(args);
+        }
+
+        if (!TryGetDebugTarget(out var target, out var unavailable))
+        {
+            return unavailable;
+        }
+
+        if (IsArg(args, 0, "snapshot"))
+        {
+            return HandleDebugSnapshot(args, target);
+        }
+
+        if (!EnsureMutatingCommandsAvailable(out var disabled))
+        {
+            return disabled;
+        }
+
+        try
+        {
+            if (IsArg(args, 0, "heat"))
+            {
+                return RequireInt(args, 1, 0, 100, "heat", value => FormatDebugResult("heat", target.SetHeat(value)));
+            }
+
+            if (IsArg(args, 0, "hp"))
+            {
+                var max = GetCurrentSnapshot()?.Player.MaxHealth ?? 60;
+                return RequireInt(args, 1, 0, max, "hp", value => FormatDebugResult("hp", target.SetPlayerHealth(value)));
+            }
+
+            if (IsArg(args, 0, "gold"))
+            {
+                return RequireInt(args, 1, 0, 999, "gold", value => FormatDebugResult("gold", target.SetGold(value)));
+            }
+
+            if (IsArg(args, 0, "pkey"))
+            {
+                return HandleDebugPKey(args, target);
+            }
+
+            if (IsArg(args, 0, "combat"))
+            {
+                return HandleDebugCombat(args, target);
+            }
+
+            if (IsArg(args, 0, "run"))
+            {
+                return HandleDebugRun(args, target);
+            }
+
+            if (IsArg(args, 0, "finale"))
+            {
+                return HandleDebugFinale(args, target);
+            }
+
+            if (IsArg(args, 0, "reward"))
+            {
+                return HandleDebugReward(args, target);
+            }
+
+            if (IsArg(args, 0, "shop"))
+            {
+                return HandleDebugShop(args, target);
+            }
+
+            if (IsArg(args, 0, "deck"))
+            {
+                return HandleDebugDeck(args, target);
+            }
+
+            if (IsArg(args, 0, "enemy"))
+            {
+                return HandleDebugEnemy(args, target);
+            }
+        }
+        catch (Exception exception)
+        {
+            AppendLog(RuntimeConsoleLogLevel.Error, "debug", $"debug command failed: {Sanitize(exception.Message)}");
+            return $"[color=#cc0000]dbg error:[/color] {Sanitize(exception.Message)}";
+        }
+
+        return $"[color=#cc0000]dbg error:[/color] unknown subcommand '{Sanitize(args[0])}'. use dbg help.";
+    }
+
+    private string FormatDebugHelp()
+    {
+        return string.Join("\n",
+            "dbg commands (development only):",
+            $"  mutating: {(_allowMutatingCommands ? "enabled" : "disabled")}",
+            "  dbg status",
+            "  dbg snapshot save|restore|clear",
+            "  dbg heat <0-100> | dbg hp <0-max> | dbg gold <0-999>",
+            "  dbg pkey touch | dbg pkey marks <0-9> | dbg pkey echo <0-9>",
+            "  dbg combat win | dbg combat reset [seed]",
+            "  dbg run next [seed] | dbg finale enter",
+            "  dbg reward generate [seed] | dbg shop open [seed]",
+            "  dbg deck add <card_id> | dbg enemy kill all",
+            "  dbg dump combat|run|all | dbg screenshot <name>",
+            "all mutations go through Runtime/Core debug entry points and log [debug mutation].");
+    }
+
+    private string FormatDebugStatus()
+    {
+        var target = _debugProvider as IRuntimeDebugCommandTarget;
+        return string.Join("\n",
+            $"mutating {(_allowMutatingCommands ? "enabled" : "disabled")}",
+            $"provider {_debugProvider?.ProviderName ?? "none"}",
+            $"debug target {(target is null ? "none" : "available")}",
+            $"checkpoint {(target?.HasCheckpoint == true ? "saved" : "empty")}");
+    }
+
+    private string HandleDebugSnapshot(string[] args, IRuntimeDebugCommandTarget target)
+    {
+        if (args.Length < 2)
+        {
+            return "[color=#cc0000]dbg error:[/color] usage: dbg snapshot save|restore|clear";
+        }
+
+        if (IsArg(args, 1, "save"))
+        {
+            if (!EnsureMutatingCommandsAvailable(out var disabled))
+            {
+                return disabled;
+            }
+
+            target.SaveCheckpoint();
+            AppendDebugMutationLog("snapshot save", null);
+            return "[debug mutation] checkpoint saved.";
+        }
+
+        if (IsArg(args, 1, "restore"))
+        {
+            if (!EnsureMutatingCommandsAvailable(out var disabled))
+            {
+                return disabled;
+            }
+
+            var result = target.RestoreCheckpoint();
+            return FormatDebugResult("snapshot restore", result);
+        }
+
+        if (IsArg(args, 1, "clear"))
+        {
+            return "checkpoint clear is not available in the single-checkpoint MVP; save again to overwrite.";
+        }
+
+        return "[color=#cc0000]dbg error:[/color] usage: dbg snapshot save|restore|clear";
+    }
+
+    private string HandleDebugPKey(string[] args, IRuntimeDebugCommandTarget target)
+    {
+        if (args.Length < 2)
+        {
+            return "[color=#cc0000]dbg error:[/color] usage: dbg pkey touch|marks <0-9>|echo <0-9>";
+        }
+
+        if (IsArg(args, 1, "touch"))
+        {
+            return FormatDebugResult("pkey touch", target.TouchPKey());
+        }
+
+        if (IsArg(args, 1, "marks"))
+        {
+            return RequireInt(args, 2, 0, 9, "marks", value => FormatDebugResult("pkey marks", target.SetHeartMarks(value)));
+        }
+
+        if (IsArg(args, 1, "echo"))
+        {
+            return RequireInt(args, 2, 0, 9, "echo", value => FormatDebugResult("pkey echo", target.SetRestraintEcho(value)));
+        }
+
+        return "[color=#cc0000]dbg error:[/color] usage: dbg pkey touch|marks <0-9>|echo <0-9>";
+    }
+
+    private string HandleDebugCombat(string[] args, IRuntimeDebugCommandTarget target)
+    {
+        if (args.Length < 2)
+        {
+            return "[color=#cc0000]dbg error:[/color] usage: dbg combat win|reset [seed]";
+        }
+
+        if (IsArg(args, 1, "win"))
+        {
+            return FormatDebugResult("combat win", target.CompleteCombat());
+        }
+
+        if (IsArg(args, 1, "reset"))
+        {
+            var seed = ParseOptionalInt(args, 2, 0, "seed");
+            return FormatDebugResult("combat reset", target.ResetCombat(seed));
+        }
+
+        return "[color=#cc0000]dbg error:[/color] usage: dbg combat win|reset [seed]";
+    }
+
+    private string HandleDebugRun(string[] args, IRuntimeDebugCommandTarget target)
+    {
+        if (args.Length >= 2 && IsArg(args, 1, "next"))
+        {
+            var seed = ParseOptionalInt(args, 2, 0, "seed");
+            return FormatDebugResult("run next", target.RunNext(seed));
+        }
+
+        return "[color=#cc0000]dbg error:[/color] usage: dbg run next [seed]";
+    }
+
+    private string HandleDebugFinale(string[] args, IRuntimeDebugCommandTarget target)
+    {
+        if (args.Length >= 2 && IsArg(args, 1, "enter"))
+        {
+            return FormatDebugResult("finale enter", target.EnterFinale());
+        }
+
+        return "[color=#cc0000]dbg error:[/color] usage: dbg finale enter";
+    }
+
+    private string HandleDebugReward(string[] args, IRuntimeDebugCommandTarget target)
+    {
+        if (args.Length >= 2 && IsArg(args, 1, "generate"))
+        {
+            var seed = ParseOptionalInt(args, 2, 0, "seed");
+            return FormatDebugResult("reward generate", target.GenerateReward(seed));
+        }
+
+        return "[color=#cc0000]dbg error:[/color] usage: dbg reward generate [seed]";
+    }
+
+    private string HandleDebugShop(string[] args, IRuntimeDebugCommandTarget target)
+    {
+        if (args.Length >= 2 && IsArg(args, 1, "open"))
+        {
+            var seed = ParseOptionalInt(args, 2, 0, "seed");
+            return FormatDebugResult("shop open", target.OpenShop(seed));
+        }
+
+        return "[color=#cc0000]dbg error:[/color] usage: dbg shop open [seed]";
+    }
+
+    private string HandleDebugDeck(string[] args, IRuntimeDebugCommandTarget target)
+    {
+        if (args.Length >= 3 && IsArg(args, 1, "add"))
+        {
+            return FormatDebugResult("deck add", target.AddDeckCard(args[2]));
+        }
+
+        return "[color=#cc0000]dbg error:[/color] usage: dbg deck add <card_id>";
+    }
+
+    private string HandleDebugEnemy(string[] args, IRuntimeDebugCommandTarget target)
+    {
+        if (args.Length >= 3 && IsArg(args, 1, "kill") && IsArg(args, 2, "all"))
+        {
+            return FormatDebugResult("enemy kill all", target.KillAllEnemies());
+        }
+
+        return "[color=#cc0000]dbg error:[/color] usage: dbg enemy kill all";
+    }
+
+    private string FormatDebugDump(string[] args)
+    {
+        if (args.Length < 2)
+        {
+            return "[color=#cc0000]dbg error:[/color] usage: dbg dump combat|run|all";
+        }
+
+        return IsArg(args, 1, "combat") ? WithSnapshot(FormatCombat)
+            : IsArg(args, 1, "run") ? WithSnapshot(snapshot => string.Join("\n", FormatRun(snapshot), FormatPKey(snapshot), FormatFinale(snapshot)))
+            : IsArg(args, 1, "all") ? WithSnapshot(snapshot => string.Join("\n", FormatCombat(snapshot), FormatRun(snapshot), FormatReward(snapshot), FormatShop(snapshot), FormatPKey(snapshot), FormatFinale(snapshot)))
+            : "[color=#cc0000]dbg error:[/color] usage: dbg dump combat|run|all";
+    }
+
+    private string SaveDebugScreenshot(string[] args)
+    {
+        if (!_allowMutatingCommands)
+        {
+            return "disabled: mutating debug commands are not available.";
+        }
+
+        if (args.Length < 2 || string.IsNullOrWhiteSpace(args[1]))
+        {
+            return "[color=#cc0000]dbg error:[/color] usage: dbg screenshot <name>";
+        }
+
+        var name = SanitizeFileName(args[1]);
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            return "[color=#cc0000]dbg error:[/color] screenshot name contains no safe characters.";
+        }
+
+        var directory = ProjectSettings.GlobalizePath("res://screenshots");
+        DirAccess.MakeDirRecursiveAbsolute(directory);
+        var path = $"{directory}/{name}.png";
+        var image = GetViewport().GetTexture().GetImage();
+        var error = image.SavePng(path);
+        if (error != Error.Ok)
+        {
+            return $"[color=#cc0000]dbg error:[/color] screenshot failed: {error}";
+        }
+
+        AppendDebugMutationLog($"screenshot {name}", null);
+        return $"[debug mutation] screenshot saved: res://screenshots/{name}.png";
+    }
+
+    private string FormatDebugResult(string label, CombatRuntimeResult result)
+    {
+        AppendDebugMutationLog(label, result);
+        if (!result.Accepted)
+        {
+            return $"[debug mutation] rejected {label}: {result.RejectionReason}";
+        }
+
+        return string.Join("\n",
+            $"[debug mutation] accepted {label}",
+            $"heat {result.Snapshot.Heat} | hp {result.Snapshot.Player.Health}/{result.Snapshot.Player.MaxHealth} | gold {result.Snapshot.Progression.Gold}",
+            $"layer {result.Snapshot.Run.CurrentLayer} {result.Snapshot.Run.EncounterType} completed {result.Snapshot.Run.IsCurrentEncounterCompleted}",
+            $"marks {result.Snapshot.Temptation.HeartMarks} | echo {result.Snapshot.Temptation.RestraintEcho} | finale {result.Snapshot.Finale.Phase} {result.Snapshot.Finale.Route}");
+    }
+
+    private void AppendDebugMutationLog(string label, CombatRuntimeResult result)
+    {
+        var accepted = result?.Accepted.ToString(CultureInfo.InvariantCulture) ?? "True";
+        var summary = result is null
+            ? $"[debug mutation] {label} accepted {accepted}"
+            : $"[debug mutation] {label} accepted {accepted} heat {result.Snapshot.Heat} hp {result.Snapshot.Player.Health} gold {result.Snapshot.Progression.Gold}";
+        AppendLog(RuntimeConsoleLogLevel.Warn, "debug", summary);
+
+        if (result?.Events is { Count: > 0 })
+        {
+            RecordRuntimeEvents(result.Events, "debug");
+        }
+    }
+
+    private bool TryGetDebugTarget(out IRuntimeDebugCommandTarget target, out string message)
+    {
+        target = _debugProvider as IRuntimeDebugCommandTarget;
+        if (target is not null)
+        {
+            message = string.Empty;
+            return true;
+        }
+
+        message = "[color=#c4a000]no active mutable Runtime debug target.[/color]";
+        return false;
+    }
+
+    private bool EnsureMutatingCommandsAvailable(out string message)
+    {
+        if (_allowMutatingCommands)
+        {
+            message = string.Empty;
+            return true;
+        }
+
+        message = "disabled: mutating debug commands are not available.";
+        return false;
+    }
+
+    private CombatSnapshot GetCurrentSnapshot()
+    {
+        return _debugProvider is not null && _debugProvider.TryGetSnapshot(out var snapshot, out _)
+            ? snapshot
+            : null;
+    }
+
+    private static string RequireInt(string[] args, int index, int min, int max, string label, Func<int, string> action)
+    {
+        if (args.Length <= index
+            || !int.TryParse(args[index], NumberStyles.Integer, CultureInfo.InvariantCulture, out var value)
+            || value < min
+            || value > max)
+        {
+            return $"[color=#cc0000]dbg error:[/color] {label} must be between {min} and {max}.";
+        }
+
+        return action(value);
+    }
+
+    private static int ParseOptionalInt(string[] args, int index, int fallback, string label)
+    {
+        if (args.Length <= index)
+        {
+            return fallback;
+        }
+
+        if (int.TryParse(args[index], NumberStyles.Integer, CultureInfo.InvariantCulture, out var value))
+        {
+            return value;
+        }
+
+        throw new ArgumentException($"{label} must be an integer.");
+    }
+
+    private static bool IsArg(string[] args, int index, string expected)
+    {
+        return args.Length > index && string.Equals(args[index], expected, StringComparison.OrdinalIgnoreCase);
+    }
+
     private void AddHistory(string command)
     {
         if (_history.Count == 0 || _history[^1] != command)
@@ -629,6 +1048,19 @@ public partial class RuntimeConsole : CanvasLayer
         return sanitized;
     }
 
+    private static string SanitizeFileName(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return string.Empty;
+        }
+
+        var chars = value
+            .Select(ch => char.IsLetterOrDigit(ch) || ch is '_' or '-' ? ch : '_')
+            .ToArray();
+        return new string(chars).Trim('_');
+    }
+
     private static bool ShouldEnableConsole()
     {
         if (OS.HasFeature("editor") || OS.IsDebugBuild())
@@ -637,6 +1069,11 @@ public partial class RuntimeConsole : CanvasLayer
         }
 
         return ConsoleEnabledInExport;
+    }
+
+    private static bool ShouldAllowMutatingCommands()
+    {
+        return OS.HasFeature("editor") || OS.IsDebugBuild();
     }
 
     private void RefreshResponsiveLayout()

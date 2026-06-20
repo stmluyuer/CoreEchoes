@@ -92,15 +92,55 @@ public partial class RuntimeConsoleSmokeValidation : Control
         console.Execute("pkey");
         AssertOutputContains(console, "marks 1", "P key command should refresh from provider snapshot.");
 
-        console.Execute("events 5");
+        console.Execute("dbg help");
+        AssertOutputContains(console, "dbg commands", "Debug help should list dbg commands.");
+
+        console.Execute("dbg status");
+        AssertOutputContains(console, "debug target available", "Debug status should show mutable target.");
+
+        console.Execute("dbg snapshot save");
+        AssertOutputContains(console, "checkpoint saved", "Debug snapshot save should report success.");
+
+        console.Execute("dbg heat 90");
+        AssertOutputContains(console, "accepted heat", "Debug heat should mutate through Runtime.");
+        console.Execute("combat");
+        AssertOutputContains(console, "heat 90", "Combat command should show debug heat.");
+
+        console.Execute("dbg hp 5");
+        AssertOutputContains(console, "accepted hp", "Debug hp should mutate through Runtime.");
+        console.Execute("player");
+        AssertOutputContains(console, "HP 5/60", "Player command should show debug hp.");
+
+        console.Execute("dbg gold 200");
+        console.Execute("shop");
+        AssertOutputContains(console, "gold 200", "Shop command should show debug gold.");
+
+        console.Execute("dbg pkey marks 3");
+        console.Execute("pkey");
+        AssertOutputContains(console, "marks 3", "P key command should show debug marks.");
+
+        console.Execute("dbg snapshot restore");
+        console.Execute("combat");
+        AssertOutputContains(console, "heat 0", "Snapshot restore should restore heat.");
+
+        console.Execute("dbg heat 999");
+        AssertOutputContains(console, "heat must be between 0 and 100", "Invalid debug heat should be rejected.");
+
+        console.Execute("dbg combat win");
+        AssertOutputContains(console, "accepted combat win", "Debug combat win should be accepted.");
+        console.Execute("reward");
+        AssertOutputContains(console, "available True", "Debug combat win should enter reward chain.");
+
+        console.Execute("events 50");
         AssertOutputContains(console, "PKey", "Events command should show recorded P key events.");
 
         var missingAccepted = console.Execute("missing_command");
         Assert(!missingAccepted, "Unknown command should return false.");
         console.Execute("logs warn 20");
         AssertOutputContains(console, "unknown command: missing_command", "Warn logs should include unknown command.");
+        AssertOutputContains(console, "[debug mutation]", "Warn logs should include debug mutation records.");
 
-        Assert(console.HistoryCountForSmokeTest >= 12, "Command history should record executed commands.");
+        Assert(console.HistoryCountForSmokeTest >= 24, "Command history should record executed commands.");
 
         console.UnregisterDebugProvider(provider);
         console.Execute("status");

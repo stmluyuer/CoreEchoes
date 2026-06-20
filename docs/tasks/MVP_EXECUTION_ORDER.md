@@ -26,6 +26,7 @@ O00 F001 工程基础与文档基线 [Done]
 -> O16-B 完整可通关 Run 流程 [Done]
 -> O16-C 人工通关调参、修 Bug 和内容压缩 [Done]
 -> O17-A F019 运行时调试控制台适配 [Done]
+-> O17-B F020 开发期控制台调试指令 [Done]
 -> O17 Windows Desktop 导出、启动冒烟和提交材料
 ```
 
@@ -337,6 +338,30 @@ F009 已收口；后续正式提交前仍需基于最终版本复查敏感字段
 - 已接入固定容量日志 / 事件缓冲、命令历史、打开 / 关闭焦点处理、640x360 面板尺寸适配和正式导出默认禁用策略；首版仍固定不提供可改状态命令。
 - 已通过 Core 测试、主项目构建、输入冒烟、控制台冒烟、Battle HUD 冒烟和完整 Run 冒烟。
 
+### O17-B F020 开发期控制台调试指令
+
+状态：Done
+
+任务拆分：[M18-dev-debug-commands.md](./M18-dev-debug-commands.md)
+
+目标：
+
+- 在 F019 只读控制台基础上，新增 `dbg` 前缀的开发期可变状态指令。
+- 支持安全门、检查点、热值 / 生命 / 金币 / P 键状态、战斗胜利、下潜推进、商店 / 奖励、终局入口和截图 / dump 辅助。
+- 所有可变指令必须通过 Runtime / Core 调试入口裁定，不能由 RuntimeConsole 或 UI 直接修改权威状态。
+- 正式导出默认禁用可变指令。
+
+首个验收：
+
+- 在 Debug 运行中执行 `dbg snapshot save`、`dbg heat 90`、`combat`、`dbg snapshot restore`，能看到热值改变并恢复；在未启用可变指令或正式导出中执行 `dbg heat 90` 不会改变状态。
+
+当前收口状态：
+
+- 已完成 `dbg help` / `dbg status` / 安全门、默认检查点、`dbg heat`、`dbg hp`、`dbg gold`、`dbg pkey touch`、`dbg pkey marks`、`dbg pkey echo`、`dbg combat win`、`dbg combat reset`、`dbg run next`、`dbg finale enter`。
+- 已完成 `dbg reward generate`、`dbg shop open`、`dbg deck add`、`dbg enemy kill all`、`dbg dump combat|run|all` 和 `dbg screenshot`。
+- `dbg ending`、`dbg run goto`、多命名检查点、`dbg hand`、细粒度 enemy 指令、resolution / locale / audio 辅助继续延后。
+- 已通过 Core 测试、主项目构建、控制台冒烟、Battle HUD 冒烟和完整 Run 冒烟。
+
 ### O17 Windows Desktop 导出、启动冒烟和提交材料
 
 目标：
@@ -357,3 +382,4 @@ O17 Windows Desktop 导出、启动冒烟和提交材料
 2. `docs/02_BACKLOG.md`
 3. `docs/tasks/O16-C-playtest-tuning-checklist.md` 的剩余人工复核项
 4. 若需要用调试控制台辅助复核，读取 `docs/features/F019-runtime-debug-console.md` 和 `docs/tasks/M17-runtime-debug-console.md`
+5. 若需要可变状态调试指令，读取 `docs/features/F020-dev-debug-commands.md` 和 `docs/tasks/M18-dev-debug-commands.md`

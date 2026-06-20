@@ -119,6 +119,12 @@ runFlowRuntimeTests.UntouchedRunCanReachTrueEndingThroughNineLayerFlow();
 runFlowRuntimeTests.TouchedRunCanDefeatBossAndReachIncompleteTruthEnding();
 runFlowRuntimeTests.StartingNewRunResetsPreviousRunState();
 
+var debugTests = new CombatDebugTests();
+debugTests.DebugCloneIsIndependentFromOriginalState();
+debugTests.DebugStateCommandsMutateThroughRuntimeSnapshot();
+debugTests.DebugCheckpointRestoreReturnsToSavedState();
+debugTests.DebugRunCommandsReachRewardNextLayerAndFinale();
+
 Console.WriteLine("[CoreTests] Passed.");
 
 internal sealed class CombatInitializationTests
@@ -2377,6 +2383,116 @@ internal sealed class RunFlowRuntimeTests
                 AssertEqual(0, nextSnapshot.Hand.Count, $"Non-combat layer {nextSnapshot.Run.CurrentLayer} hand count");
             }
         }
+    }
+}
+
+internal sealed class CombatDebugTests
+{
+    public void DebugCloneIsIndependentFromOriginalState()
+    {
+        // Given 一份包含金币、印记、奖励和商店状态的 Core 状态
+        var state = CombatStarter.StartDefault(seed: 12);
+        CombatDebugResolver.SetGold(state, 120);
+        CombatDebugResolver.SetHeartMarks(state, 3);
+        var rewardVictory = CombatDebugResolver.CompleteCombat(state);
+        AssertTrue(rewardVictory.Accepted, "Expected debug victory before reward.");
+        var reward = CombatResolver.GenerateCombatReward(state, seed: 8);
+        AssertTrue(reward.Accepted, "Expected reward generation before clone.");
+
+        // When 调试入口克隆状态后，原状态继续变化
+        var clone = CombatDebugResolver.CloneState(state);
+        CombatDebugResolver.SetHeat(state, 90);
+        CombatDebugResolver.SetGold(state, 5);
+
+        // Then 克隆保持保存时的热值和金币，不持有可变引用
+        AssertEqual(0, clone.Heat, "Cloned heat should remain unchanged.");
+        AssertEqual(120 + RunProgressionRules.NormalCombatGoldReward, clone.Progression.Gold, "Cloned gold should remain unchanged.");
+        AssertEqual(3, clone.Temptation.HeartMarks, "Cloned marks");
+        AssertTrue(clone.Progression.Reward.IsAvailable, "Cloned reward should be available.");
+        AssertEqual(3, clone.Progression.Reward.Candidates.Count, "Cloned reward candidates");
+    }
+
+    public void DebugStateCommandsMutateThroughRuntimeSnapshot()
+    {
+        // Given 正式 Runtime 已启动一局
+        var runtime = new RunFlowRuntime();
+        runtime.StartNewRun(seed: 16);
+
+        // When 调试 Runtime 入口设置热值、生命、金币、印记和回响
+        var heat = runtime.DebugSetHeat(90);
+        var hp = runtime.DebugSetPlayerHealth(5);
+        var gold = runtime.DebugSetGold(200);
+        var marks = runtime.DebugSetHeartMarks(3);
+        var echo = runtime.DebugSetRestraintEcho(2);
+
+        // Then 快照同步显示调试状态
+        AssertTrue(heat.Accepted, $"Expected debug heat accepted, got {heat.RejectionReason}.");
+        AssertTrue(hp.Accepted, $"Expected debug hp accepted, got {hp.RejectionReason}.");
+        AssertTrue(gold.Accepted, $"Expected debug gold accepted, got {gold.RejectionReason}.");
+        AssertTrue(marks.Accepted, $"Expected debug marks accepted, got {marks.RejectionReason}.");
+        AssertTrue(echo.Accepted, $"Expected debug echo accepted, got {echo.RejectionReason}.");
+        var snapshot = runtime.GetSnapshot();
+        AssertEqual(90, snapshot.Heat, "Debug heat snapshot");
+        AssertEqual(5, snapshot.Player.Health, "Debug hp snapshot");
+        AssertEqual(200, snapshot.Progression.Gold, "Debug gold snapshot");
+        AssertEqual(3, snapshot.Temptation.HeartMarks, "Debug marks snapshot");
+        AssertEqual(2, snapshot.Temptation.RestraintEcho, "Debug echo snapshot");
+
+        var heatDeath = runtime.DebugSetHeat(100);
+        AssertTrue(heatDeath.Accepted, $"Expected debug heat death accepted, got {heatDeath.RejectionReason}.");
+        AssertTrue(heatDeath.Snapshot.IsDeathPending, "Debug heat 100 should enter death pending.");
+    }
+
+    public void DebugCheckpointRestoreReturnsToSavedState()
+    {
+        // Given 保存了默认检查点
+        var runtime = new RunFlowRuntime();
+        runtime.StartNewRun(seed: 16);
+        var checkpoint = runtime.SaveDebugCheckpoint();
+
+        // When 调试命令改变热值、金币和印记后恢复
+        runtime.DebugSetHeat(90);
+        runtime.DebugSetGold(200);
+        runtime.DebugSetHeartMarks(4);
+        var restore = runtime.RestoreDebugCheckpoint(checkpoint);
+
+        // Then 快照回到保存时状态
+        AssertTrue(restore.Accepted, $"Expected restore accepted, got {restore.RejectionReason}.");
+        AssertEqual(0, restore.Snapshot.Heat, "Restored heat");
+        AssertEqual(0, restore.Snapshot.Progression.Gold, "Restored gold");
+        AssertEqual(0, restore.Snapshot.Temptation.HeartMarks, "Restored marks");
+        AssertEqual(1, restore.Snapshot.Run.CurrentLayer, "Restored layer");
+    }
+
+    public void DebugRunCommandsReachRewardNextLayerAndFinale()
+    {
+        // Given 一局从正式 RunFlowRuntime 开始
+        var runtime = new RunFlowRuntime();
+        runtime.StartNewRun(seed: 16);
+
+        // When 调试胜利当前战斗
+        var win = runtime.DebugCompleteCombat();
+
+        // Then 进入正式奖励链路
+        AssertTrue(win.Accepted, $"Expected debug combat win accepted, got {win.RejectionReason}.");
+        AssertEqual(CombatOutcome.Victory, win.Snapshot.Outcome, "Debug win outcome");
+        AssertTrue(win.Snapshot.Progression.Reward.IsAvailable, "Debug win should generate reward.");
+
+        // When 调试推进下一层
+        var next = runtime.DebugRunNext(seed: 17);
+
+        // Then 奖励被正式跳过并进入第二层遭遇
+        AssertTrue(next.Accepted, $"Expected debug run next accepted, got {next.RejectionReason}.");
+        AssertEqual(2, next.Snapshot.Run.CurrentLayer, "Debug next layer");
+        AssertEqual(RunEncounterType.NormalCombat, next.Snapshot.Run.EncounterType, "Debug next encounter");
+
+        // When 调试进入终局
+        var finale = runtime.DebugEnterFinale();
+
+        // Then 抵达第九层并进入由当前印记决定的终局路线
+        AssertTrue(finale.Accepted, $"Expected debug finale enter accepted, got {finale.RejectionReason}.");
+        AssertEqual(9, finale.Snapshot.Run.CurrentLayer, "Debug finale layer");
+        AssertTrue(finale.Snapshot.Finale.Phase is FinalePhase.Boss or FinalePhase.Trial, "Debug finale should start boss or trial.");
     }
 }
 

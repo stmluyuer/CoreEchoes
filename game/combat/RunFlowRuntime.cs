@@ -26,6 +26,16 @@ public sealed class RunFlowRuntime
         return _combatRuntime.StartDefaultCombat(seed);
     }
 
+    public CombatDebugCheckpoint SaveDebugCheckpoint()
+    {
+        return _combatRuntime.SaveDebugCheckpoint();
+    }
+
+    public CombatRuntimeResult RestoreDebugCheckpoint(CombatDebugCheckpoint checkpoint)
+    {
+        return _combatRuntime.RestoreDebugCheckpoint(checkpoint);
+    }
+
     public CombatSnapshot GetSnapshot()
     {
         return _combatRuntime.GetSnapshot();
@@ -122,6 +132,145 @@ public sealed class RunFlowRuntime
         return _combatRuntime.TouchPKeyInTrial();
     }
 
+    public CombatRuntimeResult DebugSetHeat(int heat)
+    {
+        return _combatRuntime.DebugSetHeat(heat);
+    }
+
+    public CombatRuntimeResult DebugSetPlayerHealth(int health)
+    {
+        return _combatRuntime.DebugSetPlayerHealth(health);
+    }
+
+    public CombatRuntimeResult DebugSetGold(int gold)
+    {
+        return _combatRuntime.DebugSetGold(gold);
+    }
+
+    public CombatRuntimeResult DebugSetHeartMarks(int marks)
+    {
+        return _combatRuntime.DebugSetHeartMarks(marks);
+    }
+
+    public CombatRuntimeResult DebugSetRestraintEcho(int echo)
+    {
+        return _combatRuntime.DebugSetRestraintEcho(echo);
+    }
+
+    public CombatRuntimeResult DebugTouchPKey()
+    {
+        var request = _combatRuntime.RequestCombatPKeyTouch();
+        if (!request.Accepted || request.Snapshot.Temptation.PendingPKeyConfirmation != PKeyConfirmationContext.Combat)
+        {
+            return request;
+        }
+
+        return Merge(request, _combatRuntime.ConfirmPKeyTouch());
+    }
+
+    public CombatRuntimeResult DebugCompleteCombat()
+    {
+        return CompleteCombatStep(_combatRuntime.DebugCompleteCombat());
+    }
+
+    public CombatRuntimeResult DebugResetCombat(int seed = 0)
+    {
+        return _combatRuntime.StartCurrentRunEncounter(seed);
+    }
+
+    public CombatRuntimeResult DebugRunNext(int seed = 0)
+    {
+        var snapshot = GetSnapshot();
+        if (snapshot.Progression.Reward.IsAvailable && !snapshot.Progression.Reward.IsClaimed)
+        {
+            var skip = _combatRuntime.SkipCombatReward();
+            if (!skip.Accepted)
+            {
+                return skip;
+            }
+
+            snapshot = skip.Snapshot;
+        }
+
+        if (!snapshot.Run.IsCurrentEncounterCompleted)
+        {
+            var complete = CompleteEncounterForDebug(snapshot);
+            if (!complete.Accepted)
+            {
+                return complete;
+            }
+        }
+
+        return ContinueToNextEncounter(seed);
+    }
+
+    public CombatRuntimeResult DebugEnterFinale()
+    {
+        var snapshot = GetSnapshot();
+        while (snapshot.Run.CurrentLayer < 9)
+        {
+            var next = DebugRunNext(seed: snapshot.Run.CurrentLayer + 100);
+            if (!next.Accepted)
+            {
+                return next;
+            }
+
+            snapshot = next.Snapshot;
+        }
+
+        if (!snapshot.Run.IsCurrentEncounterCompleted)
+        {
+            var complete = _combatRuntime.CompleteCurrentRunEncounterForValidation();
+            if (!complete.Accepted)
+            {
+                return complete;
+            }
+        }
+
+        return _combatRuntime.EnterFinale();
+    }
+
+    public CombatRuntimeResult DebugGenerateReward(int seed = 0)
+    {
+        var snapshot = GetSnapshot();
+        if (snapshot.Outcome != CombatOutcome.Victory)
+        {
+            var complete = _combatRuntime.DebugCompleteCombat();
+            if (!complete.Accepted)
+            {
+                return complete;
+            }
+        }
+
+        return _combatRuntime.GenerateCombatReward(seed);
+    }
+
+    public CombatRuntimeResult DebugOpenShop(int seed = 0)
+    {
+        var snapshot = GetSnapshot();
+        if (snapshot.Progression.Shop.IsActive)
+        {
+            return new CombatRuntimeResult(
+                true,
+                CombatRejectionReason.None,
+                new List<CombatEvent>(),
+                snapshot
+            );
+        }
+
+        return _combatRuntime.BeginShopVisit();
+    }
+
+    public CombatRuntimeResult DebugAddDeckCard(string cardId)
+    {
+        return _combatRuntime.DebugAddDeckCard(cardId);
+    }
+
+    public CombatRuntimeResult DebugKillAllEnemies()
+    {
+        return CompleteCombatStep(_combatRuntime.DebugCompleteCombat());
+    }
+
     /// <summary>
     /// 完成当前步骤后进入下一层，并立即启动下一层对应的战斗、事件或商店入口。
     /// 层间热值若触发死亡，会停在死亡选择，不会被新遭遇覆盖。
@@ -168,6 +317,40 @@ public sealed class RunFlowRuntime
 
         var reward = _combatRuntime.GenerateCombatReward(seed: result.Snapshot.Run.CurrentLayer);
         return Merge(result, reward);
+    }
+
+    private CombatRuntimeResult CompleteEncounterForDebug(CombatSnapshot snapshot)
+    {
+        switch (snapshot.Run.EncounterType)
+        {
+            case RunEncounterType.NormalCombat:
+            case RunEncounterType.EliteCombat:
+                var victory = DebugCompleteCombat();
+                if (!victory.Accepted)
+                {
+                    return victory;
+                }
+
+                return victory.Snapshot.Progression.Reward.IsAvailable && !victory.Snapshot.Progression.Reward.IsClaimed
+                    ? _combatRuntime.SkipCombatReward()
+                    : victory;
+            case RunEncounterType.Event:
+                return SelectRunEventOption(snapshot.Run.EventId switch
+                {
+                    RunEventId.CrackedSupplyChest => RunEventOptionId.CarefulOpen,
+                    RunEventId.TrappedExplorer => RunEventOptionId.Leave,
+                    RunEventId.SilentAltar => RunEventOptionId.IgnoreAltar,
+                    _ => RunEventOptionId.Leave
+                });
+            case RunEncounterType.Shop:
+                return snapshot.Progression.Shop.IsActive
+                    ? _combatRuntime.LeaveShop()
+                    : _combatRuntime.CompleteCurrentRunEncounterForValidation();
+            case RunEncounterType.FinaleEntrance:
+                return _combatRuntime.CompleteCurrentRunEncounterForValidation();
+            default:
+                return _combatRuntime.CompleteCurrentRunEncounterForValidation();
+        }
     }
 
     private CombatRuntimeResult Rejected(CombatRejectionReason reason)

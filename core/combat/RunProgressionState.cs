@@ -136,6 +136,8 @@ public sealed class RunProgressionState
 
     public ShopState Shop { get; }
 
+    internal int NextDeckInstanceNumber => _nextDeckInstanceNumber;
+
     public static RunProgressionState CreateDefault()
     {
         var deck = new List<DeckCardInstance>();

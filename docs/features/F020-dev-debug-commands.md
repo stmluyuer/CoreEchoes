@@ -2,7 +2,7 @@
 
 ## 元数据
 
-- 状态：Ready
+- 状态：Done
 - 优先级：P1
 - 适用阶段：O17 导出前人工复核、调参、截图 / GIF 准备和后续开发定位
 - 主要层：Core / 规则、Runtime、输入、UI、工具、配置、测试、文档
@@ -18,7 +18,16 @@ F019 已完成只读 Runtime 调试控制台：
 - 已有只读 `IRuntimeDebugProvider` / `CombatRuntimeDebugProvider`。
 - 正式导出默认禁用控制台，首版固定 `AllowMutatingCommands = false`。
 
-F020 在此基础上设计开发期可变指令。它不是正式作弊系统，不进入正式导出包默认能力；目标是减少人工复核时反复从头打 Run 的成本。
+F020 在此基础上实现开发期可变指令。它不是正式作弊系统，不进入正式导出包默认能力；目标是减少人工复核时反复从头打 Run 的成本。
+
+当前已完成 MVP：
+
+- `dbg help` / `dbg status`、开发 / Debug 安全门和正式导出默认禁用边界。
+- 默认检查点 `dbg snapshot save` / `dbg snapshot restore`。
+- 状态构造：`dbg heat`、`dbg hp`、`dbg gold`、`dbg pkey touch`、`dbg pkey marks`、`dbg pkey echo`。
+- 流程构造：`dbg combat win`、`dbg combat reset`、`dbg run next`、`dbg finale enter`。
+- 内容和诊断辅助：`dbg reward generate`、`dbg shop open`、`dbg deck add`、`dbg enemy kill all`、`dbg dump combat|run|all`、`dbg screenshot`。
+- 调试变更通过 `CombatDebugResolver` / Runtime 调试入口执行，并写入 `[debug mutation]` 日志。
 
 ## 目标
 
@@ -194,10 +203,10 @@ F020 在此基础上设计开发期可变指令。它不是正式作弊系统，
 
 ## 开放问题
 
-- 首版是否需要多命名检查点，还是只保留一个默认检查点。建议首版只做一个默认检查点。
-- `dbg ending <type>` 是直接构造结局展示，还是通过 Finale 调试入口推进到结局。建议首版通过 Debug Runtime 统一入口，避免 UI 直接造结局。
-- `AllowMutatingCommands` 是否只靠编译 / 运行环境判断，还是提供本地开发配置。建议首版常量 + Debug build 判断，正式导出保持 false。
-- 是否把 `dbg deck` / `dbg hand` / `dbg enemy` 内容指令放入首版。建议先做最小必要内容，避免为调试命令扩太多 Core API。
+- 首版只保留一个默认检查点；多命名检查点继续延后。
+- `dbg ending <type>`、`dbg run goto <1-9>`、细粒度 `dbg hand` / `dbg enemy damage` / `dbg enemy freeze` 继续延后。
+- `AllowMutatingCommands` 当前由 Editor / Debug build 判断，正式导出保持默认禁用；暂不进入玩家配置。
+- 首版已包含 `dbg deck add` 和 `dbg enemy kill all`，但不扩展为完整内容编辑器。
 
 ## 实现交接提示
 

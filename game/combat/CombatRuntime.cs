@@ -37,6 +37,63 @@ public sealed class CombatRuntime
 		return snapshot;
 	}
 
+	public CombatDebugCheckpoint SaveDebugCheckpoint()
+	{
+		return new CombatDebugCheckpoint(CombatDebugResolver.CloneState(GetState()));
+	}
+
+	public CombatRuntimeResult RestoreDebugCheckpoint(CombatDebugCheckpoint checkpoint)
+	{
+		if (checkpoint is null)
+		{
+			throw new ArgumentNullException(nameof(checkpoint));
+		}
+
+		_state = CombatDebugResolver.CloneState(checkpoint.State);
+		_hasActiveCombat = true;
+		var result = new CombatCommandResult(
+			true,
+			CombatRejectionReason.None,
+			new[] { new CombatEvent(CombatEventType.WhisperHinted, "debug_mutation", "snapshot_restore", 1) }
+		);
+		return CreateResult(result);
+	}
+
+	public CombatRuntimeResult DebugSetHeat(int heat)
+	{
+		return CreateResult(CombatDebugResolver.SetHeat(GetState(), heat));
+	}
+
+	public CombatRuntimeResult DebugSetPlayerHealth(int health)
+	{
+		return CreateResult(CombatDebugResolver.SetPlayerHealth(GetState(), health));
+	}
+
+	public CombatRuntimeResult DebugSetGold(int gold)
+	{
+		return CreateResult(CombatDebugResolver.SetGold(GetState(), gold));
+	}
+
+	public CombatRuntimeResult DebugSetHeartMarks(int marks)
+	{
+		return CreateResult(CombatDebugResolver.SetHeartMarks(GetState(), marks));
+	}
+
+	public CombatRuntimeResult DebugSetRestraintEcho(int echo)
+	{
+		return CreateResult(CombatDebugResolver.SetRestraintEcho(GetState(), echo));
+	}
+
+	public CombatRuntimeResult DebugCompleteCombat()
+	{
+		return CreateResult(CombatDebugResolver.CompleteCombat(GetState()));
+	}
+
+	public CombatRuntimeResult DebugAddDeckCard(string cardId)
+	{
+		return CreateResult(CombatDebugResolver.AddDeckCard(GetState(), cardId));
+	}
+
 	/// <summary>
 	/// 获取当前战斗快照。
 	/// </summary>

@@ -166,6 +166,12 @@ public sealed class HeartTemptationState
         _bossRecoveryRecords.Add(new BossRecoveryRecord(type, sourceId, PKeyTouchCount));
     }
 
+    internal void RestoreBossRecoveryRecords(IEnumerable<BossRecoveryRecord> records)
+    {
+        _bossRecoveryRecords.Clear();
+        _bossRecoveryRecords.AddRange(records);
+    }
+
     internal bool HasBossRecoveryRecord(BossRecoveryRecordType type)
     {
         return _bossRecoveryRecords.Any(record => record.Type == type);
