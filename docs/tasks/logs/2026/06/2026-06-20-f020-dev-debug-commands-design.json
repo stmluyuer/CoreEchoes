@@ -1,0 +1,120 @@
+{
+  "id": "2026-06-20-f020-dev-debug-commands-design",
+  "date": "2026-06-20",
+  "status": "completed",
+  "source": "AI / Codex",
+  "request": "把控制台拓展为不仅仅只访问，还可以用一些指令；在用户认可推荐指令后，补充 feature 并拆分 task。",
+  "scope": {
+    "summary": "新增 F020 开发期控制台调试指令功能文档和 M18 任务拆分，并同步功能索引、Backlog、任务索引和执行顺序。",
+    "related_feature": "F020 开发期控制台调试指令",
+    "related_milestone": "M18 / O17-B",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": false,
+      "input": false,
+      "scene": false,
+      "ui_presentation": false,
+      "assets_config": false,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "docs/features/F020-dev-debug-commands.md",
+      "summary": "新增开发期 `dbg` 可变状态指令功能设计，覆盖安全门、检查点、状态 / 流程 / 内容 / 截图辅助、权威边界、验收标准和验证方式。"
+    },
+    {
+      "path": "docs/tasks/M18-dev-debug-commands.md",
+      "summary": "新增 M18 任务拆分，按安全门、检查点、状态调试、流程调试、内容调试、截图 / dump 和收口验证拆片。"
+    },
+    {
+      "path": "docs/06_FEATURE_DESIGN.md",
+      "summary": "功能索引新增 F020 Ready。"
+    },
+    {
+      "path": "docs/README.md",
+      "summary": "文档索引新增 F020 与 M18 入口。"
+    },
+    {
+      "path": "docs/features/README.md",
+      "summary": "功能目录新增 F020。"
+    },
+    {
+      "path": "docs/02_BACKLOG.md",
+      "summary": "P1 体验收口新增 F020 可选调试增强，并更新当前推荐下一任务。"
+    },
+    {
+      "path": "docs/tasks/README.md",
+      "summary": "任务目录新增 M18，并把 O17-B 放入当前执行主线。"
+    },
+    {
+      "path": "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "summary": "执行顺序新增 O17-B F020 Ready、目标、首个验收、最小可交付和阅读提示。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "low",
+    "notes": "本轮只新增文档设计和任务拆分，没有实现或修改 Core / Runtime / UI 代码。文档明确未来可变指令必须走 Core / Runtime 调试入口，RuntimeConsole 和 UI 不直接修改权威状态。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "rg -n \"F020|M18|O17-B|开发期控制台调试指令|M18-dev-debug-commands\" docs",
+        "result": "passed",
+        "notes": "确认 docs/README.md、docs/06_FEATURE_DESIGN.md、docs/features/README.md、docs/02_BACKLOG.md、docs/tasks/README.md、docs/tasks/MVP_EXECUTION_ORDER.md、F020 和 M18 中均有对应入口或状态。"
+      },
+      {
+        "command": "Get-Content -Raw -Encoding UTF8 docs\\tasks\\logs\\2026\\06\\2026-06-20-f020-dev-debug-commands-design.json | ConvertFrom-Json",
+        "result": "passed",
+        "notes": "任务日志 JSON 可解析，id=2026-06-20-f020-dev-debug-commands-design，status=completed。"
+      },
+      {
+        "command": "git diff --check -- docs\\features\\F020-dev-debug-commands.md docs\\tasks\\M18-dev-debug-commands.md docs\\06_FEATURE_DESIGN.md docs\\README.md docs\\features\\README.md docs\\02_BACKLOG.md docs\\tasks\\README.md docs\\tasks\\MVP_EXECUTION_ORDER.md docs\\tasks\\logs\\2026\\06\\2026-06-20-f020-dev-debug-commands-design.json",
+        "result": "passed",
+        "notes": "无空白错误。"
+      }
+    ],
+    "manual_checks": [],
+    "not_run_reason": "本轮为文档设计和任务拆分，不涉及 C#、Godot 场景或 Runtime 行为修改；不运行 Godot 冒烟。"
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库尚未建立可用任务日志生成器；未手工维护 ai-change-log.json 或 AI_CHANGELOG.html。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "用户未要求本轮 commit；且工作区存在其他未提交改动，本轮只交付文档设计切片。",
+    "included_files": [
+      "docs/features/F020-dev-debug-commands.md",
+      "docs/tasks/M18-dev-debug-commands.md",
+      "docs/06_FEATURE_DESIGN.md",
+      "docs/README.md",
+      "docs/features/README.md",
+      "docs/02_BACKLOG.md",
+      "docs/tasks/README.md",
+      "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "docs/tasks/logs/2026/06/2026-06-20-f020-dev-debug-commands-design.json"
+    ],
+    "excluded_files": [
+      "assets/localization/ui.csv",
+      "game/localization/LocalizationKeys.cs",
+      "game/localization/LocalizationService.cs",
+      "tests/combat/BattleHudSmokeValidation.cs",
+      "ui/combat/BattleHud.cs",
+      "assets/ui/placeholders/generated/**",
+      "scenes/simple_mcp_scene.tscn"
+    ],
+    "commit_message": "设计开发期控制台调试指令",
+    "committed": false
+  },
+  "risks": [
+    "F020 是高权威风险功能，真正实现时必须补 Core / Runtime 调试测试和正式导出禁用验证。",
+    "当前只完成设计和任务拆分，尚未实现任何 `dbg` 指令。",
+    "工作区已有其他未提交改动，本轮未分析、未修改、未纳入提交。"
+  ],
+  "followups": [
+    "实现前先按 M18 的 T18.1 做安全门和 `dbg help`，确认禁用态不会改变状态。",
+    "对 `dbg heat`、`dbg hp`、`dbg gold`、`dbg pkey marks` 等状态指令先补 Core / Debug 测试，再接 RuntimeConsole。",
+    "O17 导出包中必须验证可变指令默认禁用。"
+  ]
+}

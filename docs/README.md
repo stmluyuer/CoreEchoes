@@ -53,9 +53,12 @@
 - [features/F017-boss-trial-endings.md](./features/F017-boss-trial-endings.md)：终局 Boss、真结局试炼与结局。
 - [features/F018-battle-ui-whisper-feedback.md](./features/F018-battle-ui-whisper-feedback.md)：战斗 UI、低语反馈与表现。
 - [features/F019-runtime-debug-console.md](./features/F019-runtime-debug-console.md)：运行时调试控制台适配。
+- [features/F020-dev-debug-commands.md](./features/F020-dev-debug-commands.md)：开发期控制台调试指令。
 - [features/TEMPLATE-feature-design.md](./features/TEMPLATE-feature-design.md)：后续功能文档模板。
 - [tasks/README.md](./tasks/README.md)：任务目录说明。
 - [tasks/MVP_EXECUTION_ORDER.md](./tasks/MVP_EXECUTION_ORDER.md)：MVP 执行顺序。
+- [tasks/M17-runtime-debug-console.md](./tasks/M17-runtime-debug-console.md)：F019 运行时调试控制台适配的里程碑任务拆分。
+- [tasks/M18-dev-debug-commands.md](./tasks/M18-dev-debug-commands.md)：F020 开发期控制台调试指令的里程碑任务拆分。
 - [tasks/TEMPLATE_MILESTONE.md](./tasks/TEMPLATE_MILESTONE.md)：后续拆分具体里程碑时使用的模板。
 - [tasks/TEMPLATE_WORK_HANDOFF.md](./tasks/TEMPLATE_WORK_HANDOFF.md)：重型流程或多人交接时使用的工作内容提交模板。
 - [tasks/TEMPLATE_TASK_LOG.json](./tasks/TEMPLATE_TASK_LOG.json)：结构化任务日志模板。
