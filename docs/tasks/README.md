@@ -12,6 +12,7 @@
 - [M13-dive-events-enemies.md](./M13-dive-events-enemies.md)：F016 下潜结构、事件与敌人内容的里程碑任务拆分。
 - [M14-boss-trial-endings.md](./M14-boss-trial-endings.md)：F017 终局 Boss、真结局试炼与结局的里程碑任务拆分。
 - [M15-battle-ui-whisper-feedback.md](./M15-battle-ui-whisper-feedback.md)：F018 战斗 UI、低语反馈与表现的里程碑任务拆分。
+- [M16-polish-playtest-content-cut.md](./M16-polish-playtest-content-cut.md)：O16-B 完整可通关 Run 流程的里程碑任务拆分。
 - [TEMPLATE_MILESTONE.md](./TEMPLATE_MILESTONE.md)：后续新增具体里程碑时使用的模板。
 - [TEMPLATE_WORK_HANDOFF.md](./TEMPLATE_WORK_HANDOFF.md)：重型流程或多人交接时使用的工作内容提交模板。
 - [TEMPLATE_TASK_LOG.json](./TEMPLATE_TASK_LOG.json)：值得追踪的工作切片所使用的结构化任务日志模板。
@@ -38,7 +39,9 @@
 -> F016 下潜结构、事件与敌人内容已完成（详见 [M13](./M13-dive-events-enemies.md)）
 -> F017 终局 Boss、真结局试炼与结局已完成（详见 [M14](./M14-boss-trial-endings.md)）
 -> F018 战斗 UI、低语反馈与表现已完成（详见 [M15](./M15-battle-ui-whisper-feedback.md)）
--> 调参、修 Bug、导出和提交材料
+-> O16-B 完整可通关 Run 流程已完成（详见 [M16](./M16-polish-playtest-content-cut.md)）
+-> O16-C 人工通关调参、修 Bug 和内容压缩
+-> O17 导出和提交材料
 ```
 
 ## 任务文件何时拆分

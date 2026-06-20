@@ -1,0 +1,37 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://game/combat/CombatSceneController.cs" id="1_controller"]
+[ext_resource type="PackedScene" path="res://ui/combat/battle_hud.tscn" id="2_battle_hud"]
+
+[node name="CombatScene" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_controller")
+
+[node name="BattleHud" parent="." instance=ExtResource("2_battle_hud")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ReturnToMenuButton" type="Button" parent="."]
+z_index = 10
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = -108.0
+offset_top = 26.0
+offset_right = -32.0
+offset_bottom = 60.0
+grow_horizontal = 0
+grow_vertical = 0
+text = "返回"

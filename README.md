@@ -10,7 +10,7 @@
 
 - Godot 工程已初始化，默认运行场景仍是 `res://scenes/main_menu.tscn`。
 - 主菜单、游戏占位场景、HUD、暂停菜单、配置管理、本地化、音频总线、主菜单选项入口和轻量冒烟验证已经作为基础设施存在。
-- 当前 `res://scenes/game_scene.tscn` 仍是工程占位场景，用于验证通用流程、HUD、暂停、音频和配置等链路，不代表《地心回响》的正式战斗场景。
+- 当前主菜单“开始游戏”已接入 `res://scenes/combat_scene.tscn` 正式战斗入口；`res://scenes/game_scene.tscn` 仍保留为工程占位场景，用于验证通用流程、HUD、暂停、音频和配置等链路。
 - 已确认 Jam 版目标是一局 15 至 25 分钟的短流程卡牌游戏，内容量控制在 8 至 10 层、12 张普通卡、4 张暗黑卡、3 张回响卡、4 种普通敌人、1 个精英、1 个最终 Boss、3 个事件和 3 个主要结局。
 - F001-F011 通用工程基础已完成；F009 Windows Desktop 导出检查和本地冒烟准备已收口，当前可以进入后续导出。
 - F012 卡牌战斗核心已完成最小可验证切片：Core 规则、Runtime 转发、最小战斗验证场景、点击兜底和基础拖拽出牌。
@@ -20,6 +20,7 @@
 - F016 下潜结构、事件与敌人内容已完成最小可验证切片：9 层固定线性下潜、3 个事件规则、4 种普通敌人与 1 个精英敌人、Runtime Run 快照和最小验证场景展示。
 - F017 终局 Boss、真结局试炼与结局已完成最小可验证切片：Core 终局路线、地心之影、印记强化、暗黑卡回收能力、地心回生、真结局试炼、3 个结局、Runtime Finale 快照和最小验证场景展示。
 - F018 正式战斗 UI、低语反馈与表现已完成 MVP 切片：新增第一人称战斗 HUD、手牌出牌请求、P 键键盘请求边界、中文低语、边缘反馈、音频请求、奖励 / 商店 / 终局状态入口和三档分辨率冒烟截图；最终数值调参、正式美术音效 polish、终局长演出和通关检查继续按 O16 接入。
+- O16-B 完整可通关 Run 流程已接入：主菜单进入正式 Battle HUD 后，可以通过战斗、奖励、事件、商店、继续下潜、Boss / 试炼、结局和返回主菜单形成完整链路；占位 `game_scene.tscn` 继续作为基础设施回归场景。
 
 ## 核心体验
 
@@ -72,8 +73,8 @@
 +-- README.md
 +-- scenes/
 |   +-- main_menu.tscn
+|   +-- combat_scene.tscn
 |   +-- game_scene.tscn
-|   +-- simple_mcp_scene.tscn
 |   +-- mcp_complex_validation_scene.tscn
 +-- game/
 |   +-- README.md
@@ -141,7 +142,7 @@
 1. 使用 Godot 打开本仓库目录。
 2. 打开项目后运行主场景。
 3. 如果需要手动打开场景，选择 `scenes/main_menu.tscn`。
-4. 当前正式玩法尚未接入；主菜单进入的 `scenes/game_scene.tscn` 仍是占位验证场景。
+4. 点击主菜单“开始游戏”进入 `scenes/combat_scene.tscn` 正式战斗入口；如需验证旧基础设施，可手动打开 `scenes/game_scene.tscn`。
 
 服务器或无图形界面环境可以使用 headless 模式运行默认场景。因为当前工程使用 Godot .NET / C#，如果本地临时放置了 `tools/dotnet/`，需要把它加入 `DOTNET_ROOT` 和 `PATH`：
 
@@ -175,7 +176,7 @@ env GODOT_SILENCE_ROOT_WARNING=1 \
 优先推进终局闭环：
 
 ```text
-O16 调参、修 Bug、通关测试和内容压缩
+O16-C 人工通关调参、修 Bug 和内容压缩
 -> O17 Windows Desktop 导出、启动冒烟和提交材料
 ```
 

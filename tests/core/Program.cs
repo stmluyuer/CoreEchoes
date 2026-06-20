@@ -114,6 +114,11 @@ runtimeTests.ShopPurchaseUpgradeAndRemoveRequestsForwardToCore();
 runtimeTests.FinaleRequestsForwardToCoreAndExposeTrialSnapshot();
 runtimeTests.FinaleRequestsExposeBossSnapshot();
 
+var runFlowRuntimeTests = new RunFlowRuntimeTests();
+runFlowRuntimeTests.UntouchedRunCanReachTrueEndingThroughNineLayerFlow();
+runFlowRuntimeTests.TouchedRunCanDefeatBossAndReachIncompleteTruthEnding();
+runFlowRuntimeTests.StartingNewRunResetsPreviousRunState();
+
 Console.WriteLine("[CoreTests] Passed.");
 
 internal sealed class CombatInitializationTests
@@ -2262,6 +2267,115 @@ internal sealed class CombatRuntimeTests
             AssertTrue(complete.Accepted, $"Expected runtime encounter completion, got {complete.RejectionReason}.");
             var next = runtime.ContinueRun();
             AssertTrue(next.Accepted, $"Expected runtime continue, got {next.RejectionReason}.");
+        }
+    }
+}
+
+internal sealed class RunFlowRuntimeTests
+{
+    public void UntouchedRunCanReachTrueEndingThroughNineLayerFlow()
+    {
+        // Given 玩家从正式整局入口开始，并始终不触碰它
+        var runtime = new RunFlowRuntime();
+        runtime.StartNewRun(seed: 16);
+
+        // When 玩家完成 9 层中的战斗、奖励、事件和商店，并通过 5 回合试炼
+        AdvanceRunToFinale(runtime);
+        var enter = runtime.EnterFinale();
+        AssertTrue(enter.Accepted, $"Expected trial finale entry, got {enter.RejectionReason}.");
+        for (var round = 0; round < FinaleTrialState.RequiredCompletedRounds; round++)
+        {
+            var advance = runtime.AdvanceTrialRound();
+            AssertTrue(advance.Accepted, $"Expected trial round {round + 1}, got {advance.RejectionReason}.");
+        }
+
+        // Then Core 决定真结局，且流程确实抵达第 9 层
+        var snapshot = runtime.GetSnapshot();
+        AssertEqual(9, snapshot.Run.CurrentLayer, "Untouched run final layer");
+        AssertEqual(RunFinaleRoute.Trial, snapshot.Finale.Route, "Untouched run finale route");
+        AssertEqual(FinaleEndingType.TrueEnding, snapshot.Finale.Ending, "Untouched run ending");
+    }
+
+    public void TouchedRunCanDefeatBossAndReachIncompleteTruthEnding()
+    {
+        // Given 玩家在第一层回应过它
+        var runtime = new RunFlowRuntime();
+        runtime.StartNewRun(seed: 16);
+        AssertTrue(runtime.RequestCombatPKeyTouch().Accepted, "Expected P key confirmation request.");
+        AssertTrue(runtime.ConfirmCombatPKeyTouch().Accepted, "Expected confirmed P key touch.");
+
+        // When 玩家推进到终局并击败地心之影
+        AdvanceRunToFinale(runtime);
+        var enter = runtime.EnterFinale();
+        AssertTrue(enter.Accepted, $"Expected boss finale entry, got {enter.RejectionReason}.");
+        var victory = runtime.CompleteCombatForValidation();
+        AssertTrue(victory.Accepted, $"Expected validation boss victory, got {victory.RejectionReason}.");
+
+        // Then Core 根据触碰记录选择 Boss 路线和残缺真相结局
+        var snapshot = runtime.GetSnapshot();
+        AssertEqual(RunFinaleRoute.Boss, snapshot.Finale.Route, "Touched run finale route");
+        AssertEqual(FinaleEndingType.IncompleteTruth, snapshot.Finale.Ending, "Touched run ending");
+    }
+
+    public void StartingNewRunResetsPreviousRunState()
+    {
+        // Given 上一局已经触碰它并获得印记
+        var runtime = new RunFlowRuntime();
+        runtime.StartNewRun(seed: 16);
+        runtime.RequestCombatPKeyTouch();
+        runtime.ConfirmCombatPKeyTouch();
+        AssertEqual(1, runtime.GetSnapshot().Temptation.HeartMarks, "Previous run heart marks");
+
+        // When 从正式入口开始新一局
+        var snapshot = runtime.StartNewRun(seed: 17);
+
+        // Then 层数、印记、金币、热值和结局全部回到初始状态
+        AssertEqual(1, snapshot.Run.CurrentLayer, "New run layer");
+        AssertEqual(0, snapshot.Temptation.HeartMarks, "New run heart marks");
+        AssertEqual(0, snapshot.Progression.Gold, "New run gold");
+        AssertEqual(0, snapshot.Heat, "New run heat");
+        AssertEqual(FinaleEndingType.None, snapshot.Finale.Ending, "New run ending");
+    }
+
+    private static void AdvanceRunToFinale(RunFlowRuntime runtime)
+    {
+        while (runtime.GetSnapshot().Run.CurrentLayer < 9)
+        {
+            var snapshot = runtime.GetSnapshot();
+            switch (snapshot.Run.EncounterType)
+            {
+                case RunEncounterType.NormalCombat:
+                case RunEncounterType.EliteCombat:
+                    var victory = runtime.CompleteCombatForValidation();
+                    AssertTrue(victory.Accepted, $"Expected combat completion on layer {snapshot.Run.CurrentLayer}.");
+                    var skip = runtime.SkipCombatReward();
+                    AssertTrue(skip.Accepted, $"Expected reward skip on layer {snapshot.Run.CurrentLayer}.");
+                    break;
+                case RunEncounterType.Event:
+                    var option = snapshot.Run.EventId switch
+                    {
+                        RunEventId.CrackedSupplyChest => RunEventOptionId.CarefulOpen,
+                        RunEventId.TrappedExplorer => RunEventOptionId.Leave,
+                        RunEventId.SilentAltar => RunEventOptionId.IgnoreAltar,
+                        _ => throw new InvalidOperationException("Unknown run event."),
+                    };
+                    AssertTrue(runtime.SelectRunEventOption(option).Accepted, $"Expected event resolution on layer {snapshot.Run.CurrentLayer}.");
+                    break;
+                case RunEncounterType.Shop:
+                    AssertTrue(runtime.LeaveShop().Accepted, $"Expected shop leave on layer {snapshot.Run.CurrentLayer}.");
+                    break;
+                default:
+                    throw new InvalidOperationException($"Unexpected encounter before finale: {snapshot.Run.EncounterType}.");
+            }
+
+            var next = runtime.ContinueToNextEncounter(seed: 16 + snapshot.Run.CurrentLayer);
+            AssertTrue(next.Accepted, $"Expected continue after layer {snapshot.Run.CurrentLayer}, got {next.RejectionReason}.");
+            var nextSnapshot = runtime.GetSnapshot();
+            if (nextSnapshot.Run.EncounterType is RunEncounterType.Event or RunEncounterType.Shop or RunEncounterType.FinaleEntrance)
+            {
+                AssertEqual(0, nextSnapshot.Enemies.Count, $"Non-combat layer {nextSnapshot.Run.CurrentLayer} enemy count");
+                AssertEqual(0, nextSnapshot.Hand.Count, $"Non-combat layer {nextSnapshot.Run.CurrentLayer} hand count");
+            }
         }
     }
 }

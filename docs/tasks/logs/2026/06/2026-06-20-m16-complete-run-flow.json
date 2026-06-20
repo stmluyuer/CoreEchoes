@@ -1,0 +1,205 @@
+{
+  "id": "2026-06-20-m16-complete-run-flow",
+  "date": "2026-06-20",
+  "status": "completed",
+  "source": "AI / Codex",
+  "request": "按 O16-B 目标直接做完整可通关 Run 流程，同时补上缺失的 M16 任务文档，并完成 M16。",
+  "scope": {
+    "summary": "完成 M16/O16-B：新增整局 RunFlowRuntime 编排层，将正式 Battle HUD 串联到战斗、奖励、事件、商店、继续下潜、Boss / 试炼、结局和返回主菜单；补齐 M16 任务文档、完整 Run 冒烟和状态文档收口。",
+    "related_feature": "O16-B 完整可通关 Run 流程",
+    "related_milestone": "M16 / O16-B",
+    "affected_layers": {
+      "core_rules": true,
+      "runtime": true,
+      "input": true,
+      "scene": true,
+      "ui_presentation": true,
+      "assets_config": false,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "game/combat/RunFlowRuntime.cs",
+      "summary": "新增整局流程编排层，组合现有 CombatRuntime / Core 请求，支持奖励后继续、事件、商店、终局、试炼和验证用快速战斗完成。"
+    },
+    {
+      "path": "core/combat/CombatResolver.cs",
+      "summary": "修复非战斗层残留上一场敌人和手牌的问题；进入 Boss / 试炼时从长期牌组重新起手并重置回合表现。"
+    },
+    {
+      "path": "ui/combat/BattleHud.cs",
+      "summary": "正式 HUD 增加流程动作按钮、完整 Run Runtime 接入、上下文 P 键处理、商店馈赠选择、死亡拒绝和结局返回请求。"
+    },
+    {
+      "path": "game/combat/CombatSceneController.cs",
+      "summary": "正式战斗场景改为启动 RunFlowRuntime，并订阅 HUD 的结局返回主菜单请求。"
+    },
+    {
+      "path": "scenes/combat_scene.tscn",
+      "summary": "新增正式战斗入口场景，挂接 Battle HUD 和返回主菜单按钮。"
+    },
+    {
+      "path": "game/runtime/SceneRoute.cs",
+      "summary": "新增 Combat 路由枚举。"
+    },
+    {
+      "path": "game/runtime/SceneRouter.cs",
+      "summary": "主菜单开始游戏路径改为正式战斗场景，并保留旧 game_scene 作为占位回归场景。"
+    },
+    {
+      "path": "tests/core/Program.cs",
+      "summary": "新增 RunFlowRuntime 单元 / 集成测试，覆盖全程克制真结局、触碰它 Boss 残缺结局、新一局状态重置和非战斗层清屏。"
+    },
+    {
+      "path": "tests/core/CoreEchoes.CoreTests.csproj",
+      "summary": "将 RunFlowRuntime 纳入纯 C# 测试工程。"
+    },
+    {
+      "path": "tests/combat/RunFlowSmokeValidation.cs",
+      "summary": "新增完整 Run Godot 冒烟，覆盖正式 HUD 流程按钮下的两条终局路线并刷新商店 / 结局截图。"
+    },
+    {
+      "path": "tests/combat/run_flow_smoke_validation.tscn",
+      "summary": "新增完整 Run 冒烟场景入口。"
+    },
+    {
+      "path": "tests/scene_flow/SceneFlowSmokeValidation.cs",
+      "summary": "场景流转冒烟新增正式 Combat 场景实例化和主菜单开始游戏路径检查。"
+    },
+    {
+      "path": "scenes/simple_mcp_scene.tscn",
+      "summary": "移除已不再作为当前入口或验证路径的历史临时场景。"
+    },
+    {
+      "path": "README.md",
+      "summary": "同步正式入口、完整 Run 状态和下一步 O16-C。"
+    },
+    {
+      "path": "docs/02_BACKLOG.md",
+      "summary": "标记 O16-B 完整 Run Done，并将推荐下一步切换到 O16-C 人工通关调参。"
+    },
+    {
+      "path": "docs/04_PROJECT_STRUCTURE.md",
+      "summary": "同步 scenes 目录，加入 combat_scene 并移除已删除的历史 simple_mcp_scene。"
+    },
+    {
+      "path": "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "summary": "增加 O16-B 完成记录和 O16-C 下一步。"
+    },
+    {
+      "path": "docs/tasks/README.md",
+      "summary": "登记 M16 任务文档并同步当前执行主线。"
+    },
+    {
+      "path": "docs/tasks/M16-polish-playtest-content-cut.md",
+      "summary": "新增并收口 M16/O16-B 任务文档、验收标准、验证证据、剩余风险和提交建议。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/06/2026-06-20-m16-complete-run-flow.json",
+      "summary": "新增本轮 M16 任务日志。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "medium",
+    "notes": "本轮新增流程编排和少量 Core 状态清理。RunFlowRuntime 只组合现有 Core / CombatRuntime 请求；生命、热值、卡牌效果、奖励、事件、商店、P 键、Boss、试炼和结局仍由 Core 裁定。HUD 只展示快照并发送动作意图。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "dotnet run --project tests\\core\\CoreEchoes.CoreTests.csproj",
+        "result": "passed",
+        "notes": "新增 RunFlowRuntime 测试和既有 Core 回归均通过。"
+      },
+      {
+        "command": "dotnet build --no-restore CoreEchoes.csproj",
+        "result": "passed",
+        "notes": "主项目构建通过，0 warning / 0 error。"
+      },
+      {
+        "command": "Godot MCP run_project res://tests/combat/run_flow_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "完整 Run 冒烟通过，screenshots/run_flow_smoke_result.txt = PASSED；刷新商店与结局两档截图。"
+      },
+      {
+        "command": "Godot MCP run_project res://tests/combat/battle_hud_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "既有正式 HUD 冒烟通过，screenshots/battle_hud_smoke_result.txt = PASSED。"
+      },
+      {
+        "command": "Godot MCP run_project res://tests/combat/combat_scene_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "既有战斗综合冒烟运行结束并刷新 combat_validation_1920x1080.png 与 combat_validation_640x360.png。"
+      },
+      {
+        "command": "Godot MCP run_project res://tests/scene_flow/scene_flow_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "Debug output 打印 [SceneFlowSmokeValidation] Passed.，覆盖主菜单、旧占位 game_scene 和正式 combat_scene。"
+      },
+      {
+        "command": "git diff --check",
+        "result": "passed",
+        "notes": "仅报告 README.md 与 core/combat/CombatResolver.cs 的 CRLF/LF 转换提示；未发现 whitespace error。"
+      }
+    ],
+    "manual_checks": [
+      "使用 view_image 目检 screenshots/run_flow_shop_1920x1080.png 与 screenshots/run_flow_shop_640x360.png：商店层不再残留上一场敌人和手牌，购买 / 升级 / 删除 / 离店按钮可见。",
+      "使用 view_image 目检 screenshots/run_flow_ending_1920x1080.png 与 screenshots/run_flow_ending_640x360.png：结局状态和返回主菜单按钮可见，关键 HUD 区域没有明显重叠。"
+    ],
+    "not_run_reason": "未进行真实手打一局 15-25 分钟计时和 Windows 最终导出；这两项已作为 O16-C / O17 后续风险记录。"
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库尚未建立任务日志生成器；Godot 冒烟刷新 screenshots/ 下被忽略的验证截图、结果文本和 .import 文件，不作为本轮正式提交资源。"
+  },
+  "commit_decision": {
+    "decision": "should_commit",
+    "reason": "M16/O16-B 是跨 Core、Runtime、场景、UI、测试和文档的完整可回退切片，项目约定复杂任务完成后默认创建中文本地 commit。",
+    "included_files": [
+      "README.md",
+      "core/combat/CombatResolver.cs",
+      "docs/02_BACKLOG.md",
+      "docs/04_PROJECT_STRUCTURE.md",
+      "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "docs/tasks/README.md",
+      "docs/tasks/M16-polish-playtest-content-cut.md",
+      "docs/tasks/logs/2026/06/2026-06-20-m16-complete-run-flow.json",
+      "game/combat/CombatSceneController.cs",
+      "game/combat/RunFlowRuntime.cs",
+      "game/runtime/SceneRoute.cs",
+      "game/runtime/SceneRouter.cs",
+      "scenes/combat_scene.tscn",
+      "scenes/simple_mcp_scene.tscn",
+      "tests/combat/RunFlowSmokeValidation.cs",
+      "tests/combat/run_flow_smoke_validation.tscn",
+      "tests/core/CoreEchoes.CoreTests.csproj",
+      "tests/core/Program.cs",
+      "tests/scene_flow/SceneFlowSmokeValidation.cs",
+      "ui/combat/BattleHud.cs"
+    ],
+    "excluded_files": [
+      "core/combat/FinaleState.cs.uid",
+      "core/combat/RunProgressionState.cs.uid",
+      "core/combat/RunState.cs.uid",
+      "tests/combat/BattleHudSmokeValidation.cs.uid",
+      "screenshots/run_flow_smoke_result.txt",
+      "screenshots/run_flow_shop_1920x1080.png",
+      "screenshots/run_flow_shop_640x360.png",
+      "screenshots/run_flow_ending_1920x1080.png",
+      "screenshots/run_flow_ending_640x360.png"
+    ],
+    "commit_message": "完成完整Run流程",
+    "committed": false
+  },
+  "risks": [
+    "完整 Run 冒烟使用验证入口快速结束战斗，证明流程连通性，不等价于真实手打平衡已完成。",
+    "真实一局 15-25 分钟节奏、Boss / 试炼压力、P 键诱惑强度和首局可理解性仍需要 O16-C 人工通关检查。",
+    "商店和结局仍是 MVP 级 UI，正式美术音效、完整本地化和终局长演出尚未收口。",
+    "当前按钮密集阶段在 640x360 可读但偏紧，后续 polish 可继续压缩文字或改为更正式弹层。"
+  ],
+  "followups": [
+    "O16-C 手打一局完整流程，记录用时、死亡点、误解点、P 键触碰诱因和 Boss / 试炼难度。",
+    "根据手打记录调整敌人、金币、商店、热值和 Boss / 试炼数值。",
+    "O17 执行 Windows Desktop 最终导出、启动冒烟、截图 / GIF 和提交材料复查。"
+  ]
+}

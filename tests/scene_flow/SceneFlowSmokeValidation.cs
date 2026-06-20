@@ -10,6 +10,11 @@ public partial class SceneFlowSmokeValidation : Node
     {
         AssertScenePath(SceneRoute.MainMenu, SceneRouter.MainMenuScenePath);
         AssertScenePath(SceneRoute.Game, SceneRouter.GameScenePath);
+        AssertScenePath(SceneRoute.Combat, SceneRouter.CombatScenePath);
+        Assert(
+            SceneRouter.GetScenePath(SceneRoute.Combat) == SceneRouter.StartGameScenePath,
+            "Start game should point to the formal combat scene."
+        );
         AssertMissingScenePathIsRejected();
 
         var mainMenu = Instantiate<MainMenu>(SceneRouter.MainMenuScenePath);
@@ -34,6 +39,23 @@ public partial class SceneFlowSmokeValidation : Node
         AddChild(gameScene);
         AssertCharacterCanMove(gameScene);
         gameScene.QueueFree();
+
+        var combatScene = Instantiate<CombatSceneController>(SceneRouter.CombatScenePath);
+        Assert(
+            combatScene.GetNodeOrNull<BattleHud>(combatScene.BattleHudPath) is not null,
+            "Combat scene is missing BattleHud."
+        );
+        Assert(
+            combatScene.GetNodeOrNull<Button>(combatScene.ReturnButtonPath) is not null,
+            "Combat scene is missing ReturnToMenuButton."
+        );
+        AddChild(combatScene);
+        Assert(combatScene.HasStartedCombatForSmokeTest, "Combat scene should start default combat on ready.");
+        Assert(
+            combatScene.PlayerStatusTextForSmokeTest.Contains("HP 60/60"),
+            "Combat scene should feed the formal HUD with a default combat snapshot."
+        );
+        combatScene.QueueFree();
 
         GD.Print("[SceneFlowSmokeValidation] Passed.");
     }

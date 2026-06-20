@@ -35,8 +35,8 @@
 |   +-- theme/
 +-- scenes/
 |   +-- main_menu.tscn
+|   +-- combat_scene.tscn
 |   +-- game_scene.tscn
-|   +-- simple_mcp_scene.tscn
 |   +-- mcp_complex_validation_scene.tscn
 +-- docs/
 |   +-- README.md

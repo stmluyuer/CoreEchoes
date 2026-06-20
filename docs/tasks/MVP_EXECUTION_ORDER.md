@@ -23,7 +23,8 @@ O00 F001 工程基础与文档基线 [Done]
 -> O13 F016 下潜结构、事件与敌人内容 [Done]
 -> O14 F017 终局 Boss、真结局试炼与结局 [Done]
 -> O15 F018 战斗 UI、低语反馈与表现 [Done]
--> O16 调参、修 Bug、通关测试和内容压缩
+-> O16-B 完整可通关 Run 流程 [Done]
+-> O16-C 人工通关调参、修 Bug 和内容压缩
 -> O17 Windows Desktop 导出、启动冒烟和提交材料
 ```
 
@@ -275,7 +276,25 @@ F009 已收口；后续正式提交前仍需基于最终版本复查敏感字段
 
 ## 收尾阶段
 
-### O16 调参、修 Bug、通关测试和内容压缩
+### O16-B 完整可通关 Run 流程
+
+状态：Done
+
+任务拆分：[M16-polish-playtest-content-cut.md](./M16-polish-playtest-content-cut.md)
+
+目标：
+
+- 从正式 Battle HUD 串联战斗、奖励、事件、商店、继续下潜、终局、结局和返回主菜单。
+- 完整 Run 冒烟覆盖全程克制真结局路线和触碰它后的 Boss 残缺真相路线。
+
+当前收口状态：
+
+- 已新增 `RunFlowRuntime` 作为整局编排层；Core 仍裁定生命、热值、卡牌、奖励、事件、商店、死亡、Boss、试炼和结局。
+- 正式 HUD 已增加奖励、事件、商店、继续下潜、终局入口、试炼推进、死亡拒绝和结局返回动作。
+- 已通过 Core 测试、主项目构建、完整 Run 冒烟、HUD 冒烟、战斗冒烟和场景流转冒烟。
+- 真实手打 15-25 分钟节奏和最终调参留给 O16-C。
+
+### O16-C 人工通关调参、修 Bug 和内容压缩
 
 目标：
 
@@ -294,11 +313,11 @@ F009 已收口；后续正式提交前仍需基于最终版本复查敏感字段
 ## 当前推荐下一步
 
 ```text
-O16 调参、修 Bug、通关测试和内容压缩
+O16-C 人工通关调参、修 Bug 和内容压缩
 ```
 
 实现时先读：
 
 1. `docs/01_GAME_DESIGN.md`
 2. `docs/02_BACKLOG.md`
-3. `docs/tasks/M15-battle-ui-whisper-feedback.md` 的完成记录和剩余风险
+3. `docs/tasks/M16-polish-playtest-content-cut.md` 的完成记录和剩余风险

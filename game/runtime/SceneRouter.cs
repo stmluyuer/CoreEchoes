@@ -17,6 +17,16 @@ public static class SceneRouter
     public const string GameScenePath = "res://scenes/game_scene.tscn";
 
     /// <summary>
+    /// 当前正式战斗场景路径。
+    /// </summary>
+    public const string CombatScenePath = "res://scenes/combat_scene.tscn";
+
+    /// <summary>
+    /// 主菜单开始游戏当前进入的正式玩法入口。
+    /// </summary>
+    public const string StartGameScenePath = CombatScenePath;
+
+    /// <summary>
     /// 将语义路由转换为 Godot 场景路径。
     /// </summary>
     /// <param name="route">调用方希望进入的场景语义。</param>
@@ -27,6 +37,7 @@ public static class SceneRouter
         {
             SceneRoute.MainMenu => MainMenuScenePath,
             SceneRoute.Game => GameScenePath,
+            SceneRoute.Combat => CombatScenePath,
             _ => string.Empty,
         };
     }
@@ -43,13 +54,13 @@ public static class SceneRouter
     }
 
     /// <summary>
-    /// 请求从当前场景进入游戏占位场景。
+    /// 请求从当前场景进入正式玩法入口。
     /// </summary>
     /// <param name="requester">发起切换的 Godot 节点，用于取得所在 SceneTree。</param>
     /// <returns>返回 Godot 场景切换请求结果。</returns>
     public static Error RequestStartGame(Node requester)
     {
-        return ChangeTo(requester, GameScenePath);
+        return ChangeTo(requester, StartGameScenePath);
     }
 
     /// <summary>

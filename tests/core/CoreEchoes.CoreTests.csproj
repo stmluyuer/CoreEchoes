@@ -11,5 +11,6 @@
     <Compile Include="Program.cs" />
     <Compile Include="..\..\core\**\*.cs" Link="core\%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="..\..\game\combat\CombatRuntime.cs" Link="game\combat\CombatRuntime.cs" />
+    <Compile Include="..\..\game\combat\RunFlowRuntime.cs" Link="game\combat\RunFlowRuntime.cs" />
   </ItemGroup>
 </Project>

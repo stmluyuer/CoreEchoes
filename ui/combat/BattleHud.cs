@@ -28,9 +28,12 @@ public partial class BattleHud : Control
 
     private readonly List<Button> _cardButtons = new();
     private readonly List<PanelContainer> _enemyPanels = new();
+    private readonly Dictionary<string, Button> _flowActionButtons = new();
 
     private CombatRuntime _runtime;
+    private RunFlowRuntime _runFlowRuntime;
     private CombatSnapshot _snapshot;
+    private bool _shopGiftChoicesVisible;
     private int _pKeyDangerLevel;
     private string _lastAudioRequestId = string.Empty;
     private Label _playerStatusLabel;
@@ -52,6 +55,7 @@ public partial class BattleHud : Control
     private Label _whisperLabel;
     private Label _feedbackLabel;
     private Label _progressStatusLabel;
+    private HFlowContainer _flowActionContainer;
     private ColorRect _lowHealthEdge;
     private ColorRect _heatEdge;
     private ColorRect _markEdge;
@@ -123,6 +127,12 @@ public partial class BattleHud : Control
 
     public string LastAudioRequestIdForSmokeTest => _lastAudioRequestId;
 
+    public int FlowActionCountForSmokeTest => _flowActionButtons.Count;
+
+    public CombatSnapshot SnapshotForSmokeTest => _snapshot;
+
+    public event Action ReturnToMenuRequested = delegate { };
+
     public void AttachRuntime(CombatRuntime runtime)
     {
         if (_runtime is not null)
@@ -135,6 +145,47 @@ public partial class BattleHud : Control
         {
             _runtime.SnapshotChanged += ApplySnapshot;
         }
+    }
+
+    /// <summary>
+    /// 接入完整 Run 编排层；HUD 仍只订阅底层只读快照。
+    /// </summary>
+    public void AttachRunFlowRuntime(RunFlowRuntime runtime)
+    {
+        _runFlowRuntime = runtime;
+        AttachRuntime(runtime?.CombatRuntime);
+    }
+
+    public CombatSnapshot StartNewRunForSmokeTest(int seed = 0)
+    {
+        var runtime = new RunFlowRuntime();
+        AttachRunFlowRuntime(runtime);
+        return runtime.StartNewRun(seed);
+    }
+
+    public bool HasFlowActionForSmokeTest(string actionId)
+    {
+        return _flowActionButtons.ContainsKey(actionId);
+    }
+
+    public void PressFlowActionForSmokeTest(string actionId)
+    {
+        if (!_flowActionButtons.TryGetValue(actionId, out var button))
+        {
+            throw new InvalidOperationException($"Flow action is not available: {actionId}");
+        }
+
+        button.EmitSignal(BaseButton.SignalName.Pressed);
+    }
+
+    public void CompleteCurrentCombatForRunSmokeTest()
+    {
+        if (_runFlowRuntime is null)
+        {
+            throw new InvalidOperationException("Run flow runtime is not attached.");
+        }
+
+        ApplyRuntimeResult(_runFlowRuntime.CompleteCombatForValidation());
     }
 
     public CombatSnapshot StartDefaultCombatForSmokeTest(int seed = 0)
@@ -167,6 +218,7 @@ public partial class BattleHud : Control
         RefreshTemptation(snapshot);
         RefreshEdges(snapshot);
         RefreshProgression(snapshot);
+        RefreshFlowActions(snapshot);
     }
 
     public void ApplyRuntimeResult(CombatRuntimeResult result)
@@ -196,7 +248,9 @@ public partial class BattleHud : Control
             return;
         }
 
-        ApplyRuntimeResult(_runtime.ConfirmPKeyTouch());
+        ApplyRuntimeResult(_runFlowRuntime is not null
+            ? _runFlowRuntime.ConfirmCombatPKeyTouch()
+            : _runtime.ConfirmPKeyTouch());
     }
 
     public void CancelPKeyForSmokeTest()
@@ -207,7 +261,9 @@ public partial class BattleHud : Control
             return;
         }
 
-        ApplyRuntimeResult(_runtime.CancelPKeyTouch());
+        ApplyRuntimeResult(_runFlowRuntime is not null
+            ? _runFlowRuntime.CancelCombatPKeyTouch()
+            : _runtime.CancelPKeyTouch());
     }
 
     public void EndTurnForSmokeTest()
@@ -506,11 +562,13 @@ public partial class BattleHud : Control
         progressPanel.AnchorRight = 1.0f;
         progressPanel.AnchorTop = 0.0f;
         progressPanel.AnchorBottom = 0.0f;
-        progressPanel.OffsetLeft = -336;
+        progressPanel.OffsetLeft = -520;
         progressPanel.OffsetTop = 72;
         progressPanel.OffsetRight = -4;
-        progressPanel.OffsetBottom = 182;
+        progressPanel.OffsetBottom = 236;
         var progressMargin = CreateMargin(10, 8, 10, 8);
+        var progressColumn = new VBoxContainer { Name = "ProgressColumn" };
+        progressColumn.AddThemeConstantOverride("separation", 6);
         _progressStatusLabel = new Label
         {
             Name = "ProgressStatus",
@@ -520,7 +578,17 @@ public partial class BattleHud : Control
         };
         _progressStatusLabel.AddThemeFontSizeOverride("font_size", 14);
         _progressStatusLabel.AddThemeColorOverride("font_color", FrostText);
-        progressMargin.AddChild(_progressStatusLabel);
+        _flowActionContainer = new HFlowContainer
+        {
+            Name = "FlowActions",
+            SizeFlagsHorizontal = SizeFlags.ExpandFill,
+            SizeFlagsVertical = SizeFlags.ExpandFill,
+        };
+        _flowActionContainer.AddThemeConstantOverride("h_separation", 6);
+        _flowActionContainer.AddThemeConstantOverride("v_separation", 5);
+        progressColumn.AddChild(_progressStatusLabel);
+        progressColumn.AddChild(_flowActionContainer);
+        progressMargin.AddChild(progressColumn);
         progressPanel.AddChild(progressMargin);
         layer.AddChild(progressPanel);
 
@@ -743,11 +811,213 @@ public partial class BattleHud : Control
         _progressStatusLabel.Text = string.Join("\n", lines);
     }
 
+    private void RefreshFlowActions(CombatSnapshot snapshot)
+    {
+        if (_flowActionContainer is null)
+        {
+            return;
+        }
+
+        foreach (var button in _flowActionButtons.Values)
+        {
+            button.QueueFree();
+        }
+
+        _flowActionButtons.Clear();
+        if (_runFlowRuntime is null)
+        {
+            return;
+        }
+
+        if (snapshot.Finale.Phase == FinalePhase.Ending)
+        {
+            AddFlowAction("return_menu", "返回主菜单", () => ReturnToMenuRequested());
+            return;
+        }
+
+        if (snapshot.IsDeathPending)
+        {
+            AddFlowAction("reject_death", "拒绝它，结束本局", () => ApplyRuntimeResult(_runFlowRuntime.RejectDeathPKey()));
+            return;
+        }
+
+        if (snapshot.Finale.Phase == FinalePhase.Trial)
+        {
+            AddFlowAction("advance_trial", "坚持一轮", () => ApplyRuntimeResult(_runFlowRuntime.AdvanceTrialRound()));
+            return;
+        }
+
+        if (snapshot.Run.EncounterType == RunEncounterType.FinaleEntrance
+            && snapshot.Finale.Phase == FinalePhase.NotStarted)
+        {
+            AddFlowAction("enter_finale", "进入地心", () => ApplyRuntimeResult(_runFlowRuntime.EnterFinale()));
+            return;
+        }
+
+        if (snapshot.Progression.Reward.IsAvailable && !snapshot.Progression.Reward.IsClaimed)
+        {
+            foreach (var candidate in snapshot.Progression.Reward.Candidates)
+            {
+                var capturedCandidate = candidate;
+                AddFlowAction(
+                    $"reward_{candidate.CandidateId}",
+                    $"选择 {FormatNameKey(candidate.NameKey)}",
+                    () => ApplyRuntimeResult(_runFlowRuntime.ClaimCombatReward(capturedCandidate.CandidateId))
+                );
+            }
+
+            AddFlowAction("skip_reward", "跳过卡牌", () => ApplyRuntimeResult(_runFlowRuntime.SkipCombatReward()));
+            return;
+        }
+
+        if (snapshot.Run.IsCurrentEncounterCompleted)
+        {
+            AddFlowAction("continue_run", "继续下潜", ContinueRunFromHud);
+            return;
+        }
+
+        if (snapshot.Run.EncounterType == RunEncounterType.Event)
+        {
+            AddEventActions(snapshot);
+            return;
+        }
+
+        if (snapshot.Run.EncounterType == RunEncounterType.Shop && snapshot.Progression.Shop.IsActive)
+        {
+            AddShopActions(snapshot);
+        }
+    }
+
+    private void AddEventActions(CombatSnapshot snapshot)
+    {
+        switch (snapshot.Run.EventId)
+        {
+            case RunEventId.CrackedSupplyChest:
+                AddEventAction("event_careful", "小心打开", RunEventOptionId.CarefulOpen);
+                AddEventAction("event_cool", "冰系冷却", RunEventOptionId.CoolWithIce);
+                AddEventAction("event_touch", "触碰它", RunEventOptionId.TouchIt);
+                break;
+            case RunEventId.TrappedExplorer:
+                AddEventAction("event_dig", "尝试挖掘", RunEventOptionId.Dig);
+                AddEventAction("event_leave", "离开", RunEventOptionId.Leave);
+                AddEventAction("event_touch", "触碰它", RunEventOptionId.TouchIt);
+                break;
+            case RunEventId.SilentAltar:
+                AddEventAction("event_ignore", "无视祭坛", RunEventOptionId.IgnoreAltar);
+                var card = snapshot.Progression.Deck.FirstOrDefault();
+                if (card is not null)
+                {
+                    AddFlowAction("event_offer", "献上一张卡", () => ApplyRuntimeResult(
+                        _runFlowRuntime.SelectRunEventOption(RunEventOptionId.OfferCard, card.InstanceId)
+                    ));
+                }
+                AddEventAction("event_touch", "触碰它", RunEventOptionId.TouchIt);
+                break;
+        }
+    }
+
+    private void AddEventAction(string actionId, string text, RunEventOptionId optionId)
+    {
+        AddFlowAction(actionId, text, () => ApplyRuntimeResult(_runFlowRuntime.SelectRunEventOption(optionId)));
+    }
+
+    private void AddShopActions(CombatSnapshot snapshot)
+    {
+        foreach (var item in snapshot.Progression.Shop.Items.Where(item => !item.IsPurchased))
+        {
+            var capturedItem = item;
+            AddFlowAction(
+                $"shop_buy_{item.ItemId}",
+                $"购买 {FormatNameKey(item.NameKey)} {item.Price}G",
+                () => ApplyRuntimeResult(_runFlowRuntime.PurchaseShopCard(capturedItem.ItemId))
+            );
+        }
+
+        var upgradeTarget = snapshot.Progression.Deck.FirstOrDefault(card => !card.IsUpgraded);
+        if (!snapshot.Progression.Shop.UpgradeUsed && upgradeTarget is not null)
+        {
+            AddFlowAction("shop_upgrade", "升级首张牌 50G", () => ApplyRuntimeResult(
+                _runFlowRuntime.UpgradeDeckCardInShop(upgradeTarget.InstanceId)
+            ));
+        }
+
+        var removeTarget = snapshot.Progression.Deck.FirstOrDefault();
+        if (!snapshot.Progression.Shop.RemoveUsed && removeTarget is not null)
+        {
+            AddFlowAction("shop_remove", "删除首张牌 40G", () => ApplyRuntimeResult(
+                _runFlowRuntime.RemoveDeckCardInShop(removeTarget.InstanceId)
+            ));
+        }
+
+        if (_shopGiftChoicesVisible)
+        {
+            AddFlowAction("shop_gift_card", "馈赠：暗黑卡", () => ResolveShopGift(ShopPKeyGift.DarkCard));
+            AddFlowAction("shop_gift_heal", "馈赠：回复生命", () => ResolveShopGift(ShopPKeyGift.Heal));
+            AddFlowAction("shop_gift_heat", "馈赠：清空热值", () => ResolveShopGift(ShopPKeyGift.ClearHeat));
+        }
+
+        AddFlowAction("leave_shop", "离开商店", () => ApplyRuntimeResult(_runFlowRuntime.LeaveShop()));
+    }
+
+    private void ResolveShopGift(ShopPKeyGift gift)
+    {
+        _shopGiftChoicesVisible = false;
+        ApplyRuntimeResult(_runFlowRuntime.TouchPKeyInShop(gift));
+    }
+
+    private void ContinueRunFromHud()
+    {
+        _shopGiftChoicesVisible = false;
+        var seed = 16 + (_snapshot?.Run.CurrentLayer ?? 0);
+        ApplyRuntimeResult(_runFlowRuntime.ContinueToNextEncounter(seed));
+    }
+
+    private void AddFlowAction(string actionId, string text, Action action)
+    {
+        var button = new Button
+        {
+            Name = actionId,
+            Text = text,
+            CustomMinimumSize = new Vector2(112, 30),
+            FocusMode = FocusModeEnum.All,
+        };
+        button.AddThemeFontSizeOverride("font_size", 13);
+        button.Pressed += action;
+        _flowActionContainer.AddChild(button);
+        _flowActionButtons.Add(actionId, button);
+    }
+
     private void RequestPKeyFromKeyboard()
     {
         if (_runtime is null)
         {
             SetFeedback("没有可用 Runtime。");
+            return;
+        }
+
+        if (_runFlowRuntime is not null)
+        {
+            if (_snapshot.IsDeathPending)
+            {
+                ApplyRuntimeResult(_runFlowRuntime.ReviveFromDeathWithPKey());
+                return;
+            }
+
+            if (_snapshot.Finale.Phase == FinalePhase.Trial)
+            {
+                ApplyRuntimeResult(_runFlowRuntime.TouchPKeyInTrial());
+                return;
+            }
+
+            if (_snapshot.Progression.Shop.IsActive)
+            {
+                _shopGiftChoicesVisible = true;
+                SetFeedback("它给了你三个选择。代价会被记住。");
+                RefreshFlowActions(_snapshot);
+                return;
+            }
+
+            ApplyRuntimeResult(_runFlowRuntime.RequestCombatPKeyTouch());
             return;
         }
 
@@ -762,7 +1032,9 @@ public partial class BattleHud : Control
             return;
         }
 
-        ApplyRuntimeResult(_runtime.EndTurn());
+        ApplyRuntimeResult(_runFlowRuntime is not null
+            ? _runFlowRuntime.EndTurn()
+            : _runtime.EndTurn());
     }
 
     private void RequestPlayCard(CardCombatSnapshot card)
@@ -776,7 +1048,9 @@ public partial class BattleHud : Control
         var targetId = card.TargetType == CardTargetType.Enemy
             ? _snapshot?.Enemies.FirstOrDefault(enemy => enemy.Health > 0)?.Id ?? string.Empty
             : string.Empty;
-        ApplyRuntimeResult(_runtime.PlayCard(card.InstanceId, targetId));
+        ApplyRuntimeResult(_runFlowRuntime is not null
+            ? _runFlowRuntime.PlayCard(card.InstanceId, targetId)
+            : _runtime.PlayCard(card.InstanceId, targetId));
     }
 
     private void HandlePKeyMousePressed()

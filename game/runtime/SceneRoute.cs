@@ -13,4 +13,9 @@ public enum SceneRoute
     /// 通用游戏占位场景。
     /// </summary>
     Game,
+
+    /// <summary>
+    /// 正式战斗场景。
+    /// </summary>
+    Combat,
 }

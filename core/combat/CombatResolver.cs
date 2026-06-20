@@ -615,9 +615,11 @@ public static class CombatResolver
             state.Phase = CombatPhase.PlayerTurn;
             state.Outcome = CombatOutcome.InProgress;
             state.DeathReason = CombatDeathReason.None;
+            state.TurnNumber = 1;
         }
         else if (encounter.Type == RunEncounterType.Shop && !state.Temptation.IsShopVisitActive)
         {
+            ClearCombatPresentationState(state);
             var shopResult = BeginShopVisit(state);
             if (!shopResult.Accepted)
             {
@@ -625,6 +627,10 @@ public static class CombatResolver
             }
 
             events.AddRange(shopResult.Events);
+        }
+        else if (encounter.Type is RunEncounterType.Event or RunEncounterType.FinaleEntrance)
+        {
+            ClearCombatPresentationState(state);
         }
 
         events.Add(new CombatEvent(CombatEventType.RunEncounterStarted, encounter.EncounterId, encounter.EnemyId, state.Run.CurrentLayer));
@@ -1546,6 +1552,7 @@ public static class CombatResolver
 
         var intentDamage = boss.HasAbility(FinaleBossAbility.HighDamageStrike) ? 18 : 12;
         state.MutableEnemies.Clear();
+        state.Piles = CombatStarter.CreatePilesFromProgression(state.Progression, seed: state.Run.CurrentLayer);
         state.MutableEnemies.Add(new EnemyCombatState(
             EnemyIds.EarthcoreShadow,
             "enemy.earthcore_shadow.name",
@@ -1559,6 +1566,7 @@ public static class CombatResolver
         state.Phase = CombatPhase.PlayerTurn;
         state.Outcome = CombatOutcome.InProgress;
         state.DeathReason = CombatDeathReason.None;
+        state.TurnNumber = 1;
         state.Player = state.Player with
         {
             ActionPoints = state.Player.MaxActionPoints,
@@ -1637,11 +1645,39 @@ public static class CombatResolver
         state.Finale.Boss = new FinaleBossState(1, Array.Empty<FinaleBossAbility>());
         state.Finale.Trial = new FinaleTrialState();
         state.MutableEnemies.Clear();
+        state.Piles = CombatStarter.CreatePilesFromProgression(state.Progression, seed: state.Run.CurrentLayer);
         state.Heat = CombatHeatRules.MinHeat;
         state.Phase = CombatPhase.PlayerTurn;
         state.Outcome = CombatOutcome.InProgress;
         state.DeathReason = CombatDeathReason.None;
+        state.TurnNumber = 1;
+        state.Player = state.Player with
+        {
+            ActionPoints = state.Player.MaxActionPoints,
+            Block = 0
+        };
         events.Add(new CombatEvent(CombatEventType.WhisperHinted, FinaleTrialSourceId, "trial", 1));
+    }
+
+    // 非战斗层不应残留上一场战斗的敌人、手牌或胜负表现。
+    private static void ClearCombatPresentationState(CombatState state)
+    {
+        state.Piles = new CombatPiles(
+            Array.Empty<CardInstance>(),
+            Array.Empty<CardInstance>(),
+            Array.Empty<CardInstance>()
+        );
+        state.MutableEnemies.Clear();
+        state.MutableTemporaryCardCostModifiers.Clear();
+        state.Player = state.Player with
+        {
+            ActionPoints = state.Player.MaxActionPoints,
+            Block = 0
+        };
+        state.Phase = CombatPhase.Complete;
+        state.Outcome = CombatOutcome.InProgress;
+        state.DeathReason = CombatDeathReason.None;
+        state.TurnNumber = 1;
     }
 
     private static bool TryResolveBossRebirth(CombatState state, List<CombatEvent> events)
