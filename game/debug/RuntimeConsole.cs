@@ -157,11 +157,25 @@ public partial class RuntimeConsole : CanvasLayer
         _commands["exit"] = _commands["quit"];
     }
 
-    private void OnInputSubmitted(string text)
+    private void OnInputGuiInput(InputEvent @event)
     {
+        // 只处理回车按下（含小键盘回车）；其余按键交给 LineEdit 正常输入。
+        if (@event is not InputEventKey { Pressed: true, Echo: false } key)
+        {
+            return;
+        }
+
+        if (key.Keycode is not (Key.Enter or Key.KpEnter))
+        {
+            return;
+        }
+
+        string text = _input.Text;
         _input.Clear();
         Execute(text);
-        _input.GrabFocus();
+
+        // 消费这次回车，阻止 LineEdit 的默认提交流程退出编辑态；焦点保持在输入框，可连续输入。
+        _input.AcceptEvent();
     }
 
     #region UI构建
@@ -243,7 +257,10 @@ public partial class RuntimeConsole : CanvasLayer
         _input.AddThemeFontSizeOverride("font_size", FontSize);
         _input.AddThemeStyleboxOverride("normal", new StyleBoxEmpty());
         _input.AddThemeStyleboxOverride("focus", new StyleBoxEmpty());
-        _input.TextSubmitted += OnInputSubmitted;
+        // 不用 TextSubmitted 信号：它在提交后会让 LineEdit 退出按键接收态，
+        // 表现为“必须再点一下输入栏才能继续输入”。改为自己在 GuiInput 拦截回车，
+        // 提交后立刻消费事件，LineEdit 默认提交流程不再打断编辑态，焦点持续可输入。
+        _input.GuiInput += OnInputGuiInput;
         promptRow.AddChild(_input);
 
         Print("[color=#eeeeec]CoreEchoes debug console. type 'help' for commands.[/color]");
