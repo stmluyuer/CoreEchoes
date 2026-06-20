@@ -149,12 +149,11 @@ public partial class RuntimeConsole : CanvasLayer
         _commands["echo"] = args => string.Join(" ", args);
         _commands["version"] = _ =>
             $"CoreEchoes: developing, Godot: {Engine.GetVersionInfo()["string"]})";
-        _commands["quit"] = _ =>
+        _commands["exit"] = _ =>
         {
             SetConsoleVisible(false);
             return string.Empty;
         };
-        _commands["exit"] = _commands["quit"];
     }
 
     private void OnInputGuiInput(InputEvent @event)
