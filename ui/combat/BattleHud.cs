@@ -219,14 +219,31 @@ public partial class BattleHud : Control
             return;
         }
 
-        _playerStatusLabel.Text = $"HP {snapshot.Player.Health}/{snapshot.Player.MaxHealth}  护盾 {snapshot.Player.Block}";
-        _heatStatusLabel.Text = $"热值 {snapshot.Heat}/100  {FormatHeatStage(snapshot.HeatStage)}";
+        _playerStatusLabel.Text = LocalizationService.Format(
+            LocalizationKeys.BattlePlayerStatus,
+            snapshot.Player.Health,
+            snapshot.Player.MaxHealth,
+            snapshot.Player.Block
+        );
+        _heatStatusLabel.Text = LocalizationService.Format(
+            LocalizationKeys.BattleHeatStatus,
+            snapshot.Heat,
+            FormatHeatStage(snapshot.HeatStage)
+        );
         _heatBar.Value = snapshot.Heat;
-        _runStatusLabel.Text = $"第 {snapshot.Run.CurrentLayer} 层  {FormatEncounter(snapshot.Run)}";
-        _goldLabel.Text = $"金币 {snapshot.Progression.Gold}";
-        _actionPointLabel.Text = $"AP {snapshot.Player.ActionPoints}/{snapshot.Player.MaxActionPoints}";
-        _drawPileLabel.Text = $"抽牌 {snapshot.DrawPileCount}";
-        _discardPileLabel.Text = $"弃牌 {snapshot.DiscardPileCount}";
+        _runStatusLabel.Text = LocalizationService.Format(
+            LocalizationKeys.BattleRunStatus,
+            snapshot.Run.CurrentLayer,
+            FormatEncounter(snapshot.Run)
+        );
+        _goldLabel.Text = LocalizationService.Format(LocalizationKeys.BattleGoldStatus, snapshot.Progression.Gold);
+        _actionPointLabel.Text = LocalizationService.Format(
+            LocalizationKeys.BattleActionPointStatus,
+            snapshot.Player.ActionPoints,
+            snapshot.Player.MaxActionPoints
+        );
+        _drawPileLabel.Text = LocalizationService.Format(LocalizationKeys.BattleDrawPileStatus, snapshot.DrawPileCount);
+        _discardPileLabel.Text = LocalizationService.Format(LocalizationKeys.BattleDiscardPileStatus, snapshot.DiscardPileCount);
         _endTurnButton.Disabled = snapshot.Outcome != CombatOutcome.InProgress || snapshot.Phase != CombatPhase.PlayerTurn;
 
         RefreshEnemies(snapshot);
@@ -244,7 +261,7 @@ public partial class BattleHud : Control
         GetRuntimeConsole()?.RecordRuntimeEvents(result.Events, "battle_hud");
         _feedbackLabel.Text = result.Accepted
             ? FormatEvents(result.Events)
-            : $"请求被拒绝：{result.RejectionReason}";
+            : LocalizationService.Format(LocalizationKeys.BattleFeedbackRejected, result.RejectionReason);
         PlayFeedbackAudio(result);
     }
 
@@ -262,7 +279,7 @@ public partial class BattleHud : Control
     {
         if (_runtime is null)
         {
-            SetFeedback("没有可用 Runtime。");
+            SetFeedback(LocalizationService.Text(LocalizationKeys.BattleFeedbackNoRuntime));
             return;
         }
 
@@ -275,7 +292,7 @@ public partial class BattleHud : Control
     {
         if (_runtime is null)
         {
-            SetFeedback("没有可用 Runtime。");
+            SetFeedback(LocalizationService.Text(LocalizationKeys.BattleFeedbackNoRuntime));
             return;
         }
 
@@ -294,7 +311,7 @@ public partial class BattleHud : Control
         var card = _snapshot?.Hand.FirstOrDefault();
         if (card is null)
         {
-            SetFeedback("没有可用手牌。");
+            SetFeedback(LocalizationService.Text(LocalizationKeys.BattleFeedbackNoCard));
             return;
         }
 
@@ -306,7 +323,7 @@ public partial class BattleHud : Control
         var card = _snapshot?.Hand.FirstOrDefault(item => item.TargetType == CardTargetType.Enemy);
         if (card is null || _runtime is null)
         {
-            SetFeedback("没有可用敌方目标手牌。");
+            SetFeedback(LocalizationService.Text(LocalizationKeys.BattleFeedbackNoEnemyCard));
             return;
         }
 
@@ -317,7 +334,7 @@ public partial class BattleHud : Control
     {
         if (_runtime is null)
         {
-            SetFeedback("没有可用 Runtime。");
+            SetFeedback(LocalizationService.Text(LocalizationKeys.BattleFeedbackNoRuntime));
             return;
         }
 
@@ -328,7 +345,7 @@ public partial class BattleHud : Control
     {
         if (_runtime is null)
         {
-            SetFeedback("没有可用 Runtime。");
+            SetFeedback(LocalizationService.Text(LocalizationKeys.BattleFeedbackNoRuntime));
             return;
         }
 
@@ -340,7 +357,7 @@ public partial class BattleHud : Control
     {
         if (_runtime is null)
         {
-            SetFeedback("没有可用 Runtime。");
+            SetFeedback(LocalizationService.Text(LocalizationKeys.BattleFeedbackNoRuntime));
             return;
         }
 
@@ -351,7 +368,7 @@ public partial class BattleHud : Control
     {
         if (_runtime is null)
         {
-            SetFeedback("没有可用 Runtime。");
+            SetFeedback(LocalizationService.Text(LocalizationKeys.BattleFeedbackNoRuntime));
             return;
         }
 
@@ -363,7 +380,7 @@ public partial class BattleHud : Control
     {
         if (_runtime is null)
         {
-            SetFeedback("没有可用 Runtime。");
+            SetFeedback(LocalizationService.Text(LocalizationKeys.BattleFeedbackNoRuntime));
             return;
         }
 
@@ -375,7 +392,7 @@ public partial class BattleHud : Control
     {
         if (_runtime is null)
         {
-            SetFeedback("没有可用 Runtime。");
+            SetFeedback(LocalizationService.Text(LocalizationKeys.BattleFeedbackNoRuntime));
             return;
         }
 
@@ -389,7 +406,7 @@ public partial class BattleHud : Control
     {
         if (_runtime is null)
         {
-            SetFeedback("没有可用 Runtime。");
+            SetFeedback(LocalizationService.Text(LocalizationKeys.BattleFeedbackNoRuntime));
             return;
         }
 
@@ -403,7 +420,7 @@ public partial class BattleHud : Control
     {
         if (_snapshot is null)
         {
-            SetFeedback("没有可用快照。");
+            SetFeedback(LocalizationService.Text(LocalizationKeys.BattleFeedbackNoSnapshot));
             return;
         }
 
@@ -480,8 +497,16 @@ public partial class BattleHud : Control
         row.AddThemeConstantOverride("separation", 10);
         margin.AddChild(row);
 
-        _playerStatusLabel = CreateStatusLabel("PlayerStatus", "HP --/--  护盾 --", 176);
-        _heatStatusLabel = CreateStatusLabel("HeatStatus", "热值 --/100", 126);
+        _playerStatusLabel = CreateStatusLabel(
+            "PlayerStatus",
+            LocalizationService.Format(LocalizationKeys.BattlePlayerStatus, "--", "--", "--"),
+            176
+        );
+        _heatStatusLabel = CreateStatusLabel(
+            "HeatStatus",
+            LocalizationService.Format(LocalizationKeys.BattleHeatStatus, "--", "--"),
+            126
+        );
         _heatBar = new ProgressBar
         {
             Name = "HeatBar",
@@ -491,12 +516,16 @@ public partial class BattleHud : Control
             CustomMinimumSize = new Vector2(110, 20),
             ShowPercentage = false,
         };
-        _runStatusLabel = CreateStatusLabel("RunStatus", "第 - 层", 190);
-        _goldLabel = CreateStatusLabel("GoldStatus", "金币 0", 84);
+        _runStatusLabel = CreateStatusLabel(
+            "RunStatus",
+            LocalizationService.Format(LocalizationKeys.BattleRunStatus, "-", "--"),
+            190
+        );
+        _goldLabel = CreateStatusLabel("GoldStatus", LocalizationService.Format(LocalizationKeys.BattleGoldStatus, 0), 84);
         var pauseButton = new Button
         {
             Name = "PauseButton",
-            Text = "暂停",
+            Text = LocalizationService.Text(LocalizationKeys.BattlePause),
             CustomMinimumSize = new Vector2(76, 34),
             Disabled = true,
             FocusMode = FocusModeEnum.None,
@@ -520,7 +549,7 @@ public partial class BattleHud : Control
         _whisperLabel = new Label
         {
             Name = "WhisperLabel",
-            Text = "它沉在角落里。",
+            Text = LocalizationService.Text(LocalizationKeys.BattleWhisperIdle),
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
@@ -547,7 +576,7 @@ public partial class BattleHud : Control
         _enemyStatusLabel = new Label
         {
             Name = "EnemySummary",
-            Text = "敌人 --",
+            Text = LocalizationService.Format(LocalizationKeys.BattleEnemyIntent, "--", "--"),
             HorizontalAlignment = HorizontalAlignment.Center,
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
         };
@@ -562,7 +591,7 @@ public partial class BattleHud : Control
         _feedbackLabel = new Label
         {
             Name = "FeedbackLabel",
-            Text = "等待行动。",
+            Text = LocalizationService.Text(LocalizationKeys.BattleFeedbackWaiting),
             HorizontalAlignment = HorizontalAlignment.Left,
             VerticalAlignment = VerticalAlignment.Bottom,
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
@@ -590,7 +619,7 @@ public partial class BattleHud : Control
         _progressStatusLabel = new Label
         {
             Name = "ProgressStatus",
-            Text = "流程：战斗中",
+            Text = LocalizationService.Text(LocalizationKeys.BattleProgressCombat),
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
             VerticalAlignment = VerticalAlignment.Center,
         };
@@ -626,9 +655,21 @@ public partial class BattleHud : Control
 
         _pileColumn = new VBoxContainer { Name = "PileColumn", CustomMinimumSize = new Vector2(112, 0) };
         _pileColumn.AddThemeConstantOverride("separation", 8);
-        _actionPointLabel = CreateStatusLabel("ActionPointStatus", "AP -/-", 104);
-        _drawPileLabel = CreateStatusLabel("DrawPileStatus", "抽牌 --", 104);
-        _discardPileLabel = CreateStatusLabel("DiscardPileStatus", "弃牌 --", 104);
+        _actionPointLabel = CreateStatusLabel(
+            "ActionPointStatus",
+            LocalizationService.Format(LocalizationKeys.BattleActionPointStatus, "-", "-"),
+            104
+        );
+        _drawPileLabel = CreateStatusLabel(
+            "DrawPileStatus",
+            LocalizationService.Format(LocalizationKeys.BattleDrawPileStatus, "--"),
+            104
+        );
+        _discardPileLabel = CreateStatusLabel(
+            "DiscardPileStatus",
+            LocalizationService.Format(LocalizationKeys.BattleDiscardPileStatus, "--"),
+            104
+        );
         _pileColumn.AddChild(_actionPointLabel);
         _pileColumn.AddChild(_drawPileLabel);
         _pileColumn.AddChild(_discardPileLabel);
@@ -643,7 +684,7 @@ public partial class BattleHud : Control
         _endTurnButton = new Button
         {
             Name = "EndTurnButton",
-            Text = "结束回合",
+            Text = LocalizationService.Text(LocalizationKeys.BattleEndTurn),
             CustomMinimumSize = new Vector2(132, 42),
         };
         _endTurnButton.Pressed += RequestEndTurn;
@@ -652,23 +693,31 @@ public partial class BattleHud : Control
         {
             Name = "PKeyButton",
             Text = "P",
-            TooltipText = "悬停只查看提示；按键盘 P 才能触碰它。",
+            TooltipText = LocalizationService.Text(LocalizationKeys.BattlePKeyTooltip),
             CustomMinimumSize = new Vector2(76, 54),
             FocusMode = FocusModeEnum.None,
             MouseDefaultCursorShape = CursorShape.Help,
         };
         _pKeyButton.Pressed += HandlePKeyMousePressed;
-        _pKeyButton.MouseEntered += () => SetFeedback("它不能被鼠标触碰。按键盘 P。");
+        _pKeyButton.MouseEntered += () => SetFeedback(LocalizationService.Text(LocalizationKeys.BattleFeedbackPKeyMouse));
 
         _pKeyHintLabel = new Label
         {
             Name = "PKeyHint",
-            Text = "键盘 P：触碰它",
+            Text = LocalizationService.Text(LocalizationKeys.BattlePKeyHint),
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
         };
         _pKeyHintLabel.AddThemeFontSizeOverride("font_size", 14);
-        _heartMarkLabel = CreateSmallStatus("HeartMarkStatus", "地心印记 0", HeartRed);
-        _restraintEchoLabel = CreateSmallStatus("RestraintEchoStatus", "克制回响 0", EchoBlue);
+        _heartMarkLabel = CreateSmallStatus(
+            "HeartMarkStatus",
+            LocalizationService.Format(LocalizationKeys.BattleHeartMarkStatus, 0),
+            HeartRed
+        );
+        _restraintEchoLabel = CreateSmallStatus(
+            "RestraintEchoStatus",
+            LocalizationService.Format(LocalizationKeys.BattleRestraintEchoStatus, 0),
+            EchoBlue
+        );
 
         _actionColumn.AddChild(_endTurnButton);
         _actionColumn.AddChild(_pKeyButton);
@@ -706,9 +755,13 @@ public partial class BattleHud : Control
                 StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
                 CustomMinimumSize = new Vector2(96, 72),
             };
-            var nameLabel = CreateCenteredLabel(FormatNameKey(enemy.NameKey), 15);
+            var enemyName = LocalizeNameKey(enemy.NameKey);
+            var nameLabel = CreateCenteredLabel(enemyName, 15);
             var hpLabel = CreateCenteredLabel($"HP {enemy.Health}/{enemy.MaxHealth}", 14);
-            var intentLabel = CreateCenteredLabel($"意图 {enemy.IntentId} {enemy.IntentDamage}", 14);
+            var intentLabel = CreateCenteredLabel(
+                LocalizationService.Format(LocalizationKeys.BattleEnemyIntent, FormatIntentId(enemy.IntentId), enemy.IntentDamage),
+                14
+            );
             column.AddChild(sprite);
             column.AddChild(nameLabel);
             column.AddChild(hpLabel);
@@ -717,10 +770,10 @@ public partial class BattleHud : Control
             panel.AddChild(margin);
             _enemyRow.AddChild(panel);
             _enemyPanels.Add(panel);
-            summaries.Add($"{FormatNameKey(enemy.NameKey)} HP {enemy.Health}/{enemy.MaxHealth} Intent {enemy.IntentId} {enemy.IntentDamage}");
+            summaries.Add($"{enemyName} HP {enemy.Health}/{enemy.MaxHealth} Intent {FormatIntentId(enemy.IntentId)} {enemy.IntentDamage}");
         }
 
-        _enemyStatusLabel.Text = summaries.Count == 0 ? "敌人：无" : string.Join(" | ", summaries);
+        _enemyStatusLabel.Text = summaries.Count == 0 ? LocalizationService.Text(LocalizationKeys.BattleEnemyNone) : string.Join(" | ", summaries);
     }
 
     private void RefreshHand(CombatSnapshot snapshot)
@@ -743,7 +796,7 @@ public partial class BattleHud : Control
             {
                 Name = $"Card_{card.InstanceId}",
                 CustomMinimumSize = new Vector2(112, 126),
-                TooltipText = "首版点击默认请求打出；目标牌会选择首个敌人。",
+                TooltipText = LocalizationService.Text(LocalizationKeys.BattleCardTooltip),
                 Disabled = snapshot.Outcome != CombatOutcome.InProgress || snapshot.Phase != CombatPhase.PlayerTurn,
             };
             button.Pressed += () => RequestPlayCard(card);
@@ -758,8 +811,8 @@ public partial class BattleHud : Control
                 CustomMinimumSize = new Vector2(94, 54),
                 MouseFilter = MouseFilterEnum.Ignore,
             };
-            var title = CreateCenteredLabel(FormatNameKey(card.NameKey), 13);
-            var cost = CreateCenteredLabel($"费用 {card.Cost}", 13);
+            var title = CreateCenteredLabel(LocalizeNameKey(card.NameKey), 13);
+            var cost = CreateCenteredLabel(LocalizationService.Format(LocalizationKeys.BattleCardCost, card.Cost), 13);
             var target = CreateCenteredLabel(FormatTarget(card.TargetType), 12);
             column.AddChild(art);
             column.AddChild(title);
@@ -776,9 +829,9 @@ public partial class BattleHud : Control
         var temptation = snapshot.Temptation;
         var pKeyAvailable = IsPKeyAvailable(snapshot);
         _heartMarkLabel.Visible = pKeyAvailable && temptation.HasTouchedPKeyThisRun;
-        _heartMarkLabel.Text = $"地心印记 {temptation.HeartMarks}";
+        _heartMarkLabel.Text = LocalizationService.Format(LocalizationKeys.BattleHeartMarkStatus, temptation.HeartMarks);
         _restraintEchoLabel.Visible = pKeyAvailable && temptation.RestraintEcho > 0;
-        _restraintEchoLabel.Text = $"克制回响 {temptation.RestraintEcho}";
+        _restraintEchoLabel.Text = LocalizationService.Format(LocalizationKeys.BattleRestraintEchoStatus, temptation.RestraintEcho);
 
         var danger = GetDangerLevel(snapshot);
         _pKeyDangerLevel = danger;
@@ -789,10 +842,10 @@ public partial class BattleHud : Control
         _pKeyButton.AddThemeStyleboxOverride("pressed", CreatePKeyStyle(Math.Max(danger, 1)));
 
         _pKeyHintLabel.Text = temptation.PendingPKeyConfirmation != PKeyConfirmationContext.None
-            ? $"等待确认：Enter 确认 / Esc 退开（{temptation.PendingPKeyConfirmation}）"
-            : "键盘 P：触碰它";
+            ? LocalizationService.Format(LocalizationKeys.BattlePKeyConfirmHint, temptation.PendingPKeyConfirmation)
+            : LocalizationService.Text(LocalizationKeys.BattlePKeyHint);
 
-        _whisperLabel.Text = ChooseWhisper(snapshot).Text;
+        _whisperLabel.Text = LocalizationService.Text(ChooseWhisperKey(snapshot));
     }
 
     private void RefreshEdges(CombatSnapshot snapshot)
@@ -810,16 +863,33 @@ public partial class BattleHud : Control
         var lines = new List<string>();
         if (snapshot.Progression.Reward.IsAvailable)
         {
-            var rewardState = snapshot.Progression.Reward.IsClaimed ? "已领取" : "可选";
-            lines.Add($"奖励：{rewardState} {snapshot.Progression.Reward.Candidates.Count} 张 / 金币 {snapshot.Progression.Reward.GoldAmount}");
+            var rewardState = snapshot.Progression.Reward.IsClaimed
+                ? LocalizationService.Text(LocalizationKeys.BattleProgressRewardClaimed)
+                : LocalizationService.Text(LocalizationKeys.BattleProgressRewardAvailable);
+            lines.Add(LocalizationService.Format(
+                LocalizationKeys.BattleProgressReward,
+                rewardState,
+                snapshot.Progression.Reward.Candidates.Count,
+                snapshot.Progression.Reward.GoldAmount
+            ));
         }
 
         if (snapshot.Progression.Shop.IsActive || snapshot.Temptation.IsShopVisitActive)
         {
             var availableItems = snapshot.Progression.Shop.Items.Count(item => !item.IsPurchased);
-            var upgrade = snapshot.Progression.Shop.UpgradeUsed ? "升级已用" : "可升级";
-            var remove = snapshot.Progression.Shop.RemoveUsed ? "删除已用" : "可删除";
-            lines.Add($"商店：开放 卡牌 {availableItems}/{snapshot.Progression.Shop.Items.Count} {upgrade} {remove}");
+            var upgrade = LocalizationService.Text(snapshot.Progression.Shop.UpgradeUsed
+                ? LocalizationKeys.BattleProgressShopUpgradeUsed
+                : LocalizationKeys.BattleProgressShopUpgradeAvailable);
+            var remove = LocalizationService.Text(snapshot.Progression.Shop.RemoveUsed
+                ? LocalizationKeys.BattleProgressShopRemoveUsed
+                : LocalizationKeys.BattleProgressShopRemoveAvailable);
+            lines.Add(LocalizationService.Format(
+                LocalizationKeys.BattleProgressShop,
+                availableItems,
+                snapshot.Progression.Shop.Items.Count,
+                upgrade,
+                remove
+            ));
         }
 
         if (snapshot.Finale.Phase != FinalePhase.NotStarted || snapshot.Finale.Ending != FinaleEndingType.None)
@@ -829,7 +899,7 @@ public partial class BattleHud : Control
 
         if (lines.Count == 0)
         {
-            lines.Add($"流程：{FormatEncounter(snapshot.Run)}");
+            lines.Add(LocalizationService.Format(LocalizationKeys.BattleProgressFlow, FormatEncounter(snapshot.Run)));
         }
 
         _progressStatusLabel.Text = string.Join("\n", lines);
@@ -855,26 +925,26 @@ public partial class BattleHud : Control
 
         if (snapshot.Finale.Phase == FinalePhase.Ending)
         {
-            AddFlowAction("return_menu", "返回主菜单（完成本局）", () => ReturnToMenuRequested(), emphasized: true);
+            AddFlowAction("return_menu", LocalizationService.Text(LocalizationKeys.BattleFlowReturnMenu), () => ReturnToMenuRequested(), emphasized: true);
             return;
         }
 
         if (snapshot.IsDeathPending)
         {
-            AddFlowAction("reject_death", "拒绝它，结束本局", () => ApplyRuntimeResult(_runFlowRuntime.RejectDeathPKey()));
+            AddFlowAction("reject_death", LocalizationService.Text(LocalizationKeys.BattleFlowRejectDeath), () => ApplyRuntimeResult(_runFlowRuntime.RejectDeathPKey()));
             return;
         }
 
         if (snapshot.Finale.Phase == FinalePhase.Trial)
         {
-            AddFlowAction("advance_trial", "坚持一轮", () => ApplyRuntimeResult(_runFlowRuntime.AdvanceTrialRound()));
+            AddFlowAction("advance_trial", LocalizationService.Text(LocalizationKeys.BattleFlowAdvanceTrial), () => ApplyRuntimeResult(_runFlowRuntime.AdvanceTrialRound()));
             return;
         }
 
         if (snapshot.Run.EncounterType == RunEncounterType.FinaleEntrance
             && snapshot.Finale.Phase == FinalePhase.NotStarted)
         {
-            AddFlowAction("enter_finale", "进入地心", () => ApplyRuntimeResult(_runFlowRuntime.EnterFinale()));
+            AddFlowAction("enter_finale", LocalizationService.Text(LocalizationKeys.BattleFlowEnterFinale), () => ApplyRuntimeResult(_runFlowRuntime.EnterFinale()));
             return;
         }
 
@@ -885,18 +955,18 @@ public partial class BattleHud : Control
                 var capturedCandidate = candidate;
                 AddFlowAction(
                     $"reward_{candidate.CandidateId}",
-                    $"选择 {FormatNameKey(candidate.NameKey)}",
+                    LocalizationService.Format(LocalizationKeys.BattleFlowChooseReward, LocalizeNameKey(candidate.NameKey)),
                     () => ApplyRuntimeResult(_runFlowRuntime.ClaimCombatReward(capturedCandidate.CandidateId))
                 );
             }
 
-            AddFlowAction("skip_reward", "跳过卡牌", () => ApplyRuntimeResult(_runFlowRuntime.SkipCombatReward()));
+            AddFlowAction("skip_reward", LocalizationService.Text(LocalizationKeys.BattleFlowSkipReward), () => ApplyRuntimeResult(_runFlowRuntime.SkipCombatReward()));
             return;
         }
 
         if (snapshot.Run.IsCurrentEncounterCompleted)
         {
-            AddFlowAction("continue_run", "继续下潜", ContinueRunFromHud);
+            AddFlowAction("continue_run", LocalizationService.Text(LocalizationKeys.BattleFlowContinueRun), ContinueRunFromHud);
             return;
         }
 
@@ -917,32 +987,32 @@ public partial class BattleHud : Control
         switch (snapshot.Run.EventId)
         {
             case RunEventId.CrackedSupplyChest:
-                AddEventAction("event_careful", "小心打开", RunEventOptionId.CarefulOpen);
-                AddEventAction("event_cool", "冰系冷却", RunEventOptionId.CoolWithIce);
-                AddEventAction("event_touch", "触碰它", RunEventOptionId.TouchIt);
+                AddEventAction("event_careful", LocalizationKeys.BattleEventCarefulOpen, RunEventOptionId.CarefulOpen);
+                AddEventAction("event_cool", LocalizationKeys.BattleEventCoolWithIce, RunEventOptionId.CoolWithIce);
+                AddEventAction("event_touch", LocalizationKeys.BattleEventTouchIt, RunEventOptionId.TouchIt);
                 break;
             case RunEventId.TrappedExplorer:
-                AddEventAction("event_dig", "尝试挖掘", RunEventOptionId.Dig);
-                AddEventAction("event_leave", "离开", RunEventOptionId.Leave);
-                AddEventAction("event_touch", "触碰它", RunEventOptionId.TouchIt);
+                AddEventAction("event_dig", LocalizationKeys.BattleEventDig, RunEventOptionId.Dig);
+                AddEventAction("event_leave", LocalizationKeys.BattleEventLeave, RunEventOptionId.Leave);
+                AddEventAction("event_touch", LocalizationKeys.BattleEventTouchIt, RunEventOptionId.TouchIt);
                 break;
             case RunEventId.SilentAltar:
-                AddEventAction("event_ignore", "无视祭坛", RunEventOptionId.IgnoreAltar);
+                AddEventAction("event_ignore", LocalizationKeys.BattleEventIgnoreAltar, RunEventOptionId.IgnoreAltar);
                 var card = snapshot.Progression.Deck.FirstOrDefault();
                 if (card is not null)
                 {
-                    AddFlowAction("event_offer", "献上一张卡", () => ApplyRuntimeResult(
+                    AddFlowAction("event_offer", LocalizationService.Text(LocalizationKeys.BattleEventOfferCard), () => ApplyRuntimeResult(
                         _runFlowRuntime.SelectRunEventOption(RunEventOptionId.OfferCard, card.InstanceId)
                     ));
                 }
-                AddEventAction("event_touch", "触碰它", RunEventOptionId.TouchIt);
+                AddEventAction("event_touch", LocalizationKeys.BattleEventTouchIt, RunEventOptionId.TouchIt);
                 break;
         }
     }
 
-    private void AddEventAction(string actionId, string text, RunEventOptionId optionId)
+    private void AddEventAction(string actionId, string textKey, RunEventOptionId optionId)
     {
-        AddFlowAction(actionId, text, () => ApplyRuntimeResult(_runFlowRuntime.SelectRunEventOption(optionId)));
+        AddFlowAction(actionId, LocalizationService.Text(textKey), () => ApplyRuntimeResult(_runFlowRuntime.SelectRunEventOption(optionId)));
     }
 
     private void AddShopActions(CombatSnapshot snapshot)
@@ -952,7 +1022,7 @@ public partial class BattleHud : Control
             var capturedItem = item;
             AddFlowAction(
                 $"shop_buy_{item.ItemId}",
-                $"购买 {FormatNameKey(item.NameKey)} {item.Price}G",
+                LocalizationService.Format(LocalizationKeys.BattleShopBuyCard, LocalizeNameKey(item.NameKey), item.Price),
                 () => ApplyRuntimeResult(_runFlowRuntime.PurchaseShopCard(capturedItem.ItemId))
             );
         }
@@ -960,7 +1030,7 @@ public partial class BattleHud : Control
         var upgradeTarget = snapshot.Progression.Deck.FirstOrDefault(card => !card.IsUpgraded);
         if (!snapshot.Progression.Shop.UpgradeUsed && upgradeTarget is not null)
         {
-            AddFlowAction("shop_upgrade", "升级首张牌 50G", () => ApplyRuntimeResult(
+            AddFlowAction("shop_upgrade", LocalizationService.Text(LocalizationKeys.BattleShopUpgradeFirst), () => ApplyRuntimeResult(
                 _runFlowRuntime.UpgradeDeckCardInShop(upgradeTarget.InstanceId)
             ));
         }
@@ -968,19 +1038,19 @@ public partial class BattleHud : Control
         var removeTarget = snapshot.Progression.Deck.FirstOrDefault();
         if (!snapshot.Progression.Shop.RemoveUsed && removeTarget is not null)
         {
-            AddFlowAction("shop_remove", "删除首张牌 40G", () => ApplyRuntimeResult(
+            AddFlowAction("shop_remove", LocalizationService.Text(LocalizationKeys.BattleShopRemoveFirst), () => ApplyRuntimeResult(
                 _runFlowRuntime.RemoveDeckCardInShop(removeTarget.InstanceId)
             ));
         }
 
         if (_shopGiftChoicesVisible)
         {
-            AddFlowAction("shop_gift_card", "馈赠：暗黑卡", () => ResolveShopGift(ShopPKeyGift.DarkCard));
-            AddFlowAction("shop_gift_heal", "馈赠：回复生命", () => ResolveShopGift(ShopPKeyGift.Heal));
-            AddFlowAction("shop_gift_heat", "馈赠：清空热值", () => ResolveShopGift(ShopPKeyGift.ClearHeat));
+            AddFlowAction("shop_gift_card", LocalizationService.Text(LocalizationKeys.BattleShopGiftDarkCard), () => ResolveShopGift(ShopPKeyGift.DarkCard));
+            AddFlowAction("shop_gift_heal", LocalizationService.Text(LocalizationKeys.BattleShopGiftHeal), () => ResolveShopGift(ShopPKeyGift.Heal));
+            AddFlowAction("shop_gift_heat", LocalizationService.Text(LocalizationKeys.BattleShopGiftClearHeat), () => ResolveShopGift(ShopPKeyGift.ClearHeat));
         }
 
-        AddFlowAction("leave_shop", "离开商店", () => ApplyRuntimeResult(_runFlowRuntime.LeaveShop()));
+        AddFlowAction("leave_shop", LocalizationService.Text(LocalizationKeys.BattleShopLeave), () => ApplyRuntimeResult(_runFlowRuntime.LeaveShop()));
     }
 
     private void ResolveShopGift(ShopPKeyGift gift)
@@ -1074,7 +1144,7 @@ public partial class BattleHud : Control
     {
         if (_runtime is null)
         {
-            SetFeedback("没有可用 Runtime。");
+            SetFeedback(LocalizationService.Text(LocalizationKeys.BattleFeedbackNoRuntime));
             return;
         }
 
@@ -1082,7 +1152,7 @@ public partial class BattleHud : Control
         {
             if (_snapshot is null || !IsPKeyAvailable(_snapshot))
             {
-                SetFeedback("这里不能直接按 P；请先选择当前流程按钮。");
+                SetFeedback(LocalizationService.Text(LocalizationKeys.BattleFeedbackPKeyUnavailable));
                 return;
             }
 
@@ -1101,7 +1171,7 @@ public partial class BattleHud : Control
             if (_snapshot.Progression.Shop.IsActive)
             {
                 _shopGiftChoicesVisible = true;
-                SetFeedback("它给了你三个选择。代价会被记住。");
+                SetFeedback(LocalizationService.Text(LocalizationKeys.BattleFeedbackShopGiftChoices));
                 RefreshFlowActions(_snapshot);
                 return;
             }
@@ -1117,7 +1187,7 @@ public partial class BattleHud : Control
     {
         if (_runtime is null)
         {
-            SetFeedback("没有可用 Runtime。");
+            SetFeedback(LocalizationService.Text(LocalizationKeys.BattleFeedbackNoRuntime));
             return;
         }
 
@@ -1130,7 +1200,7 @@ public partial class BattleHud : Control
     {
         if (_runtime is null)
         {
-            SetFeedback("没有可用 Runtime。");
+            SetFeedback(LocalizationService.Text(LocalizationKeys.BattleFeedbackNoRuntime));
             return;
         }
 
@@ -1144,7 +1214,7 @@ public partial class BattleHud : Control
 
     private void HandlePKeyMousePressed()
     {
-        SetFeedback("鼠标碰不到它。请按键盘 P。");
+        SetFeedback(LocalizationService.Text(LocalizationKeys.BattleFeedbackPKeyMouse));
         PlayUiAudio(AudioManager.UiCancelId);
     }
 
@@ -1158,20 +1228,20 @@ public partial class BattleHud : Control
 
     private void ApplyEmptyState()
     {
-        _playerStatusLabel.Text = "HP --/--  护盾 --";
-        _heatStatusLabel.Text = "热值 --/100";
-        _runStatusLabel.Text = "第 - 层";
-        _goldLabel.Text = "金币 --";
-        _actionPointLabel.Text = "AP -/-";
-        _drawPileLabel.Text = "抽牌 --";
-        _discardPileLabel.Text = "弃牌 --";
+        _playerStatusLabel.Text = LocalizationService.Format(LocalizationKeys.BattlePlayerStatus, "--", "--", "--");
+        _heatStatusLabel.Text = LocalizationService.Format(LocalizationKeys.BattleHeatStatus, "--", "--");
+        _runStatusLabel.Text = LocalizationService.Format(LocalizationKeys.BattleRunStatus, "-", "--");
+        _goldLabel.Text = LocalizationService.Format(LocalizationKeys.BattleGoldStatus, "--");
+        _actionPointLabel.Text = LocalizationService.Format(LocalizationKeys.BattleActionPointStatus, "-", "-");
+        _drawPileLabel.Text = LocalizationService.Format(LocalizationKeys.BattleDrawPileStatus, "--");
+        _discardPileLabel.Text = LocalizationService.Format(LocalizationKeys.BattleDiscardPileStatus, "--");
         _heartMarkLabel.Visible = false;
         _restraintEchoLabel.Visible = false;
         _lowHealthEdge.Visible = false;
         _heatEdge.Visible = false;
         _markEdge.Visible = false;
         _echoEdge.Visible = false;
-        _progressStatusLabel.Text = "流程：等待战斗";
+        _progressStatusLabel.Text = LocalizationService.Text(LocalizationKeys.BattleProgressWaiting);
     }
 
     private void AdvanceRunToFinaleEntrance()
@@ -1256,39 +1326,39 @@ public partial class BattleHud : Control
         return GetNodeOrNull<RuntimeConsole>("/root/RuntimeConsole");
     }
 
-    private static WhisperLine ChooseWhisper(CombatSnapshot snapshot)
+    private static string ChooseWhisperKey(CombatSnapshot snapshot)
     {
         if (snapshot.Temptation.PendingPKeyConfirmation != PKeyConfirmationContext.None)
         {
-            return new WhisperLine(LocalizationKeys.BattleWhisperConfirm, "它在等你点头。Enter 确认，Esc 退开。");
+            return LocalizationKeys.BattleWhisperConfirm;
         }
 
         if (snapshot.IsDeathPending)
         {
-            return new WhisperLine(LocalizationKeys.BattleWhisperDeath, "只剩心跳。它说：按 P。");
+            return LocalizationKeys.BattleWhisperDeath;
         }
 
         if (snapshot.Heat >= 70)
         {
-            return new WhisperLine(LocalizationKeys.BattleWhisperHeatHigh, "太热了。它在右下角发亮。");
+            return LocalizationKeys.BattleWhisperHeatHigh;
         }
 
         if (snapshot.Player.Health * 100 <= snapshot.Player.MaxHealth * 30)
         {
-            return new WhisperLine(LocalizationKeys.BattleWhisperLowHealth, "呼吸变浅了。它还在。");
+            return LocalizationKeys.BattleWhisperLowHealth;
         }
 
         if (snapshot.Temptation.HeartMarks >= 5)
         {
-            return new WhisperLine(LocalizationKeys.BattleWhisperMarked, "裂纹在牌边蔓延。它记得每一次。");
+            return LocalizationKeys.BattleWhisperMarked;
         }
 
         if (snapshot.Temptation.RestraintEcho > 0)
         {
-            return new WhisperLine(LocalizationKeys.BattleWhisperEcho, "冷蓝的回响压住了低语。");
+            return LocalizationKeys.BattleWhisperEcho;
         }
 
-        return new WhisperLine(LocalizationKeys.BattleWhisperIdle, "它沉在角落里。");
+        return LocalizationKeys.BattleWhisperIdle;
     }
 
     private static int GetDangerLevel(CombatSnapshot snapshot)
@@ -1315,7 +1385,7 @@ public partial class BattleHud : Control
     {
         if (events.Count == 0)
         {
-            return "请求已接受。";
+            return LocalizationService.Text(LocalizationKeys.BattleFeedbackAccepted);
         }
 
         return string.Join(" / ", events.Select(item =>
@@ -1328,10 +1398,10 @@ public partial class BattleHud : Control
     {
         return stage switch
         {
-            HeatStage.Low => "低温",
-            HeatStage.Medium => "升温",
-            HeatStage.High => "高热",
-            HeatStage.DeathThreshold => "死亡阈值",
+            HeatStage.Low => LocalizationService.Text(LocalizationKeys.BattleHeatStageLow),
+            HeatStage.Medium => LocalizationService.Text(LocalizationKeys.BattleHeatStageMedium),
+            HeatStage.High => LocalizationService.Text(LocalizationKeys.BattleHeatStageHigh),
+            HeatStage.DeathThreshold => LocalizationService.Text(LocalizationKeys.BattleHeatStageDeath),
             _ => stage.ToString(),
         };
     }
@@ -1340,10 +1410,10 @@ public partial class BattleHud : Control
     {
         return run.EncounterType switch
         {
-            RunEncounterType.NormalCombat => $"战斗 {run.EnemyId}",
-            RunEncounterType.EliteCombat => $"精英 {run.EnemyId}",
-            RunEncounterType.Event => $"事件 {run.EventId}",
-            RunEncounterType.FinaleEntrance => "地心入口",
+            RunEncounterType.NormalCombat => LocalizationService.Format(LocalizationKeys.BattleEncounterNormal, LocalizeNameKey(run.NameKey)),
+            RunEncounterType.EliteCombat => LocalizationService.Format(LocalizationKeys.BattleEncounterElite, LocalizeNameKey(run.NameKey)),
+            RunEncounterType.Event => LocalizationService.Format(LocalizationKeys.BattleEncounterEvent, LocalizeNameKey(run.NameKey)),
+            RunEncounterType.FinaleEntrance => LocalizationService.Text(LocalizationKeys.BattleEncounterFinaleEntrance),
             _ => run.EncounterType.ToString(),
         };
     }
@@ -1352,11 +1422,20 @@ public partial class BattleHud : Control
     {
         return finale.Phase switch
         {
-            FinalePhase.NotStarted => "终局：未开始",
-            FinalePhase.Boss => $"终局：Boss HP {finale.BossHealth}/{finale.BossMaxHealth} 能力 {finale.BossAbilities.Count}",
-            FinalePhase.Trial => $"终局：试炼 {finale.TrialCompletedRounds}/{finale.TrialRequiredRounds}",
-            FinalePhase.Ending => $"结局：{finale.Ending}",
-            _ => $"终局：{finale.Phase}",
+            FinalePhase.NotStarted => LocalizationService.Text(LocalizationKeys.BattleFinaleNotStarted),
+            FinalePhase.Boss => LocalizationService.Format(
+                LocalizationKeys.BattleFinaleBoss,
+                finale.BossHealth,
+                finale.BossMaxHealth,
+                finale.BossAbilities.Count
+            ),
+            FinalePhase.Trial => LocalizationService.Format(
+                LocalizationKeys.BattleFinaleTrial,
+                finale.TrialCompletedRounds,
+                finale.TrialRequiredRounds
+            ),
+            FinalePhase.Ending => LocalizationService.Format(LocalizationKeys.BattleFinaleEnding, finale.Ending),
+            _ => LocalizationService.Format(LocalizationKeys.BattleFinaleFallback, finale.Phase),
         };
     }
 
@@ -1364,11 +1443,27 @@ public partial class BattleHud : Control
     {
         return targetType switch
         {
-            CardTargetType.Enemy => "目标：敌人",
-            CardTargetType.Self => "目标：自身",
-            CardTargetType.None => "无目标",
+            CardTargetType.Enemy => LocalizationService.Text(LocalizationKeys.BattleTargetEnemy),
+            CardTargetType.Self => LocalizationService.Text(LocalizationKeys.BattleTargetSelf),
+            CardTargetType.None => LocalizationService.Text(LocalizationKeys.BattleTargetNone),
             _ => targetType.ToString(),
         };
+    }
+
+    private static string LocalizeNameKey(string key)
+    {
+        if (string.IsNullOrWhiteSpace(key))
+        {
+            return "--";
+        }
+
+        var translated = LocalizationService.Text(key);
+        return string.Equals(translated, key, StringComparison.Ordinal) ? FormatNameKey(key) : translated;
+    }
+
+    private static string FormatIntentId(string intentId)
+    {
+        return intentId;
     }
 
     private static string FormatNameKey(string key)
@@ -1518,6 +1613,4 @@ public partial class BattleHud : Control
         AddChild(overlay);
         return overlay;
     }
-
-    private sealed record WhisperLine(string Key, string Text);
 }

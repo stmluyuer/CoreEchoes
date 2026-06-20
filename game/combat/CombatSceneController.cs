@@ -54,8 +54,8 @@ public partial class CombatSceneController : Control
         }
 
         _returnButton.Pressed += RequestMainMenu;
-        _returnButton.Text = "返回";
-        _returnButton.TooltipText = "返回主菜单";
+        _returnButton.Text = LocalizationService.Text(LocalizationKeys.GameReturnMainMenu);
+        _returnButton.TooltipText = LocalizationService.Text(LocalizationKeys.GameReturnMainMenu);
 
         _runFlowRuntime = new RunFlowRuntime();
         _battleHud.AttachRunFlowRuntime(_runFlowRuntime);

@@ -6,6 +6,8 @@ using Godot;
  */
 public partial class LocalizationSmokeValidation : Node
 {
+    private const string ResultFileName = "localization_smoke_result.txt";
+
     public override void _Ready()
     {
         AssertImportedTranslationResourcesLoad();
@@ -21,6 +23,14 @@ public partial class LocalizationSmokeValidation : Node
             LocalizationService.Text(LocalizationKeys.SettingsDisplayBorderlessFullscreen) == "无边框全屏",
             "Borderless fullscreen mode should translate to Chinese."
         );
+        Assert(
+            LocalizationService.Format(LocalizationKeys.BattleHeatStatus, 72, LocalizationService.Text(LocalizationKeys.BattleHeatStageHigh)) == "热值 72/100  高热",
+            "Battle heat status should translate and format in Chinese."
+        );
+        Assert(LocalizationService.Text(LocalizationKeys.BattleWhisperIdle) == "它沉在角落里。", "Battle whisper should translate to Chinese.");
+        Assert(LocalizationService.Text("card.ice_blade.name") == "冰刃", "Card name should translate to Chinese.");
+        Assert(LocalizationService.Text("enemy.heat_rock_worm.name") == "热岩虫", "Enemy name should translate to Chinese.");
+        Assert(LocalizationService.Text("run.event.cracked_supply_chest") == "裂开的补给箱", "Run event name should translate to Chinese.");
 
         var enSettings = UserSettings.Default with { Language = "en" };
         var enLocale = LocalizationService.ApplySettings(enSettings);
@@ -36,6 +46,14 @@ public partial class LocalizationSmokeValidation : Node
             LocalizationService.Text(LocalizationKeys.SettingsDisplayBorderlessFullscreen) == "Borderless Fullscreen",
             "Borderless fullscreen mode should translate to English."
         );
+        Assert(
+            LocalizationService.Format(LocalizationKeys.BattleHeatStatus, 72, LocalizationService.Text(LocalizationKeys.BattleHeatStageHigh)) == "Heat 72/100  High Heat",
+            "Battle heat status should translate and format in English."
+        );
+        Assert(LocalizationService.Text(LocalizationKeys.BattleWhisperIdle) == "It waits in the corner.", "Battle whisper should translate to English.");
+        Assert(LocalizationService.Text("card.ice_blade.name") == "Ice Blade", "Card name should translate to English.");
+        Assert(LocalizationService.Text("enemy.heat_rock_worm.name") == "Heat Rock Worm", "Enemy name should translate to English.");
+        Assert(LocalizationService.Text("run.event.cracked_supply_chest") == "Cracked Supply Chest", "Run event name should translate to English.");
 
         var nextFromEnglish = LocalizationService.GetNextExplicitLanguage(enSettings);
         Assert(nextFromEnglish == "zh_CN", "Toggling from English should select Chinese.");
@@ -45,6 +63,7 @@ public partial class LocalizationSmokeValidation : Node
 
         Assert(LocalizationService.Text("UNKNOWN_LOCALIZATION_KEY") == "UNKNOWN_LOCALIZATION_KEY", "Missing keys should fall back to key text.");
 
+        WriteResult("PASSED");
         GD.Print("[LocalizationSmokeValidation] Passed.");
     }
 
@@ -65,6 +84,16 @@ public partial class LocalizationSmokeValidation : Node
         }
 
         GD.PushError($"[LocalizationSmokeValidation] {message}");
+        WriteResult($"FAILED\n{message}");
         ((SceneTree)Engine.GetMainLoop()).Quit(1);
+    }
+
+    private static void WriteResult(string text)
+    {
+        var outputDirectory = ProjectSettings.GlobalizePath("res://screenshots");
+        DirAccess.MakeDirRecursiveAbsolute(outputDirectory);
+
+        using var file = FileAccess.Open($"{outputDirectory}/{ResultFileName}", FileAccess.ModeFlags.Write);
+        file?.StoreString(text);
     }
 }

@@ -4,7 +4,7 @@ using Godot;
 
 /// <summary>
 /// 正式战斗 HUD 首版冒烟验证。
-/// 覆盖快照展示、P 键鼠标 / 键盘边界和中文低语首版表现。
+/// 覆盖快照展示、P 键鼠标 / 键盘边界和中英文低语表现。
 /// </summary>
 public partial class BattleHudSmokeValidation : Control
 {
@@ -28,6 +28,8 @@ public partial class BattleHudSmokeValidation : Control
 
     private async System.Threading.Tasks.Task RunSmoke()
     {
+        LocalizationService.ApplySettings(UserSettings.Default with { Language = LocalizationService.EnglishLanguage });
+
         SetAnchorsPreset(LayoutPreset.FullRect);
         SetOffsetsPreset(LayoutPreset.FullRect);
 
@@ -50,33 +52,33 @@ public partial class BattleHudSmokeValidation : Control
         var snapshot = _hud.StartDefaultCombatForSmokeTest(12);
         Assert(snapshot.Outcome == CombatOutcome.InProgress, "Default combat should start.");
         Assert(_hud.PlayerStatusText.Contains("HP 60/60"), "HUD should show player health.");
-        Assert(_hud.PlayerStatusText.Contains("护盾 0"), "HUD should show player block.");
-        Assert(_hud.HeatStatusText.Contains("热值 0/100"), "HUD should show initial heat.");
+        Assert(_hud.PlayerStatusText.Contains("Block 0"), "HUD should show localized player block.");
+        Assert(_hud.HeatStatusText.Contains("Heat 0/100"), "HUD should show localized initial heat.");
         Assert(_hud.ActionStatusText.Contains("AP 3/3"), "HUD should show action points.");
         Assert(_hud.EnemyStatusText.Contains("HP 24/24"), "HUD should show enemy health.");
         Assert(_hud.EnemyStatusText.Contains("Intent attack 6"), "HUD should show enemy intent.");
         Assert(_hud.HandCardCount > 0, "HUD should create hand cards.");
         Assert(!_hud.HeartMarkVisible, "HUD should hide heart marks before first touch.");
         Assert(!_hud.RestraintEchoVisible, "HUD should hide restraint echo before it is gained.");
-        Assert(_hud.PKeyHintText.Contains("键盘 P"), "HUD should show keyboard P hint.");
-        Assert(_hud.WhisperText.Contains("角落"), "HUD should show idle whisper.");
+        Assert(_hud.PKeyHintText.Contains("Keyboard P"), "HUD should show localized keyboard P hint.");
+        Assert(_hud.WhisperText.Contains("corner"), "HUD should show localized idle whisper.");
 
         _hud.ClickPKeyForSmokeTest();
-        Assert(_hud.FeedbackText.Contains("鼠标"), "Mouse click on P key should only show a warning.");
+        Assert(_hud.FeedbackText.Contains("mouse"), "Mouse click on P key should only show a localized warning.");
         Assert(!_hud.HeartMarkVisible, "Mouse click on P key should not grant marks.");
 
         _hud.RequestPKeyForSmokeTest();
-        Assert(_hud.PKeyHintText.Contains("等待确认"), "Keyboard P should request Core confirmation.");
+        Assert(_hud.PKeyHintText.Contains("Awaiting confirmation"), "Keyboard P should request Core confirmation.");
         Assert(_hud.FeedbackText.Contains("PKeyConfirmationRequested"), "Keyboard P should expose Core confirmation event.");
         Assert(!_hud.HeartMarkVisible, "Confirmation prompt should not grant marks yet.");
 
         _hud.CancelPKeyForSmokeTest();
-        Assert(_hud.PKeyHintText.Contains("键盘 P"), "Cancel should return to keyboard P hint.");
+        Assert(_hud.PKeyHintText.Contains("Keyboard P"), "Cancel should return to keyboard P hint.");
         Assert(_hud.FeedbackText.Contains("PKeyConfirmationCanceled"), "Cancel should expose Core cancel event.");
 
         _hud.StartDefaultCombatForSmokeTest(12);
         _hud.RequestPKeyForSmokeTest();
-        Assert(_hud.PKeyHintText.Contains("等待确认"), "Fresh combat should request first P key confirmation.");
+        Assert(_hud.PKeyHintText.Contains("Awaiting confirmation"), "Fresh combat should request first P key confirmation.");
         _hud.ConfirmPKeyForSmokeTest();
         Assert(_hud.HeartMarkVisible, "Confirmed P key touch should show heart marks.");
         Assert(_hud.MarkEdgeVisible, "Confirmed P key touch should show mark edge feedback.");
@@ -100,7 +102,7 @@ public partial class BattleHudSmokeValidation : Control
 
         _hud.ApplyLowHealthSnapshotForSmokeTest();
         Assert(_hud.LowHealthEdgeVisible, "Low health snapshot should show low health edge.");
-        Assert(_hud.WhisperText.Contains("呼吸"), "Low health snapshot should show low health whisper.");
+        Assert(_hud.WhisperText.Contains("breath"), "Low health snapshot should show localized low health whisper.");
 
         _hud.StartDefaultCombatForSmokeTest(12);
         for (var index = 0; index < 9; index++)
@@ -108,8 +110,8 @@ public partial class BattleHudSmokeValidation : Control
             _hud.ApplyRuntimeResultForSmokeTestApplyDepthHeat();
         }
 
-        Assert(_hud.HeatStatusText.Contains("热值 72/100"), "HUD should show high heat after depth heat.");
-        Assert(_hud.WhisperText.Contains("太热"), "High heat should show Chinese whisper.");
+        Assert(_hud.HeatStatusText.Contains("Heat 72/100"), "HUD should show high heat after depth heat.");
+        Assert(_hud.WhisperText.Contains("hot"), "High heat should show localized whisper.");
         Assert(_hud.PKeyDangerVisible, "High heat should push P key into danger style.");
         Assert(_hud.HeatEdgeVisible, "High heat should show heat edge feedback.");
 
@@ -117,27 +119,34 @@ public partial class BattleHudSmokeValidation : Control
         _hud.BeginAndLeaveShopForSmokeTest();
         Assert(_hud.RestraintEchoVisible, "Leaving shop untouched should show restraint echo.");
         Assert(_hud.EchoEdgeVisible, "Restraint echo should show cold blue edge feedback.");
-        Assert(_hud.WhisperText.Contains("冷蓝"), "Restraint echo should show Chinese echo whisper.");
+        Assert(_hud.WhisperText.Contains("blue"), "Restraint echo should show localized echo whisper.");
 
         _hud.StartDefaultCombatForSmokeTest(12);
         _hud.CompleteCombatAndGenerateRewardForSmokeTest();
-        Assert(_hud.ProgressStatusText.Contains("奖励：可选"), "Reward state should be visible in formal HUD.");
-        Assert(_hud.ProgressStatusText.Contains("金币 30"), "Reward state should show reward gold.");
+        Assert(_hud.ProgressStatusText.Contains("Reward: Available"), "Reward state should be visible in formal HUD.");
+        Assert(_hud.ProgressStatusText.Contains("Gold 30"), "Reward state should show reward gold.");
 
         _hud.StartDefaultCombatForSmokeTest(12);
         _hud.BeginShopForSmokeTest();
-        Assert(_hud.ProgressStatusText.Contains("商店：开放"), "Shop state should be visible in formal HUD.");
-        Assert(_hud.ProgressStatusText.Contains("卡牌 3/3"), "Shop state should show stock count.");
+        Assert(_hud.ProgressStatusText.Contains("Shop: Open"), "Shop state should be visible in formal HUD.");
+        Assert(_hud.ProgressStatusText.Contains("Cards 3/3"), "Shop state should show stock count.");
 
         _hud.StartDefaultCombatForSmokeTest(12);
         _hud.AdvanceToTrialFinaleForSmokeTest();
-        Assert(_hud.ProgressStatusText.Contains("终局：试炼"), "Trial finale should be visible in formal HUD.");
+        Assert(_hud.ProgressStatusText.Contains("Finale: Trial"), "Trial finale should be visible in formal HUD.");
         _hud.AdvanceTrialToTrueEndingForSmokeTest();
-        Assert(_hud.ProgressStatusText.Contains("结局：TrueEnding"), "True ending should be visible in formal HUD.");
+        Assert(_hud.ProgressStatusText.Contains("Ending: TrueEnding"), "True ending should be visible in formal HUD.");
 
         _hud.StartDefaultCombatForSmokeTest(12);
         _hud.AdvanceToBossFinaleForSmokeTest();
-        Assert(_hud.ProgressStatusText.Contains("终局：Boss"), "Boss finale should be visible in formal HUD.");
+        Assert(_hud.ProgressStatusText.Contains("Finale: Boss"), "Boss finale should be visible in formal HUD.");
+
+        LocalizationService.ApplySettings(UserSettings.Default with { Language = LocalizationService.ChineseLanguage });
+        _hud.StartDefaultCombatForSmokeTest(12);
+        Assert(_hud.PlayerStatusText.Contains("护盾 0"), "HUD should still support Chinese block text.");
+        Assert(_hud.HeatStatusText.Contains("热值 0/100"), "HUD should still support Chinese heat text.");
+        Assert(_hud.PKeyHintText.Contains("键盘 P"), "HUD should still support Chinese P key hint.");
+        Assert(_hud.WhisperText.Contains("角落"), "HUD should still support Chinese whisper.");
 
         await SaveViewportScreenshot(new Vector2I(1920, 1080), "battle_hud_1920x1080.png");
         await SaveViewportScreenshot(new Vector2I(1280, 720), "battle_hud_1280x720.png");

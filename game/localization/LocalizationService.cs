@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using Godot;
 
 /// <summary>
@@ -122,5 +123,16 @@ public static class LocalizationService
 
         var translated = TranslationServer.Translate(new StringName(key)).ToString();
         return string.IsNullOrWhiteSpace(translated) ? key : translated;
+    }
+
+    /// <summary>
+    /// 读取并格式化带参数的本地化文本。
+    /// </summary>
+    /// <param name="key">本地化 key。</param>
+    /// <param name="args">格式化参数。</param>
+    /// <returns>格式化后的翻译文本；缺 key 时以 key 自身作为格式模板。</returns>
+    public static string Format(string key, params object[] args)
+    {
+        return string.Format(CultureInfo.InvariantCulture, Text(key), args);
     }
 }

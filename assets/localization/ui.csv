@@ -50,3 +50,120 @@ UI_PAUSE_MAIN_MENU,Main Menu,主菜单
 UI_TOAST_READY,UI placeholder ready.,UI 占位已就绪。
 UI_TOAST_PAUSED,Game paused.,游戏已暂停。
 UI_TOAST_RESUMED,Game resumed.,游戏已继续。
+UI_BATTLE_PLAYER_STATUS,HP {0}/{1}  Block {2},HP {0}/{1}  护盾 {2}
+UI_BATTLE_HEAT_STATUS,Heat {0}/100  {1},热值 {0}/100  {1}
+UI_BATTLE_RUN_STATUS,Layer {0}  {1},第 {0} 层  {1}
+UI_BATTLE_GOLD_STATUS,Gold {0},金币 {0}
+UI_BATTLE_AP_STATUS,AP {0}/{1},AP {0}/{1}
+UI_BATTLE_DRAW_PILE_STATUS,Draw {0},抽牌 {0}
+UI_BATTLE_DISCARD_PILE_STATUS,Discard {0},弃牌 {0}
+UI_BATTLE_PAUSE,Pause,暂停
+UI_BATTLE_END_TURN,End Turn,结束回合
+UI_BATTLE_ENEMY_NONE,Enemies: None,敌人：无
+UI_BATTLE_ENEMY_INTENT,Intent {0} {1},意图 {0} {1}
+UI_BATTLE_CARD_COST,Cost {0},费用 {0}
+UI_BATTLE_CARD_TOOLTIP,Click to play. Targeted cards choose the first enemy.,点击默认请求打出；目标牌会选择首个敌人。
+UI_BATTLE_PKEY_TOOLTIP,Hover only shows a hint. Press keyboard P to touch it.,悬停只查看提示；按键盘 P 才能触碰它。
+UI_BATTLE_PKEY_HINT,Keyboard P: Touch it,键盘 P：触碰它
+UI_BATTLE_PKEY_CONFIRM_HINT,Awaiting confirmation: Enter accepts / Esc steps back ({0}),等待确认：Enter 确认 / Esc 退开（{0}）
+UI_BATTLE_HEART_MARK_STATUS,Heart Marks {0},地心印记 {0}
+UI_BATTLE_RESTRAINT_ECHO_STATUS,Restraint Echo {0},克制回响 {0}
+UI_BATTLE_FEEDBACK_WAITING,Waiting for action.,等待行动。
+UI_BATTLE_FEEDBACK_ACCEPTED,Request accepted.,请求已接受。
+UI_BATTLE_FEEDBACK_REJECTED,Request rejected: {0},请求被拒绝：{0}
+UI_BATTLE_FEEDBACK_NO_RUNTIME,No runtime available.,没有可用 Runtime。
+UI_BATTLE_FEEDBACK_NO_CARD,No playable hand card.,没有可用手牌。
+UI_BATTLE_FEEDBACK_NO_ENEMY_CARD,No enemy-target card available.,没有可用敌方目标手牌。
+UI_BATTLE_FEEDBACK_NO_SNAPSHOT,No snapshot available.,没有可用快照。
+UI_BATTLE_FEEDBACK_PKEY_UNAVAILABLE,You cannot press P here. Choose the current flow action first.,这里不能直接按 P；请先选择当前流程按钮。
+UI_BATTLE_FEEDBACK_SHOP_GIFT_CHOICES,It offers three choices. The cost will be remembered.,它给了你三个选择。代价会被记住。
+UI_BATTLE_FEEDBACK_PKEY_MOUSE,The mouse cannot reach it. Press keyboard P.,鼠标碰不到它。请按键盘 P。
+UI_BATTLE_PROGRESS_COMBAT,Flow: In combat,流程：战斗中
+UI_BATTLE_PROGRESS_WAITING,Flow: Waiting for combat,流程：等待战斗
+UI_BATTLE_PROGRESS_FLOW,Flow: {0},流程：{0}
+UI_BATTLE_PROGRESS_REWARD,Reward: {0} {1} cards / Gold {2},奖励：{0} {1} 张 / 金币 {2}
+UI_BATTLE_PROGRESS_REWARD_AVAILABLE,Available,可选
+UI_BATTLE_PROGRESS_REWARD_CLAIMED,Claimed,已领取
+UI_BATTLE_PROGRESS_SHOP,Shop: Open Cards {0}/{1} {2} {3},商店：开放 卡牌 {0}/{1} {2} {3}
+UI_BATTLE_PROGRESS_SHOP_UPGRADE_AVAILABLE,Upgrade ready,可升级
+UI_BATTLE_PROGRESS_SHOP_UPGRADE_USED,Upgrade used,升级已用
+UI_BATTLE_PROGRESS_SHOP_REMOVE_AVAILABLE,Remove ready,可删除
+UI_BATTLE_PROGRESS_SHOP_REMOVE_USED,Remove used,删除已用
+UI_BATTLE_FLOW_RETURN_MENU,Return to Menu (run complete),返回主菜单（完成本局）
+UI_BATTLE_FLOW_REJECT_DEATH,Reject it. End this run.,拒绝它，结束本局
+UI_BATTLE_FLOW_ADVANCE_TRIAL,Hold for one round,坚持一轮
+UI_BATTLE_FLOW_ENTER_FINALE,Enter the Core,进入地心
+UI_BATTLE_FLOW_CHOOSE_REWARD,Choose {0},选择 {0}
+UI_BATTLE_FLOW_SKIP_REWARD,Skip Card,跳过卡牌
+UI_BATTLE_FLOW_CONTINUE_RUN,Descend,继续下潜
+UI_BATTLE_EVENT_CAREFUL_OPEN,Open Carefully,小心打开
+UI_BATTLE_EVENT_COOL_WITH_ICE,Cool with Ice,冰系冷却
+UI_BATTLE_EVENT_TOUCH_IT,Touch It,触碰它
+UI_BATTLE_EVENT_DIG,Try Digging,尝试挖掘
+UI_BATTLE_EVENT_LEAVE,Leave,离开
+UI_BATTLE_EVENT_IGNORE_ALTAR,Ignore Altar,无视祭坛
+UI_BATTLE_EVENT_OFFER_CARD,Offer a Card,献上一张卡
+UI_BATTLE_SHOP_BUY_CARD,Buy {0} {1}G,购买 {0} {1}G
+UI_BATTLE_SHOP_UPGRADE_FIRST,Upgrade First Card 50G,升级首张牌 50G
+UI_BATTLE_SHOP_REMOVE_FIRST,Remove First Card 40G,删除首张牌 40G
+UI_BATTLE_SHOP_GIFT_DARK_CARD,Gift: Dark Card,馈赠：暗黑卡
+UI_BATTLE_SHOP_GIFT_HEAL,Gift: Heal,馈赠：回复生命
+UI_BATTLE_SHOP_GIFT_CLEAR_HEAT,Gift: Clear Heat,馈赠：清空热值
+UI_BATTLE_SHOP_LEAVE,Leave Shop,离开商店
+UI_BATTLE_HEAT_STAGE_LOW,Low,低温
+UI_BATTLE_HEAT_STAGE_MEDIUM,Rising,升温
+UI_BATTLE_HEAT_STAGE_HIGH,High Heat,高热
+UI_BATTLE_HEAT_STAGE_DEATH,Death Threshold,死亡阈值
+UI_BATTLE_ENCOUNTER_NORMAL,Battle {0},战斗 {0}
+UI_BATTLE_ENCOUNTER_ELITE,Elite {0},精英 {0}
+UI_BATTLE_ENCOUNTER_EVENT,Event {0},事件 {0}
+UI_BATTLE_ENCOUNTER_FINALE_ENTRANCE,Core Entrance,地心入口
+UI_BATTLE_FINALE_NOT_STARTED,Finale: Not started,终局：未开始
+UI_BATTLE_FINALE_BOSS,Finale: Boss HP {0}/{1} Abilities {2},终局：Boss HP {0}/{1} 能力 {2}
+UI_BATTLE_FINALE_TRIAL,Finale: Trial {0}/{1},终局：试炼 {0}/{1}
+UI_BATTLE_FINALE_ENDING,Ending: {0},结局：{0}
+UI_BATTLE_FINALE_FALLBACK,Finale: {0},终局：{0}
+UI_BATTLE_TARGET_ENEMY,Target: Enemy,目标：敌人
+UI_BATTLE_TARGET_SELF,Target: Self,目标：自身
+UI_BATTLE_TARGET_NONE,No Target,无目标
+UI_BATTLE_WHISPER_IDLE,It waits in the corner.,它沉在角落里。
+UI_BATTLE_WHISPER_HEAT_HIGH,Too hot. It glows in the lower corner.,太热了。它在右下角发亮。
+UI_BATTLE_WHISPER_LOW_HEALTH,Your breath is shallow. It is still there.,呼吸变浅了。它还在。
+UI_BATTLE_WHISPER_DEATH,Only the heartbeat remains. It says: press P.,只剩心跳。它说：按 P。
+UI_BATTLE_WHISPER_CONFIRM,It waits for your nod. Enter accepts. Esc steps back.,它在等你点头。Enter 确认，Esc 退开。
+UI_BATTLE_WHISPER_MARKED,Cracks creep along the cards. It remembers every touch.,裂纹在牌边蔓延。它记得每一次。
+UI_BATTLE_WHISPER_ECHO,A cold blue echo holds the whisper down.,冷蓝的回响压住了低语。
+card.ice_blade.name,Ice Blade,冰刃
+card.ice_shield.name,Ice Shield,冰盾
+card.ice_breath.name,Ice Breath,冰之呼吸
+card.water_flow.name,Water Flow,水波流
+card.frost_slash.name,Frost Slash,霜斩
+card.shatter_ice.name,Shatter Ice,碎冰
+card.frost_armor.name,Frost Armor,霜甲
+card.cold_entanglement.name,Cold Entanglement,寒缚
+card.cold_surge.name,Cold Surge,寒潮
+card.frozen_blood.name,Frozen Blood,冻血
+card.steady_descent.name,Steady Descent,稳步下潜
+card.recenter_breath.name,Recenter Breath,调息
+card.heart_claw.name,Heart Claw,地心爪
+card.black_blood_return.name,Black Blood Return,黑血回流
+card.borrowed_cold.name,Borrowed Cold,借来的冷
+card.echo_trade.name,Echo Trade,回响交易
+card.calm_echo.name,Calm Echo,平静回响
+card.guard_heart.name,Guard Heart,护心回响
+card.surface_memory.name,Surface Memory,地表记忆
+enemy.heat_rock_worm.name,Heat Rock Worm,热岩虫
+enemy.cave_bat.name,Cave Bat,矿洞蝠
+enemy.stone_golem.name,Stone Golem,裂石傀儡
+enemy.ash_priest.name,Ash Priest,灰烬祭司
+enemy.black_ice_guard.name,Black Ice Guard,黑冰守卫
+enemy.earthcore_shadow.name,Earthcore Shadow,地心之影
+run.encounter.heat_rock_worm,Heat Rock Worm,热岩虫
+run.encounter.cave_bat,Cave Bat,矿洞蝠
+run.event.cracked_supply_chest,Cracked Supply Chest,裂开的补给箱
+run.encounter.stone_golem,Stone Golem,裂石傀儡
+run.encounter.shop,Shop,商店
+run.event.trapped_explorer,Trapped Explorer,被困的探险者
+run.encounter.black_ice_guard,Black Ice Guard,黑冰守卫
+run.encounter.heart_core_shop,Heart-Core Shop,地心商店
+run.encounter.finale,Finale Entrance,终局入口
