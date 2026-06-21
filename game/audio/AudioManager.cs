@@ -69,23 +69,92 @@ public partial class AudioManager : Node
     /// </summary>
     public const string UiCancelId = "ui_cancel";
 
+    public const string CombatBgmId = "combat_cavern";
+    public const string BossBgmId = "boss_debt_reclaim";
+    public const string TrialBgmId = "true_trial_echo";
+    public const string EndingBgmId = "ending_screen";
+    public const string CardDrawId = "card_draw";
+    public const string CardPlayGenericId = "card_play_generic";
+    public const string IceAttackId = "ice_attack";
+    public const string IceShieldId = "ice_shield";
+    public const string HeatDownId = "heat_down";
+    public const string DrawActionGainId = "draw_action_gain";
+    public const string FreezeApplyId = "freeze_apply";
+    public const string FreezeShatterId = "freeze_shatter";
+    public const string PlayerHurtId = "player_hurt";
+    public const string EnemyHurtId = "enemy_hurt";
+    public const string EnemyDeathId = "enemy_death";
+    public const string HeatRiseId = "heat_rise";
+    public const string HeatHighWarningId = "heat_high_warning";
+    public const string PKeyLowHumId = "p_key_low_hum";
+    public const string PKeyHeartbeatId = "p_key_heartbeat";
+    public const string TouchItMomentId = "touch_it_moment";
+    public const string DarkCardPlayId = "dark_card_play";
+    public const string HeartMarkGainId = "heart_mark_gain";
+    public const string RestraintEchoGainId = "restraint_echo_gain";
+    public const string ShopOpenId = "shop_open";
+    public const string ShopPurchaseUpgradeId = "shop_purchase_upgrade";
+    public const string EventOpenId = "event_open";
+    public const string EventTouchItId = "event_touch_it";
+    public const string BossEntranceId = "boss_entrance";
+    public const string BossReclaimTriggerId = "boss_reclaim_trigger";
+    public const string BossEarthcoreRebirthId = "boss_earthcore_rebirth";
+    public const string TrueTrialTurnChimeId = "true_trial_turn_chime";
+    public const string EndingDeathStingerId = "ending_death_stinger";
+    public const string EndingIncompleteTruthStingerId = "ending_incomplete_truth_stinger";
+    public const string EndingTrueStingerId = "ending_true_stinger";
+
     private const float MutedVolumeDb = -80.0f;
 
     // 当前阶段使用轻量资源表集中声明音频 ID，后续正式资源接入时可迁移到数据配置。
     private static readonly Dictionary<string, string> BgmResources = new()
     {
-        [MainMenuBgmId] = "res://assets/audio/music/main_menu_loop.wav",
+        [MainMenuBgmId] = "res://assets/audio/music/main_menu_theme.wav",
+        [CombatBgmId] = "res://assets/audio/music/combat_cavern_loop.wav",
+        [BossBgmId] = "res://assets/audio/music/boss_debt_reclaim_loop.wav",
+        [TrialBgmId] = "res://assets/audio/music/true_trial_echo_loop.wav",
+        [EndingBgmId] = "res://assets/audio/music/ending_screen_loop.wav",
     };
 
     private static readonly Dictionary<string, string> SfxResources = new()
     {
         [PlaceholderHitId] = "res://assets/audio/sfx/placeholder_hit.wav",
+        [CardDrawId] = "res://assets/audio/sfx/card_draw.wav",
+        [CardPlayGenericId] = "res://assets/audio/sfx/card_play_generic.wav",
+        [IceAttackId] = "res://assets/audio/sfx/ice_attack.wav",
+        [IceShieldId] = "res://assets/audio/sfx/ice_shield.wav",
+        [HeatDownId] = "res://assets/audio/sfx/heat_down.wav",
+        [DrawActionGainId] = "res://assets/audio/sfx/draw_action_gain.wav",
+        [FreezeApplyId] = "res://assets/audio/sfx/freeze_apply.wav",
+        [FreezeShatterId] = "res://assets/audio/sfx/freeze_shatter.wav",
+        [PlayerHurtId] = "res://assets/audio/sfx/player_hurt.wav",
+        [EnemyHurtId] = "res://assets/audio/sfx/enemy_hurt.wav",
+        [EnemyDeathId] = "res://assets/audio/sfx/enemy_death.wav",
+        [HeatRiseId] = "res://assets/audio/sfx/heat_rise.wav",
+        [HeatHighWarningId] = "res://assets/audio/sfx/heat_high_warning.wav",
+        [PKeyLowHumId] = "res://assets/audio/sfx/p_key_low_hum.wav",
+        [PKeyHeartbeatId] = "res://assets/audio/sfx/p_key_heartbeat.wav",
+        [TouchItMomentId] = "res://assets/audio/sfx/touch_it_moment.wav",
+        [DarkCardPlayId] = "res://assets/audio/sfx/dark_card_play.wav",
+        [HeartMarkGainId] = "res://assets/audio/sfx/heart_mark_gain.wav",
+        [RestraintEchoGainId] = "res://assets/audio/sfx/restraint_echo_gain.wav",
+        [ShopOpenId] = "res://assets/audio/sfx/shop_open.wav",
+        [ShopPurchaseUpgradeId] = "res://assets/audio/sfx/shop_purchase_upgrade.wav",
+        [EventOpenId] = "res://assets/audio/sfx/event_open.wav",
+        [EventTouchItId] = "res://assets/audio/sfx/event_touch_it.wav",
+        [BossEntranceId] = "res://assets/audio/sfx/boss_entrance.wav",
+        [BossReclaimTriggerId] = "res://assets/audio/sfx/boss_reclaim_trigger.wav",
+        [BossEarthcoreRebirthId] = "res://assets/audio/sfx/boss_earthcore_rebirth.wav",
+        [TrueTrialTurnChimeId] = "res://assets/audio/sfx/true_trial_turn_chime.wav",
+        [EndingDeathStingerId] = "res://assets/audio/sfx/ending_death_stinger.wav",
+        [EndingIncompleteTruthStingerId] = "res://assets/audio/sfx/ending_incomplete_truth_stinger.wav",
+        [EndingTrueStingerId] = "res://assets/audio/sfx/ending_true_stinger.wav",
     };
 
     private static readonly Dictionary<string, string> UiResources = new()
     {
-        [UiConfirmId] = "res://assets/audio/sfx/ui/ui_confirm.wav",
-        [UiCancelId] = "res://assets/audio/sfx/ui/ui_cancel.wav",
+        [UiConfirmId] = "res://assets/audio/sfx/ui/ui_confirm_gem.wav",
+        [UiCancelId] = "res://assets/audio/sfx/ui/ui_cancel_stone.wav",
     };
 
     // Autoload 节点在运行时创建播放器，避免每个场景重复铺 AudioStreamPlayer。

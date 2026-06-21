@@ -1,0 +1,104 @@
+{
+  "id": "2026-06-20-battle-hud-sts2-hand-drag",
+  "date": "2026-06-20",
+  "status": "completed",
+  "source": "AI / Codex",
+  "request": "在正式战斗 HUD 中按 STS2 风格强化手牌：扇形容器、hover、左键按下即拖拽、出牌区 / 取消区交互壳，目标选择沿用现有基础判断。",
+  "scope": {
+    "summary": "将 BattleHud 的手牌从横排容器改为可绝对定位的扇形布局，并让拖拽按下即开始、拖拽预览平滑跟随鼠标；补充 HUD 冒烟断言覆盖扇形布局和即时拖拽预览。",
+    "related_feature": "F018-battle-ui-whisper-feedback",
+    "related_milestone": "M15-battle-ui-whisper-feedback",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": false,
+      "input": true,
+      "scene": false,
+      "ui_presentation": true,
+      "assets_config": false,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "ui/combat/BattleHud.cs",
+      "summary": "把手牌区域改为 HandFan 控制布局，按卡牌索引计算扇形位置、角度、层级和小视口缩放；左键按下即创建拖拽预览并隐藏原卡位，拖拽预览平滑跟随鼠标，释放时沿用现有敌人 / 战场判断发送 Runtime 请求或取消。"
+    },
+    {
+      "path": "tests/combat/BattleHudSmokeValidation.cs",
+      "summary": "新增冒烟断言，验证正式 HUD 使用扇形手牌、外侧卡牌存在旋转，并且按下卡牌会立即出现拖拽预览。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/06/2026-06-20-battle-hud-sts2-hand-drag.json",
+      "summary": "记录本轮 UI 手感强化、验证命令和剩余风险。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "low",
+    "notes": "本轮只改变 HUD 表现和输入请求时机；卡牌可否打出、目标是否合法、伤害 / 护盾 / 热值结算仍由 Runtime / Core 裁定。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "dotnet build .\\CoreEchoes.csproj",
+        "result": "failed",
+        "notes": "构建在进入本轮 HUD 代码前被工作区本地参考目录 sts2/**/*.cs 阻断；sts2 为忽略目录，但 SDK 默认 Compile 会包含它。"
+      },
+      {
+        "command": "dotnet build .\\CoreEchoes.csproj /p:DefaultItemExcludes=sts2\\**",
+        "result": "passed",
+        "notes": "排除本地参考目录 sts2 后，CoreEchoes C# 项目成功生成，0 warnings / 0 errors。"
+      },
+      {
+        "command": "Godot MCP run_project scene=res://tests/combat/battle_hud_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "battle_hud_smoke_result.txt 输出 PASSED，并刷新 1920x1080、1280x720、640x360 三档截图。"
+      }
+    ],
+    "manual_checks": [
+      "人工查看 screenshots/battle_hud_1280x720.png：手牌呈扇形排列，未遮挡 P 键、结束回合和状态栏。",
+      "人工查看 screenshots/battle_hud_640x360.png：小视口下手牌整体缩放，不再贴底裁切，P 键和结束回合仍可读。"
+    ],
+    "not_run_reason": ""
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库尚未建立可复跑的任务日志生成器；截图输出位于已忽略 screenshots/，不作为正式资源提交。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "工作区已有多项本轮开始前的未提交改动，包含 F021、Core、Localization、Backlog 和本地场景；为避免混入无关主题，本轮不自动提交。",
+    "included_files": [
+      "ui/combat/BattleHud.cs",
+      "tests/combat/BattleHudSmokeValidation.cs",
+      "docs/tasks/logs/2026/06/2026-06-20-battle-hud-sts2-hand-drag.json"
+    ],
+    "excluded_files": [
+      ".gitignore",
+      "assets/localization/ui.csv",
+      "assets/localization/ui.en.translation",
+      "assets/localization/ui.zh_CN.translation",
+      "core/combat/CardCatalog.cs",
+      "core/combat/CombatResolver.cs",
+      "core/combat/CombatState.cs",
+      "docs/02_BACKLOG.md",
+      "docs/06_FEATURE_DESIGN.md",
+      "docs/features/README.md",
+      "docs/features/F021-card-reward-preview-archetypes.md",
+      "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "docs/tasks/logs/2026/06/2026-06-20-f021-card-reward-preview-archetypes.json",
+      "game/combat/CombatRuntime.cs",
+      "scenes/simple_mcp_scene.tscn",
+      "tests/core/Program.cs"
+    ],
+    "commit_message": "优化战斗 HUD 手牌拖拽手感",
+    "committed": false
+  },
+  "risks": [
+    "当前扇形拖拽仍沿用 BattleHud 内的基础目标判断，未拆出 STS2 式 TargetManager 架构。",
+    "dotnet build 需要临时排除本地参考目录 sts2；如果团队希望保留 sts2 在仓库根目录下，后续应在 csproj 中显式 Compile Remove 或把参考代码移出项目根。"
+  ],
+  "followups": [
+    "后续可将拖拽反馈文案接入本地化 key。",
+    "后续如要进一步复刻 STS2，可拆出 HandCardHolder / MouseCardPlay / TargetManager 风格的 UI 交互类。"
+  ]
+}

@@ -109,6 +109,7 @@ public static class CombatResolver
 
         var events = new List<CombatEvent>();
         DiscardHand(state, events);
+        state.MutablePendingCoolingBonus = 0;
 
         state.Phase = CombatPhase.EnemyTurn;
         ResolveEnemyActions(state, events);
@@ -1121,7 +1122,7 @@ public static class CombatResolver
     private static IReadOnlyList<RewardCardCandidate> CreateRewardCandidates(CombatState state, int seed)
     {
         var pool = CreateRewardPool(state);
-        return PickCardIds(pool, seed, RunProgressionRules.RewardCardChoiceCount)
+        return PickRewardCardIds(pool, seed, RunProgressionRules.RewardCardChoiceCount)
             .Select((cardId, index) => new RewardCardCandidate($"reward_{index + 1}", cardId))
             .ToList();
     }
@@ -1163,6 +1164,50 @@ public static class CombatResolver
         }
 
         return result;
+    }
+
+    private static IReadOnlyList<string> PickRewardCardIds(IReadOnlyList<string> pool, int seed, int count)
+    {
+        if (pool.Count == 0)
+        {
+            return Array.Empty<string>();
+        }
+
+        var startIndex = Math.Abs(seed) % pool.Count;
+        var result = new List<string>();
+        var usedPrimaryArchetypes = new HashSet<CardArchetype>();
+
+        for (var offset = 0; offset < pool.Count && result.Count < count; offset++)
+        {
+            var cardId = pool[(startIndex + offset) % pool.Count];
+            var primaryArchetype = GetPrimaryArchetype(cardId);
+            if (usedPrimaryArchetypes.Contains(primaryArchetype))
+            {
+                continue;
+            }
+
+            result.Add(cardId);
+            usedPrimaryArchetypes.Add(primaryArchetype);
+        }
+
+        for (var offset = 0; offset < pool.Count && result.Count < count; offset++)
+        {
+            var cardId = pool[(startIndex + offset) % pool.Count];
+            if (result.Contains(cardId))
+            {
+                continue;
+            }
+
+            result.Add(cardId);
+        }
+
+        return result;
+    }
+
+    private static CardArchetype GetPrimaryArchetype(string cardId)
+    {
+        var archetypes = CardCatalog.Get(cardId).Archetypes;
+        return archetypes.Count > 0 ? archetypes[0] : CardArchetype.Attack;
     }
 
     private static int GetCardCost(CombatState state, CardInstance card)
@@ -1223,23 +1268,119 @@ public static class CombatResolver
         {
             case CardIds.IceBlade:
                 DealDamage(state, targetIndex!.Value, card, damage: 6, events);
-                ChangeHeat(state, amount: -3, card.InstanceId, events);
+                ChangeHeatFromCard(state, amount: -3, card, events);
+                break;
+            case CardIds.FrostSlash:
+                var frostSlashTarget = state.Enemies[targetIndex!.Value];
+                DealDamage(state, targetIndex.Value, card, damage: frostSlashTarget.FreezeStacks > 0 ? 20 : 14, events);
+                break;
+            case CardIds.ShatterIce:
+                DealDamageToAllEnemies(state, card, baseDamage: 8, frozenBonusDamage: 6, consumeFreeze: true, events);
                 break;
             case CardIds.IceShield:
                 GainBlock(state, card, block: 8, events);
-                ChangeHeat(state, amount: -2, card.InstanceId, events);
+                ChangeHeatFromCard(state, amount: -2, card, events);
+                break;
+            case CardIds.FrostArmor:
+                GainBlock(state, card, block: 16, events);
+                if (state.Heat > 50)
+                {
+                    ChangeHeatFromCard(state, amount: -5, card, events);
+                }
+
+                break;
+            case CardIds.ColdEntanglement:
+                GainBlock(state, card, block: 5, events);
+                ApplyFreezeToAllEnemies(state, card, stacks: 1, events);
                 break;
             case CardIds.IceBreath:
                 DrawCards(state, card.InstanceId, count: 1, events);
-                ChangeHeat(state, amount: -5, card.InstanceId, events);
+                ChangeHeatFromCard(state, amount: -5, card, events);
+                break;
+            case CardIds.ColdSurge:
+                var heatBeforeColdSurge = state.Heat;
+                ChangeHeatFromCard(state, amount: -20, card, events);
+                if (heatBeforeColdSurge > 70)
+                {
+                    DrawCards(state, card.InstanceId, count: 1, events);
+                }
+
+                break;
+            case CardIds.FrozenBlood:
+                ChangeHeatFromCard(state, amount: -12, card, events);
+                LosePlayerHealth(state, card.InstanceId, amount: 3, events);
+                break;
+            case CardIds.SteadyDescent:
+                GainBlock(state, card, block: 6, events);
+                if (state.Heat < 50)
+                {
+                    AddGold(state, amount: 1, card.InstanceId, events);
+                }
+
+                break;
+            case CardIds.RecenterBreath:
+                DrawCards(state, card.InstanceId, count: 2, events);
+                state.MutablePendingCoolingBonus += 3;
                 break;
             case CardIds.WaterFlow:
                 DealDamage(state, targetIndex!.Value, card, damage: 4, events);
                 ApplyFreeze(state, targetIndex.Value, card, stacks: 1, events);
                 break;
+            case CardIds.HeartClaw:
+                DealDamage(state, targetIndex!.Value, card, damage: 18, events);
+                ChangeHeatFromCard(state, amount: 10, card, events);
+                break;
+            case CardIds.BlackBloodReturn:
+                HealPlayer(state, amount: (int)Math.Floor(state.Heat * 0.4f), card.InstanceId, events);
+                ReducePlayerMaxHealth(state, amount: 2, card.InstanceId, events);
+                break;
+            case CardIds.BorrowedCold:
+                ChangeHeatFromCard(state, amount: -40, card, events);
+                DrawCards(state, card.InstanceId, count: 1, events);
+                AddHeartMarks(state, amount: 1, card.InstanceId, events);
+                RecordBossRecovery(state, BossRecoveryRecordType.DarkCardGift, card.InstanceId, events);
+                break;
+            case CardIds.EchoTrade:
+                DrawCards(state, card.InstanceId, count: 4, events);
+                GainActionPoints(state, amount: 1);
+                RecordBossRecovery(state, BossRecoveryRecordType.DarkCardGift, card.InstanceId, events);
+                break;
+            case CardIds.CalmEcho:
+                ChangeHeatFromCard(state, amount: -4, card, events);
+                if (!state.Temptation.HasTouchedPKeyThisRun)
+                {
+                    DrawCards(state, card.InstanceId, count: 1, events);
+                }
+
+                break;
+            case CardIds.GuardHeart:
+                GainBlock(state, card, block: state.Temptation.HeartMarks == 0 ? 15 : 10, events);
+                break;
+            case CardIds.SurfaceMemory:
+                var neverTouched = !state.Temptation.HasTouchedPKeyThisRun;
+                ChangeHeatFromCard(state, amount: neverTouched ? -24 : -12, card, events);
+                HealPlayer(state, amount: neverTouched ? 10 : 5, card.InstanceId, events);
+                break;
             default:
                 throw new InvalidOperationException($"No combat effect resolver for card id: {definition.Id}.");
         }
+    }
+
+    private static void ChangeHeatFromCard(
+        CombatState state,
+        int amount,
+        CardInstance card,
+        List<CombatEvent> events
+    )
+    {
+        var adjustedAmount = amount;
+        if (amount < 0 && state.PendingCoolingBonus > 0)
+        {
+            adjustedAmount -= state.PendingCoolingBonus;
+            state.MutablePendingCoolingBonus = 0;
+        }
+
+        ChangeHeat(state, adjustedAmount, card.InstanceId, events);
     }
 
     // 伤害第一版直接扣敌人生命，敌人格挡规则后续需要时再接入。
@@ -1257,6 +1398,33 @@ public static class CombatResolver
         events.Add(new CombatEvent(CombatEventType.DamageDealt, card.InstanceId, enemy.Id, damage));
     }
 
+    private static void DealDamageToAllEnemies(
+        CombatState state,
+        CardInstance card,
+        int baseDamage,
+        int frozenBonusDamage,
+        bool consumeFreeze,
+        List<CombatEvent> events
+    )
+    {
+        for (var index = 0; index < state.MutableEnemies.Count; index++)
+        {
+            var enemy = state.MutableEnemies[index];
+            if (enemy.Health <= 0)
+            {
+                continue;
+            }
+
+            var damage = enemy.FreezeStacks > 0 ? baseDamage + frozenBonusDamage : baseDamage;
+            state.MutableEnemies[index] = enemy with
+            {
+                Health = enemy.Health - damage,
+                FreezeStacks = consumeFreeze ? 0 : enemy.FreezeStacks
+            };
+            events.Add(new CombatEvent(CombatEventType.DamageDealt, card.InstanceId, enemy.Id, damage));
+        }
+    }
+
     // 格挡累加到玩家状态，实际抵消伤害发生在敌人攻击结算中。
     private static void GainBlock(
         CombatState state,
@@ -1267,6 +1435,16 @@ public static class CombatResolver
     {
         state.Player = state.Player with { Block = state.Player.Block + block };
         events.Add(new CombatEvent(CombatEventType.BlockGained, card.InstanceId, string.Empty, block));
+    }
+
+    private static void GainActionPoints(CombatState state, int amount)
+    {
+        if (amount <= 0)
+        {
+            return;
+        }
+
+        state.Player = state.Player with { ActionPoints = state.Player.ActionPoints + amount };
     }
 
     // 玩家结束回合时弃掉当前手牌，避免跨回合保留未打出的牌。
@@ -1375,6 +1553,7 @@ public static class CombatResolver
 
         ClearBlockAtPlayerTurnStart(state, events);
         state.MutableTemporaryCardCostModifiers.Clear();
+        state.MutablePendingCoolingBonus = 0;
         state.Player = state.Player with { ActionPoints = state.Player.MaxActionPoints };
         DrawCards(state, string.Empty, GetPlayerTurnDrawCount(state), events);
         ApplyBlackIceGuardCostTax(state, events);
@@ -1470,6 +1649,48 @@ public static class CombatResolver
         }
     }
 
+    private static void LosePlayerHealth(
+        CombatState state,
+        string sourceId,
+        int amount,
+        List<CombatEvent> events
+    )
+    {
+        if (amount <= 0)
+        {
+            return;
+        }
+
+        var actualLoss = Math.Min(state.Player.Health, amount);
+        state.Player = state.Player with { Health = state.Player.Health - actualLoss };
+        if (actualLoss > 0)
+        {
+            events.Add(new CombatEvent(CombatEventType.PlayerDamaged, sourceId, "life_loss", actualLoss));
+        }
+    }
+
+    private static void ReducePlayerMaxHealth(
+        CombatState state,
+        int amount,
+        string sourceId,
+        List<CombatEvent> events
+    )
+    {
+        if (amount <= 0)
+        {
+            return;
+        }
+
+        var nextMaxHealth = Math.Max(1, state.Player.MaxHealth - amount);
+        var nextHealth = Math.Min(state.Player.Health, nextMaxHealth);
+        state.Player = state.Player with
+        {
+            MaxHealth = nextMaxHealth,
+            Health = nextHealth
+        };
+        events.Add(new CombatEvent(CombatEventType.PlayerDamaged, sourceId, "max_health", amount));
+    }
+
     // F012 固定采用“玩家回合开始清空上一回合格挡”的规则。
     private static void ClearBlockAtPlayerTurnStart(CombatState state, List<CombatEvent> events)
     {
@@ -1540,6 +1761,24 @@ public static class CombatResolver
         var enemy = state.MutableEnemies[targetIndex];
         state.MutableEnemies[targetIndex] = enemy with { FreezeStacks = enemy.FreezeStacks + stacks };
         events.Add(new CombatEvent(CombatEventType.FreezeApplied, card.InstanceId, enemy.Id, stacks));
+    }
+
+    private static void ApplyFreezeToAllEnemies(
+        CombatState state,
+        CardInstance card,
+        int stacks,
+        List<CombatEvent> events
+    )
+    {
+        for (var index = 0; index < state.MutableEnemies.Count; index++)
+        {
+            if (state.MutableEnemies[index].Health <= 0)
+            {
+                continue;
+            }
+
+            ApplyFreeze(state, index, card, stacks, events);
+        }
     }
 
     private static void StartFinaleBoss(CombatState state, List<CombatEvent> events)

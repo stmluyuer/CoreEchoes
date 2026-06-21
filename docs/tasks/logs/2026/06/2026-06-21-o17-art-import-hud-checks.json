@@ -1,0 +1,154 @@
+{
+  "id": "2026-06-21-o17-art-import-hud-checks",
+  "date": "2026-06-21",
+  "status": "completed",
+  "source": "AI / Codex",
+  "request": "完成除人工视觉检测外的 O17 美术占位后续步骤，包括状态同步、Godot 导入、HUD 低风险接入和自动检查。",
+  "scope": {
+    "summary": "同步美术任务状态，补齐 generated 占位图的 Godot 导入元数据，将已补齐的背景、事件图、结局图、敌人、Boss 二阶段、卡牌图标、回响卡框和 P 键红光遮罩接入 Battle HUD 的表现映射，将主菜单标题字接入主菜单，并新增资源加载验证场景。",
+    "related_feature": "F018 战斗 UI、低语反馈与表现 / F008 资源组织",
+    "related_milestone": "O17 导出和提交材料",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": false,
+      "input": false,
+      "scene": true,
+      "ui_presentation": true,
+      "assets_config": true,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "ui/combat/BattleHud.cs",
+      "summary": "将浅层矿洞、事件图、三类结局图、新版热岩虫、裂石傀儡、灰烬祭司、黑冰守卫、Boss 二阶段、补充卡牌图标、回响卡框和 P 键触碰红光遮罩接入 HUD 资源路径映射；修正水波流卡牌 ID 到旧占位图的映射。"
+    },
+    {
+      "path": "tests/combat/BattleHudSmokeValidation.cs",
+      "summary": "更新 HUD 冒烟断言，验证浅层矿洞背景、新版热岩虫和真结局背景进入正式 HUD。"
+    },
+    {
+      "path": "tests/combat/GeneratedArtResourceValidation.cs",
+      "summary": "新增 generated 目录 PNG 递归加载验证，确保 Godot 能把所有生成占位图作为 Texture2D 读取。"
+    },
+    {
+      "path": "scenes/main_menu.tscn",
+      "summary": "在主菜单卡片顶部接入生成标题字 TextureRect，并保留隐藏 TitleLabel 供现有脚本和本地化路径使用。"
+    },
+    {
+      "path": "tests/ui/MainMenuOptionsSmokeValidation.cs",
+      "summary": "补充主菜单标题字 TextureRect 加载断言。"
+    },
+    {
+      "path": "tests/combat/generated_art_resource_validation.tscn",
+      "summary": "新增资源验证场景入口。"
+    },
+    {
+      "path": "docs/production/ART_TASKS.md",
+      "summary": "将 ART-001 至 ART-038 状态同步为 AI 占位已生成。"
+    },
+    {
+      "path": "assets/ui/placeholders/generated/README.md",
+      "summary": "更新接入建议和已知限制，标记 Battle HUD 主要资源路径已接入，主菜单标题、玩家剪影、印记余烬、红光遮罩和宣传素材仍待具体 UI / 演出切片使用。"
+    },
+    {
+      "path": "assets/ui/placeholders/generated/**/*.import",
+      "summary": "通过 Godot 4.6.3 headless import 补齐 generated 目录 97 张 PNG 的导入元数据。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "low",
+    "notes": "本次只改变表现层资源选择、资源验证和制作文档状态，不修改 Core 规则、Runtime 结算、输入意图、生命、热值、行动点、P 键印记、Boss 强化、试炼或结局裁定。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "dotnet build CoreEchoes.sln",
+        "result": "passed",
+        "notes": "C# 构建通过，0 warning / 0 error。"
+      },
+      {
+        "command": "git diff --check -- ui/combat/BattleHud.cs tests/combat/BattleHudSmokeValidation.cs tests/combat/GeneratedArtResourceValidation.cs tests/combat/generated_art_resource_validation.tscn docs/production/ART_TASKS.md assets/ui/placeholders/generated/README.md",
+        "result": "passed",
+        "notes": "未发现空白错误。"
+      },
+      {
+        "command": "Godot 4.6.3 mono console --headless --path L:\\GodotPorject\\CoreEchoes --import",
+        "result": "passed",
+        "notes": "项目内 generated PNG 缺失导入元数据从 19 项收敛到 0 项；命令末尾出现 AppData editor_settings 写入失败和系统证书读取错误，未影响项目内资源导入。"
+      },
+      {
+        "command": "Godot MCP run_project scene=res://tests/combat/generated_art_resource_validation.tscn",
+        "result": "passed",
+        "notes": "screenshots/generated_art_resource_validation_result.txt 为 PASSED；验证 generated 目录 97 张 PNG 均可作为 Texture2D 加载。"
+      },
+      {
+        "command": "Godot MCP run_project scene=res://tests/combat/battle_hud_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "screenshots/battle_hud_smoke_result.txt 为 PASSED；验证 HUD 新资源路径和 P 键触碰反馈流程，刷新 1920x1080、1280x720、640x360 三档 HUD 截图。"
+      },
+      {
+        "command": "Godot MCP run_project scene=res://tests/ui/main_menu_options_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "Godot debug output 显示 [MainMenuOptionsSmokeValidation] Passed；确认主菜单标题字 TextureRect 加载且选项 / 语言 / 显示设置流程未破坏。"
+      },
+      {
+        "command": "Godot MCP run_project scene=res://tests/combat/run_flow_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "screenshots/run_flow_smoke_result.txt 为 PASSED；刷新事件、商店、结局三档 Run flow 截图。"
+      },
+      {
+        "command": "python - (Pillow screenshot / alpha health check)",
+        "result": "passed",
+        "notes": "抽查 HUD / Run flow 截图尺寸和非空白状态；透明热岩虫、黑冰守卫、标题字四角 alpha 正常；P 键红光遮罩保留边缘半透明。"
+      },
+      {
+        "command": "PowerShell generated PNG .import count check",
+        "result": "passed",
+        "notes": "assets/ui/placeholders/generated 下 PNG 数量为 97，MissingImportCount 为 0。"
+      }
+    ],
+    "manual_checks": [],
+    "not_run_reason": "按用户要求完成除人工视觉检测外的其他步骤；本轮未声明已完成主观目检。"
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库未建立可复跑任务日志生成器；未刷新 AI changelog 派生产物。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "用户未要求本轮提交；工作区存在多项本轮前已有或并行产生的未提交改动，避免混入同一提交。",
+    "included_files": [
+      "ui/combat/BattleHud.cs",
+      "tests/combat/BattleHudSmokeValidation.cs",
+      "tests/combat/GeneratedArtResourceValidation.cs",
+      "tests/combat/generated_art_resource_validation.tscn",
+      "scenes/main_menu.tscn",
+      "tests/ui/MainMenuOptionsSmokeValidation.cs",
+      "docs/production/ART_TASKS.md",
+      "assets/ui/placeholders/generated/",
+      "docs/tasks/logs/2026/06/2026-06-21-o17-art-import-hud-checks.json"
+    ],
+    "excluded_files": [
+      ".gitignore",
+      "CoreEchoes.csproj",
+      "core/",
+      "game/",
+      "scenes/simple_mcp_scene.tscn",
+      "docs/tasks/logs/2026/06/2026-06-20-battle-hud-sts2-hand-drag.json",
+      "docs/tasks/logs/2026/06/2026-06-20-f021-card-reward-preview-archetypes.json"
+    ],
+    "commit_message": "接入并验证 O17 美术占位资源",
+    "committed": false
+  },
+  "risks": [
+    "AI 占位图仍不是最终美术品质，导出前仍需要人工视觉检测确认构图、遮挡和可读性。",
+    "玩家剪影、印记余烬和宣传素材已可加载，但尚未接入具体 UI / 演出。",
+    "Godot import 命令出现用户 AppData 编辑器设置写入失败，项目内 .import 已生成，但本机编辑器偏好可能仍未保存。"
+  ],
+  "followups": [
+    "执行人工视觉检测：重点看 640x360、1280x720、1920x1080 下 HUD、事件、商店和结局截图是否遮挡关键构图。",
+    "按独立切片接入玩家剪影和印记余烬效果。",
+    "若准备提交，先只 stage 本轮资源、HUD、测试和日志文件，排除工作区既有无关改动。"
+  ]
+}

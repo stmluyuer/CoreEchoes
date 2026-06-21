@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tests/combat/GeneratedArtResourceValidation.cs" id="1_generated_art"]
+
+[node name="GeneratedArtResourceValidation" type="Node"]
+script = ExtResource("1_generated_art")

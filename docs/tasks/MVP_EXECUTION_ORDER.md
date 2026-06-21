@@ -25,8 +25,10 @@ O00 F001 工程基础与文档基线 [Done]
 -> O15 F018 战斗 UI、低语反馈与表现 [Done]
 -> O16-B 完整可通关 Run 流程 [Done]
 -> O16-C 人工通关调参、修 Bug 和内容压缩 [Done]
+-> O16-D F021 卡牌奖励预览与构筑分叉 [Done]
 -> O17-A F019 运行时调试控制台适配 [Done]
 -> O17-B F020 开发期控制台调试指令 [Done]
+-> O17 前人工手打复核
 -> O17 Windows Desktop 导出、启动冒烟和提交材料
 ```
 
@@ -315,6 +317,25 @@ F009 已收口；后续正式提交前仍需基于最终版本复查敏感字段
 - 已修复结局阶段仍显示手牌、结束回合和 P 键导致下一步误导的问题，结局动作改为“返回主菜单（完成本局）”。
 - 当前环境无法完成真实手打一局计时；O17 导出前仍建议按检查清单人工复核 15-25 分钟节奏、数值压力和首局理解成本。
 
+### O16-D F021 卡牌奖励预览与构筑分叉
+
+状态：Done
+
+功能文档：[F021-card-reward-preview-archetypes.md](../features/F021-card-reward-preview-archetypes.md)
+
+目标：
+
+- 战斗结束三选一奖励直接显示卡名、费用、目标、类型、构筑标签和效果说明。
+- 奖励池候选尽量按主流派拉开差异，让玩家在每场战斗后能看到不同构筑方向。
+- 首批可获得卡都拥有可执行战斗效果，避免奖励 / 商店卡变成抽到后不能打的死牌。
+
+当前收口状态：
+
+- Core 卡牌目录已补充效果描述 key、构筑标签和可执行状态。
+- Core 奖励候选已按主标签尽量去重；Runtime 快照已暴露奖励 / 牌组 / 商店 / 手牌预览元数据。
+- Battle HUD 奖励按钮已改为简易卡牌预览，并为手牌 tooltip / 标签补充效果信息。
+- 已通过 Core 测试；真实手打仍需在 O17 前确认奖励选择是否足够清楚、有趣。
+
 ### O17-A F019 运行时调试控制台适配
 
 状态：Done
@@ -373,7 +394,7 @@ F009 已收口；后续正式提交前仍需基于最终版本复查敏感字段
 ## 当前推荐下一步
 
 ```text
-O17 Windows Desktop 导出、启动冒烟和提交材料
+O17 前人工手打复核，然后进行 Windows Desktop 导出、启动冒烟和提交材料
 ```
 
 实现时先读：
@@ -381,5 +402,6 @@ O17 Windows Desktop 导出、启动冒烟和提交材料
 1. `docs/01_GAME_DESIGN.md`
 2. `docs/02_BACKLOG.md`
 3. `docs/tasks/O16-C-playtest-tuning-checklist.md` 的剩余人工复核项
-4. 若需要用调试控制台辅助复核，读取 `docs/features/F019-runtime-debug-console.md` 和 `docs/tasks/M17-runtime-debug-console.md`
-5. 若需要可变状态调试指令，读取 `docs/features/F020-dev-debug-commands.md` 和 `docs/tasks/M18-dev-debug-commands.md`
+4. `docs/features/F021-card-reward-preview-archetypes.md`
+5. 若需要用调试控制台辅助复核，读取 `docs/features/F019-runtime-debug-console.md` 和 `docs/tasks/M17-runtime-debug-console.md`
+6. 若需要可变状态调试指令，读取 `docs/features/F020-dev-debug-commands.md` 和 `docs/tasks/M18-dev-debug-commands.md`

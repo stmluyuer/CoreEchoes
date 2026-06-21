@@ -52,13 +52,16 @@ progressionTests.RemoveDeckCardSpendsGoldAndRemovesInstance();
 progressionTests.RemoveDeckCardProtectsMinimumDeckSize();
 progressionTests.ShopDarkCardGiftAddsDarkCardToDeck();
 progressionTests.DeathRevivalAddsDarkCardToDeck();
-progressionTests.UnimplementedCardsAreRejectedWithoutThrowing();
+progressionTests.AllCatalogCardsExposePlayablePreviewMetadata();
+progressionTests.CombatRewardCandidatesExposePreviewMetadata();
+progressionTests.CombatRewardOffersDifferentPrimaryArchetypes();
 
 var playCardTests = new CombatPlayCardTests();
 playCardTests.IceBladeDamagesEnemySpendsActionPointAndMovesToDiscard();
 playCardTests.IceShieldGrantsBlockSpendsActionPointAndMovesToDiscard();
 playCardTests.IceBreathDrawsOneCardWithoutSpendingActionPoint();
 playCardTests.WaterFlowDamagesEnemyAndAppliesFreeze();
+playCardTests.FrostSlashDealsBonusDamageAgainstFrozenTarget();
 playCardTests.InvalidPlayCardCommandIsRejectedWithoutChangingState();
 playCardTests.CommandResultEventsExposeReadOnlyView();
 
@@ -735,6 +738,28 @@ internal sealed class CombatPlayCardTests
         AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.FreezeApplied && combatEvent.Amount == 1), "Missing freeze event.");
     }
 
+    public void FrostSlashDealsBonusDamageAgainstFrozenTarget()
+    {
+        // Given 冻结目标面前有一张奖励池攻击牌
+        var state = CombatStarter.StartDefault(seed: 12);
+        var card = new CardInstance("test_frost_slash", CardIds.FrostSlash);
+        state.Piles.MutableHand.Add(card);
+        state.MutableEnemies[0] = state.Enemies[0] with { FreezeStacks = 1 };
+        var enemyId = state.Enemies[0].Id;
+        var enemyHealth = state.Enemies[0].Health;
+
+        // When 打出霜斩
+        var result = CombatResolver.PlayCard(state, new PlayCardCommand(card.InstanceId, enemyId));
+
+        // Then Core 结算冻结加成伤害，而不是把奖励卡当作占位死牌
+        AssertTrue(result.Accepted, $"Expected accepted Frost Slash, got {result.RejectionReason}.");
+        AssertEqual(enemyHealth - 20, state.Enemies[0].Health, "Enemy health after frozen Frost Slash");
+        AssertEqual(1, state.Enemies[0].FreezeStacks, "Frost Slash should not consume freeze.");
+        AssertEqual(1, state.Player.ActionPoints, "Action points after Frost Slash");
+        AssertTrue(state.Piles.DiscardPile.Any(discarded => discarded.InstanceId == card.InstanceId), "Frost Slash should enter discard pile.");
+        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.DamageDealt && combatEvent.Amount == 20), "Missing frozen Frost Slash damage event.");
+    }
+
     public void InvalidPlayCardCommandIsRejectedWithoutChangingState()
     {
         // Given 行动点不足或目标非法
@@ -1292,20 +1317,55 @@ internal sealed class RunProgressionTests
         AssertTrue(CardCatalog.Get(state.Progression.Deck[^1].CardId).Kind == CardKind.Dark, "Death revival should add dark card.");
     }
 
-    public void UnimplementedCardsAreRejectedWithoutThrowing()
+    public void AllCatalogCardsExposePlayablePreviewMetadata()
     {
-        // Given 未接战斗效果的卡牌进入手牌
+        // Given 卡牌目录会进入奖励、商店或特殊馈赠池
+        var definitions = CardCatalog.All.Values.ToList();
+
+        // Then 每张可获得卡都必须能预览、能归入构筑方向，并拥有可执行战斗效果
+        AssertTrue(definitions.Count >= CardCatalog.NormalCardIds.Count, "Card catalog should include reward pool cards.");
+        AssertTrue(definitions.All(card => card.IsCombatEffectImplemented), "All obtainable catalog cards should be playable in combat.");
+        AssertTrue(definitions.All(card => !string.IsNullOrWhiteSpace(card.DescriptionKey)), "All catalog cards should expose a description key.");
+        AssertTrue(definitions.All(card => card.Archetypes is { Count: > 0 }), "All catalog cards should expose at least one archetype.");
+    }
+
+    public void CombatRewardCandidatesExposePreviewMetadata()
+    {
+        // Given 战斗胜利后生成奖励
         var state = CombatStarter.StartDefault(seed: 12);
-        state.Piles.MutableHand.Add(new CardInstance("unimplemented_frost_slash", CardIds.FrostSlash));
+        TestCombatHelpers.MarkVictory(state);
 
-        // When 玩家尝试打出它
-        var result = CombatResolver.PlayCard(state, new PlayCardCommand("unimplemented_frost_slash", state.Enemies[0].Id));
+        // When Core 生成三选一候选
+        var result = CombatResolver.GenerateCombatReward(state, seed: 0);
 
-        // Then Core 拒绝请求而不是抛异常或留下半截状态
-        AssertTrue(!result.Accepted, "Expected unimplemented card to be rejected.");
-        AssertEqual(CombatRejectionReason.CardEffectNotImplemented, result.RejectionReason, "Unimplemented card rejection");
-        AssertTrue(state.Piles.Hand.Any(card => card.InstanceId == "unimplemented_frost_slash"), "Unimplemented card should remain in hand.");
-        AssertEqual(3, state.Player.ActionPoints, "Action points after unimplemented card rejection");
+        // Then 每张候选都能被 Runtime / HUD 展示完整卡牌预览
+        AssertTrue(result.Accepted, $"Expected accepted reward generation, got {result.RejectionReason}.");
+        AssertEqual(3, state.Progression.Reward.Candidates.Count, "Reward candidate count");
+        foreach (var candidate in state.Progression.Reward.Candidates)
+        {
+            var definition = CardCatalog.Get(candidate.CardId);
+            AssertTrue(definition.IsCombatEffectImplemented, $"Reward card should be playable: {candidate.CardId}.");
+            AssertTrue(!string.IsNullOrWhiteSpace(definition.DescriptionKey), $"Reward card should expose description: {candidate.CardId}.");
+            AssertTrue(definition.Archetypes.Count > 0, $"Reward card should expose archetypes: {candidate.CardId}.");
+            AssertTrue(definition.Cost >= 0, $"Reward card should expose non-negative cost: {candidate.CardId}.");
+        }
+    }
+
+    public void CombatRewardOffersDifferentPrimaryArchetypes()
+    {
+        // Given 普通奖励池包含攻击、防御、冻结、降热等不同构筑方向
+        var state = CombatStarter.StartDefault(seed: 12);
+        TestCombatHelpers.MarkVictory(state);
+
+        // When 生成三选一奖励
+        var result = CombatResolver.GenerateCombatReward(state, seed: 0);
+
+        // Then 第一版奖励尽量避免三张同质卡，减少每局“都一样”的感觉
+        AssertTrue(result.Accepted, $"Expected accepted reward generation, got {result.RejectionReason}.");
+        var primaryArchetypes = state.Progression.Reward.Candidates
+            .Select(candidate => CardCatalog.Get(candidate.CardId).Archetypes[0])
+            .ToList();
+        AssertEqual(3, primaryArchetypes.Distinct().Count(), "Reward primary archetype diversity");
     }
 }
 

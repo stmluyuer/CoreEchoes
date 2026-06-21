@@ -1,0 +1,148 @@
+{
+  "id": "2026-06-20-f021-card-reward-preview-archetypes",
+  "date": "2026-06-20",
+  "status": "completed",
+  "source": "AI / Codex",
+  "request": "根据手打反馈，优先参考杀戮尖塔式战斗后奖励预览，并改善每局卡牌选择过于同质的问题。",
+  "scope": {
+    "summary": "新增 F021 卡牌奖励预览与构筑分叉切片：让战斗奖励三选一显示费用、目标、类型、构筑标签和效果说明；让奖励候选尽量按主流派拉开差异；补齐首批可获得卡的可执行战斗效果，避免奖励 / 商店卡成为死牌。",
+    "related_feature": "F021-card-reward-preview-archetypes",
+    "related_milestone": "O16-D",
+    "affected_layers": {
+      "core_rules": true,
+      "runtime": true,
+      "input": false,
+      "scene": false,
+      "ui_presentation": true,
+      "assets_config": true,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "core/combat/CardCatalog.cs",
+      "summary": "卡牌定义增加描述 key、构筑标签、可执行状态；首批普通 / 暗红 / 克制卡补齐标签和实现标记。"
+    },
+    {
+      "path": "core/combat/CombatResolver.cs",
+      "summary": "补齐首批可获得卡的战斗效果；奖励候选改为优先选择不同主流派；新增卡牌降热加成等辅助结算。"
+    },
+    {
+      "path": "core/combat/CombatState.cs",
+      "summary": "增加本回合下一张降热牌的临时额外降热状态。"
+    },
+    {
+      "path": "game/combat/CombatRuntime.cs",
+      "summary": "手牌、长期牌组、奖励候选和商店商品快照暴露描述、费用、目标、类型、标签和实现状态。"
+    },
+    {
+      "path": "ui/combat/BattleHud.cs",
+      "summary": "奖励按钮改为简易卡牌预览；手牌 tooltip / 标签显示卡牌效果和构筑信息；增加 smoke test 文本读取入口。"
+    },
+    {
+      "path": "assets/localization/ui.csv",
+      "summary": "增加首批卡牌效果描述的中英文文本。"
+    },
+    {
+      "path": "tests/core/Program.cs",
+      "summary": "新增奖励候选元数据、主流派多样性、全目录卡牌可预览 / 可打出和冻结霜斩效果测试；移除旧的未实现卡拒绝预期。"
+    },
+    {
+      "path": "tests/combat/BattleHudSmokeValidation.cs",
+      "summary": "扩展 Battle HUD 冒烟，验证正式 Run 奖励流中三张奖励卡按钮存在并展示费用、目标、标签和效果文本。"
+    },
+    {
+      "path": "docs/features/F021-card-reward-preview-archetypes.md",
+      "summary": "新增 F021 功能文档，记录目标、边界、验收、验证方式和后续开放问题。"
+    },
+    {
+      "path": "docs/02_BACKLOG.md",
+      "summary": "同步 O16-D 完成状态和 O17 前手打复核建议。"
+    },
+    {
+      "path": "docs/06_FEATURE_DESIGN.md",
+      "summary": "新增 F021 功能索引条目。"
+    },
+    {
+      "path": "docs/features/README.md",
+      "summary": "将 F021 加入正式玩法功能列表。"
+    },
+    {
+      "path": "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "summary": "将 O16-D 纳入 MVP 执行顺序，并说明当前收口状态。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/06/2026-06-20-f021-card-reward-preview-archetypes.json",
+      "summary": "记录本轮切片范围、验证、风险和提交决策。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "medium",
+    "notes": "本次改变奖励候选选择和卡牌效果，属于 Core 规则改动；UI 仍只展示 Runtime 快照并发起领取请求，不裁定奖励、伤害、热值、金币、印记、死亡或结局。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "dotnet run --project tests\\core\\CoreEchoes.CoreTests.csproj",
+        "result": "passed",
+        "notes": "Core 规则回归通过；新增奖励元数据、主流派多样性和霜斩冻结加成测试通过。"
+      },
+      {
+        "command": "dotnet build --no-restore CoreEchoes.csproj",
+        "result": "passed",
+        "notes": "主项目 C# 构建通过，0 warning / 0 error。"
+      },
+      {
+        "command": "Godot MCP run_project scene=res://tests/combat/battle_hud_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "HUD 冒烟结果文件 screenshots/battle_hud_smoke_result.txt 为 PASSED；覆盖奖励卡预览按钮文本断言并刷新三档截图。"
+      },
+      {
+        "command": "Godot MCP run_project scene=res://tests/combat/run_flow_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "完整 Run Flow 冒烟结果文件 screenshots/run_flow_smoke_result.txt 为 PASSED，确认奖励预览未破坏整局流程。"
+      }
+    ],
+    "manual_checks": [],
+    "not_run_reason": "真实手打一局尚未执行；需要用户在 O17 前用正式 HUD 复核奖励选择是否足够清楚、有趣。"
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库尚未建立可复跑任务日志生成器；未手工编辑 ai-change-log.json 或 AI_CHANGELOG.html。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "本轮为复杂切片且项目文档建议提交，但用户本轮只说“继续”，未明确要求 commit；先保留未提交状态，等待用户确认是否提交。",
+    "included_files": [
+      "assets/localization/ui.csv",
+      "core/combat/CardCatalog.cs",
+      "core/combat/CombatResolver.cs",
+      "core/combat/CombatState.cs",
+      "docs/02_BACKLOG.md",
+      "docs/06_FEATURE_DESIGN.md",
+      "docs/features/README.md",
+      "docs/features/F021-card-reward-preview-archetypes.md",
+      "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "docs/tasks/logs/2026/06/2026-06-20-f021-card-reward-preview-archetypes.json",
+      "game/combat/CombatRuntime.cs",
+      "tests/combat/BattleHudSmokeValidation.cs",
+      "tests/core/Program.cs",
+      "ui/combat/BattleHud.cs"
+    ],
+    "excluded_files": [
+      "scenes/simple_mcp_scene.tscn"
+    ],
+    "commit_message": "完善卡牌奖励预览与构筑分叉",
+    "committed": false
+  },
+  "risks": [
+    "首版奖励多样性只按主标签去重，不是完整权重系统；长期仍可能需要稀有度、牌组倾向加权或已拥有卡去重。",
+    "奖励预览复用 FlowActions 按钮容器，足够验证玩法但还不是最终卡牌详情 UI。",
+    "新增卡牌效果是首版数值，真实手打后可能需要继续调平衡。"
+  ],
+  "followups": [
+    "O17 前用正式 HUD 手打一局，重点观察每场战斗后的奖励是否看得懂、是否真的诱发不同构筑选择。",
+    "若仍感觉同质，下一步优先做稀有度 / 权重 / 当前牌组倾向加权，而不是继续堆 UI。",
+    "考虑将卡牌定义迁移到数据资源或表格，提升后续扩内容和调参效率。"
+  ]
+}
