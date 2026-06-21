@@ -1,0 +1,127 @@
+{
+  "id": "2026-06-21-apply-audio-task-assets",
+  "date": "2026-06-21",
+  "status": "completed",
+  "source": "AI / Codex",
+  "request": "在项目中应用已生成的全部音频；用户确认采用方案 1A。",
+  "scope": {
+    "summary": "将 AUD-001 到 AUD-037 注册到 AudioManager，并把主菜单与战斗 HUD 的现有表现事件接入对应 BGM、UI 音效和 SFX。",
+    "related_feature": "F007-audio-system / F018-battle-ui-whisper-feedback",
+    "related_milestone": "O17 导出和提交材料",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": false,
+      "input": false,
+      "scene": false,
+      "ui_presentation": true,
+      "assets_config": true,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "game/audio/AudioManager.cs",
+      "summary": "新增 AUD 占位音频 ID 常量和 BGM / SFX / UI 资源映射；主菜单 BGM、UI 确认和取消改用新生成占位音频。"
+    },
+    {
+      "path": "ui/combat/BattleHud.cs",
+      "summary": "根据快照阶段请求普通战斗、Boss、试炼和结局 BGM；根据 Core / Runtime 事件请求出牌、护盾、热值、P 键、商店、事件、奖励、Boss 和结局音效。"
+    },
+    {
+      "path": "tests/audio/AudioSmokeValidation.cs",
+      "summary": "扩展音频冒烟验证，覆盖 AUD-002 到 AUD-037 的播放请求和总线路由。"
+    },
+    {
+      "path": "tests/combat/BattleHudSmokeValidation.cs",
+      "summary": "扩展 HUD 冒烟验证，断言 P 键、出牌、护盾、热值、商店、Boss、试炼和结局请求对应新音频 ID。"
+    },
+    {
+      "path": "assets/README.md",
+      "summary": "补充新增音频已注册到 AudioManager 并由表现层请求播放的说明。"
+    },
+    {
+      "path": "docs/production/AUDIO_TASKS.md",
+      "summary": "补充 AUD 音频当前已注册和应用到主菜单、HUD 事件的状态。"
+    },
+    {
+      "path": "docs/features/F007-audio-system.md",
+      "summary": "同步 AudioManager 当前已包含生产音频表占位资源注册表。"
+    },
+    {
+      "path": "docs/features/F018-battle-ui-whisper-feedback.md",
+      "summary": "记录 HUD 已按现有 Core / Runtime 事件接入 AUD 占位音频。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/06/2026-06-21-apply-audio-task-assets.json",
+      "summary": "记录本次应用音频资源、验证和交付状态。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "low",
+    "notes": "本次只注册和请求表现层音频资源；不修改 Core 规则、Runtime 裁定或玩法状态。HUD 根据已经返回的事件选择音效，不让音频结果影响规则。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "dotnet build CoreEchoes.csproj --no-restore",
+        "result": "passed",
+        "notes": "编译通过，0 warnings，0 errors。"
+      },
+      {
+        "command": "Godot MCP run_project scene=res://tests/audio/audio_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "输出 [AudioSmokeValidation] Passed.，errors 为空；覆盖新增 BGM / SFX / UI 音频 ID 可加载播放。"
+      },
+      {
+        "command": "Godot MCP run_project scene=res://tests/combat/battle_hud_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "结果文件 screenshots/battle_hud_smoke_result.txt 为 PASSED；HUD 音频请求断言通过。"
+      },
+      {
+        "command": "Godot MCP run_project scene=res://tests/ui/main_menu_options_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "输出 [MainMenuOptionsSmokeValidation] Passed.，errors 为空；主菜单选项和音量链路仍可运行。"
+      }
+    ],
+    "manual_checks": [
+      "确认 AudioManager 只在表现层注册资源路径，Core / Runtime 不引用 AudioStream 或具体音频路径。",
+      "确认 HUD 音频映射只消费 CombatRuntimeResult 事件和快照，不自行裁定玩法结果。",
+      "确认原 F007 历史测试音频文件仍保留。"
+    ],
+    "not_run_reason": ""
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库没有可用任务日志生成器；未手动刷新 ai-change-log.json 或 AI_CHANGELOG.html。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "用户未要求 commit，且工作区在任务开始前已有大量无关未提交改动；本次只交付文件变更和验证结果。",
+    "included_files": [
+      "assets/README.md",
+      "docs/features/F007-audio-system.md",
+      "docs/features/F018-battle-ui-whisper-feedback.md",
+      "docs/production/AUDIO_TASKS.md",
+      "docs/tasks/logs/2026/06/2026-06-21-apply-audio-task-assets.json",
+      "game/audio/AudioManager.cs",
+      "tests/audio/AudioSmokeValidation.cs",
+      "tests/combat/BattleHudSmokeValidation.cs",
+      "ui/combat/BattleHud.cs"
+    ],
+    "excluded_files": [
+      "任务开始前已存在的 .gitignore、CoreEchoes.csproj、core/、game/、ui/、scenes/、tests/、assets/ui/、assets/localization/、其它 docs/tasks/logs 改动，以及上一切片新增的音频 WAV / import / manifest / generator 文件"
+    ],
+    "commit_message": "",
+    "committed": false
+  },
+  "risks": [
+    "当前映射基于现有 Core / Runtime 事件粒度；少数更细的音效，如冻结破碎、抽牌通用、敌人受伤等资源已注册但需要后续更细事件或演出节点才能精准触发。",
+    "SFX 仍使用单个 AudioStreamPlayer，短时间连续 SFX 可能互相覆盖；若后续手感要求更高，可加轻量播放器池。",
+    "占位音频为程序化生成，不代表最终混音质量。"
+  ],
+  "followups": [
+    "人工通关时试听音量和触发频率，尤其是热值高危、P 键心跳和 Boss BGM 的疲劳度。",
+    "后续若 Core 增加更细事件，可补接 freeze_shatter、enemy_hurt、card_draw 等更精确触发。",
+    "正式替换音频素材时同步 assets/audio/generated_audio_manifest.json 或后续资源表。"
+  ]
+}
