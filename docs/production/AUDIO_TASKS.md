@@ -13,6 +13,8 @@
 
 已按本表生成一套本地程序化占位 WAV，生成器为 `scripts/generate_audio_tasks.py`，清单为 `assets/audio/generated_audio_manifest.json`。当前文件用于 Game Jam 阶段补齐播放资源和验证链路；正式音效或 BGM 后续可在同目录替换，并同步 manifest 或资源映射。
 
+当前应用状态：AUD-001 到 AUD-037 已注册到 `AudioManager`，主菜单使用新主菜单 BGM 和 UI 音效；战斗 HUD 已按现有 Core / Runtime 事件接入普通战斗、Boss、试炼、结局、出牌、护盾、热值、P 键、商店、事件、奖励等可识别触发点。尚未出现的细分演出会先保留为可请求资源，后续事件更细时再补触发。
+
 ## 需求表
 
 | 编号 | 音效/BGM | 优先级 | 状态 | 负责人 | 使用位置 | 备注 |

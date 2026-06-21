@@ -45,6 +45,11 @@ public partial class AudioSmokeValidation : Node
         Assert(manager.LastRequestCategory == AudioRequestCategory.Ui, "UI cancel request should be classified as UI.");
         Assert(manager.LastRequestBusName == AudioManager.UiBusName, "UI cancel request should route to the UI bus.");
 
+        Assert(manager.RequestBgm("combat_cavern"), "AUD-002 combat BGM should be configured.");
+        Assert(manager.RequestBgm("boss_debt_reclaim"), "AUD-003 boss BGM should be configured.");
+        Assert(manager.RequestBgm("true_trial_echo"), "AUD-004 trial BGM should be configured.");
+        Assert(manager.RequestBgm("ending_screen"), "AUD-005 ending BGM should be configured.");
+
         played = manager.RequestSfx(AudioManager.PlaceholderHitId);
         Assert(played, "Configured placeholder SFX resource should play.");
         Assert(manager.LastRequestCategory == AudioRequestCategory.Sfx, "SFX request should be classified as SFX.");
@@ -54,6 +59,44 @@ public partial class AudioSmokeValidation : Node
         Assert(played, "Configured main menu BGM resource should play.");
         Assert(manager.LastRequestCategory == AudioRequestCategory.Bgm, "BGM request should be classified as BGM.");
         Assert(manager.LastRequestBusName == AudioManager.BgmBusName, "BGM request should route to the BGM bus.");
+
+        foreach (var soundId in new[]
+        {
+            "card_draw",
+            "card_play_generic",
+            "ice_attack",
+            "ice_shield",
+            "heat_down",
+            "draw_action_gain",
+            "freeze_apply",
+            "freeze_shatter",
+            "player_hurt",
+            "enemy_hurt",
+            "enemy_death",
+            "heat_rise",
+            "heat_high_warning",
+            "p_key_low_hum",
+            "p_key_heartbeat",
+            "touch_it_moment",
+            "dark_card_play",
+            "heart_mark_gain",
+            "restraint_echo_gain",
+            "shop_open",
+            "shop_purchase_upgrade",
+            "event_open",
+            "event_touch_it",
+            "boss_entrance",
+            "boss_reclaim_trigger",
+            "boss_earthcore_rebirth",
+            "true_trial_turn_chime",
+            "ending_death_stinger",
+            "ending_incomplete_truth_stinger",
+            "ending_true_stinger",
+        })
+        {
+            Assert(manager.RequestSfx(soundId), $"Generated SFX should be configured: {soundId}");
+            Assert(manager.LastRequestBusName == AudioManager.SfxBusName, $"{soundId} should route to the SFX bus.");
+        }
 
         played = manager.RequestUiSound("unknown_ui_sound");
         Assert(!played, "Unknown UI sound should skip playback without failing validation.");

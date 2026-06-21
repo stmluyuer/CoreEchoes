@@ -461,8 +461,12 @@ public sealed class CombatRuntime
 			card.InstanceId,
 			card.CardId,
 			definition.NameKey,
+			definition.DescriptionKey,
 			Math.Max(0, definition.Cost + modifier),
-			definition.TargetType
+			definition.TargetType,
+			definition.Kind,
+			definition.Archetypes,
+			definition.IsCombatEffectImplemented
 		);
 	}
 
@@ -525,7 +529,12 @@ public sealed class CombatRuntime
 			card.InstanceId,
 			card.CardId,
 			definition.NameKey,
+			definition.DescriptionKey,
 			definition.Kind,
+			definition.Cost,
+			definition.TargetType,
+			definition.Archetypes,
+			definition.IsCombatEffectImplemented,
 			card.IsUpgraded
 		);
 	}
@@ -537,7 +546,12 @@ public sealed class CombatRuntime
 			candidate.CandidateId,
 			candidate.CardId,
 			definition.NameKey,
-			definition.Kind
+			definition.DescriptionKey,
+			definition.Kind,
+			definition.Cost,
+			definition.TargetType,
+			definition.Archetypes,
+			definition.IsCombatEffectImplemented
 		);
 	}
 
@@ -548,7 +562,12 @@ public sealed class CombatRuntime
 			item.ItemId,
 			item.CardId,
 			definition.NameKey,
+			definition.DescriptionKey,
 			definition.Kind,
+			definition.Cost,
+			definition.TargetType,
+			definition.Archetypes,
+			definition.IsCombatEffectImplemented,
 			item.Price,
 			item.IsPurchased
 		);
@@ -645,7 +664,12 @@ public sealed record DeckCardSnapshot(
 	string InstanceId,
 	string CardId,
 	string NameKey,
+	string DescriptionKey,
 	CardKind Kind,
+	int Cost,
+	CardTargetType TargetType,
+	IReadOnlyList<CardArchetype> Archetypes,
+	bool IsCombatEffectImplemented,
 	bool IsUpgraded
 );
 
@@ -660,7 +684,12 @@ public sealed record RewardCandidateSnapshot(
 	string CandidateId,
 	string CardId,
 	string NameKey,
-	CardKind Kind
+	string DescriptionKey,
+	CardKind Kind,
+	int Cost,
+	CardTargetType TargetType,
+	IReadOnlyList<CardArchetype> Archetypes,
+	bool IsCombatEffectImplemented
 );
 
 public sealed record ShopSnapshot(
@@ -674,7 +703,12 @@ public sealed record ShopCardItemSnapshot(
 	string ItemId,
 	string CardId,
 	string NameKey,
+	string DescriptionKey,
 	CardKind Kind,
+	int Cost,
+	CardTargetType TargetType,
+	IReadOnlyList<CardArchetype> Archetypes,
+	bool IsCombatEffectImplemented,
 	int Price,
 	bool IsPurchased
 );
@@ -732,14 +766,19 @@ public sealed record PlayerCombatSnapshot(
 /// <param name="InstanceId">本局战斗中的卡牌实例 ID。</param>
 /// <param name="CardId">卡牌定义 ID。</param>
 /// <param name="NameKey">卡牌名称本地化 key。</param>
+/// <param name="DescriptionKey">卡牌效果描述本地化 key。</param>
 /// <param name="Cost">打出卡牌需要的行动点。</param>
 /// <param name="TargetType">卡牌目标类型。</param>
 public sealed record CardCombatSnapshot(
 	string InstanceId,
 	string CardId,
 	string NameKey,
+	string DescriptionKey,
 	int Cost,
-	CardTargetType TargetType
+	CardTargetType TargetType,
+	CardKind Kind,
+	IReadOnlyList<CardArchetype> Archetypes,
+	bool IsCombatEffectImplemented
 );
 
 /// <summary>

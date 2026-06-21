@@ -11,11 +11,11 @@
 
 ## 目标
 
-明确项目后续音频系统的最小边界：Godot 音频总线、BGM / SFX / UI 三类声音、以及 `AudioManager` 的职责。当前实现已建立最小总线、Autoload 音频入口、配置音量应用、主菜单音量设置和一组自制占位测试音频；仍不制作正式音频素材。
+明确项目后续音频系统的最小边界：Godot 音频总线、BGM / SFX / UI 三类声音、以及 `AudioManager` 的职责。当前实现已建立最小总线、Autoload 音频入口、配置音量应用、主菜单音量设置、一组自制测试音频，以及 `docs/production/AUDIO_TASKS.md` 对应的程序化占位音频注册表。
 
 ## 非目标
 
-- 不制作正式音乐和音效；当前 WAV 只作为测试音量和播放链路的占位素材。
+- 不制作人工最终版音乐和音效；当前新增 WAV 仍是程序化占位素材。
 - 不实现正式 `AudioStreamPlayer` 播放器池、淡入淡出、动态音乐或音频中间件。
 - 不提前创建 `assets/audio/` 下的正式音频文件。
 - 不让音频回调决定规则结果。
@@ -63,11 +63,13 @@ Master
 
 - `default_bus_layout.tres`：提交 `Master`、`BGM`、`SFX`、`UI` 的轻量总线布局。
 - `project.godot`：将 `res://game/audio/AudioManager.cs` 注册为 Autoload。
-- `game/audio/AudioManager.cs`：启动时确保 BGM / SFX / UI 总线存在，读取 `UserSettingsStore.Load()` 并应用音量；提供 BGM、SFX、UI 三类播放请求入口，并将测试音频 ID 路由到对应 WAV 资源和总线。
+- `game/audio/AudioManager.cs`：启动时确保 BGM / SFX / UI 总线存在，读取 `UserSettingsStore.Load()` 并应用音量；提供 BGM、SFX、UI 三类播放请求入口，并将测试音频与 AUD-001 到 AUD-037 的占位音频 ID 路由到对应 WAV 资源和总线。
 - `ui/menus/MainMenu.cs` 与 `scenes/main_menu.tscn`：在主菜单设置面板接入 Master / BGM / SFX / UI 四个音量滑杆，写回 F006 的 `user://settings.json`，并立即应用到音频总线。
-- `assets/audio/music/main_menu_loop.wav`：自制 6 秒占位菜单 BGM。
+- `assets/audio/music/main_menu_loop.wav`：自制 6 秒占位菜单 BGM，保留用于历史测试素材。
+- `assets/audio/music/main_menu_theme.wav`、`combat_cavern_loop.wav`、`boss_debt_reclaim_loop.wav`、`true_trial_echo_loop.wav`、`ending_screen_loop.wav`：生产音频表对应的 BGM 占位资源。
 - `assets/audio/sfx/placeholder_hit.wav`：自制占位 SFX。
 - `assets/audio/sfx/ui/ui_confirm.wav` 和 `assets/audio/sfx/ui/ui_cancel.wav`：自制 UI 确认 / 取消音效。
+- `assets/audio/sfx/` 与 `assets/audio/sfx/ui/` 下的新增 WAV：生产音频表对应的战斗、P 键、Boss、商店、事件、结局和 UI 占位音效。
 - `tests/audio/audio_smoke_validation.tscn`：覆盖总线存在、音量映射、测试资源加载播放、未知 ID 跳过和分类路由。
 
 ## AudioManager 边界
@@ -116,7 +118,7 @@ assets/audio/sfx/
 assets/audio/sfx/ui/
 ```
 
-当前目录下的 WAV 只用于测试播放链路。正式采用或替换素材时，仍需按 F008 记录来源、用途和授权。
+当前目录下的新增 WAV 来自 `scripts/generate_audio_tasks.py` 本地程序化合成，用于 Game Jam 阶段表现占位和播放链路。正式采用或替换素材时，仍需按 F008 记录来源、用途和授权。
 
 ## 验收标准
 

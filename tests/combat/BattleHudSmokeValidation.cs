@@ -58,7 +58,14 @@ public partial class BattleHudSmokeValidation : Control
         Assert(_hud.EnemyStatusText.Contains("HP 24/24"), "HUD should show enemy health.");
         Assert(_hud.EnemyStatusText.Contains("Intent attack 6"), "HUD should show enemy intent.");
         Assert(_hud.HandCardCount > 0, "HUD should create hand cards.");
-        Assert(_hud.ActiveBackgroundPathForSmokeTest.Contains("background_red_cavern.png"), "HUD should use generated O17 combat background.");
+        Assert(_hud.HandUsesFanLayoutForSmokeTest, "HUD hand should use a fan layout container.");
+        Assert(_hud.HandFanRotatedCardCountForSmokeTest >= 2, "HUD hand fan should rotate outer cards.");
+        _hud.BeginFirstCardDragForSmokeTest();
+        Assert(_hud.DragPreviewVisibleForSmokeTest, "Pressing a card should immediately start a drag preview.");
+        _hud.CancelCardDragForSmokeTest();
+        Assert(!_hud.DragPreviewVisibleForSmokeTest, "Cancelled drag should clear the card preview.");
+        Assert(_hud.ActiveBackgroundPathForSmokeTest.Contains("background_shallow_mine.png"), "HUD should use generated O17 shallow mine background for layer 1.");
+        Assert(_hud.VisibleEnemyTexturePathsForSmokeTest.Contains("enemy_heat_rock_worm_v2_256.png"), "HUD should use generated O17 heat rock worm art.");
         Assert(_hud.ActivePKeyIconPathForSmokeTest.Contains("p_key_safe.png"), "HUD should use generated O17 safe P-key icon.");
         Assert(_hud.GeneratedStatusIconCountForSmokeTest >= 4, "HUD should use generated O17 status icons.");
         Assert(_hud.UsesGeneratedCardFrameForSmokeTest, "HUD should use generated O17 card frame assets.");
@@ -87,13 +94,36 @@ public partial class BattleHudSmokeValidation : Control
         Assert(_hud.HeartMarkVisible, "Confirmed P key touch should show heart marks.");
         Assert(_hud.MarkEdgeVisible, "Confirmed P key touch should show mark edge feedback.");
         Assert(_hud.FeedbackText.Contains("HeartMarkChanged"), "Confirmed P key touch should expose heart mark event.");
-        Assert(_hud.LastAudioRequestIdForSmokeTest == AudioManager.PlaceholderHitId, "P key touch should request whisper SFX.");
+        Assert(
+            _hud.LastAudioRequestIdForSmokeTest == "touch_it_moment",
+            $"P key touch should request touch-it SFX, got '{_hud.LastAudioRequestIdForSmokeTest}'."
+        );
+
+        _hud.StartDefaultCombatForSmokeTest(12);
+        _hud.DragFirstEnemyCardToEnemyForSmokeTest();
+        Assert(!_hud.DragPreviewVisibleForSmokeTest, "Accepted drag play should clear the card preview.");
+        Assert(_hud.ActionStatusText.Contains("AP 2/3"), "Dragging an enemy card to an enemy should refresh action points.");
+        Assert(_hud.EnemyStatusText.Contains("HP 18/24"), "Dragging Ice Blade to an enemy should damage the enemy.");
+        Assert(_hud.LastAudioRequestIdForSmokeTest == "ice_attack", "Ice attack card should request ice attack SFX.");
+
+        _hud.StartDefaultCombatForSmokeTest(12);
+        _hud.DragFirstEnemyCardToInvalidAreaForSmokeTest();
+        Assert(!_hud.DragPreviewVisibleForSmokeTest, "Invalid drag release should clear the card preview.");
+        Assert(_hud.FeedbackText.Contains("Drag cancelled"), "Invalid drag release should show a clear cancellation.");
+        Assert(_hud.EnemyStatusText.Contains("HP 24/24"), "Invalid drag release should not damage the enemy.");
+
+        _hud.StartDefaultCombatWithCardForSmokeTest(CardIds.IceShield);
+        _hud.DragCardToBattlefieldForSmokeTest(CardIds.IceShield);
+        Assert(!_hud.DragPreviewVisibleForSmokeTest, "Self card drag play should clear the card preview.");
+        Assert(_hud.PlayerStatusText.Contains("Block 8"), "Dragging Ice Shield to the battlefield should grant block.");
+        Assert(_hud.ActionStatusText.Contains("AP 2/3"), "Dragging Ice Shield to the battlefield should spend AP.");
+        Assert(_hud.LastAudioRequestIdForSmokeTest == "ice_shield", "Ice Shield should request shield SFX.");
 
         _hud.StartDefaultCombatForSmokeTest(12);
         _hud.PlayFirstCardForSmokeTest();
         Assert(_hud.ActionStatusText.Contains("AP 2/3"), "Clicking first card should refresh action points.");
         Assert(_hud.EnemyStatusText.Contains("HP 18/24"), "Clicking first enemy card should damage the enemy.");
-        Assert(_hud.LastAudioRequestIdForSmokeTest == AudioManager.UiConfirmId, "Accepted card play should request UI confirm audio.");
+        Assert(_hud.LastAudioRequestIdForSmokeTest == "ice_attack", "Accepted attack card should request combat attack audio.");
 
         _hud.StartDefaultCombatForSmokeTest(12);
         _hud.PlayFirstCardWithInvalidTargetForSmokeTest();
@@ -119,34 +149,49 @@ public partial class BattleHudSmokeValidation : Control
         Assert(_hud.PKeyDangerVisible, "High heat should push P key into danger style.");
         Assert(_hud.ActivePKeyIconPathForSmokeTest.Contains("p_key_high_risk.png"), "High heat should use generated O17 high-risk P-key icon.");
         Assert(_hud.HeatEdgeVisible, "High heat should show heat edge feedback.");
+        Assert(_hud.LastAudioRequestIdForSmokeTest == "heat_rise", "Depth heat should request heat rise SFX.");
 
         _hud.StartDefaultCombatForSmokeTest(12);
         _hud.BeginAndLeaveShopForSmokeTest();
         Assert(_hud.RestraintEchoVisible, "Leaving shop untouched should show restraint echo.");
         Assert(_hud.EchoEdgeVisible, "Restraint echo should show cold blue edge feedback.");
         Assert(_hud.WhisperText.Contains("blue"), "Restraint echo should show localized echo whisper.");
+        Assert(_hud.LastAudioRequestIdForSmokeTest == "restraint_echo_gain", "Leaving shop untouched should request restraint echo SFX.");
 
-        _hud.StartDefaultCombatForSmokeTest(12);
-        _hud.CompleteCombatAndGenerateRewardForSmokeTest();
+        _hud.StartNewRunForSmokeTest(12);
+        _hud.CompleteCurrentCombatForRunSmokeTest();
         Assert(_hud.ProgressStatusText.Contains("Reward: Available"), "Reward state should be visible in formal HUD.");
         Assert(_hud.ProgressStatusText.Contains("Gold 30"), "Reward state should show reward gold.");
+        Assert(_hud.HasFlowActionForSmokeTest("reward_reward_1"), "Reward card 1 should be exposed as a flow action.");
+        Assert(_hud.HasFlowActionForSmokeTest("reward_reward_2"), "Reward card 2 should be exposed as a flow action.");
+        Assert(_hud.HasFlowActionForSmokeTest("reward_reward_3"), "Reward card 3 should be exposed as a flow action.");
+        var rewardText = _hud.GetFlowActionTextForSmokeTest("reward_reward_1");
+        Assert(rewardText.Contains("Cost"), "Reward card preview should show cost.");
+        Assert(rewardText.Contains("Target") || rewardText.Contains("No Target"), "Reward card preview should show target information.");
+        Assert(rewardText.Contains("Attack") || rewardText.Contains("攻击") || rewardText.Contains("Freeze") || rewardText.Contains("冻结") || rewardText.Contains("Block") || rewardText.Contains("格挡"), "Reward card preview should show archetype information.");
+        Assert(rewardText.Contains("Deal") || rewardText.Contains("造成") || rewardText.Contains("Gain") || rewardText.Contains("获得") || rewardText.Contains("Lower") || rewardText.Contains("热值"), "Reward card preview should show effect text.");
 
         _hud.StartDefaultCombatForSmokeTest(12);
         _hud.BeginShopForSmokeTest();
         Assert(_hud.ProgressStatusText.Contains("Shop: Open"), "Shop state should be visible in formal HUD.");
         Assert(_hud.ProgressStatusText.Contains("Cards 3/3"), "Shop state should show stock count.");
+        Assert(_hud.LastAudioRequestIdForSmokeTest == "shop_open", "Opening shop should request shop open SFX.");
 
         _hud.StartDefaultCombatForSmokeTest(12);
         _hud.AdvanceToTrialFinaleForSmokeTest();
         Assert(_hud.ProgressStatusText.Contains("Finale: Trial"), "Trial finale should be visible in formal HUD.");
         Assert(_hud.ActiveBackgroundPathForSmokeTest.Contains("background_earthcore.png"), "Trial finale should use generated O17 earthcore background.");
+        Assert(_hud.LastAudioRequestIdForSmokeTest == "true_trial_echo", "Trial finale should request trial BGM.");
         _hud.AdvanceTrialToTrueEndingForSmokeTest();
         Assert(_hud.ProgressStatusText.Contains("Ending: TrueEnding"), "True ending should be visible in formal HUD.");
+        Assert(_hud.ActiveBackgroundPathForSmokeTest.Contains("ending_true_ending.png"), "True ending should use generated O17 true ending art.");
+        Assert(_hud.LastAudioRequestIdForSmokeTest == "ending_true_stinger", "True ending should request true ending sting.");
 
         _hud.StartDefaultCombatForSmokeTest(12);
         _hud.AdvanceToBossFinaleForSmokeTest();
         Assert(_hud.ProgressStatusText.Contains("Finale: Boss"), "Boss finale should be visible in formal HUD.");
         Assert(_hud.VisibleEnemyTexturePathsForSmokeTest.Contains("boss_earthcore_shadow_512.png"), "Boss finale should use generated O17 earthcore shadow art.");
+        Assert(_hud.LastAudioRequestIdForSmokeTest == "boss_debt_reclaim", "Boss finale should request boss BGM.");
 
         LocalizationService.ApplySettings(UserSettings.Default with { Language = LocalizationService.ChineseLanguage });
         _hud.StartDefaultCombatForSmokeTest(12);

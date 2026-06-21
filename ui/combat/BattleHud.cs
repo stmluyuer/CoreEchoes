@@ -12,26 +12,54 @@ using Godot;
 /// </summary>
 public partial class BattleHud : Control
 {
+    private const string ShallowMineBackgroundPath = "res://assets/ui/placeholders/generated/backgrounds/background_shallow_mine.png";
     private const string CombatBackgroundPath = "res://assets/ui/placeholders/generated/backgrounds/background_red_cavern.png";
     private const string EarthcoreBackgroundPath = "res://assets/ui/placeholders/generated/backgrounds/background_earthcore.png";
     private const string DeathChoiceBackgroundPath = "res://assets/ui/placeholders/generated/backgrounds/background_death_choice.png";
-    private const string EnemyPlaceholderPath = "res://assets/ui/placeholders/combat/enemy_heat_rock_worm_placeholder.png";
+    private const string EventSupplyBoxBackgroundPath = "res://assets/ui/placeholders/generated/events/event_supply_box.png";
+    private const string EventTrappedExplorerBackgroundPath = "res://assets/ui/placeholders/generated/events/event_trapped_explorer.png";
+    private const string EventSilentAltarBackgroundPath = "res://assets/ui/placeholders/generated/events/event_silent_altar.png";
+    private const string EndingDeathBackgroundPath = "res://assets/ui/placeholders/generated/endings/ending_death.png";
+    private const string EndingIncompleteTruthBackgroundPath = "res://assets/ui/placeholders/generated/endings/ending_incomplete_truth.png";
+    private const string EndingTrueBackgroundPath = "res://assets/ui/placeholders/generated/endings/ending_true_ending.png";
+    private const string HeatRockWormEnemyPath = "res://assets/ui/placeholders/generated/enemies/enemy_heat_rock_worm_v2_256.png";
     private const string CaveBatEnemyPath = "res://assets/ui/placeholders/generated/enemies/enemy_cave_bat_256.png";
+    private const string StoneGolemEnemyPath = "res://assets/ui/placeholders/generated/enemies/enemy_stone_golem_320.png";
+    private const string AshPriestEnemyPath = "res://assets/ui/placeholders/generated/enemies/enemy_ash_priest_320.png";
+    private const string BlackIceGuardEnemyPath = "res://assets/ui/placeholders/generated/enemies/enemy_black_ice_guard_384.png";
     private const string EarthcoreShadowEnemyPath = "res://assets/ui/placeholders/generated/enemies/boss_earthcore_shadow_512.png";
+    private const string EarthcoreShadowPhase2EnemyPath = "res://assets/ui/placeholders/generated/enemies/boss_earthcore_shadow_phase2_512.png";
     private const string IceBladeCardPath = "res://assets/ui/placeholders/combat/card_ice_blade_placeholder.png";
     private const string IceBreathCardPath = "res://assets/ui/placeholders/combat/card_ice_breath_placeholder.png";
     private const string IceShieldCardPath = "res://assets/ui/placeholders/combat/card_ice_shield_placeholder.png";
     private const string WaterWaveCardPath = "res://assets/ui/placeholders/combat/card_water_wave_placeholder.png";
+    private const string FrostSlashCardPath = "res://assets/ui/placeholders/generated/cards/card_frost_slash.png";
+    private const string ShatterIceCardPath = "res://assets/ui/placeholders/generated/cards/card_shatter_ice.png";
+    private const string FrostArmorCardPath = "res://assets/ui/placeholders/generated/cards/card_frost_armor.png";
+    private const string ColdEntanglementCardPath = "res://assets/ui/placeholders/generated/cards/card_cold_entanglement.png";
+    private const string ColdSurgeCardPath = "res://assets/ui/placeholders/generated/cards/card_cold_surge.png";
+    private const string FrozenBloodCardPath = "res://assets/ui/placeholders/generated/cards/card_frozen_blood.png";
+    private const string SteadyDescentCardPath = "res://assets/ui/placeholders/generated/cards/card_steady_descent.png";
+    private const string RecenterBreathCardPath = "res://assets/ui/placeholders/generated/cards/card_recenter_breath.png";
+    private const string HeartClawCardPath = "res://assets/ui/placeholders/generated/cards/card_heart_claw.png";
+    private const string BlackBloodReturnCardPath = "res://assets/ui/placeholders/generated/cards/card_black_blood_return.png";
+    private const string BorrowedColdCardPath = "res://assets/ui/placeholders/generated/cards/card_borrowed_cold.png";
+    private const string EchoTradeCardPath = "res://assets/ui/placeholders/generated/cards/card_echo_trade.png";
+    private const string CalmEchoCardPath = "res://assets/ui/placeholders/generated/cards/card_calm_echo.png";
+    private const string GuardHeartCardPath = "res://assets/ui/placeholders/generated/cards/card_guard_heart.png";
+    private const string SurfaceMemoryCardPath = "res://assets/ui/placeholders/generated/cards/card_surface_memory.png";
     private const string PKeySafeIconPath = "res://assets/ui/placeholders/generated/icons/p_key_safe.png";
     private const string PKeyDangerIconPath = "res://assets/ui/placeholders/generated/icons/p_key_danger.png";
     private const string PKeyHighRiskIconPath = "res://assets/ui/placeholders/generated/icons/p_key_high_risk.png";
     private const string PKeyNearDeathIconPath = "res://assets/ui/placeholders/generated/icons/p_key_near_death.png";
+    private const string PKeyTouchFlashOverlayPath = "res://assets/ui/placeholders/generated/overlays/p_key_touch_flash_overlay.png";
     private const string HealthBarIconPath = "res://assets/ui/placeholders/generated/ui/bar_health.png";
     private const string ShieldBarIconPath = "res://assets/ui/placeholders/generated/ui/bar_shield.png";
     private const string HeatBarIconPath = "res://assets/ui/placeholders/generated/ui/bar_heat.png";
     private const string ActionPointIconPath = "res://assets/ui/placeholders/generated/ui/icon_action_point.png";
     private const string CardFrameNormalPath = "res://assets/ui/placeholders/generated/ui/card_frame_normal.png";
     private const string CardFrameDarkPath = "res://assets/ui/placeholders/generated/ui/card_frame_dark.png";
+    private const string CardFrameEchoPath = "res://assets/ui/placeholders/generated/ui/card_frame_echo_300x420.png";
 
     private static readonly Color StonePanel = new(0.09f, 0.095f, 0.105f, 0.88f);
     private static readonly Color StoneBorder = new(0.45f, 0.48f, 0.52f, 0.82f);
@@ -39,12 +67,45 @@ public partial class BattleHud : Control
     private static readonly Color HeartRedDim = new(0.24f, 0.035f, 0.045f, 0.92f);
     private static readonly Color EchoBlue = new(0.25f, 0.66f, 0.92f, 1f);
     private static readonly Color FrostText = new(0.82f, 0.94f, 1f, 1f);
+    private static readonly Vector2 HandCardSize = new(112, 126);
+    private static readonly Vector2 HandFanMinimumSize = new(700, 150);
+    private static readonly Vector2 DragPreviewScale = new(1.1f, 1.1f);
+    private const double PKeyTouchFlashDuration = 0.45;
+    private const float PKeyTouchFlashStartAlpha = 0.52f;
+    private static readonly IReadOnlyDictionary<string, string> CardDescriptionFallbacks = new Dictionary<string, string>
+    {
+        ["card.ice_blade.desc"] = "造成 6 点伤害，热值 -3。",
+        ["card.ice_shield.desc"] = "获得 8 护盾，热值 -2。",
+        ["card.ice_breath.desc"] = "热值 -5，抽 1 张牌。",
+        ["card.water_flow.desc"] = "造成 4 点伤害，施加 1 层冻结。",
+        ["card.frost_slash.desc"] = "造成 14 点伤害；若目标有冻结，改为 20 点。",
+        ["card.shatter_ice.desc"] = "对所有敌人造成 8 点伤害；冻结敌人受到 14 点并移除冻结。",
+        ["card.frost_armor.desc"] = "获得 16 护盾；热值高于 50 时热值 -5。",
+        ["card.cold_entanglement.desc"] = "获得 5 护盾；所有敌人获得 1 层冻结。",
+        ["card.cold_surge.desc"] = "热值 -20；若原热值高于 70，抽 1 张牌。",
+        ["card.frozen_blood.desc"] = "热值 -12，失去 3 点生命。",
+        ["card.steady_descent.desc"] = "获得 6 护盾；若热值低于 50，获得 1 金币。",
+        ["card.recenter_breath.desc"] = "抽 2 张牌；本回合下一张降热牌额外热值 -3。",
+        ["card.heart_claw.desc"] = "造成 18 点伤害，热值 +10。",
+        ["card.black_blood_return.desc"] = "回复当前热值 40% 的生命；最大生命 -2。",
+        ["card.borrowed_cold.desc"] = "热值 -40，抽 1 张牌，获得 1 层地心印记。",
+        ["card.echo_trade.desc"] = "抽 4 张牌，本回合 AP +1。地心会记住这笔债。",
+        ["card.calm_echo.desc"] = "热值 -4；若本局从未触碰它，抽 1 张牌。",
+        ["card.guard_heart.desc"] = "获得 10 护盾；若地心印记为 0，改为 15。",
+        ["card.surface_memory.desc"] = "热值 -12 并回复 5；若从未触碰它，二者翻倍。",
+    };
 
     private readonly List<Button> _cardButtons = new();
     private readonly List<PanelContainer> _enemyPanels = new();
     private readonly Dictionary<string, Button> _flowActionButtons = new();
     private readonly List<string> _visibleEnemyTexturePaths = new();
 
+    private bool _isDraggingCard;
+    private bool _suppressNextCardPress;
+    private CardCombatSnapshot _draggedCard;
+    private Button _draggedCardButton;
+    private Control _dragPreview;
+    private Vector2 _dragPreviewTargetPosition;
     private CombatRuntime _runtime;
     private RunFlowRuntime _runFlowRuntime;
     private IRuntimeDebugProvider _debugProvider;
@@ -52,18 +113,20 @@ public partial class BattleHud : Control
     private bool _shopGiftChoicesVisible;
     private int _pKeyDangerLevel;
     private string _lastAudioRequestId = string.Empty;
+    private string _lastBgmRequestId = string.Empty;
     private Label _playerStatusLabel;
     private Label _heatStatusLabel;
     private ProgressBar _heatBar;
     private Label _runStatusLabel;
     private Label _goldLabel;
     private Label _enemyStatusLabel;
+    private Control _battlefield;
     private HBoxContainer _enemyRow;
     private VBoxContainer _pileColumn;
     private Label _actionPointLabel;
     private Label _drawPileLabel;
     private Label _discardPileLabel;
-    private HBoxContainer _handRow;
+    private Control _handRow;
     private VBoxContainer _actionColumn;
     private Button _endTurnButton;
     private Button _pKeyButton;
@@ -79,6 +142,8 @@ public partial class BattleHud : Control
     private ColorRect _heatEdge;
     private ColorRect _markEdge;
     private ColorRect _echoEdge;
+    private TextureRect _pKeyTouchFlashOverlay;
+    private double _pKeyTouchFlashRemaining;
     private string _activeBackgroundPath = string.Empty;
     private string _activePKeyIconPath = string.Empty;
     private int _generatedStatusIconCount;
@@ -92,7 +157,52 @@ public partial class BattleHud : Control
 
     public override void _ExitTree()
     {
+        ClearCardDragState();
         UnregisterDebugProvider();
+    }
+
+    public override void _Process(double delta)
+    {
+        UpdatePKeyTouchFlash(delta);
+
+        if (_dragPreview is null || !IsInstanceValid(_dragPreview))
+        {
+            return;
+        }
+
+        var weight = Mathf.Clamp((float)delta * 18.0f, 0.0f, 1.0f);
+        _dragPreview.GlobalPosition = _dragPreview.GlobalPosition.Lerp(_dragPreviewTargetPosition, weight);
+    }
+
+    public override void _Input(InputEvent @event)
+    {
+        if (!_isDraggingCard)
+        {
+            return;
+        }
+
+        if (@event is InputEventMouseMotion mouseMotion)
+        {
+            HandleCardPointerMove(mouseMotion.Position);
+            return;
+        }
+
+        if (@event is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: false } mouseButton)
+        {
+            HandleCardPointerRelease(mouseButton.Position);
+            return;
+        }
+
+        if (@event is InputEventScreenDrag screenDrag)
+        {
+            HandleCardPointerMove(screenDrag.Position);
+            return;
+        }
+
+        if (@event is InputEventScreenTouch { Pressed: false } screenTouch)
+        {
+            HandleCardPointerRelease(screenTouch.Position);
+        }
     }
 
     public override void _UnhandledInput(InputEvent @event)
@@ -155,6 +265,14 @@ public partial class BattleHud : Control
 
     public string LastAudioRequestIdForSmokeTest => _lastAudioRequestId;
 
+    public bool HandUsesFanLayoutForSmokeTest =>
+        _handRow is not HBoxContainer && string.Equals(_handRow?.Name.ToString(), "HandFan", StringComparison.Ordinal);
+
+    public int HandFanRotatedCardCountForSmokeTest =>
+        _cardButtons.Count(button => button is not null && IsInstanceValid(button) && Mathf.Abs(button.RotationDegrees) > 0.1f);
+
+    public bool DragPreviewVisibleForSmokeTest => _dragPreview is not null && IsInstanceValid(_dragPreview);
+
     public int FlowActionCountForSmokeTest => _flowActionButtons.Count;
 
     public CombatSnapshot SnapshotForSmokeTest => _snapshot;
@@ -214,6 +332,13 @@ public partial class BattleHud : Control
         return _flowActionButtons.ContainsKey(actionId);
     }
 
+    public string GetFlowActionTextForSmokeTest(string actionId)
+    {
+        return _flowActionButtons.TryGetValue(actionId, out var button)
+            ? button.Text
+            : string.Empty;
+    }
+
     public void PressFlowActionForSmokeTest(string actionId)
     {
         if (!_flowActionButtons.TryGetValue(actionId, out var button))
@@ -239,6 +364,20 @@ public partial class BattleHud : Control
         var runtime = new CombatRuntime();
         AttachRuntime(runtime);
         return runtime.StartDefaultCombat(seed);
+    }
+
+    public CombatSnapshot StartDefaultCombatWithCardForSmokeTest(string cardId)
+    {
+        for (var seed = 0; seed < 64; seed++)
+        {
+            var snapshot = StartDefaultCombatForSmokeTest(seed);
+            if (snapshot.Hand.Any(item => string.Equals(item.CardId, cardId, StringComparison.Ordinal)))
+            {
+                return snapshot;
+            }
+        }
+
+        throw new InvalidOperationException($"Could not find opening hand with card: {cardId}");
     }
 
     public void ApplySnapshot(CombatSnapshot snapshot)
@@ -281,6 +420,7 @@ public partial class BattleHud : Control
         RefreshTemptation(snapshot);
         RefreshEdges(snapshot);
         RefreshBackground(snapshot);
+        RefreshBgm(snapshot);
         RefreshProgression(snapshot);
         RefreshFlowActions(snapshot);
         RefreshCombatControlVisibility(snapshot);
@@ -293,6 +433,11 @@ public partial class BattleHud : Control
         _feedbackLabel.Text = result.Accepted
             ? FormatEvents(result.Events)
             : LocalizationService.Format(LocalizationKeys.BattleFeedbackRejected, result.RejectionReason);
+        if (result.Accepted && result.Events.Any(item => item.Type == CombatEventType.PKeyTouched))
+        {
+            ShowPKeyTouchFlash();
+        }
+
         PlayFeedbackAudio(result);
     }
 
@@ -347,6 +492,83 @@ public partial class BattleHud : Control
         }
 
         RequestPlayCard(card);
+    }
+
+    public void DragFirstEnemyCardToEnemyForSmokeTest()
+    {
+        var card = _snapshot?.Hand.FirstOrDefault(item => item.TargetType == CardTargetType.Enemy);
+        if (card is null)
+        {
+            SetFeedback(LocalizationService.Text(LocalizationKeys.BattleFeedbackNoEnemyCard));
+            return;
+        }
+
+        var dropPosition = GetFirstEnemyDropPosition();
+        BeginCardDrag(card, dropPosition);
+        HandleCardPointerRelease(dropPosition);
+    }
+
+    public void BeginFirstCardDragForSmokeTest()
+    {
+        var card = _snapshot?.Hand.FirstOrDefault();
+        if (card is null)
+        {
+            SetFeedback(LocalizationService.Text(LocalizationKeys.BattleFeedbackNoCard));
+            return;
+        }
+
+        var button = FindCardButton(card);
+        var startPosition = button is not null && IsInstanceValid(button)
+            ? button.GetGlobalRect().Position + button.GetGlobalRect().Size / 2.0f
+            : GetBattlefieldDropPosition();
+        BeginCardDrag(card, startPosition);
+    }
+
+    public void CancelCardDragForSmokeTest()
+    {
+        ClearCardDragState();
+    }
+
+    public void DragFirstEnemyCardToInvalidAreaForSmokeTest()
+    {
+        var card = _snapshot?.Hand.FirstOrDefault(item => item.TargetType == CardTargetType.Enemy);
+        if (card is null)
+        {
+            SetFeedback(LocalizationService.Text(LocalizationKeys.BattleFeedbackNoEnemyCard));
+            return;
+        }
+
+        var dropPosition = new Vector2(4, 4);
+        BeginCardDrag(card, dropPosition);
+        HandleCardPointerRelease(dropPosition);
+    }
+
+    public void DragFirstNonEnemyCardToBattlefieldForSmokeTest()
+    {
+        var card = _snapshot?.Hand.FirstOrDefault(item => item.TargetType != CardTargetType.Enemy);
+        if (card is null)
+        {
+            SetFeedback(LocalizationService.Text(LocalizationKeys.BattleFeedbackNoCard));
+            return;
+        }
+
+        var dropPosition = GetBattlefieldDropPosition();
+        BeginCardDrag(card, dropPosition);
+        HandleCardPointerRelease(dropPosition);
+    }
+
+    public void DragCardToBattlefieldForSmokeTest(string cardId)
+    {
+        var card = _snapshot?.Hand.FirstOrDefault(item => string.Equals(item.CardId, cardId, StringComparison.Ordinal));
+        if (card is null)
+        {
+            SetFeedback(LocalizationService.Text(LocalizationKeys.BattleFeedbackNoCard));
+            return;
+        }
+
+        var dropPosition = GetBattlefieldDropPosition();
+        BeginCardDrag(card, dropPosition);
+        HandleCardPointerRelease(dropPosition);
     }
 
     public void PlayFirstCardWithInvalidTargetForSmokeTest()
@@ -497,6 +719,20 @@ public partial class BattleHud : Control
         _markEdge = CreateEdgeOverlay("MarkEdge", new Color(0.78f, 0.02f, 0.05f, 0.12f));
         _echoEdge = CreateEdgeOverlay("EchoEdge", new Color(0.12f, 0.55f, 0.86f, 0.13f));
 
+        _pKeyTouchFlashOverlay = new TextureRect
+        {
+            Name = "PKeyTouchFlashOverlay",
+            Texture = LoadTexture(PKeyTouchFlashOverlayPath),
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
+            MouseFilter = MouseFilterEnum.Ignore,
+            Visible = false,
+            Modulate = new Color(1f, 1f, 1f, 0f),
+        };
+        _pKeyTouchFlashOverlay.SetAnchorsPreset(LayoutPreset.FullRect);
+        _pKeyTouchFlashOverlay.SetOffsetsPreset(LayoutPreset.FullRect);
+        AddChild(_pKeyTouchFlashOverlay);
+
         var root = new MarginContainer { Name = "BattleHudRoot" };
         root.SetAnchorsPreset(LayoutPreset.FullRect);
         root.SetOffsetsPreset(LayoutPreset.FullRect);
@@ -582,6 +818,7 @@ public partial class BattleHud : Control
     {
         var layer = new Control { Name = "FirstPersonBattlefield" };
         layer.CustomMinimumSize = new Vector2(0, 132);
+        _battlefield = layer;
 
         _whisperLabel = new Label
         {
@@ -714,10 +951,10 @@ public partial class BattleHud : Control
         _pileColumn.AddChild(_drawPileLabel);
         _pileColumn.AddChild(_discardPileLabel);
 
-        _handRow = new HBoxContainer { Name = "HandRow" };
+        _handRow = new Control { Name = "HandFan" };
+        _handRow.CustomMinimumSize = HandFanMinimumSize;
         _handRow.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        _handRow.Alignment = BoxContainer.AlignmentMode.Center;
-        _handRow.AddThemeConstantOverride("separation", 8);
+        _handRow.SizeFlagsVertical = SizeFlags.ExpandFill;
 
         _actionColumn = new VBoxContainer { Name = "ActionColumn", CustomMinimumSize = new Vector2(154, 0) };
         _actionColumn.AddThemeConstantOverride("separation", 8);
@@ -787,9 +1024,10 @@ public partial class BattleHud : Control
         var summaries = new List<string>();
         if (snapshot.Finale.Phase == FinalePhase.Boss)
         {
+            var bossTexturePath = GetFinaleBossTexturePath(snapshot);
             AddEnemyPresentation(
                 "FinaleBoss_EarthcoreShadow",
-                EarthcoreShadowEnemyPath,
+                bossTexturePath,
                 "Earthcore Shadow",
                 $"HP {snapshot.Finale.BossHealth}/{snapshot.Finale.BossMaxHealth}",
                 $"Abilities {snapshot.Finale.BossAbilities.Count}"
@@ -866,11 +1104,26 @@ public partial class BattleHud : Control
             var button = new Button
             {
                 Name = $"Card_{card.InstanceId}",
-                CustomMinimumSize = new Vector2(112, 126),
-                TooltipText = LocalizationService.Text(LocalizationKeys.BattleCardTooltip),
+                CustomMinimumSize = HandCardSize,
+                Size = HandCardSize,
+                PivotOffset = HandCardSize / 2.0f,
+                TooltipText = FormatCardTooltip(card),
                 Disabled = snapshot.Outcome != CombatOutcome.InProgress || snapshot.Phase != CombatPhase.PlayerTurn,
+                MouseDefaultCursorShape = CursorShape.PointingHand,
             };
-            button.Pressed += () => RequestPlayCard(card);
+            button.GuiInput += inputEvent => HandleCardPointerInput(inputEvent, card, button);
+            button.MouseEntered += () => ApplyHandCardHover(button, true);
+            button.MouseExited += () => ApplyHandCardHover(button, false);
+            button.Pressed += () =>
+            {
+                if (_suppressNextCardPress)
+                {
+                    _suppressNextCardPress = false;
+                    return;
+                }
+
+                RequestPlayCard(card);
+            };
 
             var column = new VBoxContainer();
             column.AddThemeConstantOverride("separation", 3);
@@ -896,10 +1149,12 @@ public partial class BattleHud : Control
             var title = CreateCenteredLabel(LocalizeNameKey(card.NameKey), 13);
             var cost = CreateCenteredLabel(LocalizationService.Format(LocalizationKeys.BattleCardCost, card.Cost), 13);
             var target = CreateCenteredLabel(FormatTarget(card.TargetType), 12);
+            var tags = CreateCenteredLabel(FormatArchetypes(card.Archetypes), 10);
             column.AddChild(art);
             column.AddChild(title);
             column.AddChild(cost);
             column.AddChild(target);
+            column.AddChild(tags);
 
             var contentMargin = CreateMargin(7, 10, 7, 8);
             contentMargin.MouseFilter = MouseFilterEnum.Ignore;
@@ -911,6 +1166,359 @@ public partial class BattleHud : Control
             _handRow.AddChild(button);
             _cardButtons.Add(button);
         }
+
+        LayoutHandFan();
+    }
+
+    private void LayoutHandFan()
+    {
+        var count = _cardButtons.Count;
+        if (count <= 0 || _handRow is null)
+        {
+            return;
+        }
+
+        for (var index = 0; index < count; index++)
+        {
+            var button = _cardButtons[index];
+            if (button is null || !IsInstanceValid(button))
+            {
+                continue;
+            }
+
+            var transform = GetHandFanTransform(index, count);
+            button.Position = transform.Position;
+            button.RotationDegrees = transform.Rotation;
+            button.Scale = transform.Scale;
+            button.ZIndex = transform.ZIndex;
+            button.PivotOffset = HandCardSize / 2.0f;
+            button.Size = HandCardSize;
+        }
+    }
+
+    private (Vector2 Position, float Rotation, Vector2 Scale, int ZIndex) GetHandFanTransform(int index, int count)
+    {
+        var fanSize = _handRow?.Size ?? HandFanMinimumSize;
+        if (fanSize.X < HandCardSize.X)
+        {
+            fanSize.X = HandFanMinimumSize.X;
+        }
+
+        if (fanSize.Y < 48.0f)
+        {
+            fanSize.Y = HandFanMinimumSize.Y;
+        }
+
+        var middle = (count - 1) / 2.0f;
+        var divisor = Mathf.Max(1.0f, middle);
+        var normalized = (index - middle) / divisor;
+        var cardScale = fanSize.Y >= 145.0f
+            ? 1.0f
+            : Mathf.Clamp((fanSize.Y - 8.0f) / 145.0f, 0.56f, 1.0f);
+        var scaledCardSize = HandCardSize * cardScale;
+        var usableWidth = Mathf.Max(scaledCardSize.X, fanSize.X - scaledCardSize.X);
+        var spacing = count <= 1 ? 0.0f : Mathf.Clamp(usableWidth / (count - 1), 66.0f, 98.0f);
+        var centerX = fanSize.X / 2.0f;
+        var startX = centerX - spacing * (count - 1) / 2.0f - scaledCardSize.X / 2.0f;
+        var arcDepth = Mathf.Abs(normalized) * 12.0f * cardScale;
+        var baseY = Mathf.Max(0.0f, fanSize.Y - scaledCardSize.Y - 8.0f - arcDepth);
+        var position = new Vector2(startX + spacing * index, baseY + arcDepth);
+        var rotation = normalized * 10.0f;
+        return (position, rotation, new Vector2(cardScale, cardScale), index);
+    }
+
+    private void ApplyHandCardHover(Button button, bool isHovered)
+    {
+        if (_isDraggingCard || button is null || !IsInstanceValid(button))
+        {
+            return;
+        }
+
+        var index = _cardButtons.IndexOf(button);
+        if (index < 0)
+        {
+            return;
+        }
+
+        if (!isHovered)
+        {
+            LayoutHandFan();
+            return;
+        }
+
+        var transform = GetHandFanTransform(index, _cardButtons.Count);
+        button.Position = transform.Position + new Vector2(0.0f, -34.0f * transform.Scale.Y);
+        button.RotationDegrees = 0.0f;
+        button.Scale = transform.Scale * 1.08f;
+        button.ZIndex = 100 + index;
+    }
+
+    private void HandleCardPointerInput(InputEvent inputEvent, CardCombatSnapshot card, Control cardControl)
+    {
+        if (!CanRequestCard())
+        {
+            return;
+        }
+
+        if (inputEvent is InputEventMouseButton { ButtonIndex: MouseButton.Left } mouseButton)
+        {
+            if (mouseButton.Pressed)
+            {
+                BeginCardDrag(card, GetGlobalMousePosition());
+                cardControl.AcceptEvent();
+                return;
+            }
+
+            if (_isDraggingCard)
+            {
+                HandleCardPointerRelease(GetGlobalMousePosition());
+                cardControl.AcceptEvent();
+            }
+
+            return;
+        }
+
+        if (inputEvent is InputEventScreenTouch screenTouch)
+        {
+            if (screenTouch.Pressed)
+            {
+                BeginCardDrag(card, screenTouch.Position);
+                return;
+            }
+
+            if (_isDraggingCard)
+            {
+                HandleCardPointerRelease(screenTouch.Position);
+                cardControl.AcceptEvent();
+            }
+        }
+    }
+
+    private void HandleCardPointerMove(Vector2 pointerPosition)
+    {
+        if (_isDraggingCard)
+        {
+            UpdateCardDragPreview(pointerPosition);
+        }
+    }
+
+    private void HandleCardPointerRelease(Vector2 pointerPosition)
+    {
+        if (_isDraggingCard)
+        {
+            FinishCardDrag(pointerPosition);
+            return;
+        }
+
+        _suppressNextCardPress = false;
+    }
+
+    private void BeginCardDrag(CardCombatSnapshot card, Vector2 pointerPosition)
+    {
+        if (!CanRequestCard() || card is null || _isDraggingCard)
+        {
+            return;
+        }
+
+        _isDraggingCard = true;
+        _suppressNextCardPress = true;
+        _draggedCard = card;
+        _draggedCardButton = FindCardButton(card);
+        if (_draggedCardButton is not null && IsInstanceValid(_draggedCardButton))
+        {
+            _draggedCardButton.Visible = false;
+        }
+
+        _dragPreview = CreateCardDragPreview(card);
+        AddChild(_dragPreview);
+        _dragPreview.GlobalPosition = pointerPosition - _dragPreview.Size * DragPreviewScale / 2.0f;
+        UpdateCardDragPreview(pointerPosition);
+        SetFeedback(card.TargetType == CardTargetType.Enemy
+            ? "Drag this card onto an enemy."
+            : "Release this card over the battlefield.");
+    }
+
+    private Control CreateCardDragPreview(CardCombatSnapshot card)
+    {
+        var preview = CreatePanel("CardDragPreview");
+        preview.CustomMinimumSize = HandCardSize;
+        preview.Size = HandCardSize;
+        preview.PivotOffset = HandCardSize / 2.0f;
+        preview.Scale = DragPreviewScale;
+        preview.MouseFilter = MouseFilterEnum.Ignore;
+        preview.Modulate = new Color(1.0f, 1.0f, 1.0f, 0.86f);
+        preview.ZIndex = 100;
+
+        var margin = CreateMargin(7, 8, 7, 8);
+        margin.MouseFilter = MouseFilterEnum.Ignore;
+        var column = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+        column.AddThemeConstantOverride("separation", 3);
+        column.AddChild(new TextureRect
+        {
+            Texture = LoadCardTexture(card.CardId),
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            CustomMinimumSize = new Vector2(94, 48),
+            MouseFilter = MouseFilterEnum.Ignore,
+        });
+        column.AddChild(CreateCenteredLabel(LocalizeNameKey(card.NameKey), 13));
+        column.AddChild(CreateCenteredLabel(LocalizationService.Format(LocalizationKeys.BattleCardCost, card.Cost), 12));
+        column.AddChild(CreateCenteredLabel(FormatTarget(card.TargetType), 11));
+        margin.AddChild(column);
+        preview.AddChild(margin);
+        return preview;
+    }
+
+    private void UpdateCardDragPreview(Vector2 pointerPosition)
+    {
+        if (_dragPreview is null)
+        {
+            return;
+        }
+
+        _dragPreviewTargetPosition = pointerPosition - _dragPreview.Size * DragPreviewScale / 2.0f;
+        UpdateEnemyTargetHighlight(TryGetEnemyTargetAt(pointerPosition, out _));
+    }
+
+    private void FinishCardDrag(Vector2 pointerPosition)
+    {
+        var card = _draggedCard;
+        var isOverEnemyTarget = TryGetEnemyTargetAt(pointerPosition, out var targetId);
+        var isOverBattlefield = IsPointerOverBattlefield(pointerPosition);
+        ClearCardDragState();
+        _suppressNextCardPress = true;
+
+        if (card is null)
+        {
+            return;
+        }
+
+        if (card.TargetType == CardTargetType.Enemy)
+        {
+            if (!isOverEnemyTarget)
+            {
+                SetFeedback("Drag cancelled: release enemy cards on an enemy.");
+                PlayUiAudio(AudioManager.UiCancelId);
+                return;
+            }
+
+            RequestPlayCard(card, targetId);
+            return;
+        }
+
+        if (!isOverBattlefield)
+        {
+            SetFeedback("Drag cancelled: release this card over the battlefield.");
+            PlayUiAudio(AudioManager.UiCancelId);
+            return;
+        }
+
+        RequestPlayCard(card, string.Empty);
+    }
+
+    private bool TryGetEnemyTargetAt(Vector2 pointerPosition, out string targetId)
+    {
+        foreach (var panel in _enemyPanels)
+        {
+            if (panel is null || !IsInstanceValid(panel) || !panel.GetGlobalRect().HasPoint(pointerPosition))
+            {
+                continue;
+            }
+
+            var name = panel.Name.ToString();
+            targetId = name.StartsWith("Enemy_", StringComparison.Ordinal)
+                ? name["Enemy_".Length..]
+                : GetFirstEnemyId();
+            return !string.IsNullOrWhiteSpace(targetId);
+        }
+
+        targetId = string.Empty;
+        return false;
+    }
+
+    private bool IsPointerOverBattlefield(Vector2 pointerPosition)
+    {
+        return _battlefield is not null
+            && IsInstanceValid(_battlefield)
+            && _battlefield.GetGlobalRect().HasPoint(pointerPosition);
+    }
+
+    private Vector2 GetFirstEnemyDropPosition()
+    {
+        var panel = _enemyPanels.FirstOrDefault(item => item is not null && IsInstanceValid(item));
+        if (panel is null)
+        {
+            return Vector2.Zero;
+        }
+
+        var rect = panel.GetGlobalRect();
+        return rect.Position + rect.Size / 2.0f;
+    }
+
+    private Vector2 GetBattlefieldDropPosition()
+    {
+        if (_battlefield is null || !IsInstanceValid(_battlefield))
+        {
+            return Vector2.Zero;
+        }
+
+        var rect = _battlefield.GetGlobalRect();
+        return rect.Position + rect.Size / 2.0f;
+    }
+
+    private void UpdateEnemyTargetHighlight(bool isHighlighted)
+    {
+        foreach (var panel in _enemyPanels)
+        {
+            if (panel is null || !IsInstanceValid(panel))
+            {
+                continue;
+            }
+
+            panel.Modulate = isHighlighted
+                ? new Color(1.0f, 0.88f, 0.72f, 1.0f)
+                : Colors.White;
+        }
+    }
+
+    private Button FindCardButton(CardCombatSnapshot card)
+    {
+        if (card is null)
+        {
+            return null;
+        }
+
+        var expectedName = $"Card_{card.InstanceId}";
+        return _cardButtons.FirstOrDefault(button =>
+            button is not null
+            && IsInstanceValid(button)
+            && string.Equals(button.Name.ToString(), expectedName, StringComparison.Ordinal));
+    }
+
+    private void ClearCardDragState()
+    {
+        if (_draggedCardButton is not null && IsInstanceValid(_draggedCardButton))
+        {
+            _draggedCardButton.Visible = true;
+        }
+
+        if (_dragPreview is not null && IsInstanceValid(_dragPreview))
+        {
+            _dragPreview.QueueFree();
+        }
+
+        _dragPreview = null;
+        _draggedCardButton = null;
+        _draggedCard = null;
+        _isDraggingCard = false;
+        UpdateEnemyTargetHighlight(false);
+    }
+
+    private bool CanRequestCard()
+    {
+        return _snapshot is not null
+            && _snapshot.Outcome == CombatOutcome.InProgress
+            && _snapshot.Phase == CombatPhase.PlayerTurn;
     }
 
     private void RefreshTemptation(CombatSnapshot snapshot)
@@ -962,6 +1570,17 @@ public partial class BattleHud : Control
         {
             _backgroundTexture.Texture = LoadTexture(path);
         }
+    }
+
+    private void RefreshBgm(CombatSnapshot snapshot)
+    {
+        var bgmId = GetBgmId(snapshot);
+        if (string.IsNullOrWhiteSpace(bgmId) || string.Equals(_lastBgmRequestId, bgmId, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        PlayBgm(bgmId);
     }
 
     private void RefreshProgression(CombatSnapshot snapshot)
@@ -1059,9 +1678,9 @@ public partial class BattleHud : Control
             foreach (var candidate in snapshot.Progression.Reward.Candidates)
             {
                 var capturedCandidate = candidate;
-                AddFlowAction(
+                AddRewardCardAction(
                     $"reward_{candidate.CandidateId}",
-                    LocalizationService.Format(LocalizationKeys.BattleFlowChooseReward, LocalizeNameKey(candidate.NameKey)),
+                    candidate,
                     () => ApplyRuntimeResult(_runFlowRuntime.ClaimCombatReward(capturedCandidate.CandidateId))
                 );
             }
@@ -1187,6 +1806,23 @@ public partial class BattleHud : Control
         _flowActionButtons.Add(actionId, button);
     }
 
+    private void AddRewardCardAction(string actionId, RewardCandidateSnapshot candidate, Action action)
+    {
+        var button = new Button
+        {
+            Name = actionId,
+            Text = FormatRewardCardText(candidate),
+            TooltipText = FormatCardTooltip(candidate),
+            CustomMinimumSize = new Vector2(164, 118),
+            FocusMode = FocusModeEnum.All,
+        };
+        button.AddThemeFontSizeOverride("font_size", 12);
+        button.AddThemeColorOverride("font_color", candidate.Kind == CardKind.Dark ? new Color(1f, 0.72f, 0.72f) : FrostText);
+        button.Pressed += action;
+        _flowActionContainer.AddChild(button);
+        _flowActionButtons.Add(actionId, button);
+    }
+
     private void RefreshCombatControlVisibility(CombatSnapshot snapshot)
     {
         var showCombatHand = ShouldShowCombatHand(snapshot);
@@ -1302,7 +1938,12 @@ public partial class BattleHud : Control
             : _runtime.EndTurn());
     }
 
-    private void RequestPlayCard(CardCombatSnapshot card)
+    private string GetFirstEnemyId()
+    {
+        return _snapshot?.Enemies.FirstOrDefault(enemy => enemy.Health > 0)?.Id ?? string.Empty;
+    }
+
+    private void RequestPlayCard(CardCombatSnapshot card, string targetId = null)
     {
         if (_runtime is null)
         {
@@ -1310,8 +1951,8 @@ public partial class BattleHud : Control
             return;
         }
 
-        var targetId = card.TargetType == CardTargetType.Enemy
-            ? _snapshot?.Enemies.FirstOrDefault(enemy => enemy.Health > 0)?.Id ?? string.Empty
+        targetId ??= card.TargetType == CardTargetType.Enemy
+            ? GetFirstEnemyId()
             : string.Empty;
         ApplyRuntimeResult(_runFlowRuntime is not null
             ? _runFlowRuntime.PlayCard(card.InstanceId, targetId)
@@ -1347,7 +1988,37 @@ public partial class BattleHud : Control
         _heatEdge.Visible = false;
         _markEdge.Visible = false;
         _echoEdge.Visible = false;
+        _pKeyTouchFlashOverlay.Visible = false;
+        _pKeyTouchFlashRemaining = 0.0;
         _progressStatusLabel.Text = LocalizationService.Text(LocalizationKeys.BattleProgressWaiting);
+    }
+
+    private void ShowPKeyTouchFlash()
+    {
+        if (_pKeyTouchFlashOverlay is null)
+        {
+            return;
+        }
+
+        _pKeyTouchFlashRemaining = PKeyTouchFlashDuration;
+        _pKeyTouchFlashOverlay.Visible = true;
+        _pKeyTouchFlashOverlay.Modulate = new Color(1f, 1f, 1f, PKeyTouchFlashStartAlpha);
+    }
+
+    private void UpdatePKeyTouchFlash(double delta)
+    {
+        if (_pKeyTouchFlashOverlay is null || _pKeyTouchFlashRemaining <= 0.0)
+        {
+            return;
+        }
+
+        _pKeyTouchFlashRemaining = Math.Max(0.0, _pKeyTouchFlashRemaining - delta);
+        var normalized = (float)(_pKeyTouchFlashRemaining / PKeyTouchFlashDuration);
+        _pKeyTouchFlashOverlay.Modulate = new Color(1f, 1f, 1f, PKeyTouchFlashStartAlpha * normalized);
+        if (_pKeyTouchFlashRemaining <= 0.0)
+        {
+            _pKeyTouchFlashOverlay.Visible = false;
+        }
     }
 
     private void AdvanceRunToFinaleEntrance()
@@ -1367,27 +2038,195 @@ public partial class BattleHud : Control
             return;
         }
 
-        if (result.Events.Any(item =>
-            item.Type == CombatEventType.PKeyTouched
-            || item.Type == CombatEventType.HeartMarkChanged
-            || item.Type == CombatEventType.WhisperHinted))
+        if (result.Events.Any(item => item.Type == CombatEventType.FinaleStarted))
         {
-            PlaySfx(AudioManager.PlaceholderHitId);
+            PlaySfx(result.Snapshot.Finale.Phase == FinalePhase.Boss
+                ? AudioManager.BossEntranceId
+                : AudioManager.TrueTrialTurnChimeId);
+            var bgmId = GetBgmId(result.Snapshot);
+            if (!string.IsNullOrWhiteSpace(bgmId))
+            {
+                PlayBgm(bgmId);
+            }
+
             return;
         }
 
-        if (result.Events.Any(item =>
-            item.Type == CombatEventType.CardDiscarded
-            || item.Type == CombatEventType.DamageDealt
-            || item.Type == CombatEventType.BlockGained
-            || item.Type == CombatEventType.HeatChanged
-            || item.Type == CombatEventType.CombatRewardGenerated
-            || item.Type == CombatEventType.ShopVisitStarted
-            || item.Type == CombatEventType.FinaleStarted
-            || item.Type == CombatEventType.FinaleEndingDecided))
+        var audioId = ChooseSfxId(result);
+        if (!string.IsNullOrWhiteSpace(audioId))
+        {
+            PlaySfx(audioId);
+            return;
+        }
+
+        if (result.Events.Any(item => item.Type == CombatEventType.PKeyConfirmationCanceled))
+        {
+            PlayUiAudio(AudioManager.UiCancelId);
+            return;
+        }
+
+        if (result.Events.Any(item => item.Type == CombatEventType.CombatRewardSkipped))
+        {
+            PlayUiAudio(AudioManager.UiCancelId);
+            return;
+        }
+
+        if (result.Events.Any(item => item.Type == CombatEventType.PKeyConfirmationRequested))
         {
             PlayUiAudio(AudioManager.UiConfirmId);
+            return;
         }
+    }
+
+    private string ChooseSfxId(CombatRuntimeResult result)
+    {
+        var events = result.Events;
+        if (events.Count == 0)
+        {
+            return string.Empty;
+        }
+
+        if (events.Any(item => item.Type == CombatEventType.FinaleEndingDecided))
+        {
+            return GetEndingStingerId(result.Snapshot.Finale.Ending);
+        }
+
+        if (events.Any(item => item.Type == CombatEventType.FinaleBossReborn))
+        {
+            return AudioManager.BossEarthcoreRebirthId;
+        }
+
+        if (events.Any(item => item.Type == CombatEventType.DeathRevived || item.Type == CombatEventType.PKeyTouched))
+        {
+            return events.Any(item => item.Type == CombatEventType.RunEventResolved && IsTouchItEvent(item))
+                ? AudioManager.EventTouchItId
+                : AudioManager.TouchItMomentId;
+        }
+
+        if (events.Any(item => item.Type is CombatEventType.FinaleBossAbilityResolved or CombatEventType.BossRecoveryRecorded or CombatEventType.CardCostIncreased))
+        {
+            return AudioManager.BossReclaimTriggerId;
+        }
+
+        if (events.Any(item => item.Type == CombatEventType.FinaleTrialRoundAdvanced))
+        {
+            return AudioManager.TrueTrialTurnChimeId;
+        }
+
+        if (events.Any(item => item.Type == CombatEventType.DeathRejected))
+        {
+            return AudioManager.EndingDeathStingerId;
+        }
+
+        if (events.Any(item => item.Type == CombatEventType.DarkCardGiftRecorded))
+        {
+            return AudioManager.DarkCardPlayId;
+        }
+
+        if (events.Any(item => item.Type == CombatEventType.HeartMarkChanged))
+        {
+            return AudioManager.HeartMarkGainId;
+        }
+
+        if (events.Any(item => item.Type == CombatEventType.RestraintEchoChanged))
+        {
+            return AudioManager.RestraintEchoGainId;
+        }
+
+        if (events.Any(item => item.Type == CombatEventType.ShopVisitStarted))
+        {
+            return AudioManager.ShopOpenId;
+        }
+
+        if (events.Any(item => item.Type is CombatEventType.ShopItemPurchased or CombatEventType.DeckCardUpgraded or CombatEventType.DeckCardRemoved))
+        {
+            return AudioManager.ShopPurchaseUpgradeId;
+        }
+
+        if (events.Any(item => item.Type == CombatEventType.RunEncounterStarted && result.Snapshot.Run.EncounterType == RunEncounterType.Event))
+        {
+            return AudioManager.EventOpenId;
+        }
+
+        if (events.Any(item => item.Type == CombatEventType.RunEventResolved))
+        {
+            return events.Any(IsTouchItEvent) ? AudioManager.EventTouchItId : AudioManager.EventOpenId;
+        }
+
+        if (events.Any(item => item.Type == CombatEventType.HeatDeathTriggered))
+        {
+            return AudioManager.HeatHighWarningId;
+        }
+
+        if (events.Any(item => item.Type == CombatEventType.FreezeApplied || item.Type == CombatEventType.EnemyActionDelayed))
+        {
+            return AudioManager.FreezeApplyId;
+        }
+
+        if (events.Any(item => item.Type == CombatEventType.DamageDealt))
+        {
+            return AudioManager.IceAttackId;
+        }
+
+        if (events.Any(item => item.Type is CombatEventType.BlockGained or CombatEventType.BlockUsed))
+        {
+            return AudioManager.IceShieldId;
+        }
+
+        var heatChanged = events.LastOrDefault(item => item.Type == CombatEventType.HeatChanged);
+        if (heatChanged is not null)
+        {
+            if (heatChanged.Amount < 0)
+            {
+                return AudioManager.HeatDownId;
+            }
+
+            return result.Snapshot.Heat >= 75 ? AudioManager.HeatHighWarningId : AudioManager.HeatRiseId;
+        }
+
+        if (events.Any(item => item.Type == CombatEventType.PlayerDamaged))
+        {
+            return AudioManager.PlayerHurtId;
+        }
+
+        if (events.Any(item => item.Type == CombatEventType.CombatEnded && string.Equals(item.TargetId, "victory", StringComparison.Ordinal)))
+        {
+            return AudioManager.EnemyDeathId;
+        }
+
+        if (events.Any(item => item.Type is CombatEventType.CardDrawn or CombatEventType.GoldChanged or CombatEventType.CombatRewardClaimed or CombatEventType.CombatRewardGenerated))
+        {
+            return AudioManager.DrawActionGainId;
+        }
+
+        if (events.Any(item => item.Type == CombatEventType.CombatRewardSkipped))
+        {
+            return string.Empty;
+        }
+
+        if (events.Any(item => item.Type == CombatEventType.HandDiscarded))
+        {
+            return AudioManager.CardDrawId;
+        }
+
+        if (events.Any(item => item.Type == CombatEventType.CardDiscarded))
+        {
+            return AudioManager.CardPlayGenericId;
+        }
+
+        if (events.Any(item => item.Type == CombatEventType.WhisperHinted))
+        {
+            return AudioManager.PKeyLowHumId;
+        }
+
+        return string.Empty;
+    }
+
+    private void PlayBgm(string audioId)
+    {
+        _lastAudioRequestId = audioId;
+        _lastBgmRequestId = audioId;
+        GetNodeOrNull<AudioManager>("/root/AudioManager")?.RequestBgm(audioId);
     }
 
     private void PlayUiAudio(string audioId)
@@ -1556,6 +2395,111 @@ public partial class BattleHud : Control
         };
     }
 
+    private static string FormatRewardCardText(RewardCandidateSnapshot candidate)
+    {
+        return FormatCardBody(
+            candidate.NameKey,
+            candidate.DescriptionKey,
+            candidate.Cost,
+            candidate.TargetType,
+            candidate.Kind,
+            candidate.Archetypes,
+            candidate.IsCombatEffectImplemented,
+            compact: true
+        );
+    }
+
+    private static string FormatCardTooltip(CardCombatSnapshot card)
+    {
+        return FormatCardBody(
+            card.NameKey,
+            card.DescriptionKey,
+            card.Cost,
+            card.TargetType,
+            card.Kind,
+            card.Archetypes,
+            card.IsCombatEffectImplemented,
+            compact: false
+        );
+    }
+
+    private static string FormatCardTooltip(RewardCandidateSnapshot candidate)
+    {
+        return FormatCardBody(
+            candidate.NameKey,
+            candidate.DescriptionKey,
+            candidate.Cost,
+            candidate.TargetType,
+            candidate.Kind,
+            candidate.Archetypes,
+            candidate.IsCombatEffectImplemented,
+            compact: false
+        );
+    }
+
+    private static string FormatCardBody(
+        string nameKey,
+        string descriptionKey,
+        int cost,
+        CardTargetType targetType,
+        CardKind kind,
+        IReadOnlyList<CardArchetype> archetypes,
+        bool isImplemented,
+        bool compact
+    )
+    {
+        var name = LocalizeNameKey(nameKey);
+        var description = LocalizeDescriptionKey(descriptionKey);
+        var costText = LocalizationService.Format(LocalizationKeys.BattleCardCost, cost);
+        var meta = $"{costText} · {FormatTarget(targetType)} · {FormatCardKind(kind)}";
+        var tags = FormatArchetypes(archetypes);
+        var warning = isImplemented ? string.Empty : "\n未接入战斗效果";
+
+        if (compact)
+        {
+            return $"{name}\n{meta}\n{tags}\n{description}{warning}";
+        }
+
+        return $"{name}\n{meta}\n流派：{tags}\n效果：{description}{warning}";
+    }
+
+    private static string FormatCardKind(CardKind kind)
+    {
+        return kind switch
+        {
+            CardKind.Normal => "普通",
+            CardKind.Dark => "暗红",
+            CardKind.Echo => "克制",
+            _ => kind.ToString(),
+        };
+    }
+
+    private static string FormatArchetypes(IReadOnlyList<CardArchetype> archetypes)
+    {
+        if (archetypes is null || archetypes.Count == 0)
+        {
+            return "--";
+        }
+
+        return string.Join(" / ", archetypes.Select(FormatArchetype));
+    }
+
+    private static string FormatArchetype(CardArchetype archetype)
+    {
+        return archetype switch
+        {
+            CardArchetype.Attack => "攻击",
+            CardArchetype.Block => "格挡",
+            CardArchetype.Cooling => "降热",
+            CardArchetype.Freeze => "冻结",
+            CardArchetype.Draw => "抽牌",
+            CardArchetype.Economy => "金币",
+            CardArchetype.DarkDebt => "暗债",
+            CardArchetype.RestraintEcho => "克制",
+            _ => archetype.ToString(),
+        };
+    }
+
     private static string LocalizeNameKey(string key)
     {
         if (string.IsNullOrWhiteSpace(key))
@@ -1565,6 +2509,24 @@ public partial class BattleHud : Control
 
         var translated = LocalizationService.Text(key);
         return string.Equals(translated, key, StringComparison.Ordinal) ? FormatNameKey(key) : translated;
+    }
+
+    private static string LocalizeDescriptionKey(string key)
+    {
+        if (string.IsNullOrWhiteSpace(key))
+        {
+            return "--";
+        }
+
+        var translated = LocalizationService.Text(key);
+        if (!string.Equals(translated, key, StringComparison.Ordinal))
+        {
+            return translated;
+        }
+
+        return CardDescriptionFallbacks.TryGetValue(key, out var fallback)
+            ? fallback
+            : FormatNameKey(key);
     }
 
     private static string FormatIntentId(string intentId)
@@ -1593,10 +2555,25 @@ public partial class BattleHud : Control
     {
         var path = cardId switch
         {
-            "ice_blade" => IceBladeCardPath,
-            "ice_breath" => IceBreathCardPath,
-            "ice_shield" => IceShieldCardPath,
-            "water_wave" => WaterWaveCardPath,
+            CardIds.IceBlade => IceBladeCardPath,
+            CardIds.IceBreath => IceBreathCardPath,
+            CardIds.IceShield => IceShieldCardPath,
+            CardIds.WaterFlow => WaterWaveCardPath,
+            CardIds.FrostSlash => FrostSlashCardPath,
+            CardIds.ShatterIce => ShatterIceCardPath,
+            CardIds.FrostArmor => FrostArmorCardPath,
+            CardIds.ColdEntanglement => ColdEntanglementCardPath,
+            CardIds.ColdSurge => ColdSurgeCardPath,
+            CardIds.FrozenBlood => FrozenBloodCardPath,
+            CardIds.SteadyDescent => SteadyDescentCardPath,
+            CardIds.RecenterBreath => RecenterBreathCardPath,
+            CardIds.HeartClaw => HeartClawCardPath,
+            CardIds.BlackBloodReturn => BlackBloodReturnCardPath,
+            CardIds.BorrowedCold => BorrowedColdCardPath,
+            CardIds.EchoTrade => EchoTradeCardPath,
+            CardIds.CalmEcho => CalmEchoCardPath,
+            CardIds.GuardHeart => GuardHeartCardPath,
+            CardIds.SurfaceMemory => SurfaceMemoryCardPath,
             _ => IceBladeCardPath,
         };
 
@@ -1605,6 +2582,17 @@ public partial class BattleHud : Control
 
     private static string GetBackgroundPath(CombatSnapshot snapshot)
     {
+        if (snapshot.Finale.Phase == FinalePhase.Ending || snapshot.Finale.Ending != FinaleEndingType.None)
+        {
+            return snapshot.Finale.Ending switch
+            {
+                FinaleEndingType.TrueEnding => EndingTrueBackgroundPath,
+                FinaleEndingType.IncompleteTruth => EndingIncompleteTruthBackgroundPath,
+                FinaleEndingType.Death => EndingDeathBackgroundPath,
+                _ => EarthcoreBackgroundPath,
+            };
+        }
+
         if (snapshot.IsDeathPending)
         {
             return DeathChoiceBackgroundPath;
@@ -1615,7 +2603,29 @@ public partial class BattleHud : Control
             return EarthcoreBackgroundPath;
         }
 
-        return CombatBackgroundPath;
+        if (snapshot.Run.EncounterType == RunEncounterType.Event)
+        {
+            return snapshot.Run.EventId switch
+            {
+                RunEventId.CrackedSupplyChest => EventSupplyBoxBackgroundPath,
+                RunEventId.TrappedExplorer => EventTrappedExplorerBackgroundPath,
+                RunEventId.SilentAltar => EventSilentAltarBackgroundPath,
+                _ => GetRegionBackgroundPath(snapshot.Run.Region),
+            };
+        }
+
+        return GetRegionBackgroundPath(snapshot.Run.Region);
+    }
+
+    private static string GetRegionBackgroundPath(RunRegion region)
+    {
+        return region switch
+        {
+            RunRegion.ShallowMine => ShallowMineBackgroundPath,
+            RunRegion.ScorchingCavern => CombatBackgroundPath,
+            RunRegion.HeartCore => EarthcoreBackgroundPath,
+            _ => CombatBackgroundPath,
+        };
     }
 
     private static string GetEnemyTexturePath(EnemyCombatSnapshot enemy, CombatSnapshot snapshot)
@@ -1625,15 +2635,53 @@ public partial class BattleHud : Control
             || ContainsIgnoreCase(enemy.NameKey, "shadow")
             || ContainsIgnoreCase(enemy.Id, "earthcore"))
         {
-            return EarthcoreShadowEnemyPath;
+            return GetFinaleBossTexturePath(snapshot);
         }
 
-        if (ContainsIgnoreCase(enemy.Id, "cave_bat") || ContainsIgnoreCase(enemy.NameKey, "cave_bat"))
+        if (string.Equals(enemy.Id, EnemyIds.HeatRockWorm, StringComparison.Ordinal)
+            || ContainsIgnoreCase(enemy.Id, EnemyIds.HeatRockWorm)
+            || ContainsIgnoreCase(enemy.NameKey, EnemyIds.HeatRockWorm))
+        {
+            return HeatRockWormEnemyPath;
+        }
+
+        if (string.Equals(enemy.Id, EnemyIds.CaveBat, StringComparison.Ordinal)
+            || ContainsIgnoreCase(enemy.Id, EnemyIds.CaveBat)
+            || ContainsIgnoreCase(enemy.NameKey, EnemyIds.CaveBat))
         {
             return CaveBatEnemyPath;
         }
 
-        return EnemyPlaceholderPath;
+        if (string.Equals(enemy.Id, EnemyIds.StoneGolem, StringComparison.Ordinal)
+            || ContainsIgnoreCase(enemy.Id, EnemyIds.StoneGolem)
+            || ContainsIgnoreCase(enemy.NameKey, EnemyIds.StoneGolem))
+        {
+            return StoneGolemEnemyPath;
+        }
+
+        if (string.Equals(enemy.Id, EnemyIds.AshPriest, StringComparison.Ordinal)
+            || ContainsIgnoreCase(enemy.Id, EnemyIds.AshPriest)
+            || ContainsIgnoreCase(enemy.NameKey, EnemyIds.AshPriest))
+        {
+            return AshPriestEnemyPath;
+        }
+
+        if (string.Equals(enemy.Id, EnemyIds.BlackIceGuard, StringComparison.Ordinal)
+            || ContainsIgnoreCase(enemy.Id, EnemyIds.BlackIceGuard)
+            || ContainsIgnoreCase(enemy.NameKey, EnemyIds.BlackIceGuard))
+        {
+            return BlackIceGuardEnemyPath;
+        }
+
+        return HeatRockWormEnemyPath;
+    }
+
+    private static string GetFinaleBossTexturePath(CombatSnapshot snapshot)
+    {
+        return snapshot.Finale.BossAbilities.Contains(FinaleBossAbility.SecondPhaseHeatRise)
+            || snapshot.Finale.BossHealth * 2 <= snapshot.Finale.BossMaxHealth
+            ? EarthcoreShadowPhase2EnemyPath
+            : EarthcoreShadowEnemyPath;
     }
 
     private static string GetPKeyIconPath(int danger)
@@ -1647,9 +2695,53 @@ public partial class BattleHud : Control
         };
     }
 
+    private static string GetBgmId(CombatSnapshot snapshot)
+    {
+        if (snapshot.Finale.Phase == FinalePhase.Ending || snapshot.Finale.Ending != FinaleEndingType.None)
+        {
+            return AudioManager.EndingBgmId;
+        }
+
+        if (snapshot.Finale.Phase == FinalePhase.Boss)
+        {
+            return AudioManager.BossBgmId;
+        }
+
+        if (snapshot.Finale.Phase == FinalePhase.Trial)
+        {
+            return AudioManager.TrialBgmId;
+        }
+
+        return snapshot.Run.EncounterType is RunEncounterType.NormalCombat or RunEncounterType.EliteCombat
+            ? AudioManager.CombatBgmId
+            : string.Empty;
+    }
+
+    private static string GetEndingStingerId(FinaleEndingType ending)
+    {
+        return ending switch
+        {
+            FinaleEndingType.TrueEnding => AudioManager.EndingTrueStingerId,
+            FinaleEndingType.IncompleteTruth => AudioManager.EndingIncompleteTruthStingerId,
+            FinaleEndingType.Death => AudioManager.EndingDeathStingerId,
+            _ => string.Empty,
+        };
+    }
+
+    private static bool IsTouchItEvent(CombatEvent combatEvent)
+    {
+        return string.Equals(combatEvent.TargetId, RunEventOptionId.TouchIt.ToString(), StringComparison.Ordinal)
+            || string.Equals(combatEvent.TargetId, "TouchIt", StringComparison.OrdinalIgnoreCase);
+    }
+
     private static string GetCardFramePath(string cardId)
     {
-        return IsDarkCardId(cardId) ? CardFrameDarkPath : CardFrameNormalPath;
+        if (IsDarkCardId(cardId))
+        {
+            return CardFrameDarkPath;
+        }
+
+        return IsEchoCardId(cardId) ? CardFrameEchoPath : CardFrameNormalPath;
     }
 
     private static bool IsDarkCardId(string cardId)
@@ -1658,6 +2750,13 @@ public partial class BattleHud : Control
             or CardIds.BlackBloodReturn
             or CardIds.BorrowedCold
             or CardIds.EchoTrade;
+    }
+
+    private static bool IsEchoCardId(string cardId)
+    {
+        return cardId is CardIds.CalmEcho
+            or CardIds.GuardHeart
+            or CardIds.SurfaceMemory;
     }
 
     private static bool ContainsIgnoreCase(string text, string value)

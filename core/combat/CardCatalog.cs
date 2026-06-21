@@ -79,6 +79,22 @@ public enum CardTargetType
 }
 
 /// <summary>
+/// 卡牌构筑流派标签。
+/// 用于奖励三选一预览和候选去重，不直接裁定卡牌效果。
+/// </summary>
+public enum CardArchetype
+{
+    Attack,
+    Block,
+    Cooling,
+    Freeze,
+    Draw,
+    Economy,
+    DarkDebt,
+    RestraintEcho
+}
+
+/// <summary>
 /// 第一版卡牌效果分类。
 /// 当前结算仍按卡牌 ID 分派，分类用于快照、UI 和后续数据化迁移。
 /// </summary>
@@ -113,18 +129,22 @@ public enum CardEffectType
 /// </summary>
 /// <param name="Id">卡牌定义 ID。</param>
 /// <param name="NameKey">卡牌名称本地化 key。</param>
+/// <param name="DescriptionKey">卡牌效果描述本地化 key。</param>
 /// <param name="Cost">打出卡牌消耗的行动点。</param>
 /// <param name="TargetType">卡牌目标类型。</param>
 /// <param name="EffectType">卡牌效果分类。</param>
 /// <param name="Kind">卡牌来源类型，用于奖励、商店和解锁卡池。</param>
+/// <param name="Archetypes">构筑标签，第一项作为奖励候选多样性主标签。</param>
 /// <param name="IsCombatEffectImplemented">该卡牌当前是否拥有可执行战斗效果。</param>
 public sealed record CardDefinition(
     string Id,
     string NameKey,
+    string DescriptionKey,
     int Cost,
     CardTargetType TargetType,
     CardEffectType EffectType,
     CardKind Kind = CardKind.Normal,
+    IReadOnlyList<CardArchetype> Archetypes = null!,
     bool IsCombatEffectImplemented = false
 );
 
@@ -171,50 +191,58 @@ public static class CardCatalog
         [CardIds.IceBlade] = new(
             CardIds.IceBlade,
             "card.ice_blade.name",
+            "card.ice_blade.desc",
             1,
             CardTargetType.Enemy,
             CardEffectType.Damage,
+            Archetypes: Tags(CardArchetype.Attack, CardArchetype.Cooling),
             IsCombatEffectImplemented: true
         ),
         [CardIds.IceShield] = new(
             CardIds.IceShield,
             "card.ice_shield.name",
+            "card.ice_shield.desc",
             1,
             CardTargetType.Self,
             CardEffectType.GainBlock,
+            Archetypes: Tags(CardArchetype.Block, CardArchetype.Cooling),
             IsCombatEffectImplemented: true
         ),
         [CardIds.IceBreath] = new(
             CardIds.IceBreath,
             "card.ice_breath.name",
+            "card.ice_breath.desc",
             0,
             CardTargetType.None,
             CardEffectType.Draw,
+            Archetypes: Tags(CardArchetype.Cooling, CardArchetype.Draw),
             IsCombatEffectImplemented: true
         ),
         [CardIds.WaterFlow] = new(
             CardIds.WaterFlow,
             "card.water_flow.name",
+            "card.water_flow.desc",
             1,
             CardTargetType.Enemy,
             CardEffectType.DamageAndFreeze,
+            Archetypes: Tags(CardArchetype.Freeze, CardArchetype.Attack),
             IsCombatEffectImplemented: true
         ),
-        [CardIds.FrostSlash] = CreateUnimplemented(CardIds.FrostSlash, "card.frost_slash.name", 2, CardTargetType.Enemy),
-        [CardIds.ShatterIce] = CreateUnimplemented(CardIds.ShatterIce, "card.shatter_ice.name", 2, CardTargetType.Enemy),
-        [CardIds.FrostArmor] = CreateUnimplemented(CardIds.FrostArmor, "card.frost_armor.name", 2, CardTargetType.Self),
-        [CardIds.ColdEntanglement] = CreateUnimplemented(CardIds.ColdEntanglement, "card.cold_entanglement.name", 1, CardTargetType.Self),
-        [CardIds.ColdSurge] = CreateUnimplemented(CardIds.ColdSurge, "card.cold_surge.name", 2, CardTargetType.None),
-        [CardIds.FrozenBlood] = CreateUnimplemented(CardIds.FrozenBlood, "card.frozen_blood.name", 1, CardTargetType.None),
-        [CardIds.SteadyDescent] = CreateUnimplemented(CardIds.SteadyDescent, "card.steady_descent.name", 1, CardTargetType.Self),
-        [CardIds.RecenterBreath] = CreateUnimplemented(CardIds.RecenterBreath, "card.recenter_breath.name", 1, CardTargetType.None),
-        [CardIds.HeartClaw] = CreateUnimplemented(CardIds.HeartClaw, "card.heart_claw.name", 1, CardTargetType.Enemy, CardKind.Dark),
-        [CardIds.BlackBloodReturn] = CreateUnimplemented(CardIds.BlackBloodReturn, "card.black_blood_return.name", 1, CardTargetType.Self, CardKind.Dark),
-        [CardIds.BorrowedCold] = CreateUnimplemented(CardIds.BorrowedCold, "card.borrowed_cold.name", 0, CardTargetType.None, CardKind.Dark),
-        [CardIds.EchoTrade] = CreateUnimplemented(CardIds.EchoTrade, "card.echo_trade.name", 0, CardTargetType.None, CardKind.Dark),
-        [CardIds.CalmEcho] = CreateUnimplemented(CardIds.CalmEcho, "card.calm_echo.name", 0, CardTargetType.None, CardKind.Echo),
-        [CardIds.GuardHeart] = CreateUnimplemented(CardIds.GuardHeart, "card.guard_heart.name", 1, CardTargetType.Self, CardKind.Echo),
-        [CardIds.SurfaceMemory] = CreateUnimplemented(CardIds.SurfaceMemory, "card.surface_memory.name", 2, CardTargetType.None, CardKind.Echo)
+        [CardIds.FrostSlash] = CreateImplemented(CardIds.FrostSlash, "card.frost_slash.name", "card.frost_slash.desc", 2, CardTargetType.Enemy, CardEffectType.Damage, Tags(CardArchetype.Attack, CardArchetype.Freeze)),
+        [CardIds.ShatterIce] = CreateImplemented(CardIds.ShatterIce, "card.shatter_ice.name", "card.shatter_ice.desc", 2, CardTargetType.None, CardEffectType.Damage, Tags(CardArchetype.Freeze, CardArchetype.Attack)),
+        [CardIds.FrostArmor] = CreateImplemented(CardIds.FrostArmor, "card.frost_armor.name", "card.frost_armor.desc", 2, CardTargetType.Self, CardEffectType.GainBlock, Tags(CardArchetype.Block, CardArchetype.Cooling)),
+        [CardIds.ColdEntanglement] = CreateImplemented(CardIds.ColdEntanglement, "card.cold_entanglement.name", "card.cold_entanglement.desc", 1, CardTargetType.Self, CardEffectType.GainBlock, Tags(CardArchetype.Block, CardArchetype.Freeze)),
+        [CardIds.ColdSurge] = CreateImplemented(CardIds.ColdSurge, "card.cold_surge.name", "card.cold_surge.desc", 2, CardTargetType.None, CardEffectType.Draw, Tags(CardArchetype.Cooling, CardArchetype.Draw)),
+        [CardIds.FrozenBlood] = CreateImplemented(CardIds.FrozenBlood, "card.frozen_blood.name", "card.frozen_blood.desc", 1, CardTargetType.None, CardEffectType.Unimplemented, Tags(CardArchetype.Cooling, CardArchetype.DarkDebt)),
+        [CardIds.SteadyDescent] = CreateImplemented(CardIds.SteadyDescent, "card.steady_descent.name", "card.steady_descent.desc", 1, CardTargetType.Self, CardEffectType.GainBlock, Tags(CardArchetype.Economy, CardArchetype.Block)),
+        [CardIds.RecenterBreath] = CreateImplemented(CardIds.RecenterBreath, "card.recenter_breath.name", "card.recenter_breath.desc", 1, CardTargetType.None, CardEffectType.Draw, Tags(CardArchetype.Draw, CardArchetype.Cooling)),
+        [CardIds.HeartClaw] = CreateImplemented(CardIds.HeartClaw, "card.heart_claw.name", "card.heart_claw.desc", 1, CardTargetType.Enemy, CardEffectType.Damage, Tags(CardArchetype.DarkDebt, CardArchetype.Attack), CardKind.Dark),
+        [CardIds.BlackBloodReturn] = CreateImplemented(CardIds.BlackBloodReturn, "card.black_blood_return.name", "card.black_blood_return.desc", 1, CardTargetType.Self, CardEffectType.Unimplemented, Tags(CardArchetype.DarkDebt), CardKind.Dark),
+        [CardIds.BorrowedCold] = CreateImplemented(CardIds.BorrowedCold, "card.borrowed_cold.name", "card.borrowed_cold.desc", 0, CardTargetType.None, CardEffectType.Draw, Tags(CardArchetype.DarkDebt, CardArchetype.Cooling), CardKind.Dark),
+        [CardIds.EchoTrade] = CreateImplemented(CardIds.EchoTrade, "card.echo_trade.name", "card.echo_trade.desc", 0, CardTargetType.None, CardEffectType.Draw, Tags(CardArchetype.DarkDebt, CardArchetype.Draw), CardKind.Dark),
+        [CardIds.CalmEcho] = CreateImplemented(CardIds.CalmEcho, "card.calm_echo.name", "card.calm_echo.desc", 0, CardTargetType.None, CardEffectType.Draw, Tags(CardArchetype.RestraintEcho, CardArchetype.Cooling), CardKind.Echo),
+        [CardIds.GuardHeart] = CreateImplemented(CardIds.GuardHeart, "card.guard_heart.name", "card.guard_heart.desc", 1, CardTargetType.Self, CardEffectType.GainBlock, Tags(CardArchetype.RestraintEcho, CardArchetype.Block), CardKind.Echo),
+        [CardIds.SurfaceMemory] = CreateImplemented(CardIds.SurfaceMemory, "card.surface_memory.name", "card.surface_memory.desc", 2, CardTargetType.None, CardEffectType.Unimplemented, Tags(CardArchetype.RestraintEcho, CardArchetype.Cooling), CardKind.Echo)
     };
     private static readonly IReadOnlyDictionary<string, CardDefinition> ReadOnlyDefinitions =
         new ReadOnlyDictionary<string, CardDefinition>(Definitions);
@@ -240,14 +268,32 @@ public static class CardCatalog
         throw new ArgumentException($"Unknown card id: {id}", nameof(id));
     }
 
-    private static CardDefinition CreateUnimplemented(
+    private static CardDefinition CreateImplemented(
         string id,
         string nameKey,
+        string descriptionKey,
         int cost,
         CardTargetType targetType,
+        CardEffectType effectType,
+        IReadOnlyList<CardArchetype> archetypes,
         CardKind kind = CardKind.Normal
     )
     {
-        return new CardDefinition(id, nameKey, cost, targetType, CardEffectType.Unimplemented, kind);
+        return new CardDefinition(
+            id,
+            nameKey,
+            descriptionKey,
+            cost,
+            targetType,
+            effectType,
+            kind,
+            archetypes,
+            IsCombatEffectImplemented: true
+        );
+    }
+
+    private static IReadOnlyList<CardArchetype> Tags(params CardArchetype[] archetypes)
+    {
+        return Array.AsReadOnly(archetypes);
     }
 }

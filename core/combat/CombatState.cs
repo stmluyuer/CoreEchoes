@@ -305,6 +305,7 @@ public sealed class CombatState
     private readonly List<EnemyCombatState> _enemies;
     private readonly ReadOnlyCollection<EnemyCombatState> _enemiesView;
     private readonly Dictionary<string, int> _temporaryCardCostModifiers = new();
+    private int _pendingCoolingBonus;
 
     /// <summary>
     /// 创建战斗状态。
@@ -427,6 +428,18 @@ public sealed class CombatState
     public IReadOnlyDictionary<string, int> TemporaryCardCostModifiers => _temporaryCardCostModifiers;
 
     internal Dictionary<string, int> MutableTemporaryCardCostModifiers => _temporaryCardCostModifiers;
+
+    /// <summary>
+    /// 本回合下一次卡牌降热的临时加成。
+    /// 由调息等卡牌写入，只能在 Core 打牌结算中消费。
+    /// </summary>
+    public int PendingCoolingBonus => _pendingCoolingBonus;
+
+    internal int MutablePendingCoolingBonus
+    {
+        get => _pendingCoolingBonus;
+        set => _pendingCoolingBonus = System.Math.Max(0, value);
+    }
 
     /// <summary>
     /// 当前回合数，从 1 开始。

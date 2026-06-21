@@ -1,9 +1,9 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://c1cp0fxg3aijh"]
 
-[ext_resource type="Script" path="res://game/combat/CombatSceneController.cs" id="1_controller"]
-[ext_resource type="PackedScene" path="res://ui/combat/battle_hud.tscn" id="2_battle_hud"]
+[ext_resource type="Script" uid="uid://bte7kqns6wyvg" path="res://game/combat/CombatSceneController.cs" id="1_controller"]
+[ext_resource type="PackedScene" uid="uid://b7cmf8w5l13nq" path="res://ui/combat/battle_hud.tscn" id="2_battle_hud"]
 
-[node name="CombatScene" type="Control"]
+[node name="CombatScene" type="Control" unique_id=2025675647]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -12,22 +12,15 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_controller")
 
-[node name="BattleHud" parent="." instance=ExtResource("2_battle_hud")]
+[node name="BattleHud" parent="." unique_id=824942974 instance=ExtResource("2_battle_hud")]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
 
-[node name="ReturnToMenuButton" type="Button" parent="."]
+[node name="ReturnToMenuButton" type="Button" parent="." unique_id=14897495]
 z_index = 10
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 1.0
-anchor_top = 0.0
 anchor_right = 1.0
-anchor_bottom = 0.0
 offset_left = -108.0
 offset_top = 26.0
 offset_right = -32.0
