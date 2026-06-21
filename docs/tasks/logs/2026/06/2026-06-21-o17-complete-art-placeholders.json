@@ -1,0 +1,141 @@
+{
+  "id": "2026-06-21-o17-complete-art-placeholders",
+  "date": "2026-06-21",
+  "status": "completed",
+  "source": "AI / Codex",
+  "request": "补齐《地心回响》O17 导出前美术占位图，并先保存已生成资产后继续完成剩余生成。",
+  "scope": {
+    "summary": "为 O17 导出和提交材料补齐 AI / 本地生成占位图，覆盖卡牌、敌人、背景、事件、结局、UI 小件、布局草图、遮罩、角色、特效和宣传图。",
+    "related_feature": "F018 战斗 UI、低语反馈与表现",
+    "related_milestone": "O17 导出和提交材料",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": false,
+      "input": false,
+      "scene": false,
+      "ui_presentation": true,
+      "assets_config": true,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "assets/ui/placeholders/generated/raw/",
+      "summary": "保存本轮生成器原始输出副本，包含卡牌整表、敌人、背景、事件、结局、UI 小件、角色、特效、遮罩和宣传图。"
+    },
+    {
+      "path": "assets/ui/placeholders/generated/cards/",
+      "summary": "从 4x4 卡牌图标整表裁切 16 张 256x256 卡牌图标，覆盖普通卡补充图标、暗黑卡、回响卡和备用图标。"
+    },
+    {
+      "path": "assets/ui/placeholders/generated/enemies/",
+      "summary": "新增新版热岩虫、裂石傀儡、灰烬祭司、黑冰守卫和地心之影二阶段透明占位图及 UI 画布版本。"
+    },
+    {
+      "path": "assets/ui/placeholders/generated/backgrounds/",
+      "summary": "新增浅层矿洞 1920x1080 背景。"
+    },
+    {
+      "path": "assets/ui/placeholders/generated/events/",
+      "summary": "新增裂开的补给箱、被困的探险者、沉默祭坛三张 1280x720 事件图。"
+    },
+    {
+      "path": "assets/ui/placeholders/generated/endings/",
+      "summary": "新增残缺真相、真结局和死亡结局三张 1920x1080 结局图。"
+    },
+    {
+      "path": "assets/ui/placeholders/generated/ui/",
+      "summary": "新增回响卡框、卡背、克制回响图标和主菜单标题字占位。"
+    },
+    {
+      "path": "assets/ui/placeholders/generated/layouts/",
+      "summary": "新增战斗主界面布局草图。"
+    },
+    {
+      "path": "assets/ui/placeholders/generated/overlays/",
+      "summary": "新增 P 键触碰红光遮罩预览和半透明 overlay。"
+    },
+    {
+      "path": "assets/ui/placeholders/generated/characters/",
+      "summary": "新增玩家冒险者剪影透明占位图及 256 画布版本。"
+    },
+    {
+      "path": "assets/ui/placeholders/generated/effects/",
+      "summary": "新增玩家印记余烬效果透明占位图及 256 / 128 画布版本。"
+    },
+    {
+      "path": "assets/ui/placeholders/generated/promo/",
+      "summary": "新增宣传主视觉和宣传截图边框透明 PNG。"
+    },
+    {
+      "path": "assets/ui/placeholders/generated/README.md",
+      "summary": "更新生成占位图索引、使用说明、接入建议和已知限制。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "low",
+    "notes": "本次只新增或登记临时美术资源，不接入 Core 规则、Runtime、输入、场景或 HUD 逻辑；不改变生命、热值、P 键、印记、Boss 或结局规则。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "Get-ChildItem -File C:\\Users\\权辉\\.codex\\generated_images\\019ee87e-65eb-7fe3-8c13-cc7c3c7e3ed3 | Sort-Object LastWriteTime",
+        "result": "passed",
+        "notes": "确认生成目录内可按时间顺序映射本轮图像。"
+      },
+      {
+        "command": "python - (Pillow crop / resize / chroma-key post-processing script)",
+        "result": "passed",
+        "notes": "输出卡牌裁切、横图缩放、透明抠图、红光遮罩 alpha 化、标题字和截图边框；透明对象抽查四角 alpha 为 0。"
+      },
+      {
+        "command": "python - (Pillow dimension / alpha spot check)",
+        "result": "passed",
+        "notes": "抽查浅层矿洞 1920x1080、新版热岩虫 256x256、黑冰守卫 384x384、标题字 1200x360、红光遮罩 1920x1080、宣传主视觉 1920x1080。"
+      },
+      {
+        "command": "git status --short -- assets/ui/placeholders/generated",
+        "result": "passed",
+        "notes": "确认本轮资源集中在 generated 目录；部分 PNG 已由 Godot 生成 .import 文件。"
+      }
+    ],
+    "manual_checks": [],
+    "not_run_reason": "未运行 Godot 场景或导出验证；本次为资源生成与落盘，尚未接入 Battle HUD 或场景逻辑。"
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库未建立任务日志生成器；未刷新 AI changelog 派生产物。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "用户未要求提交；工作区存在多项与本轮资源生成无关的既有改动，避免混入同一提交。",
+    "included_files": [
+      "assets/ui/placeholders/generated/",
+      "docs/tasks/logs/2026/06/2026-06-21-o17-complete-art-placeholders.json"
+    ],
+    "excluded_files": [
+      ".gitignore",
+      "CoreEchoes.csproj",
+      "core/",
+      "game/",
+      "ui/combat/BattleHud.cs",
+      "tests/",
+      "docs/features/",
+      "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "assets/localization/",
+      "scenes/simple_mcp_scene.tscn"
+    ],
+    "commit_message": "补齐 O17 美术占位图",
+    "committed": false
+  },
+  "risks": [
+    "AI 生成图仍属于临时占位，正式提交前建议在 1280x720、1600x900、1920x1080 下人工检查构图和 UI 遮挡。",
+    "P 键红光遮罩由非透明图转换为 alpha，接入时建议由代码再调低透明度。",
+    "卡牌图标由整表裁切，正式接入前建议检查小尺寸是否残留分隔线痕迹。"
+  ],
+  "followups": [
+    "将敌人、背景、事件、结局、克制回响图标和卡牌图标接入 Battle HUD / 事件 / 结局展示。",
+    "运行 Godot 导入并复查新增 PNG 的 .import 状态。",
+    "为导出包刷新提交截图时可叠加 promo/screenshot_frame.png。"
+  ]
+}

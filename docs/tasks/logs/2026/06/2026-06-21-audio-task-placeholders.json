@@ -1,0 +1,134 @@
+{
+  "id": "2026-06-21-audio-task-placeholders",
+  "date": "2026-06-21",
+  "status": "completed",
+  "source": "AI / Codex",
+  "request": "生成 docs/production/AUDIO_TASKS.md 中的所有音频；用户确认使用程序化合成 WAV，并保留现有测试音频。",
+  "scope": {
+    "summary": "为 AUD-001 到 AUD-037 生成一套本地程序化占位 WAV，保留 F007 现有测试音频，并记录生成清单和生产表状态。",
+    "related_feature": "F007-audio-system / F018-battle-ui-whisper-feedback",
+    "related_milestone": "O17 导出和提交材料",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": false,
+      "input": false,
+      "scene": false,
+      "ui_presentation": true,
+      "assets_config": true,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "scripts/generate_audio_tasks.py",
+      "summary": "新增确定性程序化 WAV 生成器，覆盖 BGM、UI、冰系、热值、P 键、暗黑卡、商店、事件、Boss、试炼和结局音频。"
+    },
+    {
+      "path": "assets/audio/generated_audio_manifest.json",
+      "summary": "记录 AUD 编号、标题、分类、生成风格、资源路径、时长和生成来源。"
+    },
+    {
+      "path": "assets/audio/music/*.wav",
+      "summary": "新增 5 个 BGM 占位资源：主菜单、普通战斗、Boss、真结局试炼和结局界面。"
+    },
+    {
+      "path": "assets/audio/sfx/*.wav",
+      "summary": "新增 30 个战斗、热值、P 键、暗黑卡、商店、事件、Boss、试炼和结局占位音效。"
+    },
+    {
+      "path": "assets/audio/sfx/ui/*.wav",
+      "summary": "新增 2 个 UI 确认和取消占位音效，保留原 F007 测试音效不覆盖。"
+    },
+    {
+      "path": "assets/audio/**/*.wav.import",
+      "summary": "Godot 导入新增 WAV 后生成的音频导入配置。"
+    },
+    {
+      "path": "assets/README.md",
+      "summary": "补充生成音频清单、BGM / SFX 占位资源和本地合成来源说明。"
+    },
+    {
+      "path": "docs/production/AUDIO_TASKS.md",
+      "summary": "将 AUD-001 到 AUD-037 标记为已生成占位，并记录各自资源路径。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/06/2026-06-21-audio-task-placeholders.json",
+      "summary": "记录本次音频资源生成、验证和交付状态。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "low",
+    "notes": "本次只新增表现层音频资源、生成脚本和文档记录；不修改 Core / Runtime 规则，不让音频播放结果影响玩法裁定。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "python scripts/generate_audio_tasks.py",
+        "result": "passed",
+        "notes": "生成 AUD-001 到 AUD-037 对应 WAV，并输出 assets/audio/generated_audio_manifest.json。"
+      },
+      {
+        "command": "Python wave/header validation against assets/audio/generated_audio_manifest.json",
+        "result": "passed",
+        "notes": "manifest 37 条；缺失 0；所有新增 WAV 为 22050 Hz、单声道、16-bit PCM，时长与 manifest 误差小于 0.02 秒；新增 WAV 总大小约 14.39 MB。"
+      },
+      {
+        "command": "Godot MCP run_project scene=res://tests/audio/audio_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "输出 [AudioSmokeValidation] Passed.，errors 为空；Godot 同时为新增 WAV 生成 .import 文件。"
+      }
+    ],
+    "manual_checks": [
+      "确认现有 F007 测试音频 main_menu_loop.wav、placeholder_hit.wav、ui_confirm.wav、ui_cancel.wav 未覆盖。",
+      "确认新增资源按 assets/audio/music、assets/audio/sfx、assets/audio/sfx/ui 分类归档。",
+      "确认 docs/production/AUDIO_TASKS.md 中 AUD-001 到 AUD-037 均有对应资源路径。"
+    ],
+    "not_run_reason": ""
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库没有可用任务日志生成器；未手动刷新 ai-change-log.json 或 AI_CHANGELOG.html。Godot 已生成新增 WAV 的 .import 文件。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "用户未要求 commit，且工作区在任务开始前已有大量无关未提交改动；本次只交付文件变更和验证结果。",
+    "included_files": [
+      "assets/README.md",
+      "assets/audio/generated_audio_manifest.json",
+      "assets/audio/music/boss_debt_reclaim_loop.wav",
+      "assets/audio/music/boss_debt_reclaim_loop.wav.import",
+      "assets/audio/music/combat_cavern_loop.wav",
+      "assets/audio/music/combat_cavern_loop.wav.import",
+      "assets/audio/music/ending_screen_loop.wav",
+      "assets/audio/music/ending_screen_loop.wav.import",
+      "assets/audio/music/main_menu_theme.wav",
+      "assets/audio/music/main_menu_theme.wav.import",
+      "assets/audio/music/true_trial_echo_loop.wav",
+      "assets/audio/music/true_trial_echo_loop.wav.import",
+      "assets/audio/sfx/*.wav",
+      "assets/audio/sfx/*.wav.import",
+      "assets/audio/sfx/ui/ui_cancel_stone.wav",
+      "assets/audio/sfx/ui/ui_cancel_stone.wav.import",
+      "assets/audio/sfx/ui/ui_confirm_gem.wav",
+      "assets/audio/sfx/ui/ui_confirm_gem.wav.import",
+      "docs/production/AUDIO_TASKS.md",
+      "docs/tasks/logs/2026/06/2026-06-21-audio-task-placeholders.json",
+      "scripts/generate_audio_tasks.py"
+    ],
+    "excluded_files": [
+      "任务开始前已存在的 .gitignore、CoreEchoes.csproj、core/、game/、ui/、scenes/、tests/、assets/ui/、assets/localization/、docs/features/ 和其它 docs/tasks/logs 改动"
+    ],
+    "commit_message": "",
+    "committed": false
+  },
+  "risks": [
+    "当前音频是程序化合成占位，能满足资源完整性和风格方向，但不等同于正式混音、母带或人工音效设计。",
+    "本次按用户确认的 2A 未接入 AudioManager 新 ID 映射；正式触发这些音频时仍需另做资源 ID / 事件路由接入。",
+    "工作区存在大量无关未提交改动，后续提交时需要只 stage 本次音频切片相关文件。"
+  ],
+  "followups": [
+    "后续若要实机播放这些正式命名资源，可按表现事件扩展 AudioManager 或引入轻量音频资源表。",
+    "人工试听后可在 scripts/generate_audio_tasks.py 中微调音色和时长，再重跑生成器。",
+    "若替换为第三方或外部 AI 音频，需要按 assets/README.md 记录来源和授权。"
+  ]
+}

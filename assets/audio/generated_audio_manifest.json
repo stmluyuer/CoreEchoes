@@ -1,0 +1,341 @@
+{
+  "generated_by": "scripts/generate_audio_tasks.py",
+  "sample_rate_hz": 22050,
+  "format": "16-bit mono PCM WAV",
+  "source": "Programmatic self-made placeholder audio for docs/production/AUDIO_TASKS.md.",
+  "items": [
+    {
+      "id": "AUD-001",
+      "title": "Main menu BGM",
+      "category": "music",
+      "style": "menu",
+      "path": "assets/audio/music/main_menu_theme.wav",
+      "duration_seconds": 36.0,
+      "notes": "Cold cave title loop."
+    },
+    {
+      "id": "AUD-002",
+      "title": "Normal combat BGM",
+      "category": "music",
+      "style": "combat",
+      "path": "assets/audio/music/combat_cavern_loop.wav",
+      "duration_seconds": 72.0,
+      "notes": "Pressure loop for shallow mine and red cavern battles."
+    },
+    {
+      "id": "AUD-003",
+      "title": "Boss battle BGM",
+      "category": "music",
+      "style": "boss",
+      "path": "assets/audio/music/boss_debt_reclaim_loop.wav",
+      "duration_seconds": 72.0,
+      "notes": "Heavier low-frequency boss loop."
+    },
+    {
+      "id": "AUD-004",
+      "title": "True ending trial BGM",
+      "category": "music",
+      "style": "trial",
+      "path": "assets/audio/music/true_trial_echo_loop.wav",
+      "duration_seconds": 60.0,
+      "notes": "Clearer trial loop with hollow echo."
+    },
+    {
+      "id": "AUD-005",
+      "title": "Ending screen BGM",
+      "category": "music",
+      "style": "ending",
+      "path": "assets/audio/music/ending_screen_loop.wav",
+      "duration_seconds": 45.0,
+      "notes": "Short ending screen loop."
+    },
+    {
+      "id": "AUD-006",
+      "title": "UI confirm",
+      "category": "ui",
+      "style": "ui_confirm",
+      "path": "assets/audio/sfx/ui/ui_confirm_gem.wav",
+      "duration_seconds": 0.38,
+      "notes": "Short bright confirm."
+    },
+    {
+      "id": "AUD-007",
+      "title": "UI cancel/back",
+      "category": "ui",
+      "style": "ui_cancel",
+      "path": "assets/audio/sfx/ui/ui_cancel_stone.wav",
+      "duration_seconds": 0.42,
+      "notes": "Short darker cancel."
+    },
+    {
+      "id": "AUD-008",
+      "title": "Draw card",
+      "category": "sfx",
+      "style": "draw_card",
+      "path": "assets/audio/sfx/card_draw.wav",
+      "duration_seconds": 0.55,
+      "notes": "Soft paper and frost swipe."
+    },
+    {
+      "id": "AUD-009",
+      "title": "Play card generic",
+      "category": "sfx",
+      "style": "card_play",
+      "path": "assets/audio/sfx/card_play_generic.wav",
+      "duration_seconds": 0.48,
+      "notes": "Generic card release fallback."
+    },
+    {
+      "id": "AUD-010",
+      "title": "Ice attack",
+      "category": "sfx",
+      "style": "ice_attack",
+      "path": "assets/audio/sfx/ice_attack.wav",
+      "duration_seconds": 0.9,
+      "notes": "Cold blade and ice crack."
+    },
+    {
+      "id": "AUD-011",
+      "title": "Defense shield",
+      "category": "sfx",
+      "style": "ice_shield",
+      "path": "assets/audio/sfx/ice_shield.wav",
+      "duration_seconds": 1.0,
+      "notes": "Ice layer forming."
+    },
+    {
+      "id": "AUD-012",
+      "title": "Reduce heat",
+      "category": "sfx",
+      "style": "heat_down",
+      "path": "assets/audio/sfx/heat_down.wav",
+      "duration_seconds": 1.2,
+      "notes": "Cold wind and temperature drop."
+    },
+    {
+      "id": "AUD-013",
+      "title": "Draw/AP gain",
+      "category": "sfx",
+      "style": "gain",
+      "path": "assets/audio/sfx/draw_action_gain.wav",
+      "duration_seconds": 0.7,
+      "notes": "Small resource gain sparkle."
+    },
+    {
+      "id": "AUD-014",
+      "title": "Freeze apply",
+      "category": "sfx",
+      "style": "freeze_apply",
+      "path": "assets/audio/sfx/freeze_apply.wav",
+      "duration_seconds": 0.75,
+      "notes": "Sharp freezing chime."
+    },
+    {
+      "id": "AUD-015",
+      "title": "Freeze shatter",
+      "category": "sfx",
+      "style": "freeze_shatter",
+      "path": "assets/audio/sfx/freeze_shatter.wav",
+      "duration_seconds": 0.8,
+      "notes": "Ice breaking apart."
+    },
+    {
+      "id": "AUD-016",
+      "title": "Player hurt",
+      "category": "sfx",
+      "style": "player_hurt",
+      "path": "assets/audio/sfx/player_hurt.wav",
+      "duration_seconds": 0.55,
+      "notes": "Short non-gory impact."
+    },
+    {
+      "id": "AUD-017",
+      "title": "Enemy hurt",
+      "category": "sfx",
+      "style": "enemy_hurt",
+      "path": "assets/audio/sfx/enemy_hurt.wav",
+      "duration_seconds": 0.5,
+      "notes": "Generic enemy impact."
+    },
+    {
+      "id": "AUD-018",
+      "title": "Enemy death",
+      "category": "sfx",
+      "style": "enemy_death",
+      "path": "assets/audio/sfx/enemy_death.wav",
+      "duration_seconds": 1.1,
+      "notes": "Enemy collapse and low fade."
+    },
+    {
+      "id": "AUD-019",
+      "title": "Heat rise prompt",
+      "category": "sfx",
+      "style": "heat_rise",
+      "path": "assets/audio/sfx/heat_rise.wav",
+      "duration_seconds": 1.0,
+      "notes": "Rising low heat wave."
+    },
+    {
+      "id": "AUD-020",
+      "title": "High heat warning",
+      "category": "sfx",
+      "style": "heat_warning",
+      "path": "assets/audio/sfx/heat_high_warning.wav",
+      "duration_seconds": 1.25,
+      "notes": "Urgent heat danger warning."
+    },
+    {
+      "id": "AUD-021",
+      "title": "P key low hum",
+      "category": "sfx",
+      "style": "p_hum",
+      "path": "assets/audio/sfx/p_key_low_hum.wav",
+      "duration_seconds": 5.0,
+      "notes": "Core atmosphere hum."
+    },
+    {
+      "id": "AUD-022",
+      "title": "P key heartbeat",
+      "category": "sfx",
+      "style": "p_heartbeat",
+      "path": "assets/audio/sfx/p_key_heartbeat.wav",
+      "duration_seconds": 3.4,
+      "notes": "Two intensity heartbeat pattern."
+    },
+    {
+      "id": "AUD-023",
+      "title": "Touch it moment",
+      "category": "sfx",
+      "style": "touch_it",
+      "path": "assets/audio/sfx/touch_it_moment.wav",
+      "duration_seconds": 1.25,
+      "notes": "Pause hit and heavier heartbeat."
+    },
+    {
+      "id": "AUD-024",
+      "title": "Dark card play",
+      "category": "sfx",
+      "style": "dark_card",
+      "path": "assets/audio/sfx/dark_card_play.wav",
+      "duration_seconds": 1.0,
+      "notes": "Low magma-like card release."
+    },
+    {
+      "id": "AUD-025",
+      "title": "Heart mark gain",
+      "category": "sfx",
+      "style": "heart_mark",
+      "path": "assets/audio/sfx/heart_mark_gain.wav",
+      "duration_seconds": 1.1,
+      "notes": "Cost mark being burned in."
+    },
+    {
+      "id": "AUD-026",
+      "title": "Restraint echo gain",
+      "category": "sfx",
+      "style": "restraint_echo",
+      "path": "assets/audio/sfx/restraint_echo_gain.wav",
+      "duration_seconds": 1.3,
+      "notes": "Clear distant echo reward."
+    },
+    {
+      "id": "AUD-027",
+      "title": "Shop open",
+      "category": "sfx",
+      "style": "shop_open",
+      "path": "assets/audio/sfx/shop_open.wav",
+      "duration_seconds": 0.75,
+      "notes": "Cavern shop opening."
+    },
+    {
+      "id": "AUD-028",
+      "title": "Shop buy/upgrade/delete",
+      "category": "sfx",
+      "style": "shop_buy",
+      "path": "assets/audio/sfx/shop_purchase_upgrade.wav",
+      "duration_seconds": 0.68,
+      "notes": "Shared shop transaction."
+    },
+    {
+      "id": "AUD-029",
+      "title": "Event open",
+      "category": "sfx",
+      "style": "event_open",
+      "path": "assets/audio/sfx/event_open.wav",
+      "duration_seconds": 0.9,
+      "notes": "Short event atmosphere."
+    },
+    {
+      "id": "AUD-030",
+      "title": "Event touch it",
+      "category": "sfx",
+      "style": "event_touch",
+      "path": "assets/audio/sfx/event_touch_it.wav",
+      "duration_seconds": 1.0,
+      "notes": "Event variant of P key touch."
+    },
+    {
+      "id": "AUD-031",
+      "title": "Boss entrance",
+      "category": "sfx",
+      "style": "boss_enter",
+      "path": "assets/audio/sfx/boss_entrance.wav",
+      "duration_seconds": 2.0,
+      "notes": "Heavy boss reveal."
+    },
+    {
+      "id": "AUD-032",
+      "title": "Boss reclaim trigger",
+      "category": "sfx",
+      "style": "boss_reclaim",
+      "path": "assets/audio/sfx/boss_reclaim_trigger.wav",
+      "duration_seconds": 1.5,
+      "notes": "Debt reclaim pressure."
+    },
+    {
+      "id": "AUD-033",
+      "title": "Boss earthcore rebirth",
+      "category": "sfx",
+      "style": "boss_rebirth",
+      "path": "assets/audio/sfx/boss_earthcore_rebirth.wav",
+      "duration_seconds": 2.2,
+      "notes": "Boss first-death rebirth."
+    },
+    {
+      "id": "AUD-034",
+      "title": "True trial turn chime",
+      "category": "sfx",
+      "style": "trial_chime",
+      "path": "assets/audio/sfx/true_trial_turn_chime.wav",
+      "duration_seconds": 1.1,
+      "notes": "Low whispering trial bell."
+    },
+    {
+      "id": "AUD-035",
+      "title": "Death ending sting",
+      "category": "sfx",
+      "style": "death_ending",
+      "path": "assets/audio/sfx/ending_death_stinger.wav",
+      "duration_seconds": 2.0,
+      "notes": "Low fade ending sting."
+    },
+    {
+      "id": "AUD-036",
+      "title": "Incomplete truth ending sting",
+      "category": "sfx",
+      "style": "truth_crack",
+      "path": "assets/audio/sfx/ending_incomplete_truth_stinger.wav",
+      "duration_seconds": 2.1,
+      "notes": "Crack and low truth sting."
+    },
+    {
+      "id": "AUD-037",
+      "title": "True ending sting",
+      "category": "sfx",
+      "style": "true_ending",
+      "path": "assets/audio/sfx/ending_true_stinger.wav",
+      "duration_seconds": 2.4,
+      "notes": "Clear final echo sting."
+    }
+  ]
+}
