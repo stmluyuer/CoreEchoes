@@ -1,0 +1,107 @@
+{
+  "id": "2026-06-23-windows-package-size-trim",
+  "date": "2026-06-23",
+  "status": "completed",
+  "source": "Codex",
+  "request": "压缩 Windows 导出包体到适合上传 GitHub 的程度，随后提交并推送；用户后续明确要求不再运行 release 导出。",
+  "scope": {
+    "summary": "压缩 BGM 运行时资源，收紧 Windows 导出过滤规则，并关闭导出调试符号以降低包体。",
+    "related_feature": "F009-export-smoke / O17 导出和提交材料",
+    "related_milestone": "O17",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": true,
+      "input": false,
+      "scene": false,
+      "ui_presentation": false,
+      "assets_config": true,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "assets/audio/music/*.ogg",
+      "summary": "新增 5 个 BGM 的 OGG 运行时版本，用于替代导出包中的 WAV 音乐。"
+    },
+    {
+      "path": "game/audio/AudioManager.cs",
+      "summary": "将 BGM 资源路径切换到 OGG，并为 OGG BGM 保留循环播放行为。"
+    },
+    {
+      "path": "export_presets.cfg",
+      "summary": "排除导出包、截图、文档、测试、中间稿、大尺寸未引用图和音乐 WAV 源文件，并关闭 Windows .NET debug symbols。"
+    },
+    {
+      "path": "assets/README.md",
+      "summary": "说明 WAV 作为 BGM 源文件保留，OGG 作为发布包运行时版本。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "low",
+    "notes": "只调整表现层音频资源路径和导出资源过滤，不改变 Core 规则、战斗结算、输入权威或 UI 流程。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "ffmpeg -y -hide_banner -loglevel error -i assets/audio/music/<name>.wav -c:a libvorbis -q:a 4 assets/audio/music/<name>.ogg",
+        "result": "passed",
+        "notes": "已生成 main_menu_theme、combat_cavern_loop、boss_debt_reclaim_loop、true_trial_echo_loop、ending_screen_loop 的 OGG 版本；单文件约 0.175-0.347 MiB。"
+      },
+      {
+        "command": "dotnet build CoreEchoes.csproj",
+        "result": "passed",
+        "notes": "Debug 编译通过，0 warning，0 error；验证 AudioStreamOggVorbis 循环设置可编译。"
+      },
+      {
+        "command": ".\\build-windows.bat -Mode release -SkipBuildSolutions",
+        "result": "passed",
+        "notes": "在切换 OGG 前执行过导出过滤验证，导出资源数量从 188 降到 102；后续用户要求不再运行 release 导出，因此未对 OGG 后最终包重新导出。"
+      }
+    ],
+    "manual_checks": [
+      "检查 git diff，确认本次提交只纳入包体优化相关文件；工作区其他玩法、UI、本地化和调试改动保持未提交。",
+      "测得切换前重新压缩的 exports/windows/CoreEchoes-windows-release.zip 最低约 100.84 MiB；切换 OGG 后预计继续降低，但按用户要求未再次 release 导出验证。"
+    ],
+    "not_run_reason": "用户明确要求不跑 release 导出，因此未执行 OGG 切换后的最终 Windows release 导出和启动冒烟。"
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前项目无可用任务日志生成器；仅新增源 JSON 日志。"
+  },
+  "commit_decision": {
+    "decision": "should_commit",
+    "reason": "用户明确要求完成后 commit 并 push；本次改动形成独立的包体优化切片。",
+    "included_files": [
+      "assets/README.md",
+      "assets/audio/music/boss_debt_reclaim_loop.ogg",
+      "assets/audio/music/boss_debt_reclaim_loop.ogg.import",
+      "assets/audio/music/combat_cavern_loop.ogg",
+      "assets/audio/music/combat_cavern_loop.ogg.import",
+      "assets/audio/music/ending_screen_loop.ogg",
+      "assets/audio/music/ending_screen_loop.ogg.import",
+      "assets/audio/music/main_menu_theme.ogg",
+      "assets/audio/music/main_menu_theme.ogg.import",
+      "assets/audio/music/true_trial_echo_loop.ogg",
+      "assets/audio/music/true_trial_echo_loop.ogg.import",
+      "export_presets.cfg",
+      "game/audio/AudioManager.cs",
+      "docs/tasks/logs/2026/06/2026-06-23-windows-package-size-trim.json"
+    ],
+    "excluded_files": [
+      "本轮开始前已有的本地化、玩法、UI、调试和测试改动",
+      "game/audio/AudioManager.cs 中本轮开始前已有的 AudioServer.SetBusMute 改动",
+      "export_presets.cfg 中本轮开始前已有的 debug/export_console_wrapper 改动",
+      "本轮开始前已有的 2026-06-21 任务日志"
+    ],
+    "commit_message": "压缩 Windows 导出包体",
+    "committed": true
+  },
+  "risks": [
+    "OGG 切换后的最终 Windows release 包未重新导出和启动冒烟，需后续按 O17 清单复核。",
+    "导出过滤规则依赖当前 BattleHud 和场景实际引用路径；后续新增动态加载资源时需要同步 include 或避免被 exclude。"
+  ],
+  "followups": [
+    "在允许 release 导出时，重新运行 Windows release 导出并确认 zip 小于 GitHub 单文件限制。",
+    "人工启动导出包，确认主菜单、战斗 BGM、Boss BGM、试炼 BGM 和结局 BGM 均可加载循环。"
+  ]
+}

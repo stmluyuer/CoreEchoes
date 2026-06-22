@@ -12,7 +12,8 @@
 - `audio/sfx/placeholder_hit.wav`：F007 音频系统使用的自制占位测试 SFX。
 - `audio/sfx/ui/ui_confirm.wav`、`audio/sfx/ui/ui_cancel.wav`：F007 音频系统使用的自制占位测试 UI 音效。
 - `audio/generated_audio_manifest.json`：`docs/production/AUDIO_TASKS.md` 对应的程序化占位音频清单。
-- `audio/music/main_menu_theme.wav`、`audio/music/combat_cavern_loop.wav`、`audio/music/boss_debt_reclaim_loop.wav`、`audio/music/true_trial_echo_loop.wav`、`audio/music/ending_screen_loop.wav`：音频需求表生成的 BGM 占位资源。
+- `audio/music/main_menu_theme.wav`、`audio/music/combat_cavern_loop.wav`、`audio/music/boss_debt_reclaim_loop.wav`、`audio/music/true_trial_echo_loop.wav`、`audio/music/ending_screen_loop.wav`：音频需求表生成的 BGM 占位源文件。
+- `audio/music/*.ogg`：上述 BGM 的发布包运行时版本，用于降低 Windows 导出包体。
 - `audio/sfx/` 与 `audio/sfx/ui/` 下的新增 WAV：音频需求表生成的战斗、P 键、Boss、商店、事件、结局和 UI 占位音效。
 
 ## 归档规则

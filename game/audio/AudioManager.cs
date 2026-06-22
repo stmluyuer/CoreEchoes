@@ -109,11 +109,11 @@ public partial class AudioManager : Node
     // 当前阶段使用轻量资源表集中声明音频 ID，后续正式资源接入时可迁移到数据配置。
     private static readonly Dictionary<string, string> BgmResources = new()
     {
-        [MainMenuBgmId] = "res://assets/audio/music/main_menu_theme.wav",
-        [CombatBgmId] = "res://assets/audio/music/combat_cavern_loop.wav",
-        [BossBgmId] = "res://assets/audio/music/boss_debt_reclaim_loop.wav",
-        [TrialBgmId] = "res://assets/audio/music/true_trial_echo_loop.wav",
-        [EndingBgmId] = "res://assets/audio/music/ending_screen_loop.wav",
+        [MainMenuBgmId] = "res://assets/audio/music/main_menu_theme.ogg",
+        [CombatBgmId] = "res://assets/audio/music/combat_cavern_loop.ogg",
+        [BossBgmId] = "res://assets/audio/music/boss_debt_reclaim_loop.ogg",
+        [TrialBgmId] = "res://assets/audio/music/true_trial_echo_loop.ogg",
+        [EndingBgmId] = "res://assets/audio/music/ending_screen_loop.ogg",
     };
 
     private static readonly Dictionary<string, string> SfxResources = new()
@@ -299,6 +299,10 @@ public partial class AudioManager : Node
         {
             // 当前占位 BGM 使用 wav 资源，运行时开启循环即可满足主菜单冒烟验证。
             wav.LoopMode = AudioStreamWav.LoopModeEnum.Forward;
+        }
+        else if (stream is AudioStreamOggVorbis ogg && category == AudioRequestCategory.Bgm)
+        {
+            ogg.Loop = true;
         }
 
         player.Bus = busName;
