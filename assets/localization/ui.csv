@@ -177,6 +177,7 @@ enemy.stone_golem.name,Stone Golem,裂石傀儡
 enemy.ash_priest.name,Ash Priest,灰烬祭司
 enemy.black_ice_guard.name,Black Ice Guard,黑冰守卫
 enemy.earthcore_shadow.name,Earthcore Shadow,地心之影
+enemy.echo_trial.name,Heart Echo Trial,地心回响试炼
 run.encounter.heat_rock_worm,Heat Rock Worm,热岩虫
 run.encounter.cave_bat,Cave Bat,矿洞蝠
 run.event.cracked_supply_chest,Cracked Supply Chest,裂开的补给箱

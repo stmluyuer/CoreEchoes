@@ -1,0 +1,153 @@
+{
+  "id": "2026-06-21-true-trial-combat-turns",
+  "date": "2026-06-21",
+  "status": "completed",
+  "source": "AI / Codex",
+  "request": "把真结局的坚持回合改成正常的对战，但需要进行 5 回合；先分析后按 1A 方案实现。",
+  "scope": {
+    "summary": "将真结局试炼从独立“坚持一轮”流程按钮改为正常战斗回合体验：试炼生成环境目标，玩家使用手牌、目标选择和结束回合撑满 5 回合后进入真结局。",
+    "related_feature": "F017 终局 Boss、真结局试炼与结局",
+    "related_milestone": "O16 / O17 前终局体验调整",
+    "affected_layers": {
+      "core_rules": true,
+      "runtime": true,
+      "input": false,
+      "scene": false,
+      "ui_presentation": true,
+      "assets_config": true,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "core/combat/RunState.cs",
+      "summary": "新增 EchoTrial 敌人 ID，作为真结局试炼的环境目标。"
+    },
+    {
+      "path": "core/combat/CombatStarter.cs",
+      "summary": "新增地心回响试炼环境目标的战斗状态定义。"
+    },
+    {
+      "path": "core/combat/CombatResolver.cs",
+      "summary": "让试炼进入正常战斗回合：结束回合推进试炼轮数和 +12 热值，满 5 回合决定真结局；环境目标不会被击杀提前触发胜利。"
+    },
+    {
+      "path": "ui/combat/BattleHud.cs",
+      "summary": "正式 HUD 不再显示试炼“坚持一轮”流程按钮，试炼通过正常手牌和结束回合推进；烟测辅助也改用结束回合。"
+    },
+    {
+      "path": "assets/localization/ui.csv",
+      "summary": "新增地心回响试炼环境目标的中英文显示名。"
+    },
+    {
+      "path": "assets/localization/ui.en.translation",
+      "summary": "Godot 重新导入英文 UI 本地化资源，包含新增试炼环境目标名称。"
+    },
+    {
+      "path": "assets/localization/ui.zh_CN.translation",
+      "summary": "Godot 重新导入中文 UI 本地化资源，包含新增试炼环境目标名称。"
+    },
+    {
+      "path": "tests/core/Program.cs",
+      "summary": "更新 Core 规则测试，覆盖试炼环境目标和通过正常结束回合完成 5 回合真结局。"
+    },
+    {
+      "path": "tests/combat/BattleHudSmokeValidation.cs",
+      "summary": "验证试炼阶段有正常手牌，且不再暴露旧的 advance_trial 流程按钮。"
+    },
+    {
+      "path": "tests/combat/RunFlowSmokeValidation.cs",
+      "summary": "完整 Run 冒烟改为进入试炼后使用结束回合推进 5 回合。"
+    },
+    {
+      "path": "tests/combat/CombatSceneSmokeValidation.cs",
+      "summary": "最小验证场景改为用结束回合推进真结局试炼。"
+    },
+    {
+      "path": "docs/01_GAME_DESIGN.md",
+      "summary": "同步真结局试炼当前玩法事实：无 Boss，但有环境目标承载正常战斗回合。"
+    },
+    {
+      "path": "docs/features/F017-boss-trial-endings.md",
+      "summary": "同步 F017 规则、验收和收口记录，明确试炼为正常战斗回合版。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "high",
+    "notes": "本次改变真结局试炼胜利条件和回合推进方式，生命、热值、手牌、死亡、P 键失败和结局仍由 Core 裁定；Runtime 只转发请求，HUD 只展示快照并发送出牌、结束回合和 P 键意图。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "dotnet run --project tests\\core\\CoreEchoes.CoreTests.csproj",
+        "result": "passed",
+        "notes": "[CoreTests] Passed."
+      },
+      {
+        "command": "dotnet build --no-restore CoreEchoes.csproj",
+        "result": "passed",
+        "notes": "主项目构建通过，0 warning / 0 error。"
+      },
+      {
+        "command": "Godot MCP run_project res://tests/combat/battle_hud_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "screenshots/battle_hud_smoke_result.txt = PASSED，覆盖正式 HUD 试炼阶段手牌和旧按钮隐藏断言。"
+      },
+      {
+        "command": "Godot MCP run_project res://tests/combat/run_flow_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "screenshots/run_flow_smoke_result.txt = PASSED，覆盖完整 Run 进入试炼后用结束回合推进 5 回合。"
+      },
+      {
+        "command": "Godot MCP run_project res://tests/combat/combat_scene_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "场景正常退出并刷新 screenshots/combat_validation_1920x1080.png 与 screenshots/combat_validation_640x360.png；MCP 未保留短生命周期输出，以截图刷新为证据。"
+      },
+      {
+        "command": "git diff --check",
+        "result": "passed",
+        "notes": "未发现空白错误；Git 仍提示 core/combat/CombatStarter.cs 未来按仓库换行规则处理。"
+      }
+    ],
+    "manual_checks": [],
+    "not_run_reason": "未做真实手打一局计时，也未执行 Windows Desktop 导出；二者仍属于 O17 导出前人工复核范围。"
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库尚未建立可用任务日志生成器；Godot 冒烟刷新 screenshots/ 下被忽略的截图和 result 文本，不作为正式资源提交。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "本次用户要求分析并实现行为调整，但未明确要求创建本地 commit；仅记录可提交范围。",
+    "included_files": [
+      "assets/localization/ui.csv",
+      "assets/localization/ui.en.translation",
+      "assets/localization/ui.zh_CN.translation",
+      "core/combat/CombatResolver.cs",
+      "core/combat/CombatStarter.cs",
+      "core/combat/RunState.cs",
+      "docs/01_GAME_DESIGN.md",
+      "docs/features/F017-boss-trial-endings.md",
+      "docs/tasks/logs/2026/06/2026-06-21-true-trial-combat-turns.json",
+      "tests/combat/BattleHudSmokeValidation.cs",
+      "tests/combat/CombatSceneSmokeValidation.cs",
+      "tests/combat/RunFlowSmokeValidation.cs",
+      "tests/core/Program.cs",
+      "ui/combat/BattleHud.cs"
+    ],
+    "excluded_files": [
+      "screenshots/*.png",
+      "screenshots/*result*.txt"
+    ],
+    "commit_message": "调整真结局试炼回合",
+    "committed": false
+  },
+  "risks": [
+    "试炼环境目标目前使用 999 生命和 0 伤害，只负责承载手牌目标与回合推进；后续如要更强表现，需要单独做视觉和意图文案 polish。",
+    "试炼 +12 热值在正常回合推进中结算，真实难度仍需手打一局验证。"
+  ],
+  "followups": [
+    "O17 前人工打一局全程不触碰路线，确认 5 回合真结局试炼的热值压力、手牌节奏和可理解性。",
+    "如时间允许，为地心回响试炼环境目标补专属美术或非敌意 UI 表现，减少玩家误以为需要击杀目标。"
+  ]
+}

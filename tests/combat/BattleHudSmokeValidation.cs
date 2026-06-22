@@ -180,6 +180,8 @@ public partial class BattleHudSmokeValidation : Control
         _hud.StartDefaultCombatForSmokeTest(12);
         _hud.AdvanceToTrialFinaleForSmokeTest();
         Assert(_hud.ProgressStatusText.Contains("Finale: Trial"), "Trial finale should be visible in formal HUD.");
+        Assert(_hud.HandCardCount > 0, "Trial finale should expose normal hand cards.");
+        Assert(!_hud.HasFlowActionForSmokeTest("advance_trial"), "Trial finale should not expose the old hold-round flow action.");
         Assert(_hud.ActiveBackgroundPathForSmokeTest.Contains("background_earthcore.png"), "Trial finale should use generated O17 earthcore background.");
         Assert(_hud.LastAudioRequestIdForSmokeTest == "true_trial_echo", "Trial finale should request trial BGM.");
         _hud.AdvanceTrialToTrueEndingForSmokeTest();

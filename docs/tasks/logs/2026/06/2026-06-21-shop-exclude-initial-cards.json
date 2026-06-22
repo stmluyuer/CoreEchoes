@@ -1,0 +1,92 @@
+{
+  "id": "2026-06-21-shop-exclude-initial-cards",
+  "date": "2026-06-21",
+  "status": "completed",
+  "source": "AI / Codex",
+  "request": "帮我给商店出售的卡牌排除掉初始卡牌；卡牌奖励的牌也排除掉初始卡",
+  "scope": {
+    "summary": "收口牌组成长卡池规则：商店和战斗后卡牌奖励仍给普通卡，但候选池排除开局初始牌，避免成长入口给出基础牌。",
+    "related_feature": "F015 商店、奖励与牌组成长",
+    "related_milestone": "O17 前体验调参小修",
+    "affected_layers": {
+      "core_rules": true,
+      "runtime": false,
+      "input": false,
+      "scene": false,
+      "ui_presentation": false,
+      "assets_config": false,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "core/combat/CardCatalog.cs",
+      "summary": "新增初始牌 ID 列表和牌组成长普通卡池；奖励池和商店池都从普通卡池中过滤初始牌生成。"
+    },
+    {
+      "path": "core/combat/CombatResolver.cs",
+      "summary": "商店商品和战斗奖励生成都改为使用排除初始牌后的普通成长卡池。"
+    },
+    {
+      "path": "tests/core/Program.cs",
+      "summary": "新增 Core 回归测试，断言商店 3 个售卖卡牌和战斗奖励三选一都不包含当前初始牌组卡牌。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/06/2026-06-21-shop-exclude-initial-cards.json",
+      "summary": "记录本次 Core 规则小修、验证结果和提交决策。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "medium",
+    "notes": "本次只调整 Core 牌组成长候选池。金币扣减、购买入牌组、奖励领取、P 键商店馈赠和 UI 展示仍沿用既有 Core / Runtime 边界。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "dotnet run --project tests\\core\\CoreEchoes.CoreTests.csproj",
+        "result": "expected_failed_before_fix",
+        "notes": "新增 ShopVisitExcludesInitialDeckCards 后先失败：Shop should not stock initial deck cards。"
+      },
+      {
+        "command": "dotnet run --project tests\\core\\CoreEchoes.CoreTests.csproj",
+        "result": "expected_failed_before_fix",
+        "notes": "新增 CombatRewardExcludesInitialDeckCards 后先失败：Reward should not offer initial deck cards。"
+      },
+      {
+        "command": "dotnet run --project tests\\core\\CoreEchoes.CoreTests.csproj",
+        "result": "passed",
+        "notes": "[CoreTests] Passed. 已覆盖商店售卖和战斗奖励都排除初始牌，并同步回响卡解锁测试种子。"
+      },
+      {
+        "command": "dotnet build --no-restore CoreEchoes.csproj",
+        "result": "passed",
+        "notes": "主项目构建通过，0 warning / 0 error。"
+      }
+    ],
+    "manual_checks": [],
+    "not_run_reason": "未运行 Godot 场景冒烟；本次未改场景、Runtime 或 UI，商店和奖励展示会消费同一 Core 快照。"
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库尚未建立可用任务日志生成器；本次仅新增任务日志源文件。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "用户未要求本地 commit；工作区同文件存在其他未提交改动，避免把无关内容混入提交。",
+    "included_files": [
+      "core/combat/CardCatalog.cs",
+      "core/combat/CombatResolver.cs",
+      "tests/core/Program.cs",
+      "docs/tasks/logs/2026/06/2026-06-21-shop-exclude-initial-cards.json"
+    ],
+    "excluded_files": [],
+    "commit_message": "排除成长入口初始牌",
+    "committed": false
+  },
+  "risks": [
+    "商店和奖励普通成长卡池现在只剩开局牌以外的普通卡；后续如果普通卡数量减少到不足 3 张，现有循环选择逻辑会重复从池中取卡。"
+  ],
+  "followups": [
+    "调参阶段可继续评估商店和奖励是否需要避免重复给出已拥有卡、按当前牌组倾向加权，或引入刷新机制。"
+  ]
+}

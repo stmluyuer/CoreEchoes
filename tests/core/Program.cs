@@ -39,11 +39,13 @@ progressionTests.DefaultProgressionStartsWithInitialDeckAndZeroGold();
 progressionTests.GainGoldAddsGoldChangedEvent();
 progressionTests.CombatRewardRequiresVictory();
 progressionTests.CombatRewardGeneratesGoldAndThreeCandidates();
+progressionTests.CombatRewardExcludesInitialDeckCards();
 progressionTests.ClaimRewardAddsCandidateToDeckAndPreventsRepeatClaim();
 progressionTests.CombatRewardCannotBeGeneratedTwiceForSameVictory();
 progressionTests.InvalidRewardChoiceKeepsDeckUnchanged();
 progressionTests.EchoCardsEnterRewardPoolAtTwoRestraintEcho();
 progressionTests.ShopVisitGeneratesThreeCardItems();
+progressionTests.ShopVisitExcludesInitialDeckCards();
 progressionTests.PurchaseShopCardSpendsGoldAddsDeckCardAndPreventsRepeatPurchase();
 progressionTests.PurchaseShopCardRejectsInsufficientGoldWithoutChangingState();
 progressionTests.UpgradeDeckCardSpendsGoldAndMarksInstance();
@@ -98,7 +100,7 @@ finaleTests.BossGenerationUsesHeartMarkStrengths();
 finaleTests.BossGenerationReadsDeathRevivalAndDarkCards();
 finaleTests.BossRebirthRestoresHalfHealthOnce();
 finaleTests.BorrowedColdRecoveryClearsBossFreeze();
-finaleTests.TrialAdvancesHeatAndReachesTrueEnding();
+finaleTests.TrialAdvancesThroughNormalCombatTurnsAndReachesTrueEnding();
 finaleTests.TouchingItDuringTrialDecidesIncompleteTruthEnding();
 
 var runtimeTests = new CombatRuntimeTests();
@@ -116,6 +118,7 @@ runtimeTests.RewardRequestsForwardToCoreAndUpdateProgressionSnapshot();
 runtimeTests.ShopPurchaseUpgradeAndRemoveRequestsForwardToCore();
 runtimeTests.FinaleRequestsForwardToCoreAndExposeTrialSnapshot();
 runtimeTests.FinaleRequestsExposeBossSnapshot();
+runtimeTests.FinaleBossDamageKeepsSnapshotHealthInSync();
 
 var runFlowRuntimeTests = new RunFlowRuntimeTests();
 runFlowRuntimeTests.UntouchedRunCanReachTrueEndingThroughNineLayerFlow();
@@ -1053,6 +1056,28 @@ internal sealed class RunProgressionTests
         AssertTrue(result.Events.Any(item => item.Type == CombatEventType.GoldChanged && item.Amount == RunProgressionRules.NormalCombatGoldReward), "Missing reward gold event.");
     }
 
+    public void CombatRewardExcludesInitialDeckCards()
+    {
+        // Given 战斗胜利且玩家拥有默认初始牌组
+        var state = CombatStarter.StartDefault(seed: 12);
+        TestCombatHelpers.MarkVictory(state);
+        var initialCardIds = state.Progression.Deck
+            .Select(card => card.CardId)
+            .Distinct()
+            .ToHashSet();
+
+        // When Core 生成战斗后的卡牌奖励
+        var result = CombatResolver.GenerateCombatReward(state, seed: 0);
+
+        // Then 奖励三选一不包含开局基础牌
+        AssertTrue(result.Accepted, $"Expected accepted reward generation, got {result.RejectionReason}.");
+        AssertEqual(3, state.Progression.Reward.Candidates.Count, "Reward candidate count");
+        AssertTrue(
+            state.Progression.Reward.Candidates.All(item => !initialCardIds.Contains(item.CardId)),
+            "Reward should not offer initial deck cards."
+        );
+    }
+
     public void ClaimRewardAddsCandidateToDeckAndPreventsRepeatClaim()
     {
         // Given 已生成奖励候选
@@ -1126,7 +1151,7 @@ internal sealed class RunProgressionTests
         TestCombatHelpers.MarkVictory(state);
 
         // When 生成后续奖励候选
-        var result = CombatResolver.GenerateCombatReward(state, seed: CardCatalog.NormalCardIds.Count);
+        var result = CombatResolver.GenerateCombatReward(state, seed: CardCatalog.RewardNormalCardIds.Count);
 
         // Then 回响卡牌可以进入候选池
         AssertTrue(result.Accepted, $"Expected accepted echo reward generation, got {result.RejectionReason}.");
@@ -1148,6 +1173,27 @@ internal sealed class RunProgressionTests
         AssertTrue(state.Progression.Shop.Items.All(item => item.Price == RunProgressionRules.NormalCardPrice), "Shop normal card price");
         AssertTrue(state.Progression.Shop.Items.All(item => CardCatalog.Get(item.CardId).Kind == CardKind.Normal), "Shop should stock normal cards.");
         AssertTrue(state.Progression.Shop.Items.All(item => !item.IsPurchased), "Shop items should start unsold.");
+    }
+
+    public void ShopVisitExcludesInitialDeckCards()
+    {
+        // Given 玩家开始一次商店访问
+        var state = CombatStarter.StartDefault(seed: 12);
+        var initialCardIds = state.Progression.Deck
+            .Select(card => card.CardId)
+            .Distinct()
+            .ToHashSet();
+
+        // When Core 生成商店售卖卡牌
+        var result = CombatResolver.BeginShopVisit(state);
+
+        // Then 商店只售卖开局牌以外的普通卡，避免玩家花钱买到基础牌
+        AssertTrue(result.Accepted, $"Expected accepted shop begin, got {result.RejectionReason}.");
+        AssertEqual(3, state.Progression.Shop.Items.Count, "Shop item count");
+        AssertTrue(
+            state.Progression.Shop.Items.All(item => !initialCardIds.Contains(item.CardId)),
+            "Shop should not stock initial deck cards."
+        );
     }
 
     public void PurchaseShopCardSpendsGoldAddsDeckCardAndPreventsRepeatPurchase()
@@ -1781,7 +1827,9 @@ internal sealed class FinaleTests
         AssertEqual(RunFinaleRoute.Trial, state.Run.FinaleRoute, "Untouched finale route");
         AssertEqual(FinalePhase.Trial, state.Finale.Phase, "Untouched finale phase");
         AssertEqual(1, state.Finale.Trial.CurrentRound, "Trial starting round");
-        AssertEqual(0, state.Enemies.Count, "Trial should not spawn boss enemy");
+        AssertEqual(1, state.Enemies.Count, "Trial should spawn an environment target for normal combat turns");
+        AssertEqual(EnemyIds.EchoTrial, state.Enemies[0].Id, "Trial environment enemy id");
+        AssertTrue(state.Piles.Hand.Count > 0, "Trial should start with a normal hand.");
         AssertTrue(result.Events.Any(item => item.Type == CombatEventType.FinaleStarted && item.TargetId == "Trial"), "Missing trial finale event.");
     }
 
@@ -1926,18 +1974,18 @@ internal sealed class FinaleTests
         AssertTrue(result.Events.Any(item => item.Type == CombatEventType.FinaleBossAbilityResolved && item.TargetId == "ClearFreeze"), "Missing boss clear freeze event.");
     }
 
-    public void TrialAdvancesHeatAndReachesTrueEnding()
+    public void TrialAdvancesThroughNormalCombatTurnsAndReachesTrueEnding()
     {
         // Given 玩家进入真结局试炼
         var state = CreateFinaleEntranceState();
         var enter = CombatResolver.EnterFinale(state);
         AssertTrue(enter.Accepted, $"Expected trial finale, got {enter.RejectionReason}.");
 
-        // When 推进 5 个试炼回合
+        // When 正常结束 5 个玩家回合
         for (var index = 0; index < 5; index++)
         {
-            var advance = CombatResolver.AdvanceTrialRound(state);
-            AssertTrue(advance.Accepted, $"Expected trial advance {index + 1}, got {advance.RejectionReason}.");
+            var advance = CombatResolver.EndPlayerTurn(state);
+            AssertTrue(advance.Accepted, $"Expected normal trial turn {index + 1}, got {advance.RejectionReason}.");
         }
 
         // Then Core 进入真结局
@@ -2323,6 +2371,31 @@ internal sealed class CombatRuntimeTests
         AssertEqual(RunFinaleRoute.Boss, enter.Snapshot.Finale.Route, "Runtime boss route");
         AssertEqual(140, enter.Snapshot.Finale.BossMaxHealth, "Runtime boss max health");
         AssertTrue(enter.Snapshot.Enemies.Any(enemy => enemy.Id == EnemyIds.EarthcoreShadow), "Runtime snapshot should include boss enemy.");
+    }
+
+    public void FinaleBossDamageKeepsSnapshotHealthInSync()
+    {
+        // Given Runtime 已进入地心之影 Boss 战
+        var runtime = new CombatRuntime();
+        runtime.StartDefaultCombat(seed: 12);
+        var request = runtime.RequestCombatPKeyTouch();
+        AssertTrue(request.Accepted, $"Expected runtime P key request, got {request.RejectionReason}.");
+        var confirm = runtime.ConfirmPKeyTouch();
+        AssertTrue(confirm.Accepted, $"Expected runtime P key confirm, got {confirm.RejectionReason}.");
+        AdvanceRuntimeToFinale(runtime);
+        var enter = runtime.EnterFinale();
+        AssertTrue(enter.Accepted, $"Expected runtime boss finale, got {enter.RejectionReason}.");
+
+        // When 玩家对地心之影造成伤害
+        var card = enter.Snapshot.Hand.First(item => item.TargetType == CardTargetType.Enemy && item.IsCombatEffectImplemented);
+        var boss = enter.Snapshot.Enemies.First(enemy => enemy.Id == EnemyIds.EarthcoreShadow);
+        var result = runtime.PlayCard(card.InstanceId, boss.Id);
+
+        // Then 普通敌人快照和终局 Boss 快照显示同一份当前生命
+        AssertTrue(result.Accepted, $"Expected boss damage card accepted, got {result.RejectionReason}.");
+        var enemyHealth = result.Snapshot.Enemies.First(enemy => enemy.Id == EnemyIds.EarthcoreShadow).Health;
+        AssertTrue(enemyHealth < boss.Health, "Boss enemy health should decrease after damage.");
+        AssertEqual(enemyHealth, result.Snapshot.Finale.BossHealth, "Runtime finale boss health after damage");
     }
 
     private static void AdvanceRuntimeToFinale(CombatRuntime runtime)

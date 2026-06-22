@@ -43,10 +43,11 @@ public partial class RunFlowSmokeValidation : Control
         Assert(_hud.HasFlowActionForSmokeTest("enter_finale"), "Finale entrance action should be visible.");
         _hud.PressFlowActionForSmokeTest("enter_finale");
         Assert(_hud.SnapshotForSmokeTest.Finale.Route == RunFinaleRoute.Trial, "Untouched run should enter trial.");
+        Assert(!_hud.HasFlowActionForSmokeTest("advance_trial"), "Trial should use normal combat controls instead of a hold-round action.");
+        Assert(_hud.HandCardCount > 0, "Trial should expose normal hand cards.");
         for (var round = 0; round < FinaleTrialState.RequiredCompletedRounds; round++)
         {
-            Assert(_hud.HasFlowActionForSmokeTest("advance_trial"), $"Trial action missing at round {round + 1}.");
-            _hud.PressFlowActionForSmokeTest("advance_trial");
+            _hud.EndTurnForSmokeTest();
         }
 
         Assert(_hud.SnapshotForSmokeTest.Finale.Ending == FinaleEndingType.TrueEnding, "Untouched run should reach true ending.");

@@ -101,6 +101,8 @@ public static class SceneRouter
             return Error.Unconfigured;
         }
 
+        sceneTree.Root.GetNodeOrNull<RuntimeConsole>("RuntimeConsole")?.Close();
+
         var result = sceneTree.ChangeSceneToFile(scenePath);
         if (result == Error.Ok)
         {

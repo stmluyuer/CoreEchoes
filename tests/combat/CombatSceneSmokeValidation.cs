@@ -223,7 +223,7 @@ public partial class CombatSceneSmokeValidation : Control
         Assert(controller.FinaleStatusText.Contains("Finale: Trial"), "Untouched finale should enter trial.");
         for (var index = 0; index < 5; index++)
         {
-            controller.AdvanceTrialForSmokeTest();
+            controller.EndTurnForSmokeTest();
         }
         Assert(controller.FinaleStatusText.Contains("TrueEnding"), "Trial should reach true ending after five rounds.");
         Assert(controller.FeedbackText.Contains("FinaleEndingDecided"), "Trial ending should expose finale ending event.");

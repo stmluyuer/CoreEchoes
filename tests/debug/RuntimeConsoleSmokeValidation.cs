@@ -29,10 +29,18 @@ public partial class RuntimeConsoleSmokeValidation : Control
         var console = GetNodeOrNull<RuntimeConsole>("/root/RuntimeConsole");
         Assert(console is not null, "RuntimeConsole autoload should exist.");
         Assert(console.IsConsoleEnabled, "RuntimeConsole should be enabled in editor or debug runs.");
+        Assert(
+            RuntimeConsole.SanitizeForSmokeTest("L:\\GodotPorject\\CoreEchoes\\game\\debug\\RuntimeConsole.cs", string.Empty)
+                == "L:/GodotPorject/CoreEchoes/game/debug/RuntimeConsole.cs",
+            "Sanitize should tolerate empty project roots from exported startup paths.");
 
         console.Execute("clear");
         console.Toggle();
         Assert(console.IsConsoleVisible, "Toggle should open the console.");
+        console.Close();
+        Assert(!console.IsConsoleVisible, "Close should hide the console.");
+        console.Toggle();
+        Assert(console.IsConsoleVisible, "Toggle should reopen the console after Close.");
         console.Toggle();
         Assert(!console.IsConsoleVisible, "Second toggle should close the console.");
 
@@ -146,10 +154,14 @@ public partial class RuntimeConsoleSmokeValidation : Control
         console.Execute("status");
         AssertOutputContains(console, "provider none", "Unregister should clear provider.");
 
-        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-        WriteResult("PASSED");
-        GD.Print("[RuntimeConsoleSmokeValidation] Passed.");
-        GetTree().Quit();
+        console.Toggle();
+        Assert(console.IsConsoleVisible, "Scene change regression setup should open the console.");
+        WriteResult("RUNNING_SCENE_CHANGE_CHECK");
+
+        var sentinel = new SceneChangeSentinel();
+        GetTree().Root.AddChild(sentinel);
+        var sceneChange = SceneRouter.RequestStartGame(this);
+        Assert(sceneChange == Error.Ok, $"Scene change should be accepted. Error={sceneChange}");
     }
 
     private static void AssertOutputContains(RuntimeConsole console, string expected, string message)
@@ -171,5 +183,34 @@ public partial class RuntimeConsoleSmokeValidation : Control
         DirAccess.MakeDirRecursiveAbsolute(outputDirectory);
         using var file = FileAccess.Open($"{outputDirectory}/{ResultFileName}", FileAccess.ModeFlags.Write);
         file?.StoreString(text);
+    }
+
+    private sealed partial class SceneChangeSentinel : Node
+    {
+        private int _framesRemaining = 3;
+
+        public override void _Process(double delta)
+        {
+            if (--_framesRemaining > 0)
+            {
+                return;
+            }
+
+            try
+            {
+                var console = GetNodeOrNull<RuntimeConsole>("/root/RuntimeConsole");
+                Assert(console is not null, "RuntimeConsole autoload should survive scene changes.");
+                Assert(!console.IsConsoleVisible, "RuntimeConsole should close before starting the game scene.");
+                WriteResult("PASSED");
+                GD.Print("[RuntimeConsoleSmokeValidation] Passed.");
+                GetTree().Quit();
+            }
+            catch (Exception exception)
+            {
+                WriteResult($"FAILED\n{exception}");
+                GD.PushError($"[RuntimeConsoleSmokeValidation] {exception.Message}");
+                GetTree().Quit(1);
+            }
+        }
     }
 }

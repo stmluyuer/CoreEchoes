@@ -60,6 +60,11 @@ public partial class RuntimeConsole : CanvasLayer
     public string OutputTextForSmokeTest => string.Join("\n", _printedLines);
 
     public int HistoryCountForSmokeTest => _history.Count;
+
+    public static string SanitizeForSmokeTest(string value, string projectRoot)
+    {
+        return Sanitize(value, projectRoot);
+    }
     
     public override void _Ready()
     {
@@ -110,6 +115,11 @@ public partial class RuntimeConsole : CanvasLayer
     /// 切换控制台显隐。
     /// </summary>
     public void Toggle() => SetConsoleVisible(!_consoleVisible);
+
+    /// <summary>
+    /// 主动收起控制台，用于场景切换等不应保留调试面板焦点的流程。
+    /// </summary>
+    public void Close() => SetConsoleVisible(false);
 
     /// <summary>
     /// 注册当前活跃 Runtime 的只读诊断来源。
@@ -1027,14 +1037,23 @@ public partial class RuntimeConsole : CanvasLayer
 
     private static string Sanitize(string value)
     {
+        return Sanitize(value, ProjectSettings.GlobalizePath("res://"));
+    }
+
+    private static string Sanitize(string value, string projectRoot)
+    {
         if (string.IsNullOrEmpty(value))
         {
             return string.Empty;
         }
 
-        var sanitized = value
-            .Replace(ProjectSettings.GlobalizePath("res://"), "res://", StringComparison.OrdinalIgnoreCase)
-            .Replace("\\", "/", StringComparison.Ordinal);
+        var sanitized = value;
+        if (!string.IsNullOrEmpty(projectRoot))
+        {
+            sanitized = sanitized.Replace(projectRoot, "res://", StringComparison.OrdinalIgnoreCase);
+        }
+
+        sanitized = sanitized.Replace("\\", "/", StringComparison.Ordinal);
 
         foreach (var keyword in new[] { "password", "token", "secret", "apikey", "api_key", "certificate", "private_key" })
         {

@@ -188,6 +188,7 @@ public partial class AudioManager : Node
     /// </summary>
     public override void _Ready()
     {
+        AudioServer.SetBusMute(AudioServer.GetBusIndex(MasterBusName), true);
         EnsureAudioBuses();
         EnsurePlayers();
         ApplySettings(UserSettingsStore.Load());

@@ -651,7 +651,7 @@ public partial class BattleHud : Control
 
         for (var index = 0; index < 5; index++)
         {
-            ApplyRuntimeResult(_runtime.AdvanceTrialRound());
+            ApplyRuntimeResult(_runtime.EndTurn());
         }
     }
 
@@ -1657,12 +1657,6 @@ public partial class BattleHud : Control
         if (snapshot.IsDeathPending)
         {
             AddFlowAction("reject_death", LocalizationService.Text(LocalizationKeys.BattleFlowRejectDeath), () => ApplyRuntimeResult(_runFlowRuntime.RejectDeathPKey()));
-            return;
-        }
-
-        if (snapshot.Finale.Phase == FinalePhase.Trial)
-        {
-            AddFlowAction("advance_trial", LocalizationService.Text(LocalizationKeys.BattleFlowAdvanceTrial), () => ApplyRuntimeResult(_runFlowRuntime.AdvanceTrialRound()));
             return;
         }
 

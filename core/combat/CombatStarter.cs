@@ -128,6 +128,15 @@ public static class CombatStarter
                 FreezeStacks: 0,
                 new EnemyIntent("shadow_strike", Damage: 12)
             ),
+            EnemyIds.EchoTrial => new EnemyCombatState(
+                EnemyIds.EchoTrial,
+                "enemy.echo_trial.name",
+                MaxHealth: 999,
+                Health: 999,
+                Block: 0,
+                FreezeStacks: 0,
+                new EnemyIntent("heat_trial", Damage: 0)
+            ),
             _ => throw new ArgumentException($"Unknown enemy id: {enemyId}", nameof(enemyId))
         };
     }

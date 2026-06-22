@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Linq;
 
 namespace EarthcoreEchoes.Core.Combat;
 
@@ -170,6 +171,37 @@ public static class CardCatalog
         CardIds.SteadyDescent,
         CardIds.RecenterBreath
     });
+
+    /// <summary>
+    /// 新局初始牌组使用的卡牌定义。
+    /// 商店售卖池和战斗奖励池会排除这些基础牌，避免成长入口给出开局已经拥有的通用工具牌。
+    /// </summary>
+    public static readonly IReadOnlyList<string> InitialCardIds = Array.AsReadOnly(new[]
+    {
+        CardIds.IceBlade,
+        CardIds.IceShield,
+        CardIds.IceBreath,
+        CardIds.WaterFlow
+    });
+
+    /// <summary>
+    /// 牌组成长入口可获得的普通卡牌池。
+    /// 奖励和商店都使用该池，保持它们都不包含初始牌。
+    /// </summary>
+    public static readonly IReadOnlyList<string> ProgressionNormalCardIds = Array.AsReadOnly(
+        NormalCardIds.Where(cardId => !InitialCardIds.Contains(cardId)).ToArray()
+    );
+
+    /// <summary>
+    /// 商店可售卖的普通卡牌池。
+    /// 仍保持普通卡类型，但不包含初始牌组卡牌。
+    /// </summary>
+    public static readonly IReadOnlyList<string> ShopNormalCardIds = ProgressionNormalCardIds;
+
+    /// <summary>
+    /// 战斗奖励可出现的普通卡牌池。
+    /// </summary>
+    public static readonly IReadOnlyList<string> RewardNormalCardIds = ProgressionNormalCardIds;
 
     public static readonly IReadOnlyList<string> DarkCardIds = Array.AsReadOnly(new[]
     {

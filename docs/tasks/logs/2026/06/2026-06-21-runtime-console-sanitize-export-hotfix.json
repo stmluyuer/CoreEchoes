@@ -1,0 +1,100 @@
+{
+  "id": "2026-06-21-runtime-console-sanitize-export-hotfix",
+  "date": "2026-06-21",
+  "status": "completed",
+  "source": "AI / Codex",
+  "request": "修复打包后 RuntimeConsole 启动时 Sanitize 因空 oldValue 崩溃的问题。",
+  "scope": {
+    "summary": "为 RuntimeConsole 的诊断输出清理逻辑增加空项目根路径保护，避免导出包启动时 ProjectSettings.GlobalizePath(\"res://\") 返回空字符串后传入 string.Replace 导致 ArgumentException。",
+    "related_feature": "F019-runtime-debug-console",
+    "related_milestone": "O17-export-smoke",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": true,
+      "input": false,
+      "scene": false,
+      "ui_presentation": true,
+      "assets_config": false,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "game/debug/RuntimeConsole.cs",
+      "summary": "将 Sanitize 的项目根路径替换拆成空值安全流程，仅在 projectRoot 非空时替换为 res://，并保留反斜杠归一化和敏感词过滤。"
+    },
+    {
+      "path": "game/debug/RuntimeConsole.cs",
+      "summary": "新增 SanitizeForSmokeTest 测试入口，用于覆盖导出启动路径中 projectRoot 为空的回归场景。"
+    },
+    {
+      "path": "tests/debug/RuntimeConsoleSmokeValidation.cs",
+      "summary": "在现有 RuntimeConsole 冒烟验证中加入空 projectRoot 的 Sanitize 回归断言。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/06/2026-06-21-runtime-console-sanitize-export-hotfix.json",
+      "summary": "记录本次导出启动热修复、验证结果和剩余风险。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "low",
+    "notes": "本次不改 Core 规则、Runtime 权威状态或控制台可变命令权限；仅修复调试控制台输出文本清理的异常路径。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "dotnet build --no-restore CoreEchoes.csproj",
+        "result": "passed",
+        "notes": "主 Godot C# 项目构建通过，0 warning / 0 error。"
+      },
+      {
+        "command": "Godot MCP run_project scene=res://tests/debug/runtime_console_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "结果文件 screenshots/runtime_console_smoke_result.txt 为 PASSED；覆盖 RuntimeConsole autoload 初始化、基础命令、dbg 冒烟、场景切换关闭控制台以及本次新增的空 projectRoot Sanitize 回归断言。"
+      },
+      {
+        "command": "Get-Content -Raw -Encoding UTF8 docs/tasks/logs/2026/06/2026-06-21-runtime-console-sanitize-export-hotfix.json | ConvertFrom-Json | Out-Null",
+        "result": "passed",
+        "notes": "新增任务日志 JSON 解析通过。"
+      }
+    ],
+    "manual_checks": [],
+    "not_run_reason": "未重新导出 Windows 包；本次用构建和 RuntimeConsole 场景冒烟验证代码路径，建议下一次 O17 导出包启动冒烟中复核正式包。"
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库未建立可复跑任务日志生成器；未刷新 docs/tasks/ai-change-log.json 或 docs/tasks/AI_CHANGELOG.html。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "当前工作区存在多组任务开始前已有的未提交改动，且 RuntimeConsole / RuntimeConsoleSmokeValidation 附近还有场景切换控制台关闭的相邻改动；为避免混入无关主题，本次不自动提交。",
+    "included_files": [
+      "game/debug/RuntimeConsole.cs",
+      "tests/debug/RuntimeConsoleSmokeValidation.cs",
+      "docs/tasks/logs/2026/06/2026-06-21-runtime-console-sanitize-export-hotfix.json"
+    ],
+    "excluded_files": [
+      "assets/localization/**",
+      "core/combat/**",
+      "docs/01_GAME_DESIGN.md",
+      "docs/features/F017-boss-trial-endings.md",
+      "export_presets.cfg",
+      "game/audio/AudioManager.cs",
+      "game/runtime/SceneRouter.cs",
+      "tests/combat/**",
+      "tests/core/Program.cs",
+      "ui/combat/BattleHud.cs",
+      "其它已存在的 docs/tasks/logs/2026/06/*.json"
+    ],
+    "commit_message": "修复导出包运行时控制台启动崩溃",
+    "committed": false
+  },
+  "risks": [
+    "未执行新的 Windows Desktop 导出包启动验证；如果导出模板或正式包禁用策略还有其它独立问题，需要在 O17 导出冒烟中继续排查。",
+    "当前工作区已有多组未提交改动，本次只验证了 RuntimeConsole 相关构建和冒烟结果。"
+  ],
+  "followups": [
+    "下一次导出 Windows Desktop 包后，启动正式包确认不再出现 Sanitize oldValue 为空的 ArgumentException。",
+    "如果需要提交，建议先按主题拆分现有工作区，再把本热修复单独提交或合入 O17 导出修复提交。"
+  ]
+}

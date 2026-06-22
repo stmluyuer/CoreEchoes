@@ -1,0 +1,98 @@
+{
+  "id": "2026-06-21-boss-health-snapshot-sync",
+  "date": "2026-06-21",
+  "status": "completed",
+  "source": "AI / Codex",
+  "request": "为什么打地心之影的时候，造成了伤害，它的血量不更新？？",
+  "scope": {
+    "summary": "修复地心之影受到伤害后终局 Boss 血量快照不刷新的问题：普通敌人列表已扣血，但 FinaleSnapshot 仍读取未同步的 Finale.Boss.Health。",
+    "related_feature": "F017 终局 Boss、真结局试炼与结局",
+    "related_milestone": "O17 前手打复核热修",
+    "affected_layers": {
+      "core_rules": true,
+      "runtime": true,
+      "input": false,
+      "scene": false,
+      "ui_presentation": false,
+      "assets_config": false,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "core/combat/CombatResolver.cs",
+      "summary": "在 RefreshOutcome 中把 EarthcoreShadow 敌人当前生命同步回 Finale.Boss.Health，再继续处理 Boss 复活、胜利和结局。"
+    },
+    {
+      "path": "tests/core/Program.cs",
+      "summary": "新增 Runtime 回归测试：进入 Boss 后打出攻击牌，断言敌人快照血量和 FinaleSnapshot.BossHealth 一致。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/06/2026-06-21-boss-health-snapshot-sync.json",
+      "summary": "记录本次 Boss 血量快照热修、验证结果和提交决策。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "medium",
+    "notes": "本次不改变伤害数值、胜负规则或 UI 展示逻辑，只修复 Core 内部 Boss 状态与敌人状态的同步。Runtime 继续从 Core 快照分发状态，HUD 不直接裁定血量。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "dotnet run --project tests\\core\\CoreEchoes.CoreTests.csproj",
+        "result": "expected_failed_before_fix",
+        "notes": "新增 FinaleBossDamageKeepsSnapshotHealthInSync 后先失败：Runtime finale boss health after damage expected 134, got 140。"
+      },
+      {
+        "command": "dotnet run --project tests\\core\\CoreEchoes.CoreTests.csproj",
+        "result": "passed",
+        "notes": "[CoreTests] Passed."
+      },
+      {
+        "command": "dotnet build --no-restore CoreEchoes.csproj",
+        "result": "passed",
+        "notes": "主项目构建通过，0 warning / 0 error。"
+      }
+    ],
+    "manual_checks": [],
+    "not_run_reason": "未运行 Godot 场景冒烟；本次是 Core/Runtime 快照同步热修，已用 Core 回归测试覆盖具体血量断链，并用主项目构建确认编译。"
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库尚未建立可用任务日志生成器；本次仅新增任务日志源文件。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "用户未明确要求本地 commit；工作区已有多项其他未提交改动，且本轮修改与既有未提交内容共享文件，避免混入无关范围。",
+    "included_files": [
+      "core/combat/CombatResolver.cs",
+      "tests/core/Program.cs",
+      "docs/tasks/logs/2026/06/2026-06-21-boss-health-snapshot-sync.json"
+    ],
+    "excluded_files": [
+      "assets/localization/ui.csv",
+      "assets/localization/ui.en.translation",
+      "assets/localization/ui.zh_CN.translation",
+      "core/combat/CardCatalog.cs",
+      "core/combat/CombatStarter.cs",
+      "core/combat/RunState.cs",
+      "docs/01_GAME_DESIGN.md",
+      "docs/features/F017-boss-trial-endings.md",
+      "game/audio/AudioManager.cs",
+      "tests/combat/BattleHudSmokeValidation.cs",
+      "tests/combat/CombatSceneSmokeValidation.cs",
+      "tests/combat/RunFlowSmokeValidation.cs",
+      "ui/combat/BattleHud.cs",
+      "docs/tasks/logs/2026/06/2026-06-21-shop-exclude-initial-cards.json",
+      "docs/tasks/logs/2026/06/2026-06-21-true-trial-combat-turns.json"
+    ],
+    "commit_message": "同步地心之影血量快照",
+    "committed": false
+  },
+  "risks": [
+    "本修复覆盖 Boss 受伤后的血量同步；若后续新增 Boss 专属回血或护盾规则，需要继续保证敌人状态与 Finale.Boss 状态同步。"
+  ],
+  "followups": [
+    "O17 前手打 Boss 路线时，确认敌人血条、终局状态面板和调试控制台的 Boss HP 显示一致。"
+  ]
+}

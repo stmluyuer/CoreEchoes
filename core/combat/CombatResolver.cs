@@ -725,31 +725,7 @@ public static class CombatResolver
             return CombatCommandResult.Rejected(CombatRejectionReason.NotFinaleTrial);
         }
 
-        var events = new List<CombatEvent>();
-        ChangeHeat(state, amount: 12, FinaleTrialSourceId, events);
-        if (state.Outcome == CombatOutcome.Defeat)
-        {
-            return CombatCommandResult.AcceptedWith(events);
-        }
-
-        state.Finale.Trial.CompletedRounds++;
-        events.Add(new CombatEvent(
-            CombatEventType.FinaleTrialRoundAdvanced,
-            FinaleTrialSourceId,
-            string.Empty,
-            state.Finale.Trial.CompletedRounds
-        ));
-
-        if (state.Finale.Trial.CompletedRounds >= FinaleTrialState.RequiredCompletedRounds)
-        {
-            DecideEnding(state, FinaleEndingType.TrueEnding, FinaleTrialSourceId, events);
-        }
-        else
-        {
-            state.Finale.Trial.CurrentRound++;
-        }
-
-        return CombatCommandResult.AcceptedWith(events);
+        return EndPlayerTurn(state);
     }
 
     public static CombatCommandResult TouchPKeyInTrial(CombatState state)
@@ -813,6 +789,8 @@ public static class CombatResolver
             return CombatCommandResult.AcceptedWith(events);
         }
 
+        SyncFinaleBossHealthFromEnemy(state);
+
         if (state.Player.Health <= 0)
         {
             state.Outcome = CombatOutcome.Defeat;
@@ -822,7 +800,7 @@ public static class CombatResolver
             return CombatCommandResult.AcceptedWith(events);
         }
 
-        if (state.Enemies.All(enemy => enemy.Health <= 0))
+        if (state.Enemies.All(enemy => enemy.Health <= 0) && state.Finale.Phase != FinalePhase.Trial)
         {
             if (TryResolveBossRebirth(state, events))
             {
@@ -1129,7 +1107,7 @@ public static class CombatResolver
 
     private static IReadOnlyList<string> CreateRewardPool(CombatState state)
     {
-        var pool = CardCatalog.NormalCardIds.ToList();
+        var pool = CardCatalog.RewardNormalCardIds.ToList();
         if (state.Temptation.RestraintEcho >= RunProgressionRules.EchoUnlockRestraintEcho)
         {
             pool.AddRange(CardCatalog.EchoCardIds);
@@ -1140,7 +1118,7 @@ public static class CombatResolver
 
     private static IReadOnlyList<ShopCardItem> CreateShopItems(int seed)
     {
-        return PickCardIds(CardCatalog.NormalCardIds, seed, count: 3)
+        return PickCardIds(CardCatalog.ShopNormalCardIds, seed, count: 3)
             .Select((cardId, index) => new ShopCardItem(
                 $"shop_card_{index + 1}",
                 cardId,
@@ -1394,6 +1372,11 @@ public static class CombatResolver
     {
         var enemy = state.MutableEnemies[targetIndex];
         var nextHealth = enemy.Health - damage;
+        if (enemy.Id == EnemyIds.EchoTrial)
+        {
+            nextHealth = Math.Max(1, nextHealth);
+        }
+
         state.MutableEnemies[targetIndex] = enemy with { Health = nextHealth };
         events.Add(new CombatEvent(CombatEventType.DamageDealt, card.InstanceId, enemy.Id, damage));
     }
@@ -1416,9 +1399,15 @@ public static class CombatResolver
             }
 
             var damage = enemy.FreezeStacks > 0 ? baseDamage + frozenBonusDamage : baseDamage;
+            var nextHealth = enemy.Health - damage;
+            if (enemy.Id == EnemyIds.EchoTrial)
+            {
+                nextHealth = Math.Max(1, nextHealth);
+            }
+
             state.MutableEnemies[index] = enemy with
             {
-                Health = enemy.Health - damage,
+                Health = nextHealth,
                 FreezeStacks = consumeFreeze ? 0 : enemy.FreezeStacks
             };
             events.Add(new CombatEvent(CombatEventType.DamageDealt, card.InstanceId, enemy.Id, damage));
@@ -1545,8 +1534,20 @@ public static class CombatResolver
             return;
         }
 
+        ApplyFinaleTrialTurnStartHeat(state, events);
+        if (state.Outcome != CombatOutcome.InProgress)
+        {
+            return;
+        }
+
         ApplyHeatPressureDamage(state, events);
         if (state.Player.Health <= 0)
+        {
+            return;
+        }
+
+        CompleteFinaleTrialRound(state, events);
+        if (state.Outcome != CombatOutcome.InProgress)
         {
             return;
         }
@@ -1558,6 +1559,41 @@ public static class CombatResolver
         DrawCards(state, string.Empty, GetPlayerTurnDrawCount(state), events);
         ApplyBlackIceGuardCostTax(state, events);
         events.Add(new CombatEvent(CombatEventType.TurnStarted, string.Empty, "player", state.TurnNumber));
+    }
+
+    private static void ApplyFinaleTrialTurnStartHeat(CombatState state, List<CombatEvent> events)
+    {
+        if (state.Finale.Phase != FinalePhase.Trial)
+        {
+            return;
+        }
+
+        ChangeHeat(state, amount: 12, FinaleTrialSourceId, events);
+    }
+
+    private static void CompleteFinaleTrialRound(CombatState state, List<CombatEvent> events)
+    {
+        if (state.Finale.Phase != FinalePhase.Trial)
+        {
+            return;
+        }
+
+        state.Finale.Trial.CompletedRounds++;
+        events.Add(new CombatEvent(
+            CombatEventType.FinaleTrialRoundAdvanced,
+            FinaleTrialSourceId,
+            string.Empty,
+            state.Finale.Trial.CompletedRounds
+        ));
+
+        if (state.Finale.Trial.CompletedRounds >= FinaleTrialState.RequiredCompletedRounds)
+        {
+            DecideEnding(state, FinaleEndingType.TrueEnding, FinaleTrialSourceId, events);
+        }
+        else
+        {
+            state.Finale.Trial.CurrentRound++;
+        }
     }
 
     private static void ApplyBlackIceGuardCostTax(CombatState state, List<CombatEvent> events)
@@ -1763,6 +1799,22 @@ public static class CombatResolver
         events.Add(new CombatEvent(CombatEventType.FreezeApplied, card.InstanceId, enemy.Id, stacks));
     }
 
+    private static void SyncFinaleBossHealthFromEnemy(CombatState state)
+    {
+        if (state.Finale.Phase != FinalePhase.Boss)
+        {
+            return;
+        }
+
+        var bossEnemy = state.Enemies.FirstOrDefault(enemy => enemy.Id == EnemyIds.EarthcoreShadow);
+        if (bossEnemy is null)
+        {
+            return;
+        }
+
+        state.Finale.Boss.Health = bossEnemy.Health;
+    }
+
     private static void ApplyFreezeToAllEnemies(
         CombatState state,
         CardInstance card,
@@ -1885,6 +1937,7 @@ public static class CombatResolver
         state.Finale.Trial = new FinaleTrialState();
         state.MutableEnemies.Clear();
         state.Piles = CombatStarter.CreatePilesFromProgression(state.Progression, seed: state.Run.CurrentLayer);
+        state.MutableEnemies.Add(CombatStarter.CreateEnemy(EnemyIds.EchoTrial));
         state.Heat = CombatHeatRules.MinHeat;
         state.Phase = CombatPhase.PlayerTurn;
         state.Outcome = CombatOutcome.InProgress;
