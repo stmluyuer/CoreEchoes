@@ -126,6 +126,31 @@ UI_BATTLE_FINALE_FALLBACK,Finale: {0},终局：{0}
 UI_BATTLE_TARGET_ENEMY,Target: Enemy,目标：敌人
 UI_BATTLE_TARGET_SELF,Target: Self,目标：自身
 UI_BATTLE_TARGET_NONE,No Target,无目标
+UI_DECK_PREVIEW_OPEN,View Deck,查看牌组
+UI_DECK_PREVIEW_TITLE,Deck Preview,卡组预览
+UI_DECK_PREVIEW_CLOSE,Back,返回
+UI_DECK_PREVIEW_SUMMARY,{0} cards · Layer {1} · Gold {2} · Heat {3},{0} 张牌 · 第 {1} 层 · 金币 {2} · 热值 {3}
+UI_DECK_PREVIEW_EMPTY,No deck snapshot is available.,暂无可用牌组快照。
+UI_DECK_PREVIEW_SORT_OBTAINED,Obtained,获得顺序
+UI_DECK_PREVIEW_SORT_TYPE,Type,类型
+UI_DECK_PREVIEW_SORT_COST,Cost,费用
+UI_DECK_PREVIEW_SORT_NAME,Name,名称
+UI_DECK_PREVIEW_SORT_ASCENDING,Ascending,升序
+UI_DECK_PREVIEW_SORT_DESCENDING,Descending,降序
+UI_DECK_PREVIEW_STATE_BASE,Base,基础
+UI_DECK_PREVIEW_STATE_UPGRADED,Upgraded,已升级
+UI_DECK_PREVIEW_STATE_NORMAL,Normal,普通
+UI_DECK_PREVIEW_STATE_DARK,Dark,暗黑
+UI_DECK_PREVIEW_STATE_ECHO,Echo,回响
+UI_DECK_PREVIEW_SHOW_UPGRADES,Show Upgrades,查看升级
+UI_DECK_PREVIEW_DETAILS_PREVIOUS,Previous,上一张
+UI_DECK_PREVIEW_DETAILS_NEXT,Next,下一张
+UI_DECK_PREVIEW_DETAILS_POSITION,{0}/{1},{0}/{1}
+UI_DECK_PREVIEW_ARCHETYPES,Archetypes,构筑标签
+UI_DECK_PREVIEW_EFFECT,Effect,效果
+UI_DECK_PREVIEW_CARD_INSTANCE,Card Instance,卡牌实例
+UI_DECK_PREVIEW_UPGRADE_PREVIEW_NOTICE,Upgrade preview is read-only. Current rules keep this card instance unchanged until an upgrade action resolves.,升级预览仅为只读提示。当前牌实例不会改变，直到真实升级操作被规则结算。
+UI_DECK_PREVIEW_UPGRADE_PREVIEW_OFF,Showing the current real card state.,正在显示当前真实卡牌状态。
 UI_BATTLE_WHISPER_IDLE,It waits in the corner.,它沉在角落里。
 UI_BATTLE_WHISPER_HEAT_HIGH,Too hot. It glows in the lower corner.,太热了。它在右下角发亮。
 UI_BATTLE_WHISPER_LOW_HEALTH,Your breath is shallow. It is still there.,呼吸变浅了。它还在。

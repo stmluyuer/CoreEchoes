@@ -119,6 +119,7 @@ public partial class BattleHud : Control
     private ProgressBar _heatBar;
     private Label _runStatusLabel;
     private Label _goldLabel;
+    private Button _deckPreviewButton;
     private Label _enemyStatusLabel;
     private Control _battlefield;
     private HBoxContainer _enemyRow;
@@ -144,6 +145,7 @@ public partial class BattleHud : Control
     private ColorRect _echoEdge;
     private TextureRect _pKeyTouchFlashOverlay;
     private double _pKeyTouchFlashRemaining;
+    private DeckPreviewOverlay _deckPreviewOverlay;
     private string _activeBackgroundPath = string.Empty;
     private string _activePKeyIconPath = string.Empty;
     private int _generatedStatusIconCount;
@@ -176,6 +178,11 @@ public partial class BattleHud : Control
 
     public override void _Input(InputEvent @event)
     {
+        if (_deckPreviewOverlay?.IsOpen == true)
+        {
+            return;
+        }
+
         if (!_isDraggingCard)
         {
             return;
@@ -207,6 +214,25 @@ public partial class BattleHud : Control
 
     public override void _UnhandledInput(InputEvent @event)
     {
+        if (_deckPreviewOverlay?.IsOpen == true)
+        {
+            if (@event.IsActionPressed(InputActions.Cancel))
+            {
+                _deckPreviewOverlay.Close();
+            }
+            else if (@event.IsActionPressed(InputActions.MoveLeft) && _deckPreviewOverlay.DetailOpen)
+            {
+                _deckPreviewOverlay.ShowPreviousDetail();
+            }
+            else if (@event.IsActionPressed(InputActions.MoveRight) && _deckPreviewOverlay.DetailOpen)
+            {
+                _deckPreviewOverlay.ShowNextDetail();
+            }
+
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+
         if (@event.IsActionPressed(InputActions.Temptation) || @event.IsActionPressed(InputActions.PPressed))
         {
             RequestPKeyFromKeyboard();
@@ -285,6 +311,22 @@ public partial class BattleHud : Control
 
     public bool UsesGeneratedCardFrameForSmokeTest => _usesGeneratedCardFrame;
 
+    public bool DeckPreviewOpenForSmokeTest => _deckPreviewOverlay?.IsOpen == true;
+
+    public int DeckPreviewCardCountForSmokeTest => _deckPreviewOverlay?.VisibleCardCount ?? 0;
+
+    public int DeckPreviewColumnCountForSmokeTest => _deckPreviewOverlay?.ColumnCount ?? 0;
+
+    public string DeckPreviewPrimarySortForSmokeTest => _deckPreviewOverlay?.PrimarySortName ?? string.Empty;
+
+    public string DeckPreviewFirstCardInstanceIdForSmokeTest => _deckPreviewOverlay?.FirstVisibleCardInstanceId ?? string.Empty;
+
+    public bool DeckPreviewDetailOpenForSmokeTest => _deckPreviewOverlay?.DetailOpen == true;
+
+    public string DeckPreviewDetailCardInstanceIdForSmokeTest => _deckPreviewOverlay?.DetailCardInstanceId ?? string.Empty;
+
+    public bool DeckPreviewUpgradePreviewForSmokeTest => _deckPreviewOverlay?.ShowUpgradePreview == true;
+
     public string VisibleEnemyTexturePathsForSmokeTest => string.Join("|", _visibleEnemyTexturePaths);
 
     public event Action ReturnToMenuRequested = delegate { };
@@ -357,6 +399,46 @@ public partial class BattleHud : Control
         }
 
         ApplyRuntimeResult(_runFlowRuntime.CompleteCombatForValidation());
+    }
+
+    public void OpenDeckPreviewForSmokeTest()
+    {
+        OpenDeckPreview();
+    }
+
+    public void CloseDeckPreviewForSmokeTest()
+    {
+        _deckPreviewOverlay?.CloseAll();
+    }
+
+    public void SortDeckPreviewForSmokeTest(string sortName)
+    {
+        _deckPreviewOverlay?.TriggerSortForSmokeTest(sortName);
+    }
+
+    public void OpenFirstDeckPreviewDetailForSmokeTest()
+    {
+        _deckPreviewOverlay?.OpenFirstCardDetailForSmokeTest();
+    }
+
+    public void ShowNextDeckPreviewDetailForSmokeTest()
+    {
+        _deckPreviewOverlay?.ShowNextDetailForSmokeTest();
+    }
+
+    public void ShowPreviousDeckPreviewDetailForSmokeTest()
+    {
+        _deckPreviewOverlay?.ShowPreviousDetailForSmokeTest();
+    }
+
+    public void ToggleDeckPreviewUpgradePreviewForSmokeTest()
+    {
+        _deckPreviewOverlay?.ToggleUpgradePreviewForSmokeTest();
+    }
+
+    public void CloseDeckPreviewDetailForSmokeTest()
+    {
+        _deckPreviewOverlay?.CloseDetailForSmokeTest();
     }
 
     public CombatSnapshot StartDefaultCombatForSmokeTest(int seed = 0)
@@ -733,6 +815,10 @@ public partial class BattleHud : Control
         _pKeyTouchFlashOverlay.SetOffsetsPreset(LayoutPreset.FullRect);
         AddChild(_pKeyTouchFlashOverlay);
 
+        _deckPreviewOverlay = new DeckPreviewOverlay();
+        _deckPreviewOverlay.CloseRequested += RestoreDeckPreviewEntryFocus;
+        AddChild(_deckPreviewOverlay);
+
         var root = new MarginContainer { Name = "BattleHudRoot" };
         root.SetAnchorsPreset(LayoutPreset.FullRect);
         root.SetOffsetsPreset(LayoutPreset.FullRect);
@@ -792,6 +878,13 @@ public partial class BattleHud : Control
             190
         );
         _goldLabel = CreateStatusLabel("GoldStatus", LocalizationService.Format(LocalizationKeys.BattleGoldStatus, 0), 84);
+        _deckPreviewButton = new Button
+        {
+            Name = "DeckPreviewButton",
+            Text = LocalizationService.Text(LocalizationKeys.DeckPreviewOpen),
+            CustomMinimumSize = new Vector2(112, 34),
+        };
+        _deckPreviewButton.Pressed += OpenDeckPreview;
         var pauseButton = new Button
         {
             Name = "PauseButton",
@@ -810,6 +903,7 @@ public partial class BattleHud : Control
         row.AddChild(_runStatusLabel);
         row.AddChild(_goldLabel);
         row.AddChild(CreateSpacer());
+        row.AddChild(_deckPreviewButton);
         row.AddChild(pauseButton);
         return panel;
     }
@@ -1985,6 +2079,23 @@ public partial class BattleHud : Control
         _pKeyTouchFlashOverlay.Visible = false;
         _pKeyTouchFlashRemaining = 0.0;
         _progressStatusLabel.Text = LocalizationService.Text(LocalizationKeys.BattleProgressWaiting);
+    }
+
+    private void OpenDeckPreview()
+    {
+        ClearCardDragState();
+        var deck = _snapshot?.Progression.Deck ?? Array.Empty<DeckCardSnapshot>();
+        _deckPreviewOverlay.Open(
+            deck,
+            _snapshot?.Progression.Gold ?? 0,
+            _snapshot?.Heat ?? 0,
+            _snapshot?.Run.CurrentLayer ?? 0
+        );
+    }
+
+    private void RestoreDeckPreviewEntryFocus()
+    {
+        _deckPreviewButton?.CallDeferred(Control.MethodName.GrabFocus);
     }
 
     private void ShowPKeyTouchFlash()

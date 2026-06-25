@@ -135,6 +135,33 @@ public static class LocalizationKeys
     public const string BattleTargetSelf = "UI_BATTLE_TARGET_SELF";
     public const string BattleTargetNone = "UI_BATTLE_TARGET_NONE";
 
+    // F022 卡组预览文案。
+    public const string DeckPreviewOpen = "UI_DECK_PREVIEW_OPEN";
+    public const string DeckPreviewTitle = "UI_DECK_PREVIEW_TITLE";
+    public const string DeckPreviewClose = "UI_DECK_PREVIEW_CLOSE";
+    public const string DeckPreviewSummary = "UI_DECK_PREVIEW_SUMMARY";
+    public const string DeckPreviewEmpty = "UI_DECK_PREVIEW_EMPTY";
+    public const string DeckPreviewSortObtained = "UI_DECK_PREVIEW_SORT_OBTAINED";
+    public const string DeckPreviewSortType = "UI_DECK_PREVIEW_SORT_TYPE";
+    public const string DeckPreviewSortCost = "UI_DECK_PREVIEW_SORT_COST";
+    public const string DeckPreviewSortName = "UI_DECK_PREVIEW_SORT_NAME";
+    public const string DeckPreviewSortAscending = "UI_DECK_PREVIEW_SORT_ASCENDING";
+    public const string DeckPreviewSortDescending = "UI_DECK_PREVIEW_SORT_DESCENDING";
+    public const string DeckPreviewStateBase = "UI_DECK_PREVIEW_STATE_BASE";
+    public const string DeckPreviewStateUpgraded = "UI_DECK_PREVIEW_STATE_UPGRADED";
+    public const string DeckPreviewStateNormal = "UI_DECK_PREVIEW_STATE_NORMAL";
+    public const string DeckPreviewStateDark = "UI_DECK_PREVIEW_STATE_DARK";
+    public const string DeckPreviewStateEcho = "UI_DECK_PREVIEW_STATE_ECHO";
+    public const string DeckPreviewShowUpgrades = "UI_DECK_PREVIEW_SHOW_UPGRADES";
+    public const string DeckPreviewDetailsPrevious = "UI_DECK_PREVIEW_DETAILS_PREVIOUS";
+    public const string DeckPreviewDetailsNext = "UI_DECK_PREVIEW_DETAILS_NEXT";
+    public const string DeckPreviewDetailsPosition = "UI_DECK_PREVIEW_DETAILS_POSITION";
+    public const string DeckPreviewArchetypes = "UI_DECK_PREVIEW_ARCHETYPES";
+    public const string DeckPreviewEffect = "UI_DECK_PREVIEW_EFFECT";
+    public const string DeckPreviewCardInstance = "UI_DECK_PREVIEW_CARD_INSTANCE";
+    public const string DeckPreviewUpgradePreviewNotice = "UI_DECK_PREVIEW_UPGRADE_PREVIEW_NOTICE";
+    public const string DeckPreviewUpgradePreviewOff = "UI_DECK_PREVIEW_UPGRADE_PREVIEW_OFF";
+
     // 战斗 HUD 低语文案 key。
     public const string BattleWhisperIdle = "UI_BATTLE_WHISPER_IDLE";
     public const string BattleWhisperHeatHigh = "UI_BATTLE_WHISPER_HEAT_HIGH";

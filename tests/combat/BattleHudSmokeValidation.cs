@@ -74,6 +74,33 @@ public partial class BattleHudSmokeValidation : Control
         Assert(_hud.PKeyHintText.Contains("Keyboard P"), "HUD should show localized keyboard P hint.");
         Assert(_hud.WhisperText.Contains("corner"), "HUD should show localized idle whisper.");
 
+        var firstDeckCardId = snapshot.Progression.Deck[0].InstanceId;
+        _hud.OpenDeckPreviewForSmokeTest();
+        Assert(_hud.DeckPreviewOpenForSmokeTest, "Deck preview should open above the battle HUD.");
+        Assert(_hud.DeckPreviewCardCountForSmokeTest == snapshot.Progression.Deck.Count, "Deck preview should show every long-term deck instance.");
+        Assert(_hud.DeckPreviewColumnCountForSmokeTest >= 2, "Deck preview should use a responsive multi-column grid.");
+        Assert(_hud.DeckPreviewPrimarySortForSmokeTest == "Obtained", "Deck preview should default to obtained order.");
+        Assert(_hud.DeckPreviewFirstCardInstanceIdForSmokeTest == firstDeckCardId, "Obtained order should preserve the Runtime deck order.");
+        _hud.SortDeckPreviewForSmokeTest("Cost");
+        Assert(_hud.DeckPreviewPrimarySortForSmokeTest == "Cost", "Most recently used sort should become primary.");
+        _hud.SortDeckPreviewForSmokeTest("Cost");
+        Assert(_hud.DeckPreviewPrimarySortForSmokeTest == "Cost", "Repeated sort should keep the same primary field while reversing direction.");
+        _hud.OpenFirstDeckPreviewDetailForSmokeTest();
+        Assert(_hud.DeckPreviewDetailOpenForSmokeTest, "Deck preview should open a read-only card detail layer.");
+        var firstDetailCardId = _hud.DeckPreviewDetailCardInstanceIdForSmokeTest;
+        _hud.ShowNextDeckPreviewDetailForSmokeTest();
+        Assert(_hud.DeckPreviewDetailCardInstanceIdForSmokeTest != firstDetailCardId, "Detail layer should navigate to the next visible card.");
+        _hud.ShowPreviousDeckPreviewDetailForSmokeTest();
+        Assert(_hud.DeckPreviewDetailCardInstanceIdForSmokeTest == firstDetailCardId, "Detail layer should navigate back to the previous visible card.");
+        _hud.ToggleDeckPreviewUpgradePreviewForSmokeTest();
+        Assert(_hud.DeckPreviewUpgradePreviewForSmokeTest, "Upgrade preview toggle should only change the local detail presentation.");
+        _hud.CloseDeckPreviewDetailForSmokeTest();
+        Assert(!_hud.DeckPreviewDetailOpenForSmokeTest, "Closing card details should leave the deck preview overlay open.");
+        Assert(_hud.DeckPreviewOpenForSmokeTest, "Deck preview should remain open after closing card details.");
+        _hud.CloseDeckPreviewForSmokeTest();
+        Assert(!_hud.DeckPreviewOpenForSmokeTest, "Deck preview should close without changing combat state.");
+        Assert(_hud.SnapshotForSmokeTest.Progression.Deck.Count == snapshot.Progression.Deck.Count, "Deck preview sorting should not mutate the Runtime deck.");
+
         _hud.ClickPKeyForSmokeTest();
         Assert(_hud.FeedbackText.Contains("mouse"), "Mouse click on P key should only show a localized warning.");
         Assert(!_hud.HeartMarkVisible, "Mouse click on P key should not grant marks.");
