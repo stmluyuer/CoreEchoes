@@ -26,13 +26,16 @@ O00 F001 工程基础与文档基线 [Done]
 -> O16-B 完整可通关 Run 流程 [Done]
 -> O16-C 人工通关调参、修 Bug 和内容压缩 [Done]
 -> O16-D F021 卡牌奖励预览与构筑分叉 [Done]
+-> O16-E F022 卡组预览与卡牌详情 [Ready]
 -> O17-A F019 运行时调试控制台适配 [Done]
 -> O17-B F020 开发期控制台调试指令 [Done]
--> O17 前人工手打复核
--> O17 Windows Desktop 导出、启动冒烟和提交材料
+-> O17 前人工手打复核 [Done]
+-> O17 Windows Desktop 导出、启动冒烟和提交材料 [Done]
+-> O18-A F023 游戏配置与资源映射迁移 [In Progress]
+-> O18-B F024 场景静态对象节点化 [Ready]
 ```
 
-F009 已收口；后续正式提交前仍需基于最终版本复查敏感字段、导出包启动和提交材料。
+F009 和 O17 最终导出、启动冒烟均已收口；实际提交时仍需按平台要求复查材料格式和敏感字段。O18-A / O18-B 属于 MVP 收口后的可维护性改造，不阻塞已完成版本。
 
 ## 已完成基础设施摘要
 
@@ -334,7 +337,24 @@ F009 已收口；后续正式提交前仍需基于最终版本复查敏感字段
 - Core 卡牌目录已补充效果描述 key、构筑标签和可执行状态。
 - Core 奖励候选已按主标签尽量去重；Runtime 快照已暴露奖励 / 牌组 / 商店 / 手牌预览元数据。
 - Battle HUD 奖励按钮已改为简易卡牌预览，并为手牌 tooltip / 标签补充效果信息。
-- 已通过 Core 测试；真实手打仍需在 O17 前确认奖励选择是否足够清楚、有趣。
+- 已通过 Core 测试；用户已在 O17 收口时完成人工手打复核，当前未发现阻塞问题。
+
+### O16-E F022 卡组预览与卡牌详情
+
+状态：Ready
+
+功能文档：[F022-deck-preview-card-details.md](../features/F022-deck-preview-card-details.md)
+
+目标：
+
+- 参考 StS2 式大面板卡牌网格，让玩家在战斗、奖励、商店和暂停状态查看当前构筑。
+- 首版保持只读，展示名称、费用、类型、目标、效果、构筑标签、升级 / 暗黑 / 回响状态。
+- 不通过 UI 修改牌组，不泄露未公开的未来抽牌顺序。
+
+当前状态：
+
+- 功能文档已定义入口、只读 Runtime 快照、UI 布局、筛选 / 排序、分辨率验收和实现切片。
+- 尚未实现；作为 P1 体验补强延后，不阻塞已完成的版本收口。
 
 ### O17-A F019 运行时调试控制台适配
 
@@ -385,23 +405,60 @@ F009 已收口；后续正式提交前仍需基于最终版本复查敏感字段
 
 ### O17 Windows Desktop 导出、启动冒烟和提交材料
 
+状态：Done
+
 目标：
 
 - 基于已完成的 F009 检查导出最终包。
 - 导出包能启动到主菜单并进入可玩流程。
 - 提交材料、截图、GIF 和页面文案与当前版本一致。
 
+当前收口状态：
+
+- 正式 HUD 人工手打复核已完成，当前未发现阻塞问题。
+- Windows Desktop 最终导出已成功完成。
+- 导出包启动冒烟已通过，可以进入主菜单和可玩流程。
+- 以上结果来自用户于 2026-06-25 的完成确认；本次文档收口未重复执行导出或烟测命令。
+
+### O18-A F023 游戏配置与资源映射迁移
+
+状态：In Progress
+
+功能文档：[F023-gameplay-config-migration.md](../features/F023-gameplay-config-migration.md)
+
+目标：
+
+- 把用户偏好、玩法数据、表现资源映射和工程配置分层，避免继续混在代码硬编码和 `user://settings.json` 里。
+- 先迁移音频 / HUD 资源映射，再逐域迁移卡牌、敌人、下潜脚本、经济和热值等 Core 玩法数据。
+- 每个切片保留旧行为等价验证，不让配置加载器或 UI 接管规则裁定。
+
+当前状态：
+
+- 功能文档已定义迁移边界、优先级清单、目标结构、验收标准和验证方式。
+- 第一刀已实现 `audio_manifest`：`AudioManager` 优先读取表现层音频资源映射，读取失败时回退内置默认表。
+- 下一刀推荐选择 `combat_art_manifest`，避免同时触碰 Core 规则。
+
+### O18-B F024 场景静态对象节点化
+
+状态：Ready
+
+功能文档：[F024-scene-authored-static-objects.md](../features/F024-scene-authored-static-objects.md)
+
+目标：
+
+- 把运行时代码创建、但固定存在的 HUD / 场景表现对象迁为 `.tscn` 节点。
+- 让背景、遮罩、边缘反馈、固定容器、固定按钮和状态文本能在 Godot 编辑器中直接布置。
+- 保留手牌、敌人、奖励候选、商店商品等动态列表由 Runtime 根据快照刷新。
+
+当前状态：
+
+- 功能文档已定义静态 / 动态对象边界、优先迁移清单、节点绑定约束、验收标准和验证方式。
+- 第一刀建议从 `ui/combat/BattleHud.cs` 的 `BuildLayout()` 固定根结构迁入 `ui/combat/battle_hud.tscn`，不触碰 Core 规则。
+
 ## 当前推荐下一步
 
 ```text
-O17 前人工手打复核，然后进行 Windows Desktop 导出、启动冒烟和提交材料
+MVP / Jam 版主线已收口；按需整理最终提交材料，或选择实现 O16-E / F022、O18-A / F023、O18-B / F024
 ```
 
-实现时先读：
-
-1. `docs/01_GAME_DESIGN.md`
-2. `docs/02_BACKLOG.md`
-3. `docs/tasks/O16-C-playtest-tuning-checklist.md` 的剩余人工复核项
-4. `docs/features/F021-card-reward-preview-archetypes.md`
-5. 若需要用调试控制台辅助复核，读取 `docs/features/F019-runtime-debug-console.md` 和 `docs/tasks/M17-runtime-debug-console.md`
-6. 若需要可变状态调试指令，读取 `docs/features/F020-dev-debug-commands.md` 和 `docs/tasks/M18-dev-debug-commands.md`
+若继续实现 O16-E，先读取 `docs/features/F022-deck-preview-card-details.md`；若继续 O18-A，先读取 `docs/features/F023-gameplay-config-migration.md`，并从表现资源映射小切片开始；若继续 O18-B，先读取 `docs/features/F024-scene-authored-static-objects.md`，并从 Battle HUD 固定根结构开始。

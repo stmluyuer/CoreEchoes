@@ -16,6 +16,7 @@
 - [O16-C-playtest-tuning-checklist.md](./O16-C-playtest-tuning-checklist.md)：O16-C 人工通关调参、Bug 修复和提交前体验收口检查清单。
 - [M17-runtime-debug-console.md](./M17-runtime-debug-console.md)：F019 运行时调试控制台适配的里程碑任务拆分。
 - [M18-dev-debug-commands.md](./M18-dev-debug-commands.md)：F020 开发期控制台调试指令的里程碑任务拆分。
+- [M19-deck-preview-card-details.md](./M19-deck-preview-card-details.md)：F022 卡组预览与卡牌详情的里程碑任务拆分。
 - [TEMPLATE_MILESTONE.md](./TEMPLATE_MILESTONE.md)：后续新增具体里程碑时使用的模板。
 - [TEMPLATE_WORK_HANDOFF.md](./TEMPLATE_WORK_HANDOFF.md)：重型流程或多人交接时使用的工作内容提交模板。
 - [TEMPLATE_TASK_LOG.json](./TEMPLATE_TASK_LOG.json)：值得追踪的工作切片所使用的结构化任务日志模板。
@@ -43,10 +44,11 @@
 -> F017 终局 Boss、真结局试炼与结局已完成（详见 [M14](./M14-boss-trial-endings.md)）
 -> F018 战斗 UI、低语反馈与表现已完成（详见 [M15](./M15-battle-ui-whisper-feedback.md)）
 -> O16-B 完整可通关 Run 流程已完成（详见 [M16](./M16-polish-playtest-content-cut.md)）
--> O16-C 人工通关调参、修 Bug 和内容压缩已完成自动收口（详见 [O16-C 检查清单](./O16-C-playtest-tuning-checklist.md)）
+-> O16-C 人工通关调参、修 Bug 和内容压缩已完成自动与人工复核（详见 [O16-C 检查清单](./O16-C-playtest-tuning-checklist.md)）
 -> O17-A 运行时调试控制台适配已完成（详见 [M17](./M17-runtime-debug-console.md)）
 -> O17-B 开发期控制台调试指令已完成（详见 [M18](./M18-dev-debug-commands.md)）
--> O17 导出和提交材料
+-> O17 Windows Desktop 导出和启动冒烟已完成
+-> MVP / Jam 版主线收口完成；F022 保持可选 Ready（详见 [M19](./M19-deck-preview-card-details.md)）
 ```
 
 ## 任务文件何时拆分

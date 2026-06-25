@@ -37,6 +37,9 @@
 | F017 | [终局 Boss、真结局试炼与结局](./features/F017-boss-trial-endings.md) | Done | P0 | O14 | Core 终局路线、地心之影、印记强化、暗黑卡回收、地心回生、真结局试炼、3 个结局、Runtime 快照和验证场景已完成。 |
 | F018 | [战斗 UI、低语反馈与表现](./features/F018-battle-ui-whisper-feedback.md) | Done | P1 | O15 | 正式 HUD、手牌请求、P 键低语、印记/回响显示、边缘反馈、音频请求、奖励 / 商店 / 终局状态入口和冒烟验证已完成。 |
 | F021 | [卡牌奖励预览与构筑分叉](./features/F021-card-reward-preview-archetypes.md) | Done | P1 | O16-D | 战斗奖励按钮改为简易卡牌预览，候选暴露效果 / 费用 / 标签，首批可获得卡补齐可执行效果，并让三选一尽量呈现不同主流派。 |
+| F022 | [卡组预览与卡牌详情](./features/F022-deck-preview-card-details.md) | Ready | P1 | O16-E | 参考 StS2 式大面板卡牌网格，定义战斗 / 奖励 / 商店 / 暂停中的只读牌组预览、筛选、详情和分辨率验收。 |
+| F023 | [游戏配置与资源映射迁移](./features/F023-gameplay-config-migration.md) | In Progress | P1 | O18-A | 将玩法数据、表现资源映射和用户偏好配置分层；首个切片已把音频资源映射迁到 `audio_manifest.json`。 |
+| F024 | [场景静态对象节点化](./features/F024-scene-authored-static-objects.md) | Ready | P1 | O18-B | 将运行时代码创建、但固定存在的 HUD / 场景表现对象迁为 `.tscn` 节点，方便在 Godot 编辑器中布置和调整。 |
 
 ## 调试与导出辅助
 
@@ -48,7 +51,7 @@
 ## 功能文档边界
 
 - 玩法事实进入 [01_GAME_DESIGN.md](./01_GAME_DESIGN.md)。
-- F012-F021 只描述各功能的目标、非目标、影响层、权威风险、验收标准和实现提示。
+- F012-F024 只描述各功能的目标、非目标、影响层、权威风险、验收标准和实现提示。
 - 不把完整策划案复制进每个功能文档。
 - 不因为新增功能文档自动创建代码目录；目录按实现切片实际需要创建。
 - 功能状态更新后，同步 [02_BACKLOG.md](./02_BACKLOG.md) 和 [tasks/MVP_EXECUTION_ORDER.md](./tasks/MVP_EXECUTION_ORDER.md) 的摘要。

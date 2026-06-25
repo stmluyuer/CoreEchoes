@@ -54,6 +54,10 @@
 - [features/F018-battle-ui-whisper-feedback.md](./features/F018-battle-ui-whisper-feedback.md)：战斗 UI、低语反馈与表现。
 - [features/F019-runtime-debug-console.md](./features/F019-runtime-debug-console.md)：运行时调试控制台适配。
 - [features/F020-dev-debug-commands.md](./features/F020-dev-debug-commands.md)：开发期控制台调试指令。
+- [features/F021-card-reward-preview-archetypes.md](./features/F021-card-reward-preview-archetypes.md)：卡牌奖励预览与构筑分叉。
+- [features/F022-deck-preview-card-details.md](./features/F022-deck-preview-card-details.md)：卡组预览与卡牌详情。
+- [features/F023-gameplay-config-migration.md](./features/F023-gameplay-config-migration.md)：游戏配置与资源映射迁移。
+- [features/F024-scene-authored-static-objects.md](./features/F024-scene-authored-static-objects.md)：场景静态对象节点化。
 - [features/TEMPLATE-feature-design.md](./features/TEMPLATE-feature-design.md)：后续功能文档模板。
 - [tasks/README.md](./tasks/README.md)：任务目录说明。
 - [tasks/MVP_EXECUTION_ORDER.md](./tasks/MVP_EXECUTION_ORDER.md)：MVP 执行顺序。
