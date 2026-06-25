@@ -155,7 +155,6 @@ public partial class AudioManager : Node
 	/// </summary>
 	public override void _Ready()
 	{
-		AudioServer.SetBusMute(AudioServer.GetBusIndex(MasterBusName), true);
 		LoadAudioManifest();
 		EnsureAudioBuses();
 		EnsurePlayers();
@@ -189,6 +188,10 @@ public partial class AudioManager : Node
 	public static void ApplySettingsToBuses(UserSettings settings)
 	{
 		EnsureAudioBuses();
+		EnsureBusAudible(MasterBusName);
+		EnsureBusAudible(BgmBusName);
+		EnsureBusAudible(SfxBusName);
+		EnsureBusAudible(UiBusName);
 		SetBusLinearVolume(MasterBusName, settings.MasterVolume);
 		SetBusLinearVolume(BgmBusName, settings.BgmVolume);
 		SetBusLinearVolume(SfxBusName, settings.SfxVolume);
@@ -419,6 +422,18 @@ public partial class AudioManager : Node
 		AudioServer.AddBus(newIndex);
 		AudioServer.SetBusName(newIndex, busName);
 		AudioServer.SetBusSend(newIndex, MasterBusName);
+	}
+
+	private static void EnsureBusAudible(string busName)
+	{
+		var busIndex = AudioServer.GetBusIndex(busName);
+		if (busIndex < 0)
+		{
+			GD.Print($"[AudioManager] Could not unmute. Missing audio bus '{busName}'.");
+			return;
+		}
+
+		AudioServer.SetBusMute(busIndex, false);
 	}
 
 	private static void SetBusLinearVolume(string busName, float linearVolume)

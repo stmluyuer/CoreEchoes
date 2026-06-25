@@ -9,6 +9,8 @@ public partial class AudioSmokeValidation : Node
 {
     public override void _Ready()
     {
+        AudioServer.SetBusMute(AudioServer.GetBusIndex(AudioManager.MasterBusName), true);
+
         var manager = new AudioManager();
         AddChild(manager);
 
@@ -25,6 +27,10 @@ public partial class AudioSmokeValidation : Node
         Assert(AudioServer.GetBusIndex(AudioManager.BgmBusName) >= 0, "BGM bus should exist.");
         Assert(AudioServer.GetBusIndex(AudioManager.SfxBusName) >= 0, "SFX bus should exist.");
         Assert(AudioServer.GetBusIndex(AudioManager.UiBusName) >= 0, "UI bus should exist.");
+        AssertBusIsAudible(AudioManager.MasterBusName);
+        AssertBusIsAudible(AudioManager.BgmBusName);
+        AssertBusIsAudible(AudioManager.SfxBusName);
+        AssertBusIsAudible(AudioManager.UiBusName);
 
         var settings = UserSettings.Default with
         {
@@ -122,6 +128,12 @@ public partial class AudioSmokeValidation : Node
             Mathf.IsEqualApprox(actualLinearVolume, expectedLinearVolume),
             $"{busName} volume should match the configured linear value."
         );
+    }
+
+    private static void AssertBusIsAudible(string busName)
+    {
+        var busIndex = AudioServer.GetBusIndex(busName);
+        Assert(!AudioServer.IsBusMute(busIndex), $"{busName} bus should not be globally muted.");
     }
 
     private static void Assert(bool condition, string message)
