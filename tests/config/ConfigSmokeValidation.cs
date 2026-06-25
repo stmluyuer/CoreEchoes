@@ -19,7 +19,7 @@ public partial class ConfigSmokeValidation : Node
         Assert(defaults.WindowMode == "windowed", "Default window mode should be windowed.");
         Assert(defaults.ResolutionWidth == 1920, "Default resolution width should be 1920.");
         Assert(defaults.ResolutionHeight == 1080, "Default resolution height should be 1080.");
-        Assert(defaults.Language == "auto", "Default language should be auto.");
+        Assert(defaults.Language == "zh_CN", "Default language should be zh_CN.");
 
         var missingFields = UserSettings.FromJson("""
             {
@@ -53,7 +53,7 @@ public partial class ConfigSmokeValidation : Node
         Assert(invalidFields.WindowMode == "windowed", "Unknown window mode should fall back to default.");
         Assert(invalidFields.ResolutionWidth == 1920, "Invalid resolution width should fall back to default.");
         Assert(invalidFields.ResolutionHeight == 1080, "Invalid resolution height should fall back to default.");
-        Assert(invalidFields.Language == "auto", "Unknown language should fall back to auto.");
+        Assert(invalidFields.Language == "zh_CN", "Unknown language should fall back to default Chinese.");
 
         var corrupted = UserSettings.FromJson("{ not json");
         Assert(corrupted == UserSettings.Default, "Corrupted JSON should fall back to defaults.");

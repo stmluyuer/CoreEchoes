@@ -14,7 +14,7 @@ offset_top = 48.0
 offset_right = 600.0
 offset_bottom = 98.0
 theme_override_font_sizes/font_size = 36
-text = "Hello from Godot MCP"
+text = "来自 Godot 工具的问候"
 
 [node name="ColorBlock" type="ColorRect" parent="." unique_id=1362697426]
 offset_left = 220.0

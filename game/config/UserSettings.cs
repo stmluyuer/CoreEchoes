@@ -55,7 +55,7 @@ public readonly record struct UserSettings(
         WindowMode: "windowed",
         ResolutionWidth: 1920,
         ResolutionHeight: 1080,
-        Language: "auto"
+        Language: "zh_CN"
     );
 
     /// <summary>

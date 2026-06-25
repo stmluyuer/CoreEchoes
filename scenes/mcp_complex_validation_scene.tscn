@@ -32,7 +32,7 @@ offset_top = 30.0
 offset_right = 950.0
 offset_bottom = 70.0
 theme_override_font_sizes/font_size = 34
-text = "MCP Complex Validation Scene"
+text = "复杂验证场景"
 
 [node name="SubtitleLabel" type="Label" parent="Composition" unique_id=110364466]
 offset_left = 82.0
@@ -40,7 +40,7 @@ offset_top = 68.0
 offset_right = 760.0
 offset_bottom = 96.0
 theme_override_font_sizes/font_size = 18
-text = "Generated with Godot MCP: hierarchy, panels, labels, markers, and grid blocks"
+text = "由 Godot 工具生成：层级、面板、标签、标记和网格块"
 
 [node name="StatusTitle" type="Label" parent="Composition" unique_id=2025011079]
 offset_left = 945.0
@@ -48,7 +48,7 @@ offset_top = 120.0
 offset_right = 1165.0
 offset_bottom = 155.0
 theme_override_font_sizes/font_size = 24
-text = "Validation"
+text = "验证"
 
 [node name="StatusLines" type="Label" parent="Composition" unique_id=779960779]
 offset_left = 945.0
@@ -56,10 +56,10 @@ offset_top = 165.0
 offset_right = 1175.0
 offset_bottom = 300.0
 theme_override_font_sizes/font_size = 16
-text = "Scene: created
-Nodes: layered
-Runtime: headless-ready
-Purpose: MCP validation"
+text = "场景：已创建
+节点：已分层
+运行时：可无头运行
+用途：工具验证"
 
 [node name="GridLayer" type="Node2D" parent="Composition" unique_id=1358161969]
 

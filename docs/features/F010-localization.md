@@ -60,13 +60,13 @@
 - UI 只读写用户偏好和刷新展示文本，不裁定任何 gameplay 结果。
 - `language = auto` 只在运行时解析为当前支持的显示语言；保存用户明确选择时使用 `zh_CN` 或 `en`。
 - 翻译资源使用 UTF-8 文本，便于 Game Jam 中快速追加和审查。
-- 未知语言继续由配置管理回退到 `auto`，避免启动失败。
+- 未知语言继续由配置管理回退到默认值 `zh_CN`，避免启动失败并保持新用户默认中文。
 - 后续新增正式玩法文本时，只追加翻译 key，不把大量业务文案硬编码进场景脚本。
 
 ## 数据与配置
 
 - 配置字段：复用 `user://settings.json` 中的 `language`。
-- 默认值：`auto`，当前解析规则为系统语言以 `zh` 开头时使用 `zh_CN`，否则使用 `en`。
+- 默认值：`zh_CN`，新用户和配置读取失败时默认显示简体中文；用户选择 `auto` 时，当前解析规则为系统语言以 `zh` 开头时使用 `zh_CN`，否则使用 `en`。
 - 支持值：`auto`、`zh_CN`、`en`，与 F006 保持一致。
 - 翻译源文件：`assets/localization/ui.csv`，首列为 key，后续列为 Godot locale。
 - 运行时资源：Godot 导入 CSV 后生成的 `assets/localization/ui.en.translation` 和 `assets/localization/ui.zh_CN.translation`；当前 `LocalizationService` 运行时加载 `.translation` 资源。`.translation` 属于 Godot 导入产物，运行或导出前需要确保项目已完成导入。

@@ -18,6 +18,7 @@ public partial class LocalizationSmokeValidation : Node
         Assert(LocalizationService.Text(LocalizationKeys.MainMenuStart) == "开始", "Start button should translate to Chinese.");
         Assert(LocalizationService.Text(LocalizationKeys.OptionsTitle) == "选项", "Options title should translate to Chinese.");
         Assert(LocalizationService.Text(LocalizationKeys.LanguageChinese) == "简体中文", "Chinese language choice should translate to Chinese.");
+        Assert(LocalizationService.Text(LocalizationKeys.LanguageEnglish) == "英语", "English language choice should translate to Chinese.");
         Assert(LocalizationService.Text(LocalizationKeys.SettingsDisplayWindowed) == "窗口", "Windowed mode should translate to Chinese.");
         Assert(
             LocalizationService.Text(LocalizationKeys.SettingsDisplayBorderlessFullscreen) == "无边框全屏",

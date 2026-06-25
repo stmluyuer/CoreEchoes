@@ -38,7 +38,7 @@
 | `window_mode` | string | `windowed` | `windowed`、`fullscreen`、`borderless_fullscreen` | 窗口模式偏好。 |
 | `resolution_width` | number | `1920` | 正整数；不支持时回退默认值 | 窗口宽度偏好。 |
 | `resolution_height` | number | `1080` | 正整数；不支持时回退默认值 | 窗口高度偏好。 |
-| `language` | string | `auto` | 第一版允许 `auto`、`zh_CN`、`en`；未知值回退 `auto` | 语言偏好；`auto` 表示使用系统或 Godot 默认语言。 |
+| `language` | string | `zh_CN` | 第一版允许 `auto`、`zh_CN`、`en`；未知值回退 `zh_CN` | 语言偏好；默认使用简体中文，`auto` 表示跟随系统语言。 |
 
 ## 当前实现
 
@@ -107,7 +107,7 @@
 1. Given `user://settings.json` 不存在，When 读取配置，Then 使用本文档列出的默认字段和值启动。
 2. Given 配置文件缺少某个字段，When 读取配置，Then 缺失字段回退默认值，其他有效字段保持生效。
 3. Given 音量字段小于 `0.0` 或大于 `1.0`，When 读取配置，Then 音量被夹取到 `0.0` 到 `1.0` 范围内。
-4. Given `window_mode` 或语言字段是未知值，When 读取配置，Then 该字段回退默认值且启动流程不崩溃。
+4. Given `window_mode` 或语言字段是未知值，When 读取配置，Then 该字段回退默认值且启动流程不崩溃；语言默认值为 `zh_CN`。
 5. Given 准备提交配置相关改动，When 检查文件内容和 Git 状态，Then `settings.json`、API key、token、证书、账号和本机绝对路径不进入提交。
 6. Given 后续接入设置 UI，When 用户调整配置，Then UI 只发出变更请求，不直接修改 Core 或 gameplay 存档。
 

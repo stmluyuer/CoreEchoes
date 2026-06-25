@@ -96,12 +96,12 @@ stretch_mode = 5
 visible = false
 layout_mode = 2
 theme_type_variation = &"TitleLabel"
-text = "CoreEchoes"
+text = "地心回响"
 horizontal_alignment = 1
 
 [node name="SubtitleLabel" type="Label" parent="CenterPanel/Margin/VBox" unique_id=391340280]
 layout_mode = 2
-text = "Don't Press P"
+text = "不要按 P"
 horizontal_alignment = 1
 
 [node name="StartButton" type="Button" parent="CenterPanel/Margin/VBox" unique_id=979513747]
@@ -111,7 +111,7 @@ size_flags_horizontal = 4
 theme_override_styles/normal = SubResource("StyleBoxTexture_button")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
 theme_override_styles/hover = SubResource("StyleBoxTexture_button")
-text = "Start"
+text = "开始"
 script = ExtResource("5_ripple")
 RippleColorOverride = Color(0.99607843, 0.8392157, 0.22745098, 1)
 
@@ -122,7 +122,7 @@ size_flags_horizontal = 4
 theme_override_styles/normal = SubResource("StyleBoxTexture_button")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
 theme_override_styles/hover = SubResource("StyleBoxTexture_button")
-text = "Options"
+text = "选项"
 script = ExtResource("5_ripple")
 RippleColorOverride = Color(0.99607843, 0.8392157, 0.22745098, 1)
 
@@ -133,13 +133,13 @@ size_flags_horizontal = 4
 theme_override_styles/normal = SubResource("StyleBoxTexture_button")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
 theme_override_styles/hover = SubResource("StyleBoxTexture_button")
-text = "Quit Game"
+text = "退出游戏"
 script = ExtResource("5_ripple")
 RippleColorOverride = Color(0.99607843, 0.8392157, 0.22745098, 1)
 
 [node name="HintLabel" type="Label" parent="CenterPanel/Margin/VBox" unique_id=1990408931]
 layout_mode = 2
-text = "Start requests the game scene."
+text = "开始会请求进入游戏场景。"
 horizontal_alignment = 1
 autowrap_mode = 3
 
@@ -180,7 +180,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 0
 theme_type_variation = &"TitleLabel"
-text = "Options"
+text = "选项"
 horizontal_alignment = 1
 
 [node name="CloseButton" type="Button" parent="OptionsPanel/Margin/VBox/Header" unique_id=868211658]
@@ -189,7 +189,7 @@ layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxTexture_button")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
 theme_override_styles/hover = SubResource("StyleBoxTexture_button")
-text = "X"
+text = "×"
 script = ExtResource("4_button")
 
 [node name="Body" type="HBoxContainer" parent="OptionsPanel/Margin/VBox" unique_id=686676284]
@@ -210,7 +210,7 @@ size_flags_horizontal = 4
 theme_override_styles/normal = SubResource("StyleBoxTexture_button")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
 theme_override_styles/hover = SubResource("StyleBoxTexture_button")
-text = "Settings"
+text = "设置"
 script = ExtResource("4_button")
 
 [node name="ControlsButton" type="Button" parent="OptionsPanel/Margin/VBox/Body/CategoryList" unique_id=1474889440]
@@ -220,7 +220,7 @@ size_flags_horizontal = 4
 theme_override_styles/normal = SubResource("StyleBoxTexture_button")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
 theme_override_styles/hover = SubResource("StyleBoxTexture_button")
-text = "Controls"
+text = "控制"
 script = ExtResource("4_button")
 
 [node name="DisplayButton" type="Button" parent="OptionsPanel/Margin/VBox/Body/CategoryList" unique_id=1566626870]
@@ -230,7 +230,7 @@ size_flags_horizontal = 4
 theme_override_styles/normal = SubResource("StyleBoxTexture_button")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
 theme_override_styles/hover = SubResource("StyleBoxTexture_button")
-text = "Display"
+text = "显示"
 script = ExtResource("4_button")
 
 [node name="LanguageButton" type="Button" parent="OptionsPanel/Margin/VBox/Body/CategoryList" unique_id=1654841292]
@@ -240,7 +240,7 @@ size_flags_horizontal = 4
 theme_override_styles/normal = SubResource("StyleBoxTexture_button")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
 theme_override_styles/hover = SubResource("StyleBoxTexture_button")
-text = "Language"
+text = "语言"
 script = ExtResource("4_button")
 
 [node name="CreditsButton" type="Button" parent="OptionsPanel/Margin/VBox/Body/CategoryList" unique_id=1003542614]
@@ -250,7 +250,7 @@ size_flags_horizontal = 4
 theme_override_styles/normal = SubResource("StyleBoxTexture_button")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
 theme_override_styles/hover = SubResource("StyleBoxTexture_button")
-text = "Credits"
+text = "开发人员名单"
 script = ExtResource("4_button")
 
 [node name="PageStack" type="MarginContainer" parent="OptionsPanel/Margin/VBox/Body" unique_id=227517105]
@@ -273,7 +273,7 @@ alignment = 1
 [node name="LanguageTitle" type="Label" parent="OptionsPanel/Margin/VBox/Body/PageStack/LanguagePage" unique_id=1032033814]
 layout_mode = 2
 theme_type_variation = &"TitleLabel"
-text = "Language"
+text = "语言"
 horizontal_alignment = 1
 
 [node name="LanguageChoices" type="VBoxContainer" parent="OptionsPanel/Margin/VBox/Body/PageStack/LanguagePage" unique_id=1185388714]
@@ -288,7 +288,7 @@ size_flags_horizontal = 4
 theme_override_styles/normal = SubResource("StyleBoxTexture_button")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
 theme_override_styles/hover = SubResource("StyleBoxTexture_button")
-text = "Auto"
+text = "自动"
 script = ExtResource("4_button")
 
 [node name="ChineseLanguageButton" type="Button" parent="OptionsPanel/Margin/VBox/Body/PageStack/LanguagePage/LanguageChoices" unique_id=332305694]
@@ -298,7 +298,7 @@ size_flags_horizontal = 4
 theme_override_styles/normal = SubResource("StyleBoxTexture_button")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
 theme_override_styles/hover = SubResource("StyleBoxTexture_button")
-text = "Simplified Chinese"
+text = "简体中文"
 script = ExtResource("4_button")
 
 [node name="EnglishLanguageButton" type="Button" parent="OptionsPanel/Margin/VBox/Body/PageStack/LanguagePage/LanguageChoices" unique_id=1865193287]
@@ -308,7 +308,7 @@ size_flags_horizontal = 4
 theme_override_styles/normal = SubResource("StyleBoxTexture_button")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
 theme_override_styles/hover = SubResource("StyleBoxTexture_button")
-text = "English"
+text = "英语"
 script = ExtResource("4_button")
 
 [node name="ControlsPage" type="VBoxContainer" parent="OptionsPanel/Margin/VBox/Body/PageStack" unique_id=1147850813]
@@ -322,12 +322,12 @@ alignment = 1
 [node name="PageTitle" type="Label" parent="OptionsPanel/Margin/VBox/Body/PageStack/ControlsPage" unique_id=398485510]
 layout_mode = 2
 theme_type_variation = &"TitleLabel"
-text = "Controls"
+text = "控制"
 horizontal_alignment = 1
 
 [node name="PlaceholderLabel" type="Label" parent="OptionsPanel/Margin/VBox/Body/PageStack/ControlsPage" unique_id=641702597]
 layout_mode = 2
-text = "Coming later."
+text = "后续补充。"
 horizontal_alignment = 1
 
 [node name="DisplayPage" type="VBoxContainer" parent="OptionsPanel/Margin/VBox/Body/PageStack" unique_id=1610002622]
@@ -341,12 +341,12 @@ alignment = 1
 [node name="PageTitle" type="Label" parent="OptionsPanel/Margin/VBox/Body/PageStack/DisplayPage" unique_id=370722205]
 layout_mode = 2
 theme_type_variation = &"TitleLabel"
-text = "Display"
+text = "显示"
 horizontal_alignment = 1
 
 [node name="PlaceholderLabel" type="Label" parent="OptionsPanel/Margin/VBox/Body/PageStack/DisplayPage" unique_id=639489583]
 layout_mode = 2
-text = "Coming later."
+text = "后续补充。"
 horizontal_alignment = 1
 
 [node name="CreditsPage" type="VBoxContainer" parent="OptionsPanel/Margin/VBox/Body/PageStack" unique_id=933896350]
@@ -360,12 +360,12 @@ alignment = 1
 [node name="PageTitle" type="Label" parent="OptionsPanel/Margin/VBox/Body/PageStack/CreditsPage" unique_id=1587714988]
 layout_mode = 2
 theme_type_variation = &"TitleLabel"
-text = "Credits"
+text = "开发人员名单"
 horizontal_alignment = 1
 
 [node name="PlaceholderLabel" type="Label" parent="OptionsPanel/Margin/VBox/Body/PageStack/CreditsPage" unique_id=1792098228]
 layout_mode = 2
-text = "Coming later."
+text = "后续补充。"
 horizontal_alignment = 1
 
 [node name="SettingsPanel" type="PanelContainer" parent="." unique_id=1868938197]
@@ -405,7 +405,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 0
 theme_type_variation = &"TitleLabel"
-text = "Settings"
+text = "设置"
 horizontal_alignment = 1
 
 [node name="CloseButton" type="Button" parent="SettingsPanel/Margin/VBox/Header" unique_id=1658567048]
@@ -414,7 +414,7 @@ layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxTexture_button")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
 theme_override_styles/hover = SubResource("StyleBoxTexture_button")
-text = "X"
+text = "×"
 script = ExtResource("4_button")
 
 [node name="Body" type="VBoxContainer" parent="SettingsPanel/Margin/VBox" unique_id=1936116277]
@@ -434,7 +434,7 @@ theme_override_constants/separation = 12
 [node name="MasterVolumeLabel" type="Label" parent="SettingsPanel/Margin/VBox/Body/AudioVolumeRows/MasterVolumeRow" unique_id=857286115]
 custom_minimum_size = Vector2(130, 0)
 layout_mode = 2
-text = "Master Volume"
+text = "主音量"
 vertical_alignment = 1
 
 [node name="MasterVolumeSlider" type="HSlider" parent="SettingsPanel/Margin/VBox/Body/AudioVolumeRows/MasterVolumeRow" unique_id=2059830749]
@@ -459,7 +459,7 @@ theme_override_constants/separation = 12
 [node name="BgmVolumeLabel" type="Label" parent="SettingsPanel/Margin/VBox/Body/AudioVolumeRows/BgmVolumeRow" unique_id=396905732]
 custom_minimum_size = Vector2(130, 0)
 layout_mode = 2
-text = "BGM Volume"
+text = "音乐音量"
 vertical_alignment = 1
 
 [node name="BgmVolumeSlider" type="HSlider" parent="SettingsPanel/Margin/VBox/Body/AudioVolumeRows/BgmVolumeRow" unique_id=912679042]
@@ -484,7 +484,7 @@ theme_override_constants/separation = 12
 [node name="SfxVolumeLabel" type="Label" parent="SettingsPanel/Margin/VBox/Body/AudioVolumeRows/SfxVolumeRow" unique_id=733040504]
 custom_minimum_size = Vector2(130, 0)
 layout_mode = 2
-text = "SFX Volume"
+text = "音效音量"
 vertical_alignment = 1
 
 [node name="SfxVolumeSlider" type="HSlider" parent="SettingsPanel/Margin/VBox/Body/AudioVolumeRows/SfxVolumeRow" unique_id=503947281]
@@ -509,7 +509,7 @@ theme_override_constants/separation = 12
 [node name="UiVolumeLabel" type="Label" parent="SettingsPanel/Margin/VBox/Body/AudioVolumeRows/UiVolumeRow" unique_id=736800029]
 custom_minimum_size = Vector2(130, 0)
 layout_mode = 2
-text = "UI Volume"
+text = "界面音效音量"
 vertical_alignment = 1
 
 [node name="UiVolumeSlider" type="HSlider" parent="SettingsPanel/Margin/VBox/Body/AudioVolumeRows/UiVolumeRow" unique_id=993652544]
@@ -564,7 +564,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 0
 theme_type_variation = &"TitleLabel"
-text = "Language"
+text = "语言"
 horizontal_alignment = 1
 
 [node name="CloseButton" type="Button" parent="LanguagePanel/Margin/VBox/Header" unique_id=341278007]
@@ -573,7 +573,7 @@ layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxTexture_button")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
 theme_override_styles/hover = SubResource("StyleBoxTexture_button")
-text = "X"
+text = "×"
 script = ExtResource("4_button")
 
 [node name="Body" type="VBoxContainer" parent="LanguagePanel/Margin/VBox" unique_id=602255570]
@@ -594,7 +594,7 @@ size_flags_horizontal = 4
 theme_override_styles/normal = SubResource("StyleBoxTexture_button")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
 theme_override_styles/hover = SubResource("StyleBoxTexture_button")
-text = "Auto"
+text = "自动"
 script = ExtResource("4_button")
 
 [node name="ChineseLanguageButton" type="Button" parent="LanguagePanel/Margin/VBox/Body/LanguageChoices" unique_id=2022246766]
@@ -604,7 +604,7 @@ size_flags_horizontal = 4
 theme_override_styles/normal = SubResource("StyleBoxTexture_button")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
 theme_override_styles/hover = SubResource("StyleBoxTexture_button")
-text = "Simplified Chinese"
+text = "简体中文"
 script = ExtResource("4_button")
 
 [node name="EnglishLanguageButton" type="Button" parent="LanguagePanel/Margin/VBox/Body/LanguageChoices" unique_id=375827739]
@@ -614,7 +614,7 @@ size_flags_horizontal = 4
 theme_override_styles/normal = SubResource("StyleBoxTexture_button")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
 theme_override_styles/hover = SubResource("StyleBoxTexture_button")
-text = "English"
+text = "英语"
 script = ExtResource("4_button")
 
 [node name="ControlsPanel" type="PanelContainer" parent="." unique_id=936210068]
@@ -654,7 +654,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 0
 theme_type_variation = &"TitleLabel"
-text = "Controls"
+text = "控制"
 horizontal_alignment = 1
 
 [node name="CloseButton" type="Button" parent="ControlsPanel/Margin/VBox/Header" unique_id=121514036]
@@ -663,7 +663,7 @@ layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxTexture_button")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
 theme_override_styles/hover = SubResource("StyleBoxTexture_button")
-text = "X"
+text = "×"
 script = ExtResource("4_button")
 
 [node name="Body" type="VBoxContainer" parent="ControlsPanel/Margin/VBox" unique_id=1173252131]
@@ -673,7 +673,7 @@ alignment = 1
 
 [node name="PlaceholderLabel" type="Label" parent="ControlsPanel/Margin/VBox/Body" unique_id=1279791671]
 layout_mode = 2
-text = "Coming later."
+text = "后续补充。"
 horizontal_alignment = 1
 
 [node name="DisplayPanel" type="PanelContainer" parent="." unique_id=203599794]
@@ -713,7 +713,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 0
 theme_type_variation = &"TitleLabel"
-text = "Display"
+text = "显示"
 horizontal_alignment = 1
 
 [node name="CloseButton" type="Button" parent="DisplayPanel/Margin/VBox/Header" unique_id=716591126]
@@ -722,7 +722,7 @@ layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxTexture_button")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
 theme_override_styles/hover = SubResource("StyleBoxTexture_button")
-text = "X"
+text = "×"
 script = ExtResource("4_button")
 
 [node name="Body" type="VBoxContainer" parent="DisplayPanel/Margin/VBox" unique_id=323188002]
@@ -737,7 +737,7 @@ theme_override_constants/separation = 14
 
 [node name="DisplayModeLabel" type="Label" parent="DisplayPanel/Margin/VBox/Body/DisplayRows" unique_id=719351248]
 layout_mode = 2
-text = "Window Mode"
+text = "窗口模式"
 
 [node name="WindowModeRows" type="GridContainer" parent="DisplayPanel/Margin/VBox/Body/DisplayRows" unique_id=331903897]
 layout_mode = 2
@@ -751,7 +751,7 @@ layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxTexture_button")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
 theme_override_styles/hover = SubResource("StyleBoxTexture_button")
-text = "Windowed"
+text = "窗口"
 script = ExtResource("4_button")
 
 [node name="FullscreenModeButton" type="Button" parent="DisplayPanel/Margin/VBox/Body/DisplayRows/WindowModeRows" unique_id=1292515091]
@@ -760,7 +760,7 @@ layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxTexture_button")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
 theme_override_styles/hover = SubResource("StyleBoxTexture_button")
-text = "Fullscreen"
+text = "全屏"
 script = ExtResource("4_button")
 
 [node name="BorderlessFullscreenModeButton" type="Button" parent="DisplayPanel/Margin/VBox/Body/DisplayRows/WindowModeRows" unique_id=669624510]
@@ -769,12 +769,12 @@ layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxTexture_button")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
 theme_override_styles/hover = SubResource("StyleBoxTexture_button")
-text = "Borderless"
+text = "无边框"
 script = ExtResource("4_button")
 
 [node name="DisplayResolutionLabel" type="Label" parent="DisplayPanel/Margin/VBox/Body/DisplayRows" unique_id=1858435103]
 layout_mode = 2
-text = "Resolution"
+text = "分辨率"
 
 [node name="ResolutionRows" type="GridContainer" parent="DisplayPanel/Margin/VBox/Body/DisplayRows" unique_id=407632606]
 layout_mode = 2
@@ -806,7 +806,7 @@ layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxTexture_button")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
 theme_override_styles/hover = SubResource("StyleBoxTexture_button")
-text = "Current Window"
+text = "当前窗口"
 script = ExtResource("4_button")
 
 [node name="DisplayStatusLabel" type="Label" parent="DisplayPanel/Margin/VBox/Body" unique_id=857559472]
@@ -851,7 +851,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 0
 theme_type_variation = &"TitleLabel"
-text = "Credits"
+text = "开发人员名单"
 horizontal_alignment = 1
 
 [node name="CloseButton" type="Button" parent="CreditsPanel/Margin/VBox/Header" unique_id=45216869]
@@ -860,7 +860,7 @@ layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxTexture_button")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
 theme_override_styles/hover = SubResource("StyleBoxTexture_button")
-text = "X"
+text = "×"
 script = ExtResource("4_button")
 
 [node name="Body" type="VBoxContainer" parent="CreditsPanel/Margin/VBox" unique_id=786034998]
@@ -870,5 +870,5 @@ alignment = 1
 
 [node name="PlaceholderLabel" type="Label" parent="CreditsPanel/Margin/VBox/Body" unique_id=2006525271]
 layout_mode = 2
-text = "Coming later."
+text = "后续补充。"
 horizontal_alignment = 1

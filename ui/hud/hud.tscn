@@ -43,20 +43,20 @@ theme_override_constants/separation = 12
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"TitleLabel"
-text = "Area"
+text = "区域"
 vertical_alignment = 1
 
 [node name="ObjectiveLabel" type="Label" parent="TopBar/Margin/HBox" unique_id=1755947392]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Objective"
+text = "目标"
 vertical_alignment = 1
 autowrap_mode = 3
 
 [node name="PauseButton" type="Button" parent="TopBar/Margin/HBox" unique_id=977660468]
 custom_minimum_size = Vector2(128, 36)
 layout_mode = 2
-text = "Pause"
+text = "暂停"
 script = ExtResource("4_button")
 
 [node name="StatusPanel" type="PanelContainer" parent="." unique_id=1982785758]
@@ -82,7 +82,7 @@ theme_override_constants/margin_bottom = 12
 
 [node name="StatusLabel" type="Label" parent="StatusPanel/Margin" unique_id=32011314]
 layout_mode = 2
-text = "Runtime state appears here."
+text = "运行态会显示在这里。"
 autowrap_mode = 3
 
 [node name="ToastPanel" type="PanelContainer" parent="." unique_id=1579458379]
@@ -109,7 +109,7 @@ theme_override_constants/margin_bottom = 8
 [node name="ToastLabel" type="Label" parent="ToastPanel/Margin" unique_id=1300564894]
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
-text = "Toast"
+text = "提示"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
@@ -160,13 +160,13 @@ theme_override_constants/separation = 10
 [node name="ModalTitle" type="Label" parent="ModalOverlay/ModalPanel/Margin/VBox" unique_id=647120338]
 layout_mode = 2
 theme_type_variation = &"TitleLabel"
-text = "Modal"
+text = "弹窗"
 horizontal_alignment = 1
 
 [node name="ModalBody" type="Label" parent="ModalOverlay/ModalPanel/Margin/VBox" unique_id=1635760561]
 layout_mode = 2
 size_flags_vertical = 3
-text = "Body"
+text = "内容"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
@@ -175,5 +175,5 @@ autowrap_mode = 3
 custom_minimum_size = Vector2(144, 36)
 layout_mode = 2
 size_flags_horizontal = 4
-text = "Close"
+text = "关闭"
 script = ExtResource("4_button")
