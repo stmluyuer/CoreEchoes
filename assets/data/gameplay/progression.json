@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "initialGold": 0,
+  "normalCombatGoldReward": 30,
+  "rewardCardChoiceCount": 3,
+  "normalCardPrice": 30,
+  "upgradePrice": 50,
+  "removePrice": 40,
+  "minimumDeckSize": 5,
+  "echoUnlockRestraintEcho": 2
+}

@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "bgm": {
+    "main_menu": "res://assets/audio/music/main_menu_theme.ogg",
+    "combat_cavern": "res://assets/audio/music/combat_cavern_loop.ogg",
+    "boss_debt_reclaim": "res://assets/audio/music/boss_debt_reclaim_loop.ogg",
+    "true_trial_echo": "res://assets/audio/music/true_trial_echo_loop.ogg",
+    "ending_screen": "res://assets/audio/music/ending_screen_loop.ogg"
+  },
+  "sfx": {
+    "placeholder_hit": "res://assets/audio/sfx/placeholder_hit.wav",
+    "card_draw": "res://assets/audio/sfx/card_draw.wav",
+    "card_play_generic": "res://assets/audio/sfx/card_play_generic.wav",
+    "ice_attack": "res://assets/audio/sfx/ice_attack.wav",
+    "ice_shield": "res://assets/audio/sfx/ice_shield.wav",
+    "heat_down": "res://assets/audio/sfx/heat_down.wav",
+    "draw_action_gain": "res://assets/audio/sfx/draw_action_gain.wav",
+    "freeze_apply": "res://assets/audio/sfx/freeze_apply.wav",
+    "freeze_shatter": "res://assets/audio/sfx/freeze_shatter.wav",
+    "player_hurt": "res://assets/audio/sfx/player_hurt.wav",
+    "enemy_hurt": "res://assets/audio/sfx/enemy_hurt.wav",
+    "enemy_death": "res://assets/audio/sfx/enemy_death.wav",
+    "heat_rise": "res://assets/audio/sfx/heat_rise.wav",
+    "heat_high_warning": "res://assets/audio/sfx/heat_high_warning.wav",
+    "p_key_low_hum": "res://assets/audio/sfx/p_key_low_hum.wav",
+    "p_key_heartbeat": "res://assets/audio/sfx/p_key_heartbeat.wav",
+    "touch_it_moment": "res://assets/audio/sfx/touch_it_moment.wav",
+    "dark_card_play": "res://assets/audio/sfx/dark_card_play.wav",
+    "heart_mark_gain": "res://assets/audio/sfx/heart_mark_gain.wav",
+    "restraint_echo_gain": "res://assets/audio/sfx/restraint_echo_gain.wav",
+    "shop_open": "res://assets/audio/sfx/shop_open.wav",
+    "shop_purchase_upgrade": "res://assets/audio/sfx/shop_purchase_upgrade.wav",
+    "event_open": "res://assets/audio/sfx/event_open.wav",
+    "event_touch_it": "res://assets/audio/sfx/event_touch_it.wav",
+    "boss_entrance": "res://assets/audio/sfx/boss_entrance.wav",
+    "boss_reclaim_trigger": "res://assets/audio/sfx/boss_reclaim_trigger.wav",
+    "boss_earthcore_rebirth": "res://assets/audio/sfx/boss_earthcore_rebirth.wav",
+    "true_trial_turn_chime": "res://assets/audio/sfx/true_trial_turn_chime.wav",
+    "ending_death_stinger": "res://assets/audio/sfx/ending_death_stinger.wav",
+    "ending_incomplete_truth_stinger": "res://assets/audio/sfx/ending_incomplete_truth_stinger.wav",
+    "ending_true_stinger": "res://assets/audio/sfx/ending_true_stinger.wav"
+  },
+  "ui": {
+    "ui_confirm": "res://assets/audio/sfx/ui/ui_confirm_gem.wav",
+    "ui_cancel": "res://assets/audio/sfx/ui/ui_cancel_stone.wav"
+  }
+}

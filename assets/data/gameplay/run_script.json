@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "encounters": [
+    {
+      "layer": 1,
+      "region": "ShallowMine",
+      "type": "NormalCombat",
+      "encounterId": "normal_heat_rock_worm",
+      "nameKey": "run.encounter.heat_rock_worm",
+      "enemyId": "heat_rock_worm",
+      "turnStartHeatIncrease": 0
+    },
+    {
+      "layer": 2,
+      "region": "ShallowMine",
+      "type": "NormalCombat",
+      "encounterId": "normal_cave_bat",
+      "nameKey": "run.encounter.cave_bat",
+      "enemyId": "cave_bat",
+      "turnStartHeatIncrease": 1
+    },
+    {
+      "layer": 3,
+      "region": "ShallowMine",
+      "type": "Event",
+      "encounterId": "event_cracked_supply_chest",
+      "nameKey": "run.event.cracked_supply_chest",
+      "eventId": "CrackedSupplyChest",
+      "turnStartHeatIncrease": 1
+    },
+    {
+      "layer": 4,
+      "region": "ScorchingCavern",
+      "type": "NormalCombat",
+      "encounterId": "normal_stone_golem",
+      "nameKey": "run.encounter.stone_golem",
+      "enemyId": "stone_golem",
+      "turnStartHeatIncrease": 2
+    },
+    {
+      "layer": 5,
+      "region": "ScorchingCavern",
+      "type": "Shop",
+      "encounterId": "shop_scorching_cavern",
+      "nameKey": "run.encounter.shop",
+      "turnStartHeatIncrease": 2
+    },
+    {
+      "layer": 6,
+      "region": "ScorchingCavern",
+      "type": "Event",
+      "encounterId": "event_trapped_explorer",
+      "nameKey": "run.event.trapped_explorer",
+      "eventId": "TrappedExplorer",
+      "turnStartHeatIncrease": 3
+    },
+    {
+      "layer": 7,
+      "region": "ScorchingCavern",
+      "type": "EliteCombat",
+      "encounterId": "elite_black_ice_guard",
+      "nameKey": "run.encounter.black_ice_guard",
+      "enemyId": "black_ice_guard",
+      "turnStartHeatIncrease": 3
+    },
+    {
+      "layer": 8,
+      "region": "HeartCore",
+      "type": "Shop",
+      "encounterId": "shop_heart_core",
+      "nameKey": "run.encounter.heart_core_shop",
+      "turnStartHeatIncrease": 4
+    },
+    {
+      "layer": 9,
+      "region": "HeartCore",
+      "type": "FinaleEntrance",
+      "encounterId": "finale_entrance",
+      "nameKey": "run.encounter.finale",
+      "turnStartHeatIncrease": 4
+    }
+  ]
+}

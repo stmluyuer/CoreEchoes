@@ -1,6 +1,9 @@
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.IO;
 using System.Linq;
+using System.Text.Json;
 
 namespace EarthcoreEchoes.Core.Combat;
 
@@ -103,16 +106,26 @@ public enum CombatDeathReason
 /// </summary>
 public static class CombatHeatRules
 {
-    public const int MinHeat = 0;
-    public const int MaxHeat = 100;
-    public const int HeatOnDepthEnter = 8;
-    public const int MediumHeatStart = 50;
-    public const int HighHeatStart = 75;
-    public const int MediumHeatDamage = 2;
-    public const int HighHeatDamage = 4;
-    public const int HighHeatDrawPenalty = 1;
-    public const int MinTurnStartHeatIncrease = 0;
-    public const int MaxTurnStartHeatIncrease = 4;
+    /// <summary>
+    /// 提交到仓库的默认热值阈值和压力数据。
+    /// Core 优先读取它；读取失败时回退到内置默认值。
+    /// </summary>
+    public const string HeatDataPath = "assets/data/gameplay/heat.json";
+
+    private static readonly CombatHeatRuleData RuleData = LoadRuleData();
+
+    public static int MinHeat => RuleData.MinHeat;
+    public static int MaxHeat => RuleData.MaxHeat;
+    public static int HeatOnDepthEnter => RuleData.HeatOnDepthEnter;
+    public static int MediumHeatStart => RuleData.MediumHeatStart;
+    public static int HighHeatStart => RuleData.HighHeatStart;
+    public static int MediumHeatDamage => RuleData.MediumHeatDamage;
+    public static int HighHeatDamage => RuleData.HighHeatDamage;
+    public static int HighHeatDrawPenalty => RuleData.HighHeatDrawPenalty;
+    public static int MinTurnStartHeatIncrease => RuleData.MinTurnStartHeatIncrease;
+    public static int MaxTurnStartHeatIncrease => RuleData.MaxTurnStartHeatIncrease;
+
+    public static bool IsDataFileLoaded => RuleData.IsDataFileLoaded;
 
     /// <summary>
     /// 将任意热值夹取到战斗允许范围。
@@ -158,6 +171,133 @@ public static class CombatHeatRules
         }
 
         return HeatStage.Low;
+    }
+
+    private static CombatHeatRuleData LoadRuleData()
+    {
+        var defaults = CombatHeatRuleData.Default;
+        var path = ResolveDataPath();
+        if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
+        {
+            return defaults;
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(File.ReadAllText(path));
+            var root = document.RootElement;
+            if (!TryReadNonNegativeInt(root, "minHeat", out var minHeat)
+                || !TryReadPositiveInt(root, "maxHeat", out var maxHeat)
+                || !TryReadNonNegativeInt(root, "heatOnDepthEnter", out var heatOnDepthEnter)
+                || !TryReadPositiveInt(root, "mediumHeatStart", out var mediumHeatStart)
+                || !TryReadPositiveInt(root, "highHeatStart", out var highHeatStart)
+                || !TryReadNonNegativeInt(root, "mediumHeatDamage", out var mediumHeatDamage)
+                || !TryReadNonNegativeInt(root, "highHeatDamage", out var highHeatDamage)
+                || !TryReadNonNegativeInt(root, "highHeatDrawPenalty", out var highHeatDrawPenalty)
+                || !TryReadNonNegativeInt(root, "minTurnStartHeatIncrease", out var minTurnStartHeatIncrease)
+                || !TryReadNonNegativeInt(root, "maxTurnStartHeatIncrease", out var maxTurnStartHeatIncrease))
+            {
+                return defaults;
+            }
+
+            if (minHeat >= mediumHeatStart
+                || mediumHeatStart >= highHeatStart
+                || highHeatStart >= maxHeat
+                || minTurnStartHeatIncrease > maxTurnStartHeatIncrease)
+            {
+                return defaults;
+            }
+
+            return new CombatHeatRuleData(
+                minHeat,
+                maxHeat,
+                heatOnDepthEnter,
+                mediumHeatStart,
+                highHeatStart,
+                mediumHeatDamage,
+                highHeatDamage,
+                highHeatDrawPenalty,
+                minTurnStartHeatIncrease,
+                maxTurnStartHeatIncrease,
+                IsDataFileLoaded: true
+            );
+        }
+        catch (IOException)
+        {
+            return defaults;
+        }
+        catch (JsonException)
+        {
+            return defaults;
+        }
+        catch (InvalidOperationException)
+        {
+            return defaults;
+        }
+    }
+
+    private static string ResolveDataPath()
+    {
+        if (File.Exists(HeatDataPath))
+        {
+            return HeatDataPath;
+        }
+
+        var baseDirectoryPath = Path.Combine(AppContext.BaseDirectory, HeatDataPath);
+        if (File.Exists(baseDirectoryPath))
+        {
+            return baseDirectoryPath;
+        }
+
+        var currentDirectoryPath = Path.Combine(Environment.CurrentDirectory, HeatDataPath);
+        return File.Exists(currentDirectoryPath) ? currentDirectoryPath : string.Empty;
+    }
+
+    private static bool TryReadPositiveInt(JsonElement item, string propertyName, out int value)
+    {
+        value = 0;
+        return item.TryGetProperty(propertyName, out var property)
+            && property.ValueKind == JsonValueKind.Number
+            && property.TryGetInt32(out value)
+            && value > 0;
+    }
+
+    private static bool TryReadNonNegativeInt(JsonElement item, string propertyName, out int value)
+    {
+        value = 0;
+        return item.TryGetProperty(propertyName, out var property)
+            && property.ValueKind == JsonValueKind.Number
+            && property.TryGetInt32(out value)
+            && value >= 0;
+    }
+
+    private sealed record CombatHeatRuleData(
+        int MinHeat,
+        int MaxHeat,
+        int HeatOnDepthEnter,
+        int MediumHeatStart,
+        int HighHeatStart,
+        int MediumHeatDamage,
+        int HighHeatDamage,
+        int HighHeatDrawPenalty,
+        int MinTurnStartHeatIncrease,
+        int MaxTurnStartHeatIncrease,
+        bool IsDataFileLoaded
+    )
+    {
+        public static CombatHeatRuleData Default => new(
+            MinHeat: 0,
+            MaxHeat: 100,
+            HeatOnDepthEnter: 8,
+            MediumHeatStart: 50,
+            HighHeatStart: 75,
+            MediumHeatDamage: 2,
+            HighHeatDamage: 4,
+            HighHeatDrawPenalty: 1,
+            MinTurnStartHeatIncrease: 0,
+            MaxTurnStartHeatIncrease: 4,
+            IsDataFileLoaded: false
+        );
     }
 }
 

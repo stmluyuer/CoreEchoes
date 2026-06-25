@@ -1,0 +1,245 @@
+{
+  "schemaVersion": 1,
+  "normalCardIds": [
+    "ice_blade",
+    "frost_slash",
+    "water_flow",
+    "shatter_ice",
+    "ice_shield",
+    "frost_armor",
+    "cold_entanglement",
+    "ice_breath",
+    "cold_surge",
+    "frozen_blood",
+    "steady_descent",
+    "recenter_breath"
+  ],
+  "initialCardIds": [
+    "ice_blade",
+    "ice_shield",
+    "ice_breath",
+    "water_flow"
+  ],
+  "darkCardIds": [
+    "heart_claw",
+    "black_blood_return",
+    "borrowed_cold",
+    "echo_trade"
+  ],
+  "echoCardIds": [
+    "calm_echo",
+    "guard_heart",
+    "surface_memory"
+  ],
+  "cards": [
+    {
+      "id": "ice_blade",
+      "nameKey": "card.ice_blade.name",
+      "descriptionKey": "card.ice_blade.desc",
+      "cost": 1,
+      "targetType": "Enemy",
+      "effectType": "Damage",
+      "kind": "Normal",
+      "archetypes": ["Attack", "Cooling"],
+      "isCombatEffectImplemented": true
+    },
+    {
+      "id": "ice_shield",
+      "nameKey": "card.ice_shield.name",
+      "descriptionKey": "card.ice_shield.desc",
+      "cost": 1,
+      "targetType": "Self",
+      "effectType": "GainBlock",
+      "kind": "Normal",
+      "archetypes": ["Block", "Cooling"],
+      "isCombatEffectImplemented": true
+    },
+    {
+      "id": "ice_breath",
+      "nameKey": "card.ice_breath.name",
+      "descriptionKey": "card.ice_breath.desc",
+      "cost": 0,
+      "targetType": "None",
+      "effectType": "Draw",
+      "kind": "Normal",
+      "archetypes": ["Cooling", "Draw"],
+      "isCombatEffectImplemented": true
+    },
+    {
+      "id": "water_flow",
+      "nameKey": "card.water_flow.name",
+      "descriptionKey": "card.water_flow.desc",
+      "cost": 1,
+      "targetType": "Enemy",
+      "effectType": "DamageAndFreeze",
+      "kind": "Normal",
+      "archetypes": ["Freeze", "Attack"],
+      "isCombatEffectImplemented": true
+    },
+    {
+      "id": "frost_slash",
+      "nameKey": "card.frost_slash.name",
+      "descriptionKey": "card.frost_slash.desc",
+      "cost": 2,
+      "targetType": "Enemy",
+      "effectType": "Damage",
+      "kind": "Normal",
+      "archetypes": ["Attack", "Freeze"],
+      "isCombatEffectImplemented": true
+    },
+    {
+      "id": "shatter_ice",
+      "nameKey": "card.shatter_ice.name",
+      "descriptionKey": "card.shatter_ice.desc",
+      "cost": 2,
+      "targetType": "None",
+      "effectType": "Damage",
+      "kind": "Normal",
+      "archetypes": ["Freeze", "Attack"],
+      "isCombatEffectImplemented": true
+    },
+    {
+      "id": "frost_armor",
+      "nameKey": "card.frost_armor.name",
+      "descriptionKey": "card.frost_armor.desc",
+      "cost": 2,
+      "targetType": "Self",
+      "effectType": "GainBlock",
+      "kind": "Normal",
+      "archetypes": ["Block", "Cooling"],
+      "isCombatEffectImplemented": true
+    },
+    {
+      "id": "cold_entanglement",
+      "nameKey": "card.cold_entanglement.name",
+      "descriptionKey": "card.cold_entanglement.desc",
+      "cost": 1,
+      "targetType": "Self",
+      "effectType": "GainBlock",
+      "kind": "Normal",
+      "archetypes": ["Block", "Freeze"],
+      "isCombatEffectImplemented": true
+    },
+    {
+      "id": "cold_surge",
+      "nameKey": "card.cold_surge.name",
+      "descriptionKey": "card.cold_surge.desc",
+      "cost": 2,
+      "targetType": "None",
+      "effectType": "Draw",
+      "kind": "Normal",
+      "archetypes": ["Cooling", "Draw"],
+      "isCombatEffectImplemented": true
+    },
+    {
+      "id": "frozen_blood",
+      "nameKey": "card.frozen_blood.name",
+      "descriptionKey": "card.frozen_blood.desc",
+      "cost": 1,
+      "targetType": "None",
+      "effectType": "Unimplemented",
+      "kind": "Normal",
+      "archetypes": ["Cooling", "DarkDebt"],
+      "isCombatEffectImplemented": true
+    },
+    {
+      "id": "steady_descent",
+      "nameKey": "card.steady_descent.name",
+      "descriptionKey": "card.steady_descent.desc",
+      "cost": 1,
+      "targetType": "Self",
+      "effectType": "GainBlock",
+      "kind": "Normal",
+      "archetypes": ["Economy", "Block"],
+      "isCombatEffectImplemented": true
+    },
+    {
+      "id": "recenter_breath",
+      "nameKey": "card.recenter_breath.name",
+      "descriptionKey": "card.recenter_breath.desc",
+      "cost": 1,
+      "targetType": "None",
+      "effectType": "Draw",
+      "kind": "Normal",
+      "archetypes": ["Draw", "Cooling"],
+      "isCombatEffectImplemented": true
+    },
+    {
+      "id": "heart_claw",
+      "nameKey": "card.heart_claw.name",
+      "descriptionKey": "card.heart_claw.desc",
+      "cost": 1,
+      "targetType": "Enemy",
+      "effectType": "Damage",
+      "kind": "Dark",
+      "archetypes": ["DarkDebt", "Attack"],
+      "isCombatEffectImplemented": true
+    },
+    {
+      "id": "black_blood_return",
+      "nameKey": "card.black_blood_return.name",
+      "descriptionKey": "card.black_blood_return.desc",
+      "cost": 1,
+      "targetType": "Self",
+      "effectType": "Unimplemented",
+      "kind": "Dark",
+      "archetypes": ["DarkDebt"],
+      "isCombatEffectImplemented": true
+    },
+    {
+      "id": "borrowed_cold",
+      "nameKey": "card.borrowed_cold.name",
+      "descriptionKey": "card.borrowed_cold.desc",
+      "cost": 0,
+      "targetType": "None",
+      "effectType": "Draw",
+      "kind": "Dark",
+      "archetypes": ["DarkDebt", "Cooling"],
+      "isCombatEffectImplemented": true
+    },
+    {
+      "id": "echo_trade",
+      "nameKey": "card.echo_trade.name",
+      "descriptionKey": "card.echo_trade.desc",
+      "cost": 0,
+      "targetType": "None",
+      "effectType": "Draw",
+      "kind": "Dark",
+      "archetypes": ["DarkDebt", "Draw"],
+      "isCombatEffectImplemented": true
+    },
+    {
+      "id": "calm_echo",
+      "nameKey": "card.calm_echo.name",
+      "descriptionKey": "card.calm_echo.desc",
+      "cost": 0,
+      "targetType": "None",
+      "effectType": "Draw",
+      "kind": "Echo",
+      "archetypes": ["RestraintEcho", "Cooling"],
+      "isCombatEffectImplemented": true
+    },
+    {
+      "id": "guard_heart",
+      "nameKey": "card.guard_heart.name",
+      "descriptionKey": "card.guard_heart.desc",
+      "cost": 1,
+      "targetType": "Self",
+      "effectType": "GainBlock",
+      "kind": "Echo",
+      "archetypes": ["RestraintEcho", "Block"],
+      "isCombatEffectImplemented": true
+    },
+    {
+      "id": "surface_memory",
+      "nameKey": "card.surface_memory.name",
+      "descriptionKey": "card.surface_memory.desc",
+      "cost": 2,
+      "targetType": "None",
+      "effectType": "Unimplemented",
+      "kind": "Echo",
+      "archetypes": ["RestraintEcho", "Cooling"],
+      "isCombatEffectImplemented": true
+    }
+  ]
+}

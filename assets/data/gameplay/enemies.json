@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "enemies": [
+    {
+      "id": "heat_rock_worm",
+      "nameKey": "enemy.heat_rock_worm.name",
+      "maxHealth": 24,
+      "intentId": "attack",
+      "intentDamage": 6
+    },
+    {
+      "id": "cave_bat",
+      "nameKey": "enemy.cave_bat.name",
+      "maxHealth": 18,
+      "intentId": "attack_break_block",
+      "intentDamage": 4
+    },
+    {
+      "id": "stone_golem",
+      "nameKey": "enemy.stone_golem.name",
+      "maxHealth": 42,
+      "intentId": "heavy_attack",
+      "intentDamage": 10
+    },
+    {
+      "id": "ash_priest",
+      "nameKey": "enemy.ash_priest.name",
+      "maxHealth": 30,
+      "intentId": "heat_preach",
+      "intentDamage": 7
+    },
+    {
+      "id": "black_ice_guard",
+      "nameKey": "enemy.black_ice_guard.name",
+      "maxHealth": 56,
+      "intentId": "elite_strike",
+      "intentDamage": 10
+    },
+    {
+      "id": "earthcore_shadow",
+      "nameKey": "enemy.earthcore_shadow.name",
+      "maxHealth": 120,
+      "intentId": "shadow_strike",
+      "intentDamage": 12
+    },
+    {
+      "id": "echo_trial",
+      "nameKey": "enemy.echo_trial.name",
+      "maxHealth": 999,
+      "intentId": "heat_trial",
+      "intentDamage": 0
+    }
+  ]
+}

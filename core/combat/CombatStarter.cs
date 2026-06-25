@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Text.Json;
 
 namespace EarthcoreEchoes.Core.Combat;
 
@@ -11,19 +13,29 @@ namespace EarthcoreEchoes.Core.Combat;
 public static class CombatStarter
 {
     /// <summary>
-    /// 第一版玩家最大生命值。
+    /// 提交到仓库的默认玩家战斗数据。
+    /// Core 优先读取它；读取失败时回退到内置默认值。
     /// </summary>
-    public const int PlayerMaxHealth = 60;
+    public const string PlayerDataPath = "assets/data/gameplay/player.json";
 
     /// <summary>
-    /// 第一版玩家每回合基础行动点。
+    /// 提交到仓库的默认敌人战斗数据。
+    /// Core 优先读取它；读取失败时回退到内置默认值。
     /// </summary>
-    public const int PlayerBaseActionPoints = 3;
+    public const string EnemyDataPath = "assets/data/gameplay/enemies.json";
 
-    /// <summary>
-    /// 第一版玩家回合基础抽牌数。
-    /// </summary>
-    public const int OpeningHandSize = 5;
+    private static readonly PlayerCombatDefaults PlayerDefaults = LoadPlayerDefaults();
+    private static readonly EnemyCatalogData EnemyCatalog = LoadEnemyCatalog();
+
+    public static int PlayerMaxHealth => PlayerDefaults.MaxHealth;
+
+    public static int PlayerBaseActionPoints => PlayerDefaults.BaseActionPoints;
+
+    public static int OpeningHandSize => PlayerDefaults.OpeningHandSize;
+
+    public static bool IsPlayerDataFileLoaded => PlayerDefaults.IsDataFileLoaded;
+
+    public static bool IsEnemyDataFileLoaded => EnemyCatalog.IsDataFileLoaded;
 
     /// <summary>
     /// 创建默认战斗状态。
@@ -72,73 +84,163 @@ public static class CombatStarter
 
     public static EnemyCombatState CreateEnemy(string enemyId)
     {
-        return enemyId switch
+        if (!EnemyCatalog.Definitions.TryGetValue(enemyId, out var definition))
         {
-            EnemyIds.HeatRockWorm => new EnemyCombatState(
-                EnemyIds.HeatRockWorm,
-                "enemy.heat_rock_worm.name",
-                MaxHealth: 24,
-                Health: 24,
-                Block: 0,
-                FreezeStacks: 0,
-                new EnemyIntent("attack", Damage: 6)
-            ),
-            EnemyIds.CaveBat => new EnemyCombatState(
-                EnemyIds.CaveBat,
-                "enemy.cave_bat.name",
-                MaxHealth: 18,
-                Health: 18,
-                Block: 0,
-                FreezeStacks: 0,
-                new EnemyIntent("attack_break_block", Damage: 4)
-            ),
-            EnemyIds.StoneGolem => new EnemyCombatState(
-                EnemyIds.StoneGolem,
-                "enemy.stone_golem.name",
-                MaxHealth: 42,
-                Health: 42,
-                Block: 0,
-                FreezeStacks: 0,
-                new EnemyIntent("heavy_attack", Damage: 10)
-            ),
-            EnemyIds.AshPriest => new EnemyCombatState(
-                EnemyIds.AshPriest,
-                "enemy.ash_priest.name",
-                MaxHealth: 30,
-                Health: 30,
-                Block: 0,
-                FreezeStacks: 0,
-                new EnemyIntent("heat_preach", Damage: 7)
-            ),
-            EnemyIds.BlackIceGuard => new EnemyCombatState(
-                EnemyIds.BlackIceGuard,
-                "enemy.black_ice_guard.name",
-                MaxHealth: 56,
-                Health: 56,
-                Block: 0,
-                FreezeStacks: 0,
-                new EnemyIntent("elite_strike", Damage: 10)
-            ),
-            EnemyIds.EarthcoreShadow => new EnemyCombatState(
-                EnemyIds.EarthcoreShadow,
-                "enemy.earthcore_shadow.name",
-                MaxHealth: 120,
-                Health: 120,
-                Block: 0,
-                FreezeStacks: 0,
-                new EnemyIntent("shadow_strike", Damage: 12)
-            ),
-            EnemyIds.EchoTrial => new EnemyCombatState(
-                EnemyIds.EchoTrial,
-                "enemy.echo_trial.name",
-                MaxHealth: 999,
-                Health: 999,
-                Block: 0,
-                FreezeStacks: 0,
-                new EnemyIntent("heat_trial", Damage: 0)
-            ),
-            _ => throw new ArgumentException($"Unknown enemy id: {enemyId}", nameof(enemyId))
-        };
+            throw new ArgumentException($"Unknown enemy id: {enemyId}", nameof(enemyId));
+        }
+
+        return new EnemyCombatState(
+            definition.Id,
+            definition.NameKey,
+            definition.MaxHealth,
+            definition.MaxHealth,
+            Block: 0,
+            FreezeStacks: 0,
+            new EnemyIntent(definition.IntentId, definition.IntentDamage)
+        );
+    }
+
+    private static PlayerCombatDefaults LoadPlayerDefaults()
+    {
+        var defaults = PlayerCombatDefaults.Default;
+        var path = ResolveDataPath(PlayerDataPath);
+        if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
+        {
+            return defaults;
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(File.ReadAllText(path));
+            var root = document.RootElement;
+            return TryReadPositiveInt(root, "maxHealth", out var maxHealth)
+                && TryReadPositiveInt(root, "baseActionPoints", out var actionPoints)
+                && TryReadPositiveInt(root, "openingHandSize", out var openingHandSize)
+                ? new PlayerCombatDefaults(maxHealth, actionPoints, openingHandSize, IsDataFileLoaded: true)
+                : defaults;
+        }
+        catch (IOException)
+        {
+            return defaults;
+        }
+        catch (JsonException)
+        {
+            return defaults;
+        }
+        catch (InvalidOperationException)
+        {
+            return defaults;
+        }
+    }
+
+    private static EnemyCatalogData LoadEnemyCatalog()
+    {
+        var defaults = EnemyCatalogData.Default;
+        var path = ResolveDataPath(EnemyDataPath);
+        if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
+        {
+            return defaults;
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(File.ReadAllText(path));
+            var root = document.RootElement;
+            if (!root.TryGetProperty("enemies", out var array) || array.ValueKind != JsonValueKind.Array)
+            {
+                return defaults;
+            }
+
+            var definitions = new Dictionary<string, EnemyCombatDefinition>();
+            foreach (var item in array.EnumerateArray())
+            {
+                if (!TryReadEnemyDefinition(item, out var definition))
+                {
+                    return defaults;
+                }
+
+                definitions[definition.Id] = definition;
+            }
+
+            return definitions.Count == 0
+                ? defaults
+                : new EnemyCatalogData(definitions, IsDataFileLoaded: true);
+        }
+        catch (IOException)
+        {
+            return defaults;
+        }
+        catch (JsonException)
+        {
+            return defaults;
+        }
+        catch (InvalidOperationException)
+        {
+            return defaults;
+        }
+    }
+
+    private static string ResolveDataPath(string path)
+    {
+        if (File.Exists(path))
+        {
+            return path;
+        }
+
+        var baseDirectoryPath = Path.Combine(AppContext.BaseDirectory, path);
+        if (File.Exists(baseDirectoryPath))
+        {
+            return baseDirectoryPath;
+        }
+
+        var currentDirectoryPath = Path.Combine(Environment.CurrentDirectory, path);
+        return File.Exists(currentDirectoryPath) ? currentDirectoryPath : string.Empty;
+    }
+
+    private static bool TryReadEnemyDefinition(JsonElement item, out EnemyCombatDefinition definition)
+    {
+        definition = null!;
+        if (!TryReadString(item, "id", out var id)
+            || !TryReadString(item, "nameKey", out var nameKey)
+            || !TryReadPositiveInt(item, "maxHealth", out var maxHealth)
+            || !TryReadString(item, "intentId", out var intentId)
+            || !TryReadNonNegativeInt(item, "intentDamage", out var intentDamage))
+        {
+            return false;
+        }
+
+        definition = new EnemyCombatDefinition(id, nameKey, maxHealth, intentId, intentDamage);
+        return true;
+    }
+
+    private static bool TryReadString(JsonElement item, string propertyName, out string value)
+    {
+        value = string.Empty;
+        if (!item.TryGetProperty(propertyName, out var property) || property.ValueKind != JsonValueKind.String)
+        {
+            return false;
+        }
+
+        value = property.GetString() ?? string.Empty;
+        return !string.IsNullOrWhiteSpace(value);
+    }
+
+    private static bool TryReadPositiveInt(JsonElement item, string propertyName, out int value)
+    {
+        value = 0;
+        return item.TryGetProperty(propertyName, out var property)
+            && property.ValueKind == JsonValueKind.Number
+            && property.TryGetInt32(out value)
+            && value > 0;
+    }
+
+    private static bool TryReadNonNegativeInt(JsonElement item, string propertyName, out int value)
+    {
+        value = 0;
+        return item.TryGetProperty(propertyName, out var property)
+            && property.ValueKind == JsonValueKind.Number
+            && property.TryGetInt32(out value)
+            && value >= 0;
     }
 
     // F012 首切片的 10 张初始牌组：4 冰刃、3 冰盾、2 冰之呼吸、1 水波流。
@@ -170,6 +272,86 @@ public static class CombatStarter
             var swapIndex = random.Next(index + 1);
             (items[index], items[swapIndex]) = (items[swapIndex], items[index]);
         }
+    }
+
+    private sealed record PlayerCombatDefaults(
+        int MaxHealth,
+        int BaseActionPoints,
+        int OpeningHandSize,
+        bool IsDataFileLoaded
+    )
+    {
+        public static PlayerCombatDefaults Default => new(60, 3, 5, IsDataFileLoaded: false);
+    }
+
+    private sealed record EnemyCombatDefinition(
+        string Id,
+        string NameKey,
+        int MaxHealth,
+        string IntentId,
+        int IntentDamage
+    );
+
+    private sealed record EnemyCatalogData(
+        IReadOnlyDictionary<string, EnemyCombatDefinition> Definitions,
+        bool IsDataFileLoaded
+    )
+    {
+        public static EnemyCatalogData Default => new(
+            new Dictionary<string, EnemyCombatDefinition>
+            {
+                [EnemyIds.HeatRockWorm] = new(
+                    EnemyIds.HeatRockWorm,
+                    "enemy.heat_rock_worm.name",
+                    24,
+                    "attack",
+                    6
+                ),
+                [EnemyIds.CaveBat] = new(
+                    EnemyIds.CaveBat,
+                    "enemy.cave_bat.name",
+                    18,
+                    "attack_break_block",
+                    4
+                ),
+                [EnemyIds.StoneGolem] = new(
+                    EnemyIds.StoneGolem,
+                    "enemy.stone_golem.name",
+                    42,
+                    "heavy_attack",
+                    10
+                ),
+                [EnemyIds.AshPriest] = new(
+                    EnemyIds.AshPriest,
+                    "enemy.ash_priest.name",
+                    30,
+                    "heat_preach",
+                    7
+                ),
+                [EnemyIds.BlackIceGuard] = new(
+                    EnemyIds.BlackIceGuard,
+                    "enemy.black_ice_guard.name",
+                    56,
+                    "elite_strike",
+                    10
+                ),
+                [EnemyIds.EarthcoreShadow] = new(
+                    EnemyIds.EarthcoreShadow,
+                    "enemy.earthcore_shadow.name",
+                    120,
+                    "shadow_strike",
+                    12
+                ),
+                [EnemyIds.EchoTrial] = new(
+                    EnemyIds.EchoTrial,
+                    "enemy.echo_trial.name",
+                    999,
+                    "heat_trial",
+                    0
+                ),
+            },
+            IsDataFileLoaded: false
+        );
     }
 
 }

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Text.Json;
 using EarthcoreEchoes.Core.Combat;
 using EarthcoreEchoes.Game.Combat;
 using Godot;
@@ -12,6 +13,12 @@ using Godot;
 /// </summary>
 public partial class BattleHud : Control
 {
+    /// <summary>
+    /// 提交到仓库的战斗 HUD 表现资源映射。
+    /// 运行时优先读取它；读取失败时回退到内置默认表，避免资源配置问题阻止 HUD 启动。
+    /// </summary>
+    public const string CombatArtManifestPath = "res://assets/data/presentation/combat_art_manifest.json";
+
     private const string ShallowMineBackgroundPath = "res://assets/ui/placeholders/generated/backgrounds/background_shallow_mine.png";
     private const string CombatBackgroundPath = "res://assets/ui/placeholders/generated/backgrounds/background_red_cavern.png";
     private const string EarthcoreBackgroundPath = "res://assets/ui/placeholders/generated/backgrounds/background_earthcore.png";
@@ -72,6 +79,83 @@ public partial class BattleHud : Control
     private static readonly Vector2 DragPreviewScale = new(1.1f, 1.1f);
     private const double PKeyTouchFlashDuration = 0.45;
     private const float PKeyTouchFlashStartAlpha = 0.52f;
+    private const double PlayerDamageFlashDuration = 0.32;
+    private const float PlayerDamageFlashStartAlpha = 0.42f;
+    private static readonly Color PlayerDamageFlashTint = new(0.95f, 0.02f, 0.04f, 1f);
+
+    // 内置表只作为 manifest 缺失或损坏时的兜底；正常运行使用 combat_art_manifest.json。
+    private static readonly Dictionary<string, string> DefaultBackgroundResources = new()
+    {
+        ["region.shallow_mine"] = ShallowMineBackgroundPath,
+        ["region.scorching_cavern"] = CombatBackgroundPath,
+        ["region.heart_core"] = EarthcoreBackgroundPath,
+        ["death_choice"] = DeathChoiceBackgroundPath,
+        ["event.cracked_supply_chest"] = EventSupplyBoxBackgroundPath,
+        ["event.trapped_explorer"] = EventTrappedExplorerBackgroundPath,
+        ["event.silent_altar"] = EventSilentAltarBackgroundPath,
+        ["ending.death"] = EndingDeathBackgroundPath,
+        ["ending.incomplete_truth"] = EndingIncompleteTruthBackgroundPath,
+        ["ending.true"] = EndingTrueBackgroundPath,
+    };
+
+    private static readonly Dictionary<string, string> DefaultEnemyResources = new()
+    {
+        [EnemyIds.HeatRockWorm] = HeatRockWormEnemyPath,
+        [EnemyIds.CaveBat] = CaveBatEnemyPath,
+        [EnemyIds.StoneGolem] = StoneGolemEnemyPath,
+        [EnemyIds.AshPriest] = AshPriestEnemyPath,
+        [EnemyIds.BlackIceGuard] = BlackIceGuardEnemyPath,
+        ["boss.earthcore_shadow"] = EarthcoreShadowEnemyPath,
+        ["boss.earthcore_shadow_phase2"] = EarthcoreShadowPhase2EnemyPath,
+    };
+
+    private static readonly Dictionary<string, string> DefaultCardResources = new()
+    {
+        [CardIds.IceBlade] = IceBladeCardPath,
+        [CardIds.IceBreath] = IceBreathCardPath,
+        [CardIds.IceShield] = IceShieldCardPath,
+        [CardIds.WaterFlow] = WaterWaveCardPath,
+        [CardIds.FrostSlash] = FrostSlashCardPath,
+        [CardIds.ShatterIce] = ShatterIceCardPath,
+        [CardIds.FrostArmor] = FrostArmorCardPath,
+        [CardIds.ColdEntanglement] = ColdEntanglementCardPath,
+        [CardIds.ColdSurge] = ColdSurgeCardPath,
+        [CardIds.FrozenBlood] = FrozenBloodCardPath,
+        [CardIds.SteadyDescent] = SteadyDescentCardPath,
+        [CardIds.RecenterBreath] = RecenterBreathCardPath,
+        [CardIds.HeartClaw] = HeartClawCardPath,
+        [CardIds.BlackBloodReturn] = BlackBloodReturnCardPath,
+        [CardIds.BorrowedCold] = BorrowedColdCardPath,
+        [CardIds.EchoTrade] = EchoTradeCardPath,
+        [CardIds.CalmEcho] = CalmEchoCardPath,
+        [CardIds.GuardHeart] = GuardHeartCardPath,
+        [CardIds.SurfaceMemory] = SurfaceMemoryCardPath,
+    };
+
+    private static readonly Dictionary<string, string> DefaultPKeyIconResources = new()
+    {
+        ["safe"] = PKeySafeIconPath,
+        ["danger"] = PKeyDangerIconPath,
+        ["high_risk"] = PKeyHighRiskIconPath,
+        ["near_death"] = PKeyNearDeathIconPath,
+    };
+
+    private static readonly Dictionary<string, string> DefaultOverlayResources = new()
+    {
+        ["p_key_touch_flash"] = PKeyTouchFlashOverlayPath,
+    };
+
+    private static readonly Dictionary<string, string> DefaultUiResources = new()
+    {
+        ["bar_health"] = HealthBarIconPath,
+        ["bar_shield"] = ShieldBarIconPath,
+        ["bar_heat"] = HeatBarIconPath,
+        ["icon_action_point"] = ActionPointIconPath,
+        ["card_frame_normal"] = CardFrameNormalPath,
+        ["card_frame_dark"] = CardFrameDarkPath,
+        ["card_frame_echo"] = CardFrameEchoPath,
+    };
+
     private static readonly IReadOnlyDictionary<string, string> CardDescriptionFallbacks = new Dictionary<string, string>
     {
         ["card.ice_blade.desc"] = "造成 6 点伤害，热值 -3。",
@@ -99,6 +183,12 @@ public partial class BattleHud : Control
     private readonly List<PanelContainer> _enemyPanels = new();
     private readonly Dictionary<string, Button> _flowActionButtons = new();
     private readonly List<string> _visibleEnemyTexturePaths = new();
+    private Dictionary<string, string> _backgroundResources = new(DefaultBackgroundResources);
+    private Dictionary<string, string> _enemyResources = new(DefaultEnemyResources);
+    private Dictionary<string, string> _cardResources = new(DefaultCardResources);
+    private Dictionary<string, string> _pKeyIconResources = new(DefaultPKeyIconResources);
+    private Dictionary<string, string> _overlayResources = new(DefaultOverlayResources);
+    private Dictionary<string, string> _uiResources = new(DefaultUiResources);
 
     private bool _isDraggingCard;
     private bool _suppressNextCardPress;
@@ -145,14 +235,23 @@ public partial class BattleHud : Control
     private ColorRect _echoEdge;
     private TextureRect _pKeyTouchFlashOverlay;
     private double _pKeyTouchFlashRemaining;
+    private ColorRect _playerDamageFlashOverlay;
+    private double _playerDamageFlashRemaining;
     private DeckPreviewOverlay _deckPreviewOverlay;
     private string _activeBackgroundPath = string.Empty;
     private string _activePKeyIconPath = string.Empty;
     private int _generatedStatusIconCount;
     private bool _usesGeneratedCardFrame;
 
+    /// <summary>
+    /// 最近一次初始化是否成功读取了战斗 HUD 美术 manifest。
+    /// 用于 smoke 验证迁移后的数据入口确实生效。
+    /// </summary>
+    public bool IsCombatArtManifestLoaded { get; private set; }
+
     public override void _Ready()
     {
+        LoadCombatArtManifest();
         BuildLayout();
         ApplyEmptyState();
     }
@@ -166,6 +265,7 @@ public partial class BattleHud : Control
     public override void _Process(double delta)
     {
         UpdatePKeyTouchFlash(delta);
+        UpdatePlayerDamageFlash(delta);
 
         if (_dragPreview is null || !IsInstanceValid(_dragPreview))
         {
@@ -520,6 +620,11 @@ public partial class BattleHud : Control
             ShowPKeyTouchFlash();
         }
 
+        if (result.Accepted && result.Events.Any(item => item.Type == CombatEventType.PlayerDamaged))
+        {
+            ShowPlayerDamageFlash();
+        }
+
         PlayFeedbackAudio(result);
     }
 
@@ -772,7 +877,7 @@ public partial class BattleHud : Control
         Theme = ResourceLoader.Load<Theme>("res://ui/common/default_theme.tres");
         _generatedStatusIconCount = 0;
 
-        _activeBackgroundPath = CombatBackgroundPath;
+        _activeBackgroundPath = GetBackgroundResource("region.scorching_cavern", CombatBackgroundPath);
         var background = new TextureRect
         {
             Name = "CaveBackground",
@@ -804,7 +909,7 @@ public partial class BattleHud : Control
         _pKeyTouchFlashOverlay = new TextureRect
         {
             Name = "PKeyTouchFlashOverlay",
-            Texture = LoadTexture(PKeyTouchFlashOverlayPath),
+            Texture = LoadTexture(GetOverlayResource("p_key_touch_flash", PKeyTouchFlashOverlayPath)),
             ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
             MouseFilter = MouseFilterEnum.Ignore,
@@ -814,10 +919,6 @@ public partial class BattleHud : Control
         _pKeyTouchFlashOverlay.SetAnchorsPreset(LayoutPreset.FullRect);
         _pKeyTouchFlashOverlay.SetOffsetsPreset(LayoutPreset.FullRect);
         AddChild(_pKeyTouchFlashOverlay);
-
-        _deckPreviewOverlay = new DeckPreviewOverlay();
-        _deckPreviewOverlay.CloseRequested += RestoreDeckPreviewEntryFocus;
-        AddChild(_deckPreviewOverlay);
 
         var root = new MarginContainer { Name = "BattleHudRoot" };
         root.SetAnchorsPreset(LayoutPreset.FullRect);
@@ -839,6 +940,21 @@ public partial class BattleHud : Control
         vertical.AddChild(battlefield);
 
         vertical.AddChild(BuildBottomBar());
+
+        _playerDamageFlashOverlay = new ColorRect
+        {
+            Name = "PlayerDamageFlashOverlay",
+            Color = CreatePlayerDamageFlashColor(0f),
+            MouseFilter = MouseFilterEnum.Ignore,
+            Visible = false,
+        };
+        _playerDamageFlashOverlay.SetAnchorsPreset(LayoutPreset.FullRect);
+        _playerDamageFlashOverlay.SetOffsetsPreset(LayoutPreset.FullRect);
+        AddChild(_playerDamageFlashOverlay);
+
+        _deckPreviewOverlay = new DeckPreviewOverlay();
+        _deckPreviewOverlay.CloseRequested += RestoreDeckPreviewEntryFocus;
+        AddChild(_deckPreviewOverlay);
     }
 
     private Control BuildTopBar()
@@ -894,10 +1010,10 @@ public partial class BattleHud : Control
             FocusMode = FocusModeEnum.None,
         };
 
-        row.AddChild(CreateGeneratedIcon("HealthBarIcon", HealthBarIconPath, new Vector2(32, 24)));
+        row.AddChild(CreateGeneratedIcon("HealthBarIcon", GetUiResource("bar_health", HealthBarIconPath), new Vector2(32, 24)));
         row.AddChild(_playerStatusLabel);
-        row.AddChild(CreateGeneratedIcon("ShieldBarIcon", ShieldBarIconPath, new Vector2(32, 24)));
-        row.AddChild(CreateGeneratedIcon("HeatBarIcon", HeatBarIconPath, new Vector2(32, 24)));
+        row.AddChild(CreateGeneratedIcon("ShieldBarIcon", GetUiResource("bar_shield", ShieldBarIconPath), new Vector2(32, 24)));
+        row.AddChild(CreateGeneratedIcon("HeatBarIcon", GetUiResource("bar_heat", HeatBarIconPath), new Vector2(32, 24)));
         row.AddChild(_heatStatusLabel);
         row.AddChild(_heatBar);
         row.AddChild(_runStatusLabel);
@@ -1023,7 +1139,7 @@ public partial class BattleHud : Control
 
         _pileColumn = new VBoxContainer { Name = "PileColumn", CustomMinimumSize = new Vector2(112, 0) };
         _pileColumn.AddThemeConstantOverride("separation", 8);
-        var actionPointIcon = CreateGeneratedIcon("ActionPointIcon", ActionPointIconPath, new Vector2(34, 34));
+        var actionPointIcon = CreateGeneratedIcon("ActionPointIcon", GetUiResource("icon_action_point", ActionPointIconPath), new Vector2(34, 34));
         actionPointIcon.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
         _actionPointLabel = CreateStatusLabel(
             "ActionPointStatus",
@@ -1069,7 +1185,7 @@ public partial class BattleHud : Control
             FocusMode = FocusModeEnum.None,
             MouseDefaultCursorShape = CursorShape.Help,
         };
-        _activePKeyIconPath = PKeySafeIconPath;
+        _activePKeyIconPath = GetPKeyIconResource("safe", PKeySafeIconPath);
         _pKeyButton.Icon = LoadTexture(_activePKeyIconPath);
         _pKeyButton.ExpandIcon = true;
         _pKeyButton.Pressed += HandlePKeyMousePressed;
@@ -2078,6 +2194,8 @@ public partial class BattleHud : Control
         _echoEdge.Visible = false;
         _pKeyTouchFlashOverlay.Visible = false;
         _pKeyTouchFlashRemaining = 0.0;
+        _playerDamageFlashOverlay.Visible = false;
+        _playerDamageFlashRemaining = 0.0;
         _progressStatusLabel.Text = LocalizationService.Text(LocalizationKeys.BattleProgressWaiting);
     }
 
@@ -2124,6 +2242,39 @@ public partial class BattleHud : Control
         {
             _pKeyTouchFlashOverlay.Visible = false;
         }
+    }
+
+    private void ShowPlayerDamageFlash()
+    {
+        if (_playerDamageFlashOverlay is null)
+        {
+            return;
+        }
+
+        _playerDamageFlashRemaining = PlayerDamageFlashDuration;
+        _playerDamageFlashOverlay.Visible = true;
+        _playerDamageFlashOverlay.Color = CreatePlayerDamageFlashColor(PlayerDamageFlashStartAlpha);
+    }
+
+    private void UpdatePlayerDamageFlash(double delta)
+    {
+        if (_playerDamageFlashOverlay is null || _playerDamageFlashRemaining <= 0.0)
+        {
+            return;
+        }
+
+        _playerDamageFlashRemaining = Math.Max(0.0, _playerDamageFlashRemaining - delta);
+        var normalized = (float)(_playerDamageFlashRemaining / PlayerDamageFlashDuration);
+        _playerDamageFlashOverlay.Color = CreatePlayerDamageFlashColor(PlayerDamageFlashStartAlpha * normalized);
+        if (_playerDamageFlashRemaining <= 0.0)
+        {
+            _playerDamageFlashOverlay.Visible = false;
+        }
+    }
+
+    private static Color CreatePlayerDamageFlashColor(float alpha)
+    {
+        return new Color(PlayerDamageFlashTint.R, PlayerDamageFlashTint.G, PlayerDamageFlashTint.B, alpha);
     }
 
     private void AdvanceRunToFinaleEntrance()
@@ -2656,84 +2807,204 @@ public partial class BattleHud : Control
         return tail.Replace('_', ' ');
     }
 
-    private static Texture2D LoadCardTexture(string cardId)
+    private void LoadCombatArtManifest()
     {
-        var path = cardId switch
-        {
-            CardIds.IceBlade => IceBladeCardPath,
-            CardIds.IceBreath => IceBreathCardPath,
-            CardIds.IceShield => IceShieldCardPath,
-            CardIds.WaterFlow => WaterWaveCardPath,
-            CardIds.FrostSlash => FrostSlashCardPath,
-            CardIds.ShatterIce => ShatterIceCardPath,
-            CardIds.FrostArmor => FrostArmorCardPath,
-            CardIds.ColdEntanglement => ColdEntanglementCardPath,
-            CardIds.ColdSurge => ColdSurgeCardPath,
-            CardIds.FrozenBlood => FrozenBloodCardPath,
-            CardIds.SteadyDescent => SteadyDescentCardPath,
-            CardIds.RecenterBreath => RecenterBreathCardPath,
-            CardIds.HeartClaw => HeartClawCardPath,
-            CardIds.BlackBloodReturn => BlackBloodReturnCardPath,
-            CardIds.BorrowedCold => BorrowedColdCardPath,
-            CardIds.EchoTrade => EchoTradeCardPath,
-            CardIds.CalmEcho => CalmEchoCardPath,
-            CardIds.GuardHeart => GuardHeartCardPath,
-            CardIds.SurfaceMemory => SurfaceMemoryCardPath,
-            _ => IceBladeCardPath,
-        };
+        IsCombatArtManifestLoaded = false;
 
-        return LoadTexture(path);
+        if (!FileAccess.FileExists(CombatArtManifestPath))
+        {
+            GD.Print($"[BattleHud] Combat art manifest not found. Using built-in defaults: {CombatArtManifestPath}");
+            return;
+        }
+
+        using var file = FileAccess.Open(CombatArtManifestPath, FileAccess.ModeFlags.Read);
+        if (file is null)
+        {
+            GD.Print($"[BattleHud] Could not open combat art manifest. Using built-in defaults: {CombatArtManifestPath}");
+            return;
+        }
+
+        if (!TryParseCombatArtManifest(file.GetAsText(), out var manifest))
+        {
+            GD.Print($"[BattleHud] Invalid combat art manifest. Using built-in defaults: {CombatArtManifestPath}");
+            return;
+        }
+
+        _backgroundResources = new Dictionary<string, string>(manifest.Backgrounds);
+        _enemyResources = new Dictionary<string, string>(manifest.Enemies);
+        _cardResources = new Dictionary<string, string>(manifest.Cards);
+        _pKeyIconResources = new Dictionary<string, string>(manifest.PKeyIcons);
+        _overlayResources = new Dictionary<string, string>(manifest.Overlays);
+        _uiResources = new Dictionary<string, string>(manifest.Ui);
+        IsCombatArtManifestLoaded = true;
     }
 
-    private static string GetBackgroundPath(CombatSnapshot snapshot)
+    private static bool TryParseCombatArtManifest(string json, out CombatArtResourceManifest manifest)
+    {
+        manifest = CombatArtResourceManifest.Default;
+
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return false;
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(json);
+            var root = document.RootElement;
+
+            var backgrounds = ReadManifestCategory(root, "backgrounds", DefaultBackgroundResources);
+            var enemies = ReadManifestCategory(root, "enemies", DefaultEnemyResources);
+            var cards = ReadManifestCategory(root, "cards", DefaultCardResources);
+            var pKeyIcons = ReadManifestCategory(root, "pKeyIcons", DefaultPKeyIconResources);
+            var overlays = ReadManifestCategory(root, "overlays", DefaultOverlayResources);
+            var ui = ReadManifestCategory(root, "ui", DefaultUiResources);
+
+            if (backgrounds.Count == 0
+                || enemies.Count == 0
+                || cards.Count == 0
+                || pKeyIcons.Count == 0
+                || overlays.Count == 0
+                || ui.Count == 0)
+            {
+                return false;
+            }
+
+            manifest = new CombatArtResourceManifest(backgrounds, enemies, cards, pKeyIcons, overlays, ui);
+            return true;
+        }
+        catch (JsonException exception)
+        {
+            GD.Print($"[BattleHud] Combat art manifest parse error: {exception.Message}");
+            return false;
+        }
+        catch (InvalidOperationException exception)
+        {
+            GD.Print($"[BattleHud] Combat art manifest invalid shape: {exception.Message}");
+            return false;
+        }
+    }
+
+    private static Dictionary<string, string> ReadManifestCategory(
+        JsonElement root,
+        string propertyName,
+        IReadOnlyDictionary<string, string> fallback
+    )
+    {
+        if (!root.TryGetProperty(propertyName, out var category) || category.ValueKind != JsonValueKind.Object)
+        {
+            return new Dictionary<string, string>(fallback);
+        }
+
+        var resources = new Dictionary<string, string>();
+        foreach (var item in category.EnumerateObject())
+        {
+            if (item.Value.ValueKind != JsonValueKind.String)
+            {
+                continue;
+            }
+
+            var path = item.Value.GetString();
+            if (!string.IsNullOrWhiteSpace(item.Name) && !string.IsNullOrWhiteSpace(path))
+            {
+                resources[item.Name] = path;
+            }
+        }
+
+        return resources.Count == 0 ? new Dictionary<string, string>(fallback) : resources;
+    }
+
+    private string GetBackgroundResource(string id, string fallback)
+    {
+        return GetResource(_backgroundResources, id, fallback);
+    }
+
+    private string GetEnemyResource(string id, string fallback)
+    {
+        return GetResource(_enemyResources, id, fallback);
+    }
+
+    private string GetPKeyIconResource(string id, string fallback)
+    {
+        return GetResource(_pKeyIconResources, id, fallback);
+    }
+
+    private string GetOverlayResource(string id, string fallback)
+    {
+        return GetResource(_overlayResources, id, fallback);
+    }
+
+    private string GetUiResource(string id, string fallback)
+    {
+        return GetResource(_uiResources, id, fallback);
+    }
+
+    private static string GetResource(IReadOnlyDictionary<string, string> resources, string id, string fallback)
+    {
+        return !string.IsNullOrWhiteSpace(id) && resources.TryGetValue(id, out var path) && !string.IsNullOrWhiteSpace(path)
+            ? path
+            : fallback;
+    }
+
+    private Texture2D LoadCardTexture(string cardId)
+    {
+        return LoadTexture(GetResource(_cardResources, cardId, IceBladeCardPath));
+    }
+
+    private string GetBackgroundPath(CombatSnapshot snapshot)
     {
         if (snapshot.Finale.Phase == FinalePhase.Ending || snapshot.Finale.Ending != FinaleEndingType.None)
         {
-            return snapshot.Finale.Ending switch
+            var key = snapshot.Finale.Ending switch
             {
-                FinaleEndingType.TrueEnding => EndingTrueBackgroundPath,
-                FinaleEndingType.IncompleteTruth => EndingIncompleteTruthBackgroundPath,
-                FinaleEndingType.Death => EndingDeathBackgroundPath,
-                _ => EarthcoreBackgroundPath,
+                FinaleEndingType.TrueEnding => "ending.true",
+                FinaleEndingType.IncompleteTruth => "ending.incomplete_truth",
+                FinaleEndingType.Death => "ending.death",
+                _ => "region.heart_core",
             };
+            return GetBackgroundResource(key, EarthcoreBackgroundPath);
         }
 
         if (snapshot.IsDeathPending)
         {
-            return DeathChoiceBackgroundPath;
+            return GetBackgroundResource("death_choice", DeathChoiceBackgroundPath);
         }
 
         if (snapshot.Finale.Phase != FinalePhase.NotStarted || snapshot.Run.Region == RunRegion.HeartCore)
         {
-            return EarthcoreBackgroundPath;
+            return GetBackgroundResource("region.heart_core", EarthcoreBackgroundPath);
         }
 
         if (snapshot.Run.EncounterType == RunEncounterType.Event)
         {
-            return snapshot.Run.EventId switch
+            var key = snapshot.Run.EventId switch
             {
-                RunEventId.CrackedSupplyChest => EventSupplyBoxBackgroundPath,
-                RunEventId.TrappedExplorer => EventTrappedExplorerBackgroundPath,
-                RunEventId.SilentAltar => EventSilentAltarBackgroundPath,
-                _ => GetRegionBackgroundPath(snapshot.Run.Region),
+                RunEventId.CrackedSupplyChest => "event.cracked_supply_chest",
+                RunEventId.TrappedExplorer => "event.trapped_explorer",
+                RunEventId.SilentAltar => "event.silent_altar",
+                _ => string.Empty,
             };
+            return string.IsNullOrWhiteSpace(key)
+                ? GetRegionBackgroundPath(snapshot.Run.Region)
+                : GetBackgroundResource(key, GetRegionBackgroundPath(snapshot.Run.Region));
         }
 
         return GetRegionBackgroundPath(snapshot.Run.Region);
     }
 
-    private static string GetRegionBackgroundPath(RunRegion region)
+    private string GetRegionBackgroundPath(RunRegion region)
     {
-        return region switch
+        var key = region switch
         {
-            RunRegion.ShallowMine => ShallowMineBackgroundPath,
-            RunRegion.ScorchingCavern => CombatBackgroundPath,
-            RunRegion.HeartCore => EarthcoreBackgroundPath,
-            _ => CombatBackgroundPath,
+            RunRegion.ShallowMine => "region.shallow_mine",
+            RunRegion.ScorchingCavern => "region.scorching_cavern",
+            RunRegion.HeartCore => "region.heart_core",
+            _ => "region.scorching_cavern",
         };
+        return GetBackgroundResource(key, CombatBackgroundPath);
     }
 
-    private static string GetEnemyTexturePath(EnemyCombatSnapshot enemy, CombatSnapshot snapshot)
+    private string GetEnemyTexturePath(EnemyCombatSnapshot enemy, CombatSnapshot snapshot)
     {
         if (snapshot.Finale.Phase == FinalePhase.Boss
             || ContainsIgnoreCase(enemy.Id, "shadow")
@@ -2747,57 +3018,59 @@ public partial class BattleHud : Control
             || ContainsIgnoreCase(enemy.Id, EnemyIds.HeatRockWorm)
             || ContainsIgnoreCase(enemy.NameKey, EnemyIds.HeatRockWorm))
         {
-            return HeatRockWormEnemyPath;
+            return GetEnemyResource(EnemyIds.HeatRockWorm, HeatRockWormEnemyPath);
         }
 
         if (string.Equals(enemy.Id, EnemyIds.CaveBat, StringComparison.Ordinal)
             || ContainsIgnoreCase(enemy.Id, EnemyIds.CaveBat)
             || ContainsIgnoreCase(enemy.NameKey, EnemyIds.CaveBat))
         {
-            return CaveBatEnemyPath;
+            return GetEnemyResource(EnemyIds.CaveBat, CaveBatEnemyPath);
         }
 
         if (string.Equals(enemy.Id, EnemyIds.StoneGolem, StringComparison.Ordinal)
             || ContainsIgnoreCase(enemy.Id, EnemyIds.StoneGolem)
             || ContainsIgnoreCase(enemy.NameKey, EnemyIds.StoneGolem))
         {
-            return StoneGolemEnemyPath;
+            return GetEnemyResource(EnemyIds.StoneGolem, StoneGolemEnemyPath);
         }
 
         if (string.Equals(enemy.Id, EnemyIds.AshPriest, StringComparison.Ordinal)
             || ContainsIgnoreCase(enemy.Id, EnemyIds.AshPriest)
             || ContainsIgnoreCase(enemy.NameKey, EnemyIds.AshPriest))
         {
-            return AshPriestEnemyPath;
+            return GetEnemyResource(EnemyIds.AshPriest, AshPriestEnemyPath);
         }
 
         if (string.Equals(enemy.Id, EnemyIds.BlackIceGuard, StringComparison.Ordinal)
             || ContainsIgnoreCase(enemy.Id, EnemyIds.BlackIceGuard)
             || ContainsIgnoreCase(enemy.NameKey, EnemyIds.BlackIceGuard))
         {
-            return BlackIceGuardEnemyPath;
+            return GetEnemyResource(EnemyIds.BlackIceGuard, BlackIceGuardEnemyPath);
         }
 
-        return HeatRockWormEnemyPath;
+        return GetEnemyResource(EnemyIds.HeatRockWorm, HeatRockWormEnemyPath);
     }
 
-    private static string GetFinaleBossTexturePath(CombatSnapshot snapshot)
+    private string GetFinaleBossTexturePath(CombatSnapshot snapshot)
     {
-        return snapshot.Finale.BossAbilities.Contains(FinaleBossAbility.SecondPhaseHeatRise)
-            || snapshot.Finale.BossHealth * 2 <= snapshot.Finale.BossMaxHealth
-            ? EarthcoreShadowPhase2EnemyPath
-            : EarthcoreShadowEnemyPath;
+        var usePhase2 = snapshot.Finale.BossAbilities.Contains(FinaleBossAbility.SecondPhaseHeatRise)
+            || snapshot.Finale.BossHealth * 2 <= snapshot.Finale.BossMaxHealth;
+        var key = usePhase2 ? "boss.earthcore_shadow_phase2" : "boss.earthcore_shadow";
+        var fallback = usePhase2 ? EarthcoreShadowPhase2EnemyPath : EarthcoreShadowEnemyPath;
+        return GetEnemyResource(key, fallback);
     }
 
-    private static string GetPKeyIconPath(int danger)
+    private string GetPKeyIconPath(int danger)
     {
-        return danger switch
+        var key = danger switch
         {
-            >= 3 => PKeyNearDeathIconPath,
-            2 => PKeyHighRiskIconPath,
-            1 => PKeyDangerIconPath,
-            _ => PKeySafeIconPath,
+            >= 3 => "near_death",
+            2 => "high_risk",
+            1 => "danger",
+            _ => "safe",
         };
+        return GetPKeyIconResource(key, PKeySafeIconPath);
     }
 
     private static string GetBgmId(CombatSnapshot snapshot)
@@ -2839,14 +3112,16 @@ public partial class BattleHud : Control
             || string.Equals(combatEvent.TargetId, "TouchIt", StringComparison.OrdinalIgnoreCase);
     }
 
-    private static string GetCardFramePath(string cardId)
+    private string GetCardFramePath(string cardId)
     {
         if (IsDarkCardId(cardId))
         {
-            return CardFrameDarkPath;
+            return GetUiResource("card_frame_dark", CardFrameDarkPath);
         }
 
-        return IsEchoCardId(cardId) ? CardFrameEchoPath : CardFrameNormalPath;
+        return IsEchoCardId(cardId)
+            ? GetUiResource("card_frame_echo", CardFrameEchoPath)
+            : GetUiResource("card_frame_normal", CardFrameNormalPath);
     }
 
     private static bool IsDarkCardId(string cardId)
@@ -2998,5 +3273,24 @@ public partial class BattleHud : Control
         overlay.SetOffsetsPreset(LayoutPreset.FullRect);
         AddChild(overlay);
         return overlay;
+    }
+
+    private sealed record CombatArtResourceManifest(
+        IReadOnlyDictionary<string, string> Backgrounds,
+        IReadOnlyDictionary<string, string> Enemies,
+        IReadOnlyDictionary<string, string> Cards,
+        IReadOnlyDictionary<string, string> PKeyIcons,
+        IReadOnlyDictionary<string, string> Overlays,
+        IReadOnlyDictionary<string, string> Ui
+    )
+    {
+        public static CombatArtResourceManifest Default => new(
+            DefaultBackgroundResources,
+            DefaultEnemyResources,
+            DefaultCardResources,
+            DefaultPKeyIconResources,
+            DefaultOverlayResources,
+            DefaultUiResources
+        );
     }
 }

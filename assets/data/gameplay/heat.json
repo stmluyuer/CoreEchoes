@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "minHeat": 0,
+  "maxHeat": 100,
+  "heatOnDepthEnter": 8,
+  "mediumHeatStart": 50,
+  "highHeatStart": 75,
+  "mediumHeatDamage": 2,
+  "highHeatDamage": 4,
+  "highHeatDrawPenalty": 1,
+  "minTurnStartHeatIncrease": 0,
+  "maxTurnStartHeatIncrease": 4
+}

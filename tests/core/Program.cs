@@ -1,6 +1,10 @@
 using EarthcoreEchoes.Core.Combat;
+using EarthcoreEchoes.Core.Config;
 using EarthcoreEchoes.Game.Combat;
 using static TestAssert;
+
+var configTests = new GameplayConfigValidationTests();
+configTests.DefaultGameplayConfigFilesAreValid();
 
 var tests = new CombatInitializationTests();
 tests.StartDefaultCombatCreatesExpectedPlayerState();
@@ -133,6 +137,23 @@ debugTests.DebugRunCommandsReachRewardNextLayerAndFinale();
 
 Console.WriteLine("[CoreTests] Passed.");
 
+internal sealed class GameplayConfigValidationTests
+{
+    public void DefaultGameplayConfigFilesAreValid()
+    {
+        // Given F023 已迁移出的默认玩法 JSON
+        // When Core 运行配置一致性校验
+        var result = GameplayConfigValidator.ValidateDefaultFiles();
+
+        // Then 默认数据文件结构有效，且跨文件引用自洽
+        AssertTrue(
+            result.IsValid,
+            "Default gameplay config should be valid: "
+            + string.Join("; ", result.Issues.Select(issue => $"{issue.Source}: {issue.Message}"))
+        );
+    }
+}
+
 internal sealed class CombatInitializationTests
 {
     public void StartDefaultCombatCreatesExpectedPlayerState()
@@ -142,6 +163,8 @@ internal sealed class CombatInitializationTests
         var state = CombatStarter.StartDefault(seed: 12);
 
         // Then 玩家拥有 60 最大生命值、3 行动点和 10 张初始牌组
+        AssertTrue(CombatStarter.IsPlayerDataFileLoaded, "Combat starter should load assets/data/gameplay/player.json.");
+        AssertTrue(CombatStarter.IsEnemyDataFileLoaded, "Combat starter should load assets/data/gameplay/enemies.json.");
         AssertEqual(60, state.Player.MaxHealth, "Player max health");
         AssertEqual(60, state.Player.Health, "Player current health");
         AssertEqual(3, state.Player.MaxActionPoints, "Player max action points");
@@ -231,6 +254,7 @@ internal sealed class CombatHeatTests
         var state = CombatStarter.StartDefault(seed: 12);
 
         // Then 默认热值为 0，并处于低热阶段
+        AssertTrue(CombatHeatRules.IsDataFileLoaded, "Combat heat rules should load assets/data/gameplay/heat.json.");
         AssertEqual(0, state.Heat, "Initial heat");
         AssertEqual(HeatStage.Low, state.HeatStage, "Initial heat stage");
     }
@@ -1046,6 +1070,7 @@ internal sealed class RunProgressionTests
         var result = CombatResolver.GenerateCombatReward(state, seed: 0);
 
         // Then 玩家获得金币并看到 3 张奖励候选
+        AssertTrue(RunProgressionRules.IsDataFileLoaded, "Run progression rules should load assets/data/gameplay/progression.json.");
         AssertTrue(result.Accepted, $"Expected accepted reward generation, got {result.RejectionReason}.");
         AssertEqual(RunProgressionRules.NormalCombatGoldReward, state.Progression.Gold, "Gold after reward");
         AssertTrue(state.Progression.Reward.IsAvailable, "Reward should be available.");
@@ -1369,6 +1394,7 @@ internal sealed class RunProgressionTests
         var definitions = CardCatalog.All.Values.ToList();
 
         // Then 每张可获得卡都必须能预览、能归入构筑方向，并拥有可执行战斗效果
+        AssertTrue(CardCatalog.IsDataFileLoaded, "Card catalog should load assets/data/gameplay/cards.json.");
         AssertTrue(definitions.Count >= CardCatalog.NormalCardIds.Count, "Card catalog should include reward pool cards.");
         AssertTrue(definitions.All(card => card.IsCombatEffectImplemented), "All obtainable catalog cards should be playable in combat.");
         AssertTrue(definitions.All(card => !string.IsNullOrWhiteSpace(card.DescriptionKey)), "All catalog cards should expose a description key.");
@@ -1486,6 +1512,7 @@ internal sealed class RunFlowTests
         var state = CombatStarter.StartDefault(seed: 12);
 
         // Then 当前层为浅层矿洞第 1 层热岩虫战斗
+        AssertTrue(RunState.IsRunScriptDataFileLoaded, "Run state should load assets/data/gameplay/run_script.json.");
         AssertEqual(1, state.Run.CurrentLayer, "Initial run layer");
         AssertEqual(RunRegion.ShallowMine, state.Run.CurrentEncounter.Region, "Initial run region");
         AssertEqual(RunEncounterType.NormalCombat, state.Run.CurrentEncounter.Type, "Initial encounter type");

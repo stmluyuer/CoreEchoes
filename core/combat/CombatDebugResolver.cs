@@ -43,7 +43,7 @@ public static class CombatDebugResolver
 
     public static CombatCommandResult SetHeat(CombatState state, int heat)
     {
-        if (heat is < CombatHeatRules.MinHeat or > CombatHeatRules.MaxHeat)
+        if (heat < CombatHeatRules.MinHeat || heat > CombatHeatRules.MaxHeat)
         {
             throw new ArgumentOutOfRangeException(nameof(heat), "Heat must be between 0 and 100.");
         }

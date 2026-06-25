@@ -34,6 +34,7 @@ public partial class BattleHudSmokeValidation : Control
         SetOffsetsPreset(LayoutPreset.FullRect);
 
         Assert(ResourceLoader.Exists(BattleHudScenePath, "PackedScene"), "Battle HUD scene is missing.");
+        Assert(FileAccess.FileExists(BattleHud.CombatArtManifestPath), "Combat art manifest is missing.");
 
         var packedScene = ResourceLoader.Load<PackedScene>(BattleHudScenePath);
         Assert(packedScene is not null, $"Could not load PackedScene: {BattleHudScenePath}");
@@ -48,6 +49,7 @@ public partial class BattleHudSmokeValidation : Control
 
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        Assert(_hud.IsCombatArtManifestLoaded, "Battle HUD should load combat_art_manifest.json.");
 
         var snapshot = _hud.StartDefaultCombatForSmokeTest(12);
         Assert(snapshot.Outcome == CombatOutcome.InProgress, "Default combat should start.");

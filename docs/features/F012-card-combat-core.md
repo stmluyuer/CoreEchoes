@@ -92,10 +92,10 @@
 | 数据 | 说明 |
 |---|---|
 | `CombatState` | 玩家状态、敌人列表、牌堆、手牌、弃牌、行动点、回合、阶段 |
-| `CardDefinition` | ID、名称 key、费用、目标类型、效果描述 |
+| `CardDefinition` | ID、名称 key、费用、目标类型、效果描述；默认数据位于 `assets/data/gameplay/cards.json`，`CardCatalog` 保留内置默认值作为读取失败回退 |
 | `CombatCommand` | 打牌、结束回合、选择目标等玩家意图 |
 | `CombatEvent` | 伤害、护盾、抽牌、弃牌、冻结、行动点变化、战斗结束 |
-| `EnemyState` | ID、生命值、冻结层数、下回合意图 |
+| `EnemyState` | ID、生命值、冻结层数、下回合意图；默认敌人基础数据位于 `assets/data/gameplay/enemies.json` |
 
 ## 验收标准
 
@@ -124,8 +124,8 @@
 ## 已确认约定与后续债务
 
 - 护盾清除时机已按第一版固定为玩家回合开始清空上一回合护盾。
-- 第一版敌人 AI 已采用热岩虫固定单体攻击；敌人加热值或更多意图留给 F013 / F016。
-- 卡牌数据仍为 Core 代码内常量；后续内容扩展时可再迁移到 `.tres` / JSON 或其他数据资源。
+- F023 第四刀后，默认玩家最大生命、基础行动点、起手牌数和敌人基础生命 / 初始意图已迁入 `assets/data/gameplay/player.json` 与 `assets/data/gameplay/enemies.json`；敌人行为修正和特殊规则仍由 Core 代码裁定。
+- F023 第三刀后，卡牌定义、普通 / 初始 / 暗黑 / 克制卡池和构筑标签已迁入 `assets/data/gameplay/cards.json`；Core 仍通过 `CardCatalog` 读取已校验的纯 C# 数据，规则结算不由 JSON 直接裁定。
 - 当前场景仍是 F012 最小验证场景，不是 F018 正式战斗 HUD；正式表现、音效、低语和 P 键提示后续实现。
 
 ## 实现交接提示

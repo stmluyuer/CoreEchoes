@@ -68,7 +68,9 @@
 
 ## 数据与配置
 
-建议常量：
+当前默认数值位于 `assets/data/gameplay/heat.json`；`CombatHeatRules` 优先读取该文件，读取失败时回退内置默认值。Core 仍负责热值夹取、阶段判断、阶段伤害、抽牌惩罚和死亡入口裁定。
+
+默认常量：
 
 | 字段 | 默认 | 说明 |
 |---|---:|---|
@@ -99,6 +101,7 @@
 ## 实现状态
 
 - 已完成：Core 热值 0-100、阶段判断、统一夹取、层间 +8、回合开始 +0 至 +4、阶段伤害、高热抽牌惩罚、初始冰系卡牌真实降热和热值死亡入口。
+- F023 第六刀后，热值阈值和压力数值已迁入 `assets/data/gameplay/heat.json`；规则裁定仍由 `CombatHeatRules` / `CombatResolver` 完成。
 - 已完成：Runtime 快照暴露 `Heat`、`HeatStage`、`DeathReason`、`IsDeathPending` 和 `IsHeatDeath`；Runtime 只转发层间升温与回合热度上下文。
 - 已完成：最小战斗验证场景显示热值、危险阶段、死亡入口和事件反馈，并通过 Godot 冒烟保存 1920x1080 / 640x360 截图用于布局检查。
 - 已验证：`dotnet run --project tests\core\CoreEchoes.CoreTests.csproj`、`dotnet build CoreEchoes.csproj`、Godot 运行 `res://tests/combat/combat_scene_smoke_validation.tscn`。

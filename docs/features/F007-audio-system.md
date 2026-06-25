@@ -63,7 +63,8 @@ Master
 
 - `default_bus_layout.tres`：提交 `Master`、`BGM`、`SFX`、`UI` 的轻量总线布局。
 - `project.godot`：将 `res://game/audio/AudioManager.cs` 注册为 Autoload。
-- `game/audio/AudioManager.cs`：启动时确保 BGM / SFX / UI 总线存在，读取 `UserSettingsStore.Load()` 并应用音量；提供 BGM、SFX、UI 三类播放请求入口，并将测试音频与 AUD-001 到 AUD-037 的占位音频 ID 路由到对应 WAV 资源和总线。
+- `assets/data/presentation/audio_manifest.json`：提交到仓库的表现层音频资源映射，记录 BGM / SFX / UI 音频 ID 到 `res://` 资源路径的关系。
+- `game/audio/AudioManager.cs`：启动时优先读取 `audio_manifest.json`，读取失败时回退内置默认资源表；确保 BGM / SFX / UI 总线存在，读取 `UserSettingsStore.Load()` 并应用音量；提供 BGM、SFX、UI 三类播放请求入口，并将测试音频与 AUD-001 到 AUD-037 的占位音频 ID 路由到对应资源和总线。
 - `ui/menus/MainMenu.cs` 与 `scenes/main_menu.tscn`：在主菜单设置面板接入 Master / BGM / SFX / UI 四个音量滑杆，写回 F006 的 `user://settings.json`，并立即应用到音频总线。
 - `assets/audio/music/main_menu_loop.wav`：自制 6 秒占位菜单 BGM，保留用于历史测试素材。
 - `assets/audio/music/main_menu_theme.wav`、`combat_cavern_loop.wav`、`boss_debt_reclaim_loop.wav`、`true_trial_echo_loop.wav`、`ending_screen_loop.wav`：生产音频表对应的 BGM 占位资源。
@@ -109,6 +110,7 @@ UI 音效可从 UI 事件进入 `AudioManager`，但 UI 仍只发请求，不直
 | `bgm_volume` | F006 配置管理 | 应用于 `BGM` 总线。 |
 | `sfx_volume` | F006 配置管理 | 应用于 `SFX` 总线。 |
 | `ui_volume` | F006 配置管理 | 应用于 `UI` 总线。 |
+| `assets/data/presentation/audio_manifest.json` | F023 游戏配置与资源映射迁移 | 声明 BGM / SFX / UI 音频 ID 到资源路径的只读表现层映射。 |
 
 当前测试资源路径与后续正式资源方向保持一致：
 
@@ -129,7 +131,8 @@ assets/audio/sfx/ui/
 5. Given F006 提供 `master_volume`、`bgm_volume`、`sfx_volume`、`ui_volume`，When `AudioManager` 应用配置，Then 只调整对应总线音量，不保存配置文件。
 6. Given 音频资源缺失或音效 ID 未配置，When 播放请求到达 `AudioManager`，Then 记录诊断信息并跳过播放，不导致规则层异常。
 7. Given 主菜单设置面板打开，When 用户调整 Master / BGM / SFX / UI 音量滑杆，Then 设置写回 `user://settings.json` 并立即应用到对应音频总线。
-8. Given 测试音频资源已导入，When 请求 `main_menu`、`placeholder_hit`、`ui_confirm` 或 `ui_cancel`，Then `AudioManager` 能加载对应 WAV 并通过正确总线播放。
+8. Given `audio_manifest.json` 存在，When `AudioManager` 初始化，Then 优先读取 manifest 中的 BGM / SFX / UI 映射，失败时回退内置默认表并输出诊断。
+9. Given 测试音频资源已导入，When 请求 `main_menu`、`placeholder_hit`、`ui_confirm` 或 `ui_cancel`，Then `AudioManager` 能加载对应资源并通过正确总线播放。
 
 ## 验证方式
 
@@ -142,7 +145,7 @@ assets/audio/sfx/ui/
 
 - 后续如果 F018 的低语、心跳、试炼音乐或结局演出需要，是否增加 `Ambient`、`Voice` 或 `Cinematic` 等额外总线。
 - BGM 是否需要淡入淡出、分层音乐或战斗 / 探索段落切换。
-- 音效 ID 到资源路径的映射使用代码常量、Godot `Resource`，还是后续轻量配置表。
+- 后续是否为 `audio_manifest.json` 增加独立资源缺失检查工具，或继续由音频 smoke 覆盖。
 
 ## 实现交接提示
 

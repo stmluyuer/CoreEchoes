@@ -11,6 +11,9 @@ public partial class AudioSmokeValidation : Node
         var manager = new AudioManager();
         AddChild(manager);
 
+        Assert(FileAccess.FileExists(AudioManager.AudioManifestPath), "Audio manifest should exist.");
+        Assert(manager.IsAudioManifestLoaded, "AudioManager should load audio_manifest.json.");
+
         Assert(AudioServer.GetBusIndex(AudioManager.MasterBusName) >= 0, "Master bus should exist.");
         Assert(AudioServer.GetBusIndex(AudioManager.BgmBusName) >= 0, "BGM bus should exist.");
         Assert(AudioServer.GetBusIndex(AudioManager.SfxBusName) >= 0, "SFX bus should exist.");

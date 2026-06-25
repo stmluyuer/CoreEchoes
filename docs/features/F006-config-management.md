@@ -47,6 +47,8 @@
 - `tests/config/config_smoke_validation.tscn`：配置管理冒烟验证入口。
 - `tests/config/ConfigSmokeValidation.cs`：覆盖默认值、缺失字段、非法字段、损坏 JSON 和序列化键名。
 
+说明：F006 只负责用户偏好配置。玩法默认数据和表现资源映射的迁移、校验与边界记录在 [F023 游戏配置与资源映射迁移](./F023-gameplay-config-migration.md)；其中玩法 JSON 的统一校验入口是 `core/config/GameplayConfigValidator.cs`。
+
 读取规则：
 
 - 配置文件不存在时，使用上表默认值运行，不立即要求用户选择。

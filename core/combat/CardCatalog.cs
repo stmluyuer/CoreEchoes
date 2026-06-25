@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.IO;
 using System.Linq;
+using System.Text.Json;
 
 namespace EarthcoreEchoes.Core.Combat;
 
@@ -155,42 +157,27 @@ public sealed record CardDefinition(
 /// </summary>
 public static class CardCatalog
 {
-    // F012 首切片的最小卡牌池，数值来自功能文档的验收范围。
-    public static readonly IReadOnlyList<string> NormalCardIds = Array.AsReadOnly(new[]
-    {
-        CardIds.IceBlade,
-        CardIds.FrostSlash,
-        CardIds.WaterFlow,
-        CardIds.ShatterIce,
-        CardIds.IceShield,
-        CardIds.FrostArmor,
-        CardIds.ColdEntanglement,
-        CardIds.IceBreath,
-        CardIds.ColdSurge,
-        CardIds.FrozenBlood,
-        CardIds.SteadyDescent,
-        CardIds.RecenterBreath
-    });
+    /// <summary>
+    /// 提交到仓库的默认卡牌玩法数据。
+    /// Core 优先读取它；读取失败时回退到内置默认值，避免配置问题阻止测试和启动。
+    /// </summary>
+    public const string CardDataPath = "assets/data/gameplay/cards.json";
+
+    private static readonly CardCatalogData CatalogData = LoadCatalogData();
+
+    public static readonly IReadOnlyList<string> NormalCardIds = CatalogData.NormalCardIds;
 
     /// <summary>
     /// 新局初始牌组使用的卡牌定义。
     /// 商店售卖池和战斗奖励池会排除这些基础牌，避免成长入口给出开局已经拥有的通用工具牌。
     /// </summary>
-    public static readonly IReadOnlyList<string> InitialCardIds = Array.AsReadOnly(new[]
-    {
-        CardIds.IceBlade,
-        CardIds.IceShield,
-        CardIds.IceBreath,
-        CardIds.WaterFlow
-    });
+    public static readonly IReadOnlyList<string> InitialCardIds = CatalogData.InitialCardIds;
 
     /// <summary>
     /// 牌组成长入口可获得的普通卡牌池。
     /// 奖励和商店都使用该池，保持它们都不包含初始牌。
     /// </summary>
-    public static readonly IReadOnlyList<string> ProgressionNormalCardIds = Array.AsReadOnly(
-        NormalCardIds.Where(cardId => !InitialCardIds.Contains(cardId)).ToArray()
-    );
+    public static readonly IReadOnlyList<string> ProgressionNormalCardIds = CatalogData.ProgressionNormalCardIds;
 
     /// <summary>
     /// 商店可售卖的普通卡牌池。
@@ -203,81 +190,19 @@ public static class CardCatalog
     /// </summary>
     public static readonly IReadOnlyList<string> RewardNormalCardIds = ProgressionNormalCardIds;
 
-    public static readonly IReadOnlyList<string> DarkCardIds = Array.AsReadOnly(new[]
-    {
-        CardIds.HeartClaw,
-        CardIds.BlackBloodReturn,
-        CardIds.BorrowedCold,
-        CardIds.EchoTrade
-    });
+    public static readonly IReadOnlyList<string> DarkCardIds = CatalogData.DarkCardIds;
 
-    public static readonly IReadOnlyList<string> EchoCardIds = Array.AsReadOnly(new[]
-    {
-        CardIds.CalmEcho,
-        CardIds.GuardHeart,
-        CardIds.SurfaceMemory
-    });
+    public static readonly IReadOnlyList<string> EchoCardIds = CatalogData.EchoCardIds;
 
-    private static readonly Dictionary<string, CardDefinition> Definitions = new()
-    {
-        [CardIds.IceBlade] = new(
-            CardIds.IceBlade,
-            "card.ice_blade.name",
-            "card.ice_blade.desc",
-            1,
-            CardTargetType.Enemy,
-            CardEffectType.Damage,
-            Archetypes: Tags(CardArchetype.Attack, CardArchetype.Cooling),
-            IsCombatEffectImplemented: true
-        ),
-        [CardIds.IceShield] = new(
-            CardIds.IceShield,
-            "card.ice_shield.name",
-            "card.ice_shield.desc",
-            1,
-            CardTargetType.Self,
-            CardEffectType.GainBlock,
-            Archetypes: Tags(CardArchetype.Block, CardArchetype.Cooling),
-            IsCombatEffectImplemented: true
-        ),
-        [CardIds.IceBreath] = new(
-            CardIds.IceBreath,
-            "card.ice_breath.name",
-            "card.ice_breath.desc",
-            0,
-            CardTargetType.None,
-            CardEffectType.Draw,
-            Archetypes: Tags(CardArchetype.Cooling, CardArchetype.Draw),
-            IsCombatEffectImplemented: true
-        ),
-        [CardIds.WaterFlow] = new(
-            CardIds.WaterFlow,
-            "card.water_flow.name",
-            "card.water_flow.desc",
-            1,
-            CardTargetType.Enemy,
-            CardEffectType.DamageAndFreeze,
-            Archetypes: Tags(CardArchetype.Freeze, CardArchetype.Attack),
-            IsCombatEffectImplemented: true
-        ),
-        [CardIds.FrostSlash] = CreateImplemented(CardIds.FrostSlash, "card.frost_slash.name", "card.frost_slash.desc", 2, CardTargetType.Enemy, CardEffectType.Damage, Tags(CardArchetype.Attack, CardArchetype.Freeze)),
-        [CardIds.ShatterIce] = CreateImplemented(CardIds.ShatterIce, "card.shatter_ice.name", "card.shatter_ice.desc", 2, CardTargetType.None, CardEffectType.Damage, Tags(CardArchetype.Freeze, CardArchetype.Attack)),
-        [CardIds.FrostArmor] = CreateImplemented(CardIds.FrostArmor, "card.frost_armor.name", "card.frost_armor.desc", 2, CardTargetType.Self, CardEffectType.GainBlock, Tags(CardArchetype.Block, CardArchetype.Cooling)),
-        [CardIds.ColdEntanglement] = CreateImplemented(CardIds.ColdEntanglement, "card.cold_entanglement.name", "card.cold_entanglement.desc", 1, CardTargetType.Self, CardEffectType.GainBlock, Tags(CardArchetype.Block, CardArchetype.Freeze)),
-        [CardIds.ColdSurge] = CreateImplemented(CardIds.ColdSurge, "card.cold_surge.name", "card.cold_surge.desc", 2, CardTargetType.None, CardEffectType.Draw, Tags(CardArchetype.Cooling, CardArchetype.Draw)),
-        [CardIds.FrozenBlood] = CreateImplemented(CardIds.FrozenBlood, "card.frozen_blood.name", "card.frozen_blood.desc", 1, CardTargetType.None, CardEffectType.Unimplemented, Tags(CardArchetype.Cooling, CardArchetype.DarkDebt)),
-        [CardIds.SteadyDescent] = CreateImplemented(CardIds.SteadyDescent, "card.steady_descent.name", "card.steady_descent.desc", 1, CardTargetType.Self, CardEffectType.GainBlock, Tags(CardArchetype.Economy, CardArchetype.Block)),
-        [CardIds.RecenterBreath] = CreateImplemented(CardIds.RecenterBreath, "card.recenter_breath.name", "card.recenter_breath.desc", 1, CardTargetType.None, CardEffectType.Draw, Tags(CardArchetype.Draw, CardArchetype.Cooling)),
-        [CardIds.HeartClaw] = CreateImplemented(CardIds.HeartClaw, "card.heart_claw.name", "card.heart_claw.desc", 1, CardTargetType.Enemy, CardEffectType.Damage, Tags(CardArchetype.DarkDebt, CardArchetype.Attack), CardKind.Dark),
-        [CardIds.BlackBloodReturn] = CreateImplemented(CardIds.BlackBloodReturn, "card.black_blood_return.name", "card.black_blood_return.desc", 1, CardTargetType.Self, CardEffectType.Unimplemented, Tags(CardArchetype.DarkDebt), CardKind.Dark),
-        [CardIds.BorrowedCold] = CreateImplemented(CardIds.BorrowedCold, "card.borrowed_cold.name", "card.borrowed_cold.desc", 0, CardTargetType.None, CardEffectType.Draw, Tags(CardArchetype.DarkDebt, CardArchetype.Cooling), CardKind.Dark),
-        [CardIds.EchoTrade] = CreateImplemented(CardIds.EchoTrade, "card.echo_trade.name", "card.echo_trade.desc", 0, CardTargetType.None, CardEffectType.Draw, Tags(CardArchetype.DarkDebt, CardArchetype.Draw), CardKind.Dark),
-        [CardIds.CalmEcho] = CreateImplemented(CardIds.CalmEcho, "card.calm_echo.name", "card.calm_echo.desc", 0, CardTargetType.None, CardEffectType.Draw, Tags(CardArchetype.RestraintEcho, CardArchetype.Cooling), CardKind.Echo),
-        [CardIds.GuardHeart] = CreateImplemented(CardIds.GuardHeart, "card.guard_heart.name", "card.guard_heart.desc", 1, CardTargetType.Self, CardEffectType.GainBlock, Tags(CardArchetype.RestraintEcho, CardArchetype.Block), CardKind.Echo),
-        [CardIds.SurfaceMemory] = CreateImplemented(CardIds.SurfaceMemory, "card.surface_memory.name", "card.surface_memory.desc", 2, CardTargetType.None, CardEffectType.Unimplemented, Tags(CardArchetype.RestraintEcho, CardArchetype.Cooling), CardKind.Echo)
-    };
+    private static readonly Dictionary<string, CardDefinition> Definitions = new(CatalogData.Definitions);
     private static readonly IReadOnlyDictionary<string, CardDefinition> ReadOnlyDefinitions =
         new ReadOnlyDictionary<string, CardDefinition>(Definitions);
+
+    /// <summary>
+    /// 最近一次初始化是否成功读取了卡牌数据文件。
+    /// 用于 Core 测试验证迁移后的数据入口确实生效。
+    /// </summary>
+    public static bool IsDataFileLoaded => CatalogData.IsDataFileLoaded;
 
     /// <summary>
     /// 当前已注册的全部卡牌定义。
@@ -298,6 +223,209 @@ public static class CardCatalog
         }
 
         throw new ArgumentException($"Unknown card id: {id}", nameof(id));
+    }
+
+    private static CardCatalogData LoadCatalogData()
+    {
+        var defaults = CardCatalogData.Default;
+        var path = ResolveCardDataPath();
+        if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
+        {
+            return defaults;
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(File.ReadAllText(path));
+            var root = document.RootElement;
+            var normal = ReadStringList(root, "normalCardIds", defaults.NormalCardIds);
+            var initial = ReadStringList(root, "initialCardIds", defaults.InitialCardIds);
+            var dark = ReadStringList(root, "darkCardIds", defaults.DarkCardIds);
+            var echo = ReadStringList(root, "echoCardIds", defaults.EchoCardIds);
+            var definitions = ReadDefinitions(root, defaults.Definitions);
+            var progression = normal.Where(cardId => !initial.Contains(cardId)).ToArray();
+
+            if (normal.Count == 0 || initial.Count == 0 || dark.Count == 0 || echo.Count == 0 || definitions.Count == 0)
+            {
+                return defaults;
+            }
+
+            if (!normal.Concat(initial).Concat(dark).Concat(echo).All(definitions.ContainsKey))
+            {
+                return defaults;
+            }
+
+            return new CardCatalogData(
+                AsReadOnly(normal),
+                AsReadOnly(initial),
+                AsReadOnly(progression),
+                AsReadOnly(dark),
+                AsReadOnly(echo),
+                definitions,
+                IsDataFileLoaded: true
+            );
+        }
+        catch (IOException)
+        {
+            return defaults;
+        }
+        catch (JsonException)
+        {
+            return defaults;
+        }
+        catch (InvalidOperationException)
+        {
+            return defaults;
+        }
+    }
+
+    private static string ResolveCardDataPath()
+    {
+        if (File.Exists(CardDataPath))
+        {
+            return CardDataPath;
+        }
+
+        var baseDirectoryPath = Path.Combine(AppContext.BaseDirectory, CardDataPath);
+        if (File.Exists(baseDirectoryPath))
+        {
+            return baseDirectoryPath;
+        }
+
+        var currentDirectoryPath = Path.Combine(Environment.CurrentDirectory, CardDataPath);
+        return File.Exists(currentDirectoryPath) ? currentDirectoryPath : string.Empty;
+    }
+
+    private static IReadOnlyList<string> ReadStringList(JsonElement root, string propertyName, IReadOnlyList<string> fallback)
+    {
+        if (!root.TryGetProperty(propertyName, out var array) || array.ValueKind != JsonValueKind.Array)
+        {
+            return fallback;
+        }
+
+        var items = array.EnumerateArray()
+            .Where(item => item.ValueKind == JsonValueKind.String)
+            .Select(item => item.GetString())
+            .Where(item => !string.IsNullOrWhiteSpace(item))
+            .Select(item => item!)
+            .ToArray();
+
+        return items.Length == 0 ? fallback : AsReadOnly(items);
+    }
+
+    private static Dictionary<string, CardDefinition> ReadDefinitions(
+        JsonElement root,
+        IReadOnlyDictionary<string, CardDefinition> fallback
+    )
+    {
+        if (!root.TryGetProperty("cards", out var array) || array.ValueKind != JsonValueKind.Array)
+        {
+            return new Dictionary<string, CardDefinition>(fallback);
+        }
+
+        var definitions = new Dictionary<string, CardDefinition>();
+        foreach (var item in array.EnumerateArray())
+        {
+            if (!TryReadDefinition(item, out var definition))
+            {
+                return new Dictionary<string, CardDefinition>(fallback);
+            }
+
+            definitions[definition.Id] = definition;
+        }
+
+        return definitions.Count == 0 ? new Dictionary<string, CardDefinition>(fallback) : definitions;
+    }
+
+    private static bool TryReadDefinition(JsonElement item, out CardDefinition definition)
+    {
+        definition = null!;
+
+        if (!TryReadString(item, "id", out var id)
+            || !TryReadString(item, "nameKey", out var nameKey)
+            || !TryReadString(item, "descriptionKey", out var descriptionKey)
+            || !TryReadInt(item, "cost", out var cost)
+            || !TryReadEnum(item, "targetType", out CardTargetType targetType)
+            || !TryReadEnum(item, "effectType", out CardEffectType effectType)
+            || !TryReadEnum(item, "kind", out CardKind kind)
+            || !TryReadArchetypes(item, out var archetypes))
+        {
+            return false;
+        }
+
+        var isImplemented = !item.TryGetProperty("isCombatEffectImplemented", out var implementedValue)
+            || implementedValue.ValueKind != JsonValueKind.False;
+
+        definition = new CardDefinition(
+            id,
+            nameKey,
+            descriptionKey,
+            cost,
+            targetType,
+            effectType,
+            kind,
+            archetypes,
+            isImplemented
+        );
+        return true;
+    }
+
+    private static bool TryReadString(JsonElement item, string propertyName, out string value)
+    {
+        value = string.Empty;
+        if (!item.TryGetProperty(propertyName, out var property) || property.ValueKind != JsonValueKind.String)
+        {
+            return false;
+        }
+
+        value = property.GetString() ?? string.Empty;
+        return !string.IsNullOrWhiteSpace(value);
+    }
+
+    private static bool TryReadInt(JsonElement item, string propertyName, out int value)
+    {
+        value = 0;
+        return item.TryGetProperty(propertyName, out var property)
+            && property.ValueKind == JsonValueKind.Number
+            && property.TryGetInt32(out value)
+            && value >= 0;
+    }
+
+    private static bool TryReadEnum<TEnum>(JsonElement item, string propertyName, out TEnum value)
+        where TEnum : struct
+    {
+        value = default;
+        return TryReadString(item, propertyName, out var text)
+            && Enum.TryParse(text, ignoreCase: false, out value);
+    }
+
+    private static bool TryReadArchetypes(JsonElement item, out IReadOnlyList<CardArchetype> archetypes)
+    {
+        archetypes = Array.Empty<CardArchetype>();
+        if (!item.TryGetProperty("archetypes", out var array) || array.ValueKind != JsonValueKind.Array)
+        {
+            return false;
+        }
+
+        var values = new List<CardArchetype>();
+        foreach (var entry in array.EnumerateArray())
+        {
+            if (entry.ValueKind != JsonValueKind.String
+                || !Enum.TryParse(entry.GetString(), ignoreCase: false, out CardArchetype archetype))
+            {
+                return false;
+            }
+
+            values.Add(archetype);
+        }
+
+        if (values.Count == 0)
+        {
+            return false;
+        }
+
+        archetypes = AsReadOnly(values);
+        return true;
     }
 
     private static CardDefinition CreateImplemented(
@@ -327,5 +455,128 @@ public static class CardCatalog
     private static IReadOnlyList<CardArchetype> Tags(params CardArchetype[] archetypes)
     {
         return Array.AsReadOnly(archetypes);
+    }
+
+    private static IReadOnlyList<string> AsReadOnly(IEnumerable<string> items)
+    {
+        return Array.AsReadOnly(items.ToArray());
+    }
+
+    private static IReadOnlyList<CardArchetype> AsReadOnly(IEnumerable<CardArchetype> items)
+    {
+        return Array.AsReadOnly(items.ToArray());
+    }
+
+    private sealed record CardCatalogData(
+        IReadOnlyList<string> NormalCardIds,
+        IReadOnlyList<string> InitialCardIds,
+        IReadOnlyList<string> ProgressionNormalCardIds,
+        IReadOnlyList<string> DarkCardIds,
+        IReadOnlyList<string> EchoCardIds,
+        IReadOnlyDictionary<string, CardDefinition> Definitions,
+        bool IsDataFileLoaded
+    )
+    {
+        public static CardCatalogData Default
+        {
+            get
+            {
+                var normal = AsReadOnly(new[]
+                {
+                    CardIds.IceBlade,
+                    CardIds.FrostSlash,
+                    CardIds.WaterFlow,
+                    CardIds.ShatterIce,
+                    CardIds.IceShield,
+                    CardIds.FrostArmor,
+                    CardIds.ColdEntanglement,
+                    CardIds.IceBreath,
+                    CardIds.ColdSurge,
+                    CardIds.FrozenBlood,
+                    CardIds.SteadyDescent,
+                    CardIds.RecenterBreath
+                });
+                var initial = AsReadOnly(new[]
+                {
+                    CardIds.IceBlade,
+                    CardIds.IceShield,
+                    CardIds.IceBreath,
+                    CardIds.WaterFlow
+                });
+                var dark = AsReadOnly(new[]
+                {
+                    CardIds.HeartClaw,
+                    CardIds.BlackBloodReturn,
+                    CardIds.BorrowedCold,
+                    CardIds.EchoTrade
+                });
+                var echo = AsReadOnly(new[]
+                {
+                    CardIds.CalmEcho,
+                    CardIds.GuardHeart,
+                    CardIds.SurfaceMemory
+                });
+                var progression = AsReadOnly(normal.Where(cardId => !initial.Contains(cardId)));
+                var definitions = new Dictionary<string, CardDefinition>
+                {
+                    [CardIds.IceBlade] = new(
+                        CardIds.IceBlade,
+                        "card.ice_blade.name",
+                        "card.ice_blade.desc",
+                        1,
+                        CardTargetType.Enemy,
+                        CardEffectType.Damage,
+                        Archetypes: Tags(CardArchetype.Attack, CardArchetype.Cooling),
+                        IsCombatEffectImplemented: true
+                    ),
+                    [CardIds.IceShield] = new(
+                        CardIds.IceShield,
+                        "card.ice_shield.name",
+                        "card.ice_shield.desc",
+                        1,
+                        CardTargetType.Self,
+                        CardEffectType.GainBlock,
+                        Archetypes: Tags(CardArchetype.Block, CardArchetype.Cooling),
+                        IsCombatEffectImplemented: true
+                    ),
+                    [CardIds.IceBreath] = new(
+                        CardIds.IceBreath,
+                        "card.ice_breath.name",
+                        "card.ice_breath.desc",
+                        0,
+                        CardTargetType.None,
+                        CardEffectType.Draw,
+                        Archetypes: Tags(CardArchetype.Cooling, CardArchetype.Draw),
+                        IsCombatEffectImplemented: true
+                    ),
+                    [CardIds.WaterFlow] = new(
+                        CardIds.WaterFlow,
+                        "card.water_flow.name",
+                        "card.water_flow.desc",
+                        1,
+                        CardTargetType.Enemy,
+                        CardEffectType.DamageAndFreeze,
+                        Archetypes: Tags(CardArchetype.Freeze, CardArchetype.Attack),
+                        IsCombatEffectImplemented: true
+                    ),
+                    [CardIds.FrostSlash] = CreateImplemented(CardIds.FrostSlash, "card.frost_slash.name", "card.frost_slash.desc", 2, CardTargetType.Enemy, CardEffectType.Damage, Tags(CardArchetype.Attack, CardArchetype.Freeze)),
+                    [CardIds.ShatterIce] = CreateImplemented(CardIds.ShatterIce, "card.shatter_ice.name", "card.shatter_ice.desc", 2, CardTargetType.None, CardEffectType.Damage, Tags(CardArchetype.Freeze, CardArchetype.Attack)),
+                    [CardIds.FrostArmor] = CreateImplemented(CardIds.FrostArmor, "card.frost_armor.name", "card.frost_armor.desc", 2, CardTargetType.Self, CardEffectType.GainBlock, Tags(CardArchetype.Block, CardArchetype.Cooling)),
+                    [CardIds.ColdEntanglement] = CreateImplemented(CardIds.ColdEntanglement, "card.cold_entanglement.name", "card.cold_entanglement.desc", 1, CardTargetType.Self, CardEffectType.GainBlock, Tags(CardArchetype.Block, CardArchetype.Freeze)),
+                    [CardIds.ColdSurge] = CreateImplemented(CardIds.ColdSurge, "card.cold_surge.name", "card.cold_surge.desc", 2, CardTargetType.None, CardEffectType.Draw, Tags(CardArchetype.Cooling, CardArchetype.Draw)),
+                    [CardIds.FrozenBlood] = CreateImplemented(CardIds.FrozenBlood, "card.frozen_blood.name", "card.frozen_blood.desc", 1, CardTargetType.None, CardEffectType.Unimplemented, Tags(CardArchetype.Cooling, CardArchetype.DarkDebt)),
+                    [CardIds.SteadyDescent] = CreateImplemented(CardIds.SteadyDescent, "card.steady_descent.name", "card.steady_descent.desc", 1, CardTargetType.Self, CardEffectType.GainBlock, Tags(CardArchetype.Economy, CardArchetype.Block)),
+                    [CardIds.RecenterBreath] = CreateImplemented(CardIds.RecenterBreath, "card.recenter_breath.name", "card.recenter_breath.desc", 1, CardTargetType.None, CardEffectType.Draw, Tags(CardArchetype.Draw, CardArchetype.Cooling)),
+                    [CardIds.HeartClaw] = CreateImplemented(CardIds.HeartClaw, "card.heart_claw.name", "card.heart_claw.desc", 1, CardTargetType.Enemy, CardEffectType.Damage, Tags(CardArchetype.DarkDebt, CardArchetype.Attack), CardKind.Dark),
+                    [CardIds.BlackBloodReturn] = CreateImplemented(CardIds.BlackBloodReturn, "card.black_blood_return.name", "card.black_blood_return.desc", 1, CardTargetType.Self, CardEffectType.Unimplemented, Tags(CardArchetype.DarkDebt), CardKind.Dark),
+                    [CardIds.BorrowedCold] = CreateImplemented(CardIds.BorrowedCold, "card.borrowed_cold.name", "card.borrowed_cold.desc", 0, CardTargetType.None, CardEffectType.Draw, Tags(CardArchetype.DarkDebt, CardArchetype.Cooling), CardKind.Dark),
+                    [CardIds.EchoTrade] = CreateImplemented(CardIds.EchoTrade, "card.echo_trade.name", "card.echo_trade.desc", 0, CardTargetType.None, CardEffectType.Draw, Tags(CardArchetype.DarkDebt, CardArchetype.Draw), CardKind.Dark),
+                    [CardIds.CalmEcho] = CreateImplemented(CardIds.CalmEcho, "card.calm_echo.name", "card.calm_echo.desc", 0, CardTargetType.None, CardEffectType.Draw, Tags(CardArchetype.RestraintEcho, CardArchetype.Cooling), CardKind.Echo),
+                    [CardIds.GuardHeart] = CreateImplemented(CardIds.GuardHeart, "card.guard_heart.name", "card.guard_heart.desc", 1, CardTargetType.Self, CardEffectType.GainBlock, Tags(CardArchetype.RestraintEcho, CardArchetype.Block), CardKind.Echo),
+                    [CardIds.SurfaceMemory] = CreateImplemented(CardIds.SurfaceMemory, "card.surface_memory.name", "card.surface_memory.desc", 2, CardTargetType.None, CardEffectType.Unimplemented, Tags(CardArchetype.RestraintEcho, CardArchetype.Cooling), CardKind.Echo)
+                };
+                return new CardCatalogData(normal, initial, progression, dark, echo, definitions, IsDataFileLoaded: false);
+            }
+        }
     }
 }
