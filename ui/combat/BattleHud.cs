@@ -83,6 +83,16 @@ public partial class BattleHud : Control
     private const float PlayerDamageFlashStartAlpha = 0.42f;
     private static readonly Color PlayerDamageFlashTint = new(0.95f, 0.02f, 0.04f, 1f);
 
+    [Export] public NodePath BackgroundTexturePath { get; set; } = "CaveBackground";
+    [Export] public NodePath LowHealthEdgePath { get; set; } = "LowHealthEdge";
+    [Export] public NodePath HeatEdgePath { get; set; } = "HeatEdge";
+    [Export] public NodePath MarkEdgePath { get; set; } = "MarkEdge";
+    [Export] public NodePath EchoEdgePath { get; set; } = "EchoEdge";
+    [Export] public NodePath PKeyTouchFlashOverlayPathNode { get; set; } = "PKeyTouchFlashOverlay";
+    [Export] public NodePath BattleHudColumnsPath { get; set; } = "BattleHudRoot/BattleHudColumns";
+    [Export] public NodePath PlayerDamageFlashOverlayPath { get; set; } = "PlayerDamageFlashOverlay";
+    [Export] public NodePath DeckPreviewOverlayHostPath { get; set; } = "DeckPreviewOverlayHost";
+
     // 内置表只作为 manifest 缺失或损坏时的兜底；正常运行使用 combat_art_manifest.json。
     private static readonly Dictionary<string, string> DefaultBackgroundResources = new()
     {
@@ -252,7 +262,11 @@ public partial class BattleHud : Control
     public override void _Ready()
     {
         LoadCombatArtManifest();
-        BuildLayout();
+        if (!BuildLayout())
+        {
+            return;
+        }
+
         ApplyEmptyState();
     }
 
@@ -870,7 +884,7 @@ public partial class BattleHud : Control
         });
     }
 
-    private void BuildLayout()
+    private bool BuildLayout()
     {
         SetAnchorsPreset(LayoutPreset.FullRect);
         SetOffsetsPreset(LayoutPreset.FullRect);
@@ -878,60 +892,51 @@ public partial class BattleHud : Control
         _generatedStatusIconCount = 0;
 
         _activeBackgroundPath = GetBackgroundResource("region.scorching_cavern", CombatBackgroundPath);
-        var background = new TextureRect
+        _backgroundTexture = GetRequiredNode<TextureRect>(BackgroundTexturePath);
+        _lowHealthEdge = GetRequiredNode<ColorRect>(LowHealthEdgePath);
+        _heatEdge = GetRequiredNode<ColorRect>(HeatEdgePath);
+        _markEdge = GetRequiredNode<ColorRect>(MarkEdgePath);
+        _echoEdge = GetRequiredNode<ColorRect>(EchoEdgePath);
+        _pKeyTouchFlashOverlay = GetRequiredNode<TextureRect>(PKeyTouchFlashOverlayPathNode);
+        _playerDamageFlashOverlay = GetRequiredNode<ColorRect>(PlayerDamageFlashOverlayPath);
+        var vertical = GetRequiredNode<VBoxContainer>(BattleHudColumnsPath);
+        var deckPreviewOverlayHost = GetRequiredNode<Control>(DeckPreviewOverlayHostPath);
+
+        if (_backgroundTexture is null
+            || _lowHealthEdge is null
+            || _heatEdge is null
+            || _markEdge is null
+            || _echoEdge is null
+            || _pKeyTouchFlashOverlay is null
+            || _playerDamageFlashOverlay is null
+            || vertical is null
+            || deckPreviewOverlayHost is null)
         {
-            Name = "CaveBackground",
-            Texture = LoadTexture(_activeBackgroundPath),
-            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-            StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
-            MouseFilter = MouseFilterEnum.Ignore,
-        };
-        background.SetAnchorsPreset(LayoutPreset.FullRect);
-        background.SetOffsetsPreset(LayoutPreset.FullRect);
-        _backgroundTexture = background;
-        AddChild(background);
+            return false;
+        }
 
-        var dimmer = new ColorRect
-        {
-            Name = "Dimmer",
-            Color = new Color(0.02f, 0.025f, 0.03f, 0.45f),
-            MouseFilter = MouseFilterEnum.Ignore,
-        };
-        dimmer.SetAnchorsPreset(LayoutPreset.FullRect);
-        dimmer.SetOffsetsPreset(LayoutPreset.FullRect);
-        AddChild(dimmer);
+        _backgroundTexture.Texture = LoadTexture(_activeBackgroundPath);
+        _backgroundTexture.ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize;
+        _backgroundTexture.StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered;
+        _backgroundTexture.MouseFilter = MouseFilterEnum.Ignore;
 
-        _lowHealthEdge = CreateEdgeOverlay("LowHealthEdge", new Color(0.64f, 0.02f, 0.035f, 0.22f));
-        _heatEdge = CreateEdgeOverlay("HeatEdge", new Color(0.8f, 0.19f, 0.04f, 0.18f));
-        _markEdge = CreateEdgeOverlay("MarkEdge", new Color(0.78f, 0.02f, 0.05f, 0.12f));
-        _echoEdge = CreateEdgeOverlay("EchoEdge", new Color(0.12f, 0.55f, 0.86f, 0.13f));
+        _lowHealthEdge.Visible = false;
+        _heatEdge.Visible = false;
+        _markEdge.Visible = false;
+        _echoEdge.Visible = false;
 
-        _pKeyTouchFlashOverlay = new TextureRect
-        {
-            Name = "PKeyTouchFlashOverlay",
-            Texture = LoadTexture(GetOverlayResource("p_key_touch_flash", PKeyTouchFlashOverlayPath)),
-            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-            StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
-            MouseFilter = MouseFilterEnum.Ignore,
-            Visible = false,
-            Modulate = new Color(1f, 1f, 1f, 0f),
-        };
-        _pKeyTouchFlashOverlay.SetAnchorsPreset(LayoutPreset.FullRect);
-        _pKeyTouchFlashOverlay.SetOffsetsPreset(LayoutPreset.FullRect);
-        AddChild(_pKeyTouchFlashOverlay);
+        _pKeyTouchFlashOverlay.Texture = LoadTexture(GetOverlayResource("p_key_touch_flash", PKeyTouchFlashOverlayPath));
+        _pKeyTouchFlashOverlay.ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize;
+        _pKeyTouchFlashOverlay.StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered;
+        _pKeyTouchFlashOverlay.MouseFilter = MouseFilterEnum.Ignore;
+        _pKeyTouchFlashOverlay.Visible = false;
+        _pKeyTouchFlashOverlay.Modulate = new Color(1f, 1f, 1f, 0f);
 
-        var root = new MarginContainer { Name = "BattleHudRoot" };
-        root.SetAnchorsPreset(LayoutPreset.FullRect);
-        root.SetOffsetsPreset(LayoutPreset.FullRect);
-        root.AddThemeConstantOverride("margin_left", 18);
-        root.AddThemeConstantOverride("margin_top", 14);
-        root.AddThemeConstantOverride("margin_right", 18);
-        root.AddThemeConstantOverride("margin_bottom", 14);
-        AddChild(root);
+        _playerDamageFlashOverlay.Color = CreatePlayerDamageFlashColor(0f);
+        _playerDamageFlashOverlay.MouseFilter = MouseFilterEnum.Ignore;
+        _playerDamageFlashOverlay.Visible = false;
 
-        var vertical = new VBoxContainer { Name = "BattleHudColumns" };
         vertical.AddThemeConstantOverride("separation", 10);
-        root.AddChild(vertical);
 
         vertical.AddChild(BuildTopBar());
 
@@ -941,20 +946,10 @@ public partial class BattleHud : Control
 
         vertical.AddChild(BuildBottomBar());
 
-        _playerDamageFlashOverlay = new ColorRect
-        {
-            Name = "PlayerDamageFlashOverlay",
-            Color = CreatePlayerDamageFlashColor(0f),
-            MouseFilter = MouseFilterEnum.Ignore,
-            Visible = false,
-        };
-        _playerDamageFlashOverlay.SetAnchorsPreset(LayoutPreset.FullRect);
-        _playerDamageFlashOverlay.SetOffsetsPreset(LayoutPreset.FullRect);
-        AddChild(_playerDamageFlashOverlay);
-
         _deckPreviewOverlay = new DeckPreviewOverlay();
         _deckPreviewOverlay.CloseRequested += RestoreDeckPreviewEntryFocus;
-        AddChild(_deckPreviewOverlay);
+        deckPreviewOverlayHost.AddChild(_deckPreviewOverlay);
+        return true;
     }
 
     private Control BuildTopBar()
@@ -3260,19 +3255,16 @@ public partial class BattleHud : Control
         };
     }
 
-    private ColorRect CreateEdgeOverlay(string name, Color color)
+    private T GetRequiredNode<T>(NodePath path)
+        where T : class
     {
-        var overlay = new ColorRect
+        var node = GetNodeOrNull<T>(path);
+        if (node is null)
         {
-            Name = name,
-            Color = color,
-            Visible = false,
-            MouseFilter = MouseFilterEnum.Ignore,
-        };
-        overlay.SetAnchorsPreset(LayoutPreset.FullRect);
-        overlay.SetOffsetsPreset(LayoutPreset.FullRect);
-        AddChild(overlay);
-        return overlay;
+            GD.PushError($"[BattleHud] Missing required {typeof(T).Name} at path: {path}");
+        }
+
+        return node;
     }
 
     private sealed record CombatArtResourceManifest(
