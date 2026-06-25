@@ -15,6 +15,8 @@
 
 当前应用状态：AUD-001 到 AUD-037 已注册到 `AudioManager`，主菜单使用新主菜单 BGM 和 UI 音效；战斗 HUD 已按现有 Core / Runtime 事件接入普通战斗、Boss、试炼、结局、出牌、护盾、热值、P 键、商店、事件、奖励等可识别触发点。尚未出现的细分演出会先保留为可请求资源，后续事件更细时再补触发。
 
+2026-06-25 正式音频应用状态：已将 `assetstemp/www` 中可确定编号或语义的正式音频替换到现有运行时资源路径，包括 AUD-002 普通战斗 BGM、AUD-008 到 AUD-015、AUD-017 到 AUD-025、AUD-027 到 AUD-028、AUD-031 到 AUD-035。`aud019.mp3`、`aud020、.mp3` 和 `aud022.mp3` 已转为 WAV 后接入；`普通战斗bgm.wav` 已同步为 `combat_cavern_loop.wav` 源文件并转为 `combat_cavern_loop.ogg` 运行时版本。`aud022(常速).mp3`、`aud03.wav`、`DesignedGunshot_Pistol1_Reverb.wav`、`DesignedPunch1.wav` 和 `punch_2.wav` 已按 snake_case 文件名归档到 `assets/audio/sfx/formal_candidates/`，等待确认用途后再绑定运行时事件；`35.wav` 与 `aud035.wav` 完全相同，`心跳，常态速度.mp3` 与 `aud022(常速).mp3` 完全相同，`EM_ICE_CAST_SPELL_SOFT_01 (1).wav` 与 `aud012.wav` 完全相同，因此不重复入库。
+
 ## 需求表
 
 | 编号 | 音效/BGM | 优先级 | 状态 | 负责人 | 使用位置 | 备注 |

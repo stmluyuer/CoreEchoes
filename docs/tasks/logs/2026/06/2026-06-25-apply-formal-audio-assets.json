@@ -1,0 +1,141 @@
+{
+  "id": "2026-06-25-apply-formal-audio-assets",
+  "date": "2026-06-25",
+  "status": "completed",
+  "source": "AI / Codex",
+  "request": "将 L:\\GodotPorject\\CoreEchoes\\assetstemp\\www 中的正式音频应用到项目里。",
+  "scope": {
+    "summary": "把临时目录中可稳定对应现有 AUD 表和运行时资源 ID 的正式音频替换到 assets/audio，并保持现有 AudioManager manifest 与播放入口不变。",
+    "related_feature": "F007-audio-system / F018-battle-ui-whisper-feedback",
+    "related_milestone": "O16/O17 资源 polish",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": false,
+      "input": false,
+      "scene": false,
+      "ui_presentation": true,
+      "assets_config": true,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "assets/audio/music/combat_cavern_loop.wav",
+      "summary": "替换为 assetstemp/www/普通战斗bgm.wav 作为普通战斗 BGM 源文件。"
+    },
+    {
+      "path": "assets/audio/music/combat_cavern_loop.ogg",
+      "summary": "由正式普通战斗 BGM 重新转码生成 OGG 运行时版本，继续供 audio_manifest.json 使用。"
+    },
+    {
+      "path": "assets/audio/sfx/*.wav",
+      "summary": "替换 AUD-008 到 AUD-015、AUD-017 到 AUD-025、AUD-027 到 AUD-028、AUD-031 到 AUD-035 中可确定对应关系的正式音效；MP3 源按现有 manifest 路径转为 WAV。"
+    },
+    {
+      "path": "assets/audio/sfx/formal_candidates/*",
+      "summary": "归档 assetstemp/www 中唯一但暂未能安全绑定运行时事件的正式音频候选，并记录重复源文件。"
+    },
+    {
+      "path": "assets/README.md",
+      "summary": "说明部分音频需求表资源已由 assetstemp/www 的正式音频替换，播放入口以表现资源 manifest 为准。"
+    },
+    {
+      "path": "docs/production/AUDIO_TASKS.md",
+      "summary": "记录 2026-06-25 正式音频应用范围，以及重复候选和暂未接入文件。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/06/2026-06-25-apply-formal-audio-assets.json",
+      "summary": "记录本次正式音频替换、验证和剩余风险。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "low",
+    "notes": "本次只替换表现层音频资源文件和资源说明，不修改 Core 规则、Runtime 裁定、输入流程或 AudioManager 播放 ID。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "ffprobe duration check for replaced combat BGM and representative SFX",
+        "result": "passed",
+        "notes": "确认 combat_cavern_loop.wav/ogg 为 96.562 秒；card_draw、heat_rise、heat_high_warning、boss_entrance、ending_death_stinger 等替换后可读取时长。"
+      },
+      {
+        "command": "Godot MCP run_project scene=res://tests/audio/audio_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "输出 [AudioSmokeValidation] Passed.，errors 为空；覆盖 audio_manifest.json 中 BGM / SFX / UI 播放 ID 可加载播放。该验证在替换 p_key_heartbeat.wav 后再次通过。"
+      },
+      {
+        "command": "SHA256 source-to-assets audit for assetstemp/www against assets/audio",
+        "result": "passed",
+        "notes": "除 aud019.mp3、aud020、.mp3 和 aud022.mp3 按运行时 WAV 需求转码外，assetstemp/www 中每个唯一音频源都能在 assets/audio 下找到相同哈希副本；重复源文件未重复入库。"
+      }
+    ],
+    "manual_checks": [
+      "确认没有修改 AudioManager、CombatRuntime、BattleHud 或 Core 规则代码。",
+      "确认工作区中既有本地化、战斗 HUD、任务文档等无关未提交改动未纳入本次音频替换。",
+      "确认 35.wav、心跳，常态速度.mp3、EM_ICE_CAST_SPELL_SOFT_01 (1).wav 为已接入资源的重复哈希文件，未重复占用项目资源。"
+    ],
+    "not_run_reason": ""
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库没有可用任务日志生成器；未手动刷新 ai-change-log.json 或 AI_CHANGELOG.html。Godot .import 元数据未手改，运行项目时由 Godot 按源资源重新导入。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "用户未要求 commit，且工作区在任务开始前已有大量无关未提交改动；本次只交付文件变更和验证结果。",
+    "included_files": [
+      "assets/README.md",
+      "assets/audio/music/combat_cavern_loop.ogg",
+      "assets/audio/music/combat_cavern_loop.wav",
+      "assets/audio/sfx/boss_earthcore_rebirth.wav",
+      "assets/audio/sfx/boss_entrance.wav",
+      "assets/audio/sfx/boss_reclaim_trigger.wav",
+      "assets/audio/sfx/card_draw.wav",
+      "assets/audio/sfx/card_play_generic.wav",
+      "assets/audio/sfx/dark_card_play.wav",
+      "assets/audio/sfx/draw_action_gain.wav",
+      "assets/audio/sfx/ending_death_stinger.wav",
+      "assets/audio/sfx/enemy_death.wav",
+      "assets/audio/sfx/enemy_hurt.wav",
+      "assets/audio/sfx/freeze_apply.wav",
+      "assets/audio/sfx/freeze_shatter.wav",
+      "assets/audio/sfx/formal_candidates/README.md",
+      "assets/audio/sfx/formal_candidates/aud03_unmapped.wav",
+      "assets/audio/sfx/formal_candidates/designed_gunshot_pistol_reverb.wav",
+      "assets/audio/sfx/formal_candidates/designed_punch_1.wav",
+      "assets/audio/sfx/formal_candidates/p_key_heartbeat_normal_speed.mp3",
+      "assets/audio/sfx/formal_candidates/punch_2.wav",
+      "assets/audio/sfx/heart_mark_gain.wav",
+      "assets/audio/sfx/heat_down.wav",
+      "assets/audio/sfx/heat_high_warning.wav",
+      "assets/audio/sfx/heat_rise.wav",
+      "assets/audio/sfx/ice_attack.wav",
+      "assets/audio/sfx/ice_shield.wav",
+      "assets/audio/sfx/p_key_heartbeat.wav",
+      "assets/audio/sfx/p_key_low_hum.wav",
+      "assets/audio/sfx/shop_open.wav",
+      "assets/audio/sfx/shop_purchase_upgrade.wav",
+      "assets/audio/sfx/touch_it_moment.wav",
+      "assets/audio/sfx/true_trial_turn_chime.wav",
+      "docs/production/AUDIO_TASKS.md",
+      "docs/tasks/logs/2026/06/2026-06-25-apply-formal-audio-assets.json"
+    ],
+    "excluded_files": [
+      "任务开始前已存在的 assets/localization、docs/02_BACKLOG.md、docs/06_FEATURE_DESIGN.md、docs/features/F022/F024、docs/tasks/M19、MVP_EXECUTION_ORDER、game/combat、game/localization、tests/combat、ui/combat 等无关未提交改动",
+      "assetstemp/www 中重复源文件：35.wav、EM_ICE_CAST_SPELL_SOFT_01 (1).wav、心跳，常态速度.mp3；这些文件与已接入或已归档候选资源哈希完全相同，未重复入库"
+    ],
+    "commit_message": "",
+    "committed": false
+  },
+  "risks": [
+    "本次按现有 AUD 编号和语义路径替换资源，没有做完整人工试听；个别正式音频时长明显长于占位，例如 P 键心跳约 62.851 秒，高热警告约 8.568 秒，实机节奏仍需人工听感确认。",
+    "AUD-001、AUD-003 到 AUD-007、AUD-016、AUD-026、AUD-029、AUD-030、AUD-036 和 AUD-037 未在 assetstemp/www 中找到可安全确定的正式运行时替换文件，仍保留现有资源；唯一未映射素材已归档为 formal_candidates。",
+    "SFX 仍使用单个 AudioStreamPlayer，长音效或连续短音效可能互相覆盖；若正式音效需要叠放，应后续增加轻量播放器池。"
+  ],
+  "followups": [
+    "人工进入普通战斗试听新 combat_cavern_loop.ogg 的循环、音量和疲劳度。",
+    "让音效负责人确认 formal_candidates 中 aud03、枪声和拳击候选的目标用途后再接入运行时事件。",
+    "如需完整正式音频收口，补齐或确认缺失 AUD 编号对应资源后再替换剩余占位音频。"
+  ]
+}
