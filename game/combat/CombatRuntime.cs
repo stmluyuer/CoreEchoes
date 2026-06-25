@@ -412,6 +412,8 @@ public sealed class CombatRuntime
 			state.Piles.Hand.Select(card => CreateCardSnapshot(state, card)).ToList(),
 			state.Piles.DrawPile.Count,
 			state.Piles.DiscardPile.Count,
+			CreatePilePreview(state.Piles.DrawPile, hideDrawOrder: true),
+			CreatePilePreview(state.Piles.DiscardPile, hideDrawOrder: false),
 			state.Enemies.Select(CreateEnemySnapshot).ToList(),
 			CreateTemptationSnapshot(state.Temptation),
 			CreateProgressionSnapshot(state.Progression),
@@ -539,6 +541,34 @@ public sealed class CombatRuntime
 		);
 	}
 
+	private static IReadOnlyList<DeckCardSnapshot> CreatePilePreview(
+		IReadOnlyList<CardInstance> cards,
+		bool hideDrawOrder
+	)
+	{
+		IEnumerable<CardInstance> visibleCards = hideDrawOrder
+			? cards.OrderBy(card => card.CardId, StringComparer.Ordinal).ThenBy(card => card.InstanceId, StringComparer.Ordinal)
+			: cards;
+		return visibleCards.Select(CreatePileCardSnapshot).ToList();
+	}
+
+	private static DeckCardSnapshot CreatePileCardSnapshot(CardInstance card)
+	{
+		var definition = CardCatalog.Get(card.CardId);
+		return new DeckCardSnapshot(
+			card.InstanceId,
+			card.CardId,
+			definition.NameKey,
+			definition.DescriptionKey,
+			definition.Kind,
+			definition.Cost,
+			definition.TargetType,
+			definition.Archetypes,
+			definition.IsCombatEffectImplemented,
+			false
+		);
+	}
+
 	private static RewardCandidateSnapshot CreateRewardCandidateSnapshot(RewardCardCandidate candidate)
 	{
 		var definition = CardCatalog.Get(candidate.CardId);
@@ -605,6 +635,8 @@ public sealed record CombatRuntimeResult(
 /// <param name="Hand">当前手牌快照。</param>
 /// <param name="DrawPileCount">抽牌堆剩余数量。</param>
 /// <param name="DiscardPileCount">弃牌堆数量。</param>
+/// <param name="DrawPile">抽牌堆只读预览；使用稳定展示顺序，不代表未来抽牌顺序。</param>
+/// <param name="DiscardPile">弃牌堆只读预览。</param>
 /// <param name="Enemies">敌人状态快照列表。</param>
 /// <param name="Temptation">P 键诱惑状态快照。</param>
 public sealed record CombatSnapshot(
@@ -620,6 +652,8 @@ public sealed record CombatSnapshot(
 	IReadOnlyList<CardCombatSnapshot> Hand,
 	int DrawPileCount,
 	int DiscardPileCount,
+	IReadOnlyList<DeckCardSnapshot> DrawPile,
+	IReadOnlyList<DeckCardSnapshot> DiscardPile,
 	IReadOnlyList<EnemyCombatSnapshot> Enemies,
 	TemptationSnapshot Temptation,
 	RunProgressionSnapshot Progression,

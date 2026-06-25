@@ -1,0 +1,138 @@
+{
+  "id": "2026-06-25-f024-scene-authored-static-objects",
+  "date": "2026-06-25",
+  "status": "completed",
+  "source": "AI / Codex",
+  "request": "那就分2刀，另外，开始完成这个F024",
+  "scope": {
+    "summary": "按两刀完成 F024 场景静态对象节点化收口：第一刀将 DeckPreviewOverlay 固定 UI 迁为独立 .tscn；第二刀将手牌卡和敌人表现卡改为 PackedScene 模板实例化，并同步 F024 状态文档。",
+    "related_feature": "F024 场景静态对象节点化",
+    "related_milestone": "O18-B",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": true,
+      "input": false,
+      "scene": true,
+      "ui_presentation": true,
+      "assets_config": false,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "ui/combat/deck_preview_overlay.tscn",
+      "summary": "新增卡组预览独立场景，承载固定遮罩、主面板、排序栏、滚动容器、空状态、详情层和导航按钮。"
+    },
+    {
+      "path": "ui/combat/DeckPreviewOverlay.cs",
+      "summary": "从运行时代码创建固定控件改为绑定场景节点；保留 Deck / DrawPile / DiscardPile 上下文、排序、动态卡牌网格、详情层和升级预览逻辑。"
+    },
+    {
+      "path": "ui/combat/hand_card_button.tscn",
+      "summary": "新增手牌卡模板，描述卡框、内容边距、卡图、名称、费用、目标和标签的显示结构。"
+    },
+    {
+      "path": "ui/combat/enemy_panel.tscn",
+      "summary": "新增敌人表现卡模板，描述敌人图、名称、血量和意图的显示结构。"
+    },
+    {
+      "path": "ui/combat/BattleHud.cs",
+      "summary": "改为从 PackedScene 实例化 DeckPreviewOverlay、手牌卡和敌人表现卡；动态文本、贴图、状态和交互仍由 Runtime 快照驱动；补齐当前 HUD 暂停入口的本地输入阻断切换。"
+    },
+    {
+      "path": "tests/combat/BattleHudSmokeValidation.cs",
+      "summary": "扩展 Battle HUD 冒烟断言，验证 DeckPreviewOverlay、手牌卡和敌人表现卡均来自场景模板，同时保留牌组 / 抽牌堆 / 弃牌堆预览回归。"
+    },
+    {
+      "path": "docs/features/F024-scene-authored-static-objects.md",
+      "summary": "将 F024 状态收口为 Done，记录两刀范围、静态 / 动态边界、验证结果和不继续拆 RuntimeConsole / CombatValidationController 的边界。"
+    },
+    {
+      "path": "docs/06_FEATURE_DESIGN.md",
+      "summary": "将 F024 功能索引状态更新为 Done。"
+    },
+    {
+      "path": "docs/02_BACKLOG.md",
+      "summary": "同步当前阶段和推荐下一步，说明 F024 已完成，不再保留剩余可维护性追砍项。"
+    },
+    {
+      "path": "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "summary": "将 O18-B / F024 标记为 Done，记录两刀实现、验证命令和后续工具 UI 如需场景化应另开任务。"
+    },
+    {
+      "path": "docs/tasks/README.md",
+      "summary": "同步当前任务主线，补充 F023 / F024 已完成。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/06/2026-06-25-f024-scene-authored-static-objects.json",
+      "summary": "新增本轮 F024 两刀完成任务日志。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "low",
+    "notes": "本轮不修改 Core 规则。场景和模板只承载固定 UI 结构；牌组、抽牌堆、弃牌堆、手牌、敌人、费用、血量、意图、可交互状态、奖励、商店、死亡和结局仍由 Core / Runtime 快照裁定，HUD 只绑定节点、刷新显示并发送请求。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "dotnet build --no-restore CoreEchoes.csproj",
+        "result": "passed",
+        "notes": "主项目构建通过；保留既有 RuntimeConsoleSmokeValidation async warning，0 error。"
+      },
+      {
+        "command": "Godot MCP run_project scene=res://tests/combat/battle_hud_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "结果文件 screenshots/battle_hud_smoke_result.txt 为 PASSED；覆盖 DeckPreviewOverlay 场景化、手牌 / 敌人模板化、牌组 / 抽牌堆 / 弃牌堆预览、详情层、P 键、拖拽、奖励、商店、Boss / 试炼 / 结局和三档截图刷新。"
+      }
+    ],
+    "manual_checks": [
+      "确认 screenshots/battle_hud_1920x1080.png、battle_hud_1280x720.png、battle_hud_640x360.png 在 2026-06-25 21:19 刷新。"
+    ],
+    "not_run_reason": "未运行全量 Core 测试或 Windows 导出；本轮是 UI / 场景结构迁移，已用主项目构建和 Battle HUD 场景冒烟覆盖直接风险。"
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库尚未建立任务日志生成器；Godot 冒烟刷新了被忽略的 screenshots/ 验证截图和结果日志，不作为正式提交资源。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "当前工作区存在 F022 相关既有未提交改动，本轮只完成 F024 两刀；为避免混入非本轮主题，暂不自动提交。",
+    "included_files": [
+      "docs/02_BACKLOG.md",
+      "docs/06_FEATURE_DESIGN.md",
+      "docs/features/F024-scene-authored-static-objects.md",
+      "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "docs/tasks/README.md",
+      "docs/tasks/logs/2026/06/2026-06-25-f024-scene-authored-static-objects.json",
+      "tests/combat/BattleHudSmokeValidation.cs",
+      "ui/combat/BattleHud.cs",
+      "ui/combat/DeckPreviewOverlay.cs",
+      "ui/combat/deck_preview_overlay.tscn",
+      "ui/combat/hand_card_button.tscn",
+      "ui/combat/enemy_panel.tscn"
+    ],
+    "excluded_files": [
+      "assets/localization/ui.csv",
+      "docs/features/F022-deck-preview-card-details.md",
+      "docs/tasks/M19-deck-preview-card-details.md",
+      "docs/tasks/logs/2026/06/2026-06-25-f022-deck-preview-card-details.json",
+      "game/combat/CombatRuntime.cs",
+      "game/localization/LocalizationKeys.cs",
+      "screenshots/battle_hud_smoke_result.txt",
+      "screenshots/battle_hud_1920x1080.png",
+      "screenshots/battle_hud_1280x720.png",
+      "screenshots/battle_hud_640x360.png"
+    ],
+    "commit_message": "完成场景静态对象节点化",
+    "committed": false
+  },
+  "risks": [
+    "手牌卡和敌人表现卡模板只覆盖当前正式 HUD 展示结构；奖励候选、商店商品和流程动作按钮仍保持 Runtime 动态创建。",
+    "本轮没有目检截图内容，只确认 smoke 刷新截图并通过自动断言；若要继续调 UI 间距，可单独做表现 polish。",
+    "当前工作区已有 F022 相关未提交改动，本轮没有尝试拆分提交。"
+  ],
+  "followups": [
+    "如后续要场景化 RuntimeConsole 或 CombatValidationController，应另开工具 UI 小切片，不再作为 F024 剩余项。",
+    "如后续要模板化奖励候选、商店商品或流程动作按钮，先明确是否有实际维护收益，再单独验证。"
+  ]
+}

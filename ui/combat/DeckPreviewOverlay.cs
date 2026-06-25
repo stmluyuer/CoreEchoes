@@ -20,6 +20,45 @@ public partial class DeckPreviewOverlay : Control
 	private static readonly Color DetailColor = new(0.025f, 0.028f, 0.036f, 0.97f);
 	private static readonly Color FrostText = new(0.84f, 0.94f, 1f, 1f);
 
+	[Export] public NodePath BackgroundPath { get; set; } = "DeckPreviewBackground";
+	[Export] public NodePath MarginPath { get; set; } = "DeckPreviewMargin";
+	[Export] public NodePath PanelPath { get; set; } = "DeckPreviewMargin/DeckPreviewPanel";
+	[Export] public NodePath ContentMarginPath { get; set; } = "DeckPreviewMargin/DeckPreviewPanel/DeckPreviewContentMargin";
+	[Export] public NodePath ContentPath { get; set; } = "DeckPreviewMargin/DeckPreviewPanel/DeckPreviewContentMargin/DeckPreviewContent";
+	[Export] public NodePath TopRowPath { get; set; } = "DeckPreviewMargin/DeckPreviewPanel/DeckPreviewContentMargin/DeckPreviewContent/DeckPreviewTopRow";
+	[Export] public NodePath CloseButtonPath { get; set; } = "DeckPreviewMargin/DeckPreviewPanel/DeckPreviewContentMargin/DeckPreviewContent/DeckPreviewTopRow/DeckPreviewCloseButton";
+	[Export] public NodePath TitleLabelPath { get; set; } = "DeckPreviewMargin/DeckPreviewPanel/DeckPreviewContentMargin/DeckPreviewContent/DeckPreviewTopRow/DeckPreviewTitle";
+	[Export] public NodePath SummaryLabelPath { get; set; } = "DeckPreviewMargin/DeckPreviewPanel/DeckPreviewContentMargin/DeckPreviewContent/DeckPreviewTopRow/DeckPreviewSummary";
+	[Export] public NodePath SortRowPath { get; set; } = "DeckPreviewMargin/DeckPreviewPanel/DeckPreviewContentMargin/DeckPreviewContent/DeckPreviewSortRow";
+	[Export] public NodePath SortObtainedButtonPath { get; set; } = "DeckPreviewMargin/DeckPreviewPanel/DeckPreviewContentMargin/DeckPreviewContent/DeckPreviewSortRow/DeckPreviewSortObtained";
+	[Export] public NodePath SortTypeButtonPath { get; set; } = "DeckPreviewMargin/DeckPreviewPanel/DeckPreviewContentMargin/DeckPreviewContent/DeckPreviewSortRow/DeckPreviewSortType";
+	[Export] public NodePath SortCostButtonPath { get; set; } = "DeckPreviewMargin/DeckPreviewPanel/DeckPreviewContentMargin/DeckPreviewContent/DeckPreviewSortRow/DeckPreviewSortCost";
+	[Export] public NodePath SortNameButtonPath { get; set; } = "DeckPreviewMargin/DeckPreviewPanel/DeckPreviewContentMargin/DeckPreviewContent/DeckPreviewSortRow/DeckPreviewSortName";
+	[Export] public NodePath ContextHintLabelPath { get; set; } = "DeckPreviewMargin/DeckPreviewPanel/DeckPreviewContentMargin/DeckPreviewContent/DeckPreviewContextHint";
+	[Export] public NodePath UpgradeTogglePath { get; set; } = "DeckPreviewMargin/DeckPreviewPanel/DeckPreviewContentMargin/DeckPreviewContent/DeckPreviewUpgradeToggle";
+	[Export] public NodePath ScrollPath { get; set; } = "DeckPreviewMargin/DeckPreviewPanel/DeckPreviewContentMargin/DeckPreviewContent/DeckPreviewScroll";
+	[Export] public NodePath GridPath { get; set; } = "DeckPreviewMargin/DeckPreviewPanel/DeckPreviewContentMargin/DeckPreviewContent/DeckPreviewScroll/DeckPreviewGrid";
+	[Export] public NodePath EmptyLabelPath { get; set; } = "DeckPreviewMargin/DeckPreviewPanel/DeckPreviewContentMargin/DeckPreviewContent/DeckPreviewEmpty";
+	[Export] public NodePath DetailLayerPath { get; set; } = "DeckPreviewDetailLayer";
+	[Export] public NodePath DetailDimmerPath { get; set; } = "DeckPreviewDetailLayer/DeckPreviewDetailDimmer";
+	[Export] public NodePath DetailPanelPath { get; set; } = "DeckPreviewDetailLayer/DeckPreviewDetailPanel";
+	[Export] public NodePath DetailMarginPath { get; set; } = "DeckPreviewDetailLayer/DeckPreviewDetailPanel/DeckPreviewDetailMargin";
+	[Export] public NodePath DetailContentPath { get; set; } = "DeckPreviewDetailLayer/DeckPreviewDetailPanel/DeckPreviewDetailMargin/DeckPreviewDetailContent";
+	[Export] public NodePath DetailTopRowPath { get; set; } = "DeckPreviewDetailLayer/DeckPreviewDetailPanel/DeckPreviewDetailMargin/DeckPreviewDetailContent/DeckPreviewDetailTopRow";
+	[Export] public NodePath DetailTitleLabelPath { get; set; } = "DeckPreviewDetailLayer/DeckPreviewDetailPanel/DeckPreviewDetailMargin/DeckPreviewDetailContent/DeckPreviewDetailTopRow/DeckPreviewDetailTitle";
+	[Export] public NodePath DetailCloseButtonPath { get; set; } = "DeckPreviewDetailLayer/DeckPreviewDetailPanel/DeckPreviewDetailMargin/DeckPreviewDetailContent/DeckPreviewDetailTopRow/DeckPreviewDetailCloseButton";
+	[Export] public NodePath DetailBodyLabelPath { get; set; } = "DeckPreviewDetailLayer/DeckPreviewDetailPanel/DeckPreviewDetailMargin/DeckPreviewDetailContent/DeckPreviewDetailBody";
+	[Export] public NodePath DetailPositionLabelPath { get; set; } = "DeckPreviewDetailLayer/DeckPreviewDetailPanel/DeckPreviewDetailMargin/DeckPreviewDetailContent/DeckPreviewDetailPosition";
+	[Export] public NodePath DetailPreviousButtonPath { get; set; } = "DeckPreviewDetailLayer/DeckPreviewDetailPreviousButton";
+	[Export] public NodePath DetailNextButtonPath { get; set; } = "DeckPreviewDetailLayer/DeckPreviewDetailNextButton";
+
+	public enum DeckPreviewContext
+	{
+		Deck,
+		DrawPile,
+		DiscardPile,
+	}
+
 	private readonly Dictionary<DeckPreviewSort, bool> _ascending = new()
 	{
 		[DeckPreviewSort.Obtained] = true,
@@ -39,11 +78,14 @@ public partial class DeckPreviewOverlay : Control
 	private readonly Dictionary<DeckPreviewSort, Button> _sortButtons = new();
 	private IReadOnlyList<DeckCardSnapshot> _deck = Array.Empty<DeckCardSnapshot>();
 	private List<DeckPreviewCard> _visibleCards = [];
+	private DeckPreviewContext _context = DeckPreviewContext.Deck;
 	private bool _showUpgradePreview;
+	private bool _isBound;
 	private int _detailIndex = -1;
 	private Button _closeButton;
 	private Label _titleLabel;
 	private Label _summaryLabel;
+	private Label _contextHintLabel;
 	private Label _emptyLabel;
 	private ScrollContainer _scroll;
 	private GridContainer _grid;
@@ -66,12 +108,16 @@ public partial class DeckPreviewOverlay : Control
 
 	public string PrimarySortName => _sortPriority[0].ToString();
 
+	public string CurrentContextName => _context.ToString();
+
 	public bool DetailOpen => _detailLayer?.Visible == true;
 
 	public string DetailCardInstanceId =>
 		DetailOpen && _detailIndex >= 0 && _detailIndex < _visibleCards.Count
 			? _visibleCards[_detailIndex].Card.InstanceId
 			: string.Empty;
+
+	public string DetailBodyText => _detailBodyLabel?.Text ?? string.Empty;
 
 	public bool ShowUpgradePreview => _showUpgradePreview;
 
@@ -83,7 +129,7 @@ public partial class DeckPreviewOverlay : Control
 
 	public override void _Ready()
 	{
-		BuildLayout();
+		_isBound = BindLayout();
 		Visible = false;
 	}
 
@@ -125,8 +171,21 @@ public partial class DeckPreviewOverlay : Control
 
 	public void Open(IReadOnlyList<DeckCardSnapshot> deck, int gold, int heat, int layer)
 	{
+		Open(DeckPreviewContext.Deck, deck, gold, heat, layer);
+	}
+
+	public void Open(DeckPreviewContext context, IReadOnlyList<DeckCardSnapshot> deck, int gold, int heat, int layer)
+	{
+		if (!_isBound)
+		{
+			GD.PushError("[DeckPreviewOverlay] Cannot open before required scene nodes are bound.");
+			return;
+		}
+
+		_context = context;
 		_deck = deck ?? Array.Empty<DeckCardSnapshot>();
-		_titleLabel.Text = LocalizationService.Text(LocalizationKeys.DeckPreviewTitle);
+		_titleLabel.Text = GetContextTitle(context);
+		_contextHintLabel.Text = GetContextHint(context);
 		_summaryLabel.Text = LocalizationService.Format(
 			LocalizationKeys.DeckPreviewSummary,
 			_deck.Count,
@@ -134,6 +193,8 @@ public partial class DeckPreviewOverlay : Control
 			gold,
 			heat
 		);
+		ResetSortPriorityForContext(context);
+		ApplyContextSortAvailability();
 		Visible = true;
 		MoveToFront();
 		CloseDetail();
@@ -222,7 +283,7 @@ public partial class DeckPreviewOverlay : Control
 		CloseDetail();
 	}
 
-	private void BuildLayout()
+	private bool BindLayout()
 	{
 		Name = "DeckPreviewOverlay";
 		SetAnchorsPreset(LayoutPreset.FullRect);
@@ -230,223 +291,247 @@ public partial class DeckPreviewOverlay : Control
 		MouseFilter = MouseFilterEnum.Stop;
 		ProcessMode = ProcessModeEnum.Always;
 
-		var background = new ColorRect
+		var background = GetRequiredNode<ColorRect>(BackgroundPath);
+		var margin = GetRequiredNode<MarginContainer>(MarginPath);
+		var panel = GetRequiredNode<PanelContainer>(PanelPath);
+		var contentMargin = GetRequiredNode<MarginContainer>(ContentMarginPath);
+		var content = GetRequiredNode<VBoxContainer>(ContentPath);
+		var topRow = GetRequiredNode<HBoxContainer>(TopRowPath);
+		var sortRow = GetRequiredNode<HFlowContainer>(SortRowPath);
+		var detailDimmer = GetRequiredNode<ColorRect>(DetailDimmerPath);
+		var detailPanel = GetRequiredNode<PanelContainer>(DetailPanelPath);
+		var detailMargin = GetRequiredNode<MarginContainer>(DetailMarginPath);
+		var detailContent = GetRequiredNode<VBoxContainer>(DetailContentPath);
+		var detailTopRow = GetRequiredNode<HBoxContainer>(DetailTopRowPath);
+
+		_closeButton = GetRequiredNode<Button>(CloseButtonPath);
+		_titleLabel = GetRequiredNode<Label>(TitleLabelPath);
+		_summaryLabel = GetRequiredNode<Label>(SummaryLabelPath);
+		_contextHintLabel = GetRequiredNode<Label>(ContextHintLabelPath);
+		_upgradePreviewToggle = GetRequiredNode<CheckButton>(UpgradeTogglePath);
+		_scroll = GetRequiredNode<ScrollContainer>(ScrollPath);
+		_grid = GetRequiredNode<GridContainer>(GridPath);
+		_emptyLabel = GetRequiredNode<Label>(EmptyLabelPath);
+		_detailLayer = GetRequiredNode<Control>(DetailLayerPath);
+		_detailTitleLabel = GetRequiredNode<Label>(DetailTitleLabelPath);
+		_detailBodyLabel = GetRequiredNode<Label>(DetailBodyLabelPath);
+		_detailPositionLabel = GetRequiredNode<Label>(DetailPositionLabelPath);
+		_detailPreviousButton = GetRequiredNode<Button>(DetailPreviousButtonPath);
+		_detailNextButton = GetRequiredNode<Button>(DetailNextButtonPath);
+		_detailCloseButton = GetRequiredNode<Button>(DetailCloseButtonPath);
+
+		var obtainedButton = GetRequiredNode<Button>(SortObtainedButtonPath);
+		var typeButton = GetRequiredNode<Button>(SortTypeButtonPath);
+		var costButton = GetRequiredNode<Button>(SortCostButtonPath);
+		var nameButton = GetRequiredNode<Button>(SortNameButtonPath);
+
+		if (background is null
+			|| margin is null
+			|| panel is null
+			|| contentMargin is null
+			|| content is null
+			|| topRow is null
+			|| sortRow is null
+			|| detailDimmer is null
+			|| detailPanel is null
+			|| detailMargin is null
+			|| detailContent is null
+			|| detailTopRow is null
+			|| _closeButton is null
+			|| _titleLabel is null
+			|| _summaryLabel is null
+			|| _contextHintLabel is null
+			|| _upgradePreviewToggle is null
+			|| _scroll is null
+			|| _grid is null
+			|| _emptyLabel is null
+			|| _detailLayer is null
+			|| _detailTitleLabel is null
+			|| _detailBodyLabel is null
+			|| _detailPositionLabel is null
+			|| _detailPreviousButton is null
+			|| _detailNextButton is null
+			|| _detailCloseButton is null
+			|| obtainedButton is null
+			|| typeButton is null
+			|| costButton is null
+			|| nameButton is null)
 		{
-			Name = "DeckPreviewBackground",
-			Color = OverlayColor,
-			MouseFilter = MouseFilterEnum.Stop,
-		};
+			return false;
+		}
+
+		_sortButtons.Clear();
+		_sortButtons[DeckPreviewSort.Obtained] = obtainedButton;
+		_sortButtons[DeckPreviewSort.Type] = typeButton;
+		_sortButtons[DeckPreviewSort.Cost] = costButton;
+		_sortButtons[DeckPreviewSort.Name] = nameButton;
+
+		ConfigureLayout(
+			background,
+			margin,
+			panel,
+			contentMargin,
+			content,
+			topRow,
+			sortRow,
+			detailDimmer,
+			detailPanel,
+			detailMargin,
+			detailContent,
+			detailTopRow
+		);
+		return true;
+	}
+
+	private void ConfigureLayout(
+		ColorRect background,
+		MarginContainer margin,
+		PanelContainer panel,
+		MarginContainer contentMargin,
+		VBoxContainer content,
+		HBoxContainer topRow,
+		HFlowContainer sortRow,
+		ColorRect detailDimmer,
+		PanelContainer detailPanel,
+		MarginContainer detailMargin,
+		VBoxContainer detailContent,
+		HBoxContainer detailTopRow
+	)
+	{
+		background.Color = OverlayColor;
+		background.MouseFilter = MouseFilterEnum.Stop;
 		background.SetAnchorsPreset(LayoutPreset.FullRect);
 		background.SetOffsetsPreset(LayoutPreset.FullRect);
-		AddChild(background);
 
-		var margin = new MarginContainer { Name = "DeckPreviewMargin" };
 		margin.SetAnchorsPreset(LayoutPreset.FullRect);
 		margin.SetOffsetsPreset(LayoutPreset.FullRect);
 		margin.AddThemeConstantOverride("margin_left", 24);
 		margin.AddThemeConstantOverride("margin_top", 18);
 		margin.AddThemeConstantOverride("margin_right", 24);
 		margin.AddThemeConstantOverride("margin_bottom", 18);
-		AddChild(margin);
 
-		var panel = new PanelContainer { Name = "DeckPreviewPanel" };
 		panel.AddThemeStyleboxOverride("panel", CreatePanelStyle());
-		margin.AddChild(panel);
 
-		var contentMargin = new MarginContainer();
 		contentMargin.AddThemeConstantOverride("margin_left", 18);
 		contentMargin.AddThemeConstantOverride("margin_top", 14);
 		contentMargin.AddThemeConstantOverride("margin_right", 18);
 		contentMargin.AddThemeConstantOverride("margin_bottom", 14);
-		panel.AddChild(contentMargin);
 
-		var column = new VBoxContainer { Name = "DeckPreviewContent" };
-		column.AddThemeConstantOverride("separation", 10);
-		contentMargin.AddChild(column);
-
-		var topRow = new HBoxContainer { Name = "DeckPreviewTopRow" };
+		content.AddThemeConstantOverride("separation", 10);
 		topRow.AddThemeConstantOverride("separation", 12);
-		_closeButton = new Button
-		{
-			Name = "DeckPreviewCloseButton",
-			Text = LocalizationService.Text(LocalizationKeys.DeckPreviewClose),
-			CustomMinimumSize = new Vector2(92, 38),
-		};
-		_closeButton.Pressed += Close;
-		_titleLabel = CreateLabel("DeckPreviewTitle", LocalizationService.Text(LocalizationKeys.DeckPreviewTitle), 26);
-		_titleLabel.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-		_summaryLabel = CreateLabel("DeckPreviewSummary", string.Empty, 15);
-		_summaryLabel.HorizontalAlignment = HorizontalAlignment.Right;
-		topRow.AddChild(_closeButton);
-		topRow.AddChild(_titleLabel);
-		topRow.AddChild(_summaryLabel);
-		column.AddChild(topRow);
 
-		var sortRow = new HFlowContainer { Name = "DeckPreviewSortRow" };
+		_closeButton.Text = LocalizationService.Text(LocalizationKeys.DeckPreviewClose);
+		_closeButton.CustomMinimumSize = new Vector2(92, 38);
+		_closeButton.Pressed += Close;
+
+		ConfigureLabel(_titleLabel, LocalizationService.Text(LocalizationKeys.DeckPreviewTitle), 26);
+		_titleLabel.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+		ConfigureLabel(_summaryLabel, string.Empty, 15);
+		_summaryLabel.HorizontalAlignment = HorizontalAlignment.Right;
+		ConfigureLabel(_contextHintLabel, string.Empty, 14);
+
 		sortRow.AddThemeConstantOverride("h_separation", 8);
 		sortRow.AddThemeConstantOverride("v_separation", 6);
-		AddSortButton(sortRow, DeckPreviewSort.Obtained);
-		AddSortButton(sortRow, DeckPreviewSort.Type);
-		AddSortButton(sortRow, DeckPreviewSort.Cost);
-		AddSortButton(sortRow, DeckPreviewSort.Name);
-		column.AddChild(sortRow);
+		ConfigureSortButton(DeckPreviewSort.Obtained);
+		ConfigureSortButton(DeckPreviewSort.Type);
+		ConfigureSortButton(DeckPreviewSort.Cost);
+		ConfigureSortButton(DeckPreviewSort.Name);
 
-		_upgradePreviewToggle = new CheckButton
-		{
-			Name = "DeckPreviewUpgradeToggle",
-			Text = LocalizationService.Text(LocalizationKeys.DeckPreviewShowUpgrades),
-		};
+		_upgradePreviewToggle.Text = LocalizationService.Text(LocalizationKeys.DeckPreviewShowUpgrades);
 		_upgradePreviewToggle.Toggled += SetUpgradePreview;
-		column.AddChild(_upgradePreviewToggle);
 
-		_scroll = new ScrollContainer
-		{
-			Name = "DeckPreviewScroll",
-			SizeFlagsVertical = SizeFlags.ExpandFill,
-			HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
-		};
-		_grid = new GridContainer
-		{
-			Name = "DeckPreviewGrid",
-			Columns = 5,
-			SizeFlagsHorizontal = SizeFlags.ExpandFill,
-		};
+		_scroll.SizeFlagsVertical = SizeFlags.ExpandFill;
+		_scroll.HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled;
+
+		_grid.Columns = 5;
+		_grid.SizeFlagsHorizontal = SizeFlags.ExpandFill;
 		_grid.AddThemeConstantOverride("h_separation", 12);
 		_grid.AddThemeConstantOverride("v_separation", 12);
-		_scroll.AddChild(_grid);
-		column.AddChild(_scroll);
 
-		_emptyLabel = CreateLabel(
-			"DeckPreviewEmpty",
-			LocalizationService.Text(LocalizationKeys.DeckPreviewEmpty),
-			20
-		);
+		ConfigureLabel(_emptyLabel, LocalizationService.Text(LocalizationKeys.DeckPreviewEmpty), 20);
 		_emptyLabel.HorizontalAlignment = HorizontalAlignment.Center;
 		_emptyLabel.VerticalAlignment = VerticalAlignment.Center;
 		_emptyLabel.SizeFlagsVertical = SizeFlags.ExpandFill;
-		column.AddChild(_emptyLabel);
 
-		BuildDetailLayer();
-	}
-
-	private void BuildDetailLayer()
-	{
-		_detailLayer = new Control
-		{
-			Name = "DeckPreviewDetailLayer",
-			Visible = false,
-			MouseFilter = MouseFilterEnum.Stop,
-		};
+		_detailLayer.Visible = false;
+		_detailLayer.MouseFilter = MouseFilterEnum.Stop;
 		_detailLayer.SetAnchorsPreset(LayoutPreset.FullRect);
 		_detailLayer.SetOffsetsPreset(LayoutPreset.FullRect);
-		AddChild(_detailLayer);
 
-		var dimmer = new ColorRect
-		{
-			Name = "DeckPreviewDetailDimmer",
-			Color = new Color(0f, 0f, 0f, 0.55f),
-			MouseFilter = MouseFilterEnum.Stop,
-		};
-		dimmer.SetAnchorsPreset(LayoutPreset.FullRect);
-		dimmer.SetOffsetsPreset(LayoutPreset.FullRect);
-		dimmer.GuiInput += input =>
-		{
-			if (input is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left })
-			{
-				CloseDetail();
-			}
-		};
-		_detailLayer.AddChild(dimmer);
+		detailDimmer.Color = new Color(0f, 0f, 0f, 0.55f);
+		detailDimmer.MouseFilter = MouseFilterEnum.Stop;
+		detailDimmer.SetAnchorsPreset(LayoutPreset.FullRect);
+		detailDimmer.SetOffsetsPreset(LayoutPreset.FullRect);
+		detailDimmer.GuiInput += HandleDetailDimmerGuiInput;
 
-		var panel = new PanelContainer
-		{
-			Name = "DeckPreviewDetailPanel",
-			CustomMinimumSize = new Vector2(520, 420),
-			MouseFilter = MouseFilterEnum.Stop,
-		};
-		panel.AddThemeStyleboxOverride("panel", CreateDetailStyle());
-		panel.SetAnchorsPreset(LayoutPreset.Center);
-		panel.SetOffsetsPreset(LayoutPreset.Center);
-		panel.Position = new Vector2(-260, -210);
-		_detailLayer.AddChild(panel);
+		detailPanel.CustomMinimumSize = new Vector2(520, 420);
+		detailPanel.MouseFilter = MouseFilterEnum.Stop;
+		detailPanel.AddThemeStyleboxOverride("panel", CreateDetailStyle());
+		detailPanel.SetAnchorsPreset(LayoutPreset.Center);
+		detailPanel.SetOffsetsPreset(LayoutPreset.Center);
+		detailPanel.Position = new Vector2(-260, -210);
 
-		var margin = new MarginContainer();
-		margin.AddThemeConstantOverride("margin_left", 18);
-		margin.AddThemeConstantOverride("margin_top", 16);
-		margin.AddThemeConstantOverride("margin_right", 18);
-		margin.AddThemeConstantOverride("margin_bottom", 16);
-		panel.AddChild(margin);
+		detailMargin.AddThemeConstantOverride("margin_left", 18);
+		detailMargin.AddThemeConstantOverride("margin_top", 16);
+		detailMargin.AddThemeConstantOverride("margin_right", 18);
+		detailMargin.AddThemeConstantOverride("margin_bottom", 16);
 
-		var column = new VBoxContainer { Name = "DeckPreviewDetailContent" };
-		column.AddThemeConstantOverride("separation", 12);
-		margin.AddChild(column);
+		detailContent.AddThemeConstantOverride("separation", 12);
+		detailTopRow.AddThemeConstantOverride("separation", 10);
 
-		var topRow = new HBoxContainer();
-		topRow.AddThemeConstantOverride("separation", 10);
-		_detailTitleLabel = CreateLabel("DeckPreviewDetailTitle", string.Empty, 24);
+		ConfigureLabel(_detailTitleLabel, string.Empty, 24);
 		_detailTitleLabel.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-		_detailCloseButton = new Button
-		{
-			Name = "DeckPreviewDetailCloseButton",
-			Text = LocalizationService.Text(LocalizationKeys.DeckPreviewClose),
-			CustomMinimumSize = new Vector2(92, 34),
-		};
-		_detailCloseButton.Pressed += CloseDetail;
-		topRow.AddChild(_detailTitleLabel);
-		topRow.AddChild(_detailCloseButton);
-		column.AddChild(topRow);
-
-		_detailBodyLabel = CreateLabel("DeckPreviewDetailBody", string.Empty, 16);
+		ConfigureLabel(_detailBodyLabel, string.Empty, 16);
 		_detailBodyLabel.SizeFlagsVertical = SizeFlags.ExpandFill;
-		column.AddChild(_detailBodyLabel);
-
-		_detailPositionLabel = CreateLabel("DeckPreviewDetailPosition", string.Empty, 15);
+		ConfigureLabel(_detailPositionLabel, string.Empty, 15);
 		_detailPositionLabel.HorizontalAlignment = HorizontalAlignment.Center;
-		column.AddChild(_detailPositionLabel);
 
-		_detailPreviousButton = new Button
-		{
-			Name = "DeckPreviewDetailPreviousButton",
-			Text = LocalizationService.Text(LocalizationKeys.DeckPreviewDetailsPrevious),
-			CustomMinimumSize = new Vector2(116, 44),
-		};
+		_detailCloseButton.Text = LocalizationService.Text(LocalizationKeys.DeckPreviewClose);
+		_detailCloseButton.CustomMinimumSize = new Vector2(92, 34);
+		_detailCloseButton.Pressed += CloseDetail;
+
+		_detailPreviousButton.Text = LocalizationService.Text(LocalizationKeys.DeckPreviewDetailsPrevious);
+		_detailPreviousButton.CustomMinimumSize = new Vector2(116, 44);
 		_detailPreviousButton.Pressed += () => ShowRelativeDetail(-1);
 		_detailPreviousButton.AnchorLeft = 0f;
 		_detailPreviousButton.AnchorTop = 0.5f;
 		_detailPreviousButton.AnchorRight = 0f;
 		_detailPreviousButton.AnchorBottom = 0.5f;
 		_detailPreviousButton.Position = new Vector2(32, -22);
-		_detailLayer.AddChild(_detailPreviousButton);
 
-		_detailNextButton = new Button
-		{
-			Name = "DeckPreviewDetailNextButton",
-			Text = LocalizationService.Text(LocalizationKeys.DeckPreviewDetailsNext),
-			CustomMinimumSize = new Vector2(116, 44),
-		};
+		_detailNextButton.Text = LocalizationService.Text(LocalizationKeys.DeckPreviewDetailsNext);
+		_detailNextButton.CustomMinimumSize = new Vector2(116, 44);
 		_detailNextButton.Pressed += () => ShowRelativeDetail(1);
 		_detailNextButton.AnchorLeft = 1f;
 		_detailNextButton.AnchorTop = 0.5f;
 		_detailNextButton.AnchorRight = 1f;
 		_detailNextButton.AnchorBottom = 0.5f;
 		_detailNextButton.Position = new Vector2(-148, -22);
-		_detailLayer.AddChild(_detailNextButton);
 	}
 
-	private void AddSortButton(HFlowContainer row, DeckPreviewSort sort)
+	private void ConfigureSortButton(DeckPreviewSort sort)
 	{
-		var button = new Button
-		{
-			Name = $"DeckPreviewSort{sort}",
-			CustomMinimumSize = new Vector2(132, 36),
-		};
+		var button = _sortButtons[sort];
+		button.Name = $"DeckPreviewSort{sort}";
+		button.CustomMinimumSize = new Vector2(132, 36);
 		button.Pressed += () => ApplySort(sort);
-		_sortButtons[sort] = button;
-		row.AddChild(button);
+	}
+
+	private void HandleDetailDimmerGuiInput(InputEvent input)
+	{
+		if (input is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left })
+		{
+			CloseDetail();
+		}
 	}
 
 	private void ApplySort(DeckPreviewSort sort)
 	{
+		if (_context != DeckPreviewContext.Deck && sort == DeckPreviewSort.Obtained)
+		{
+			return;
+		}
+
 		if (_sortPriority[0] == sort)
 		{
 			_ascending[sort] = !_ascending[sort];
@@ -473,6 +558,50 @@ public partial class DeckPreviewOverlay : Control
 			button.Text = $"{primary}{GetSortLabel(sort)} {marker}";
 			button.TooltipText = LocalizationService.Text(directionKey);
 		}
+	}
+
+	private void ApplyContextSortAvailability()
+	{
+		if (!_sortButtons.TryGetValue(DeckPreviewSort.Obtained, out var obtainedButton))
+		{
+			return;
+		}
+
+		var showObtainedSort = _context == DeckPreviewContext.Deck;
+		obtainedButton.Visible = showObtainedSort;
+		if (showObtainedSort)
+		{
+			if (!_sortPriority.Contains(DeckPreviewSort.Obtained))
+			{
+				_sortPriority.Add(DeckPreviewSort.Obtained);
+			}
+
+			return;
+		}
+
+		_sortPriority.Remove(DeckPreviewSort.Obtained);
+		if (_sortPriority.Count == 0)
+		{
+			_sortPriority.Add(DeckPreviewSort.Type);
+		}
+	}
+
+	private void ResetSortPriorityForContext(DeckPreviewContext context)
+	{
+		_sortPriority.Clear();
+		if (context == DeckPreviewContext.Deck)
+		{
+			_sortPriority.Add(DeckPreviewSort.Obtained);
+			_sortPriority.Add(DeckPreviewSort.Type);
+			_sortPriority.Add(DeckPreviewSort.Cost);
+			_sortPriority.Add(DeckPreviewSort.Name);
+			return;
+		}
+
+		_sortPriority.Add(DeckPreviewSort.Type);
+		_sortPriority.Add(DeckPreviewSort.Cost);
+		_sortPriority.Add(DeckPreviewSort.Name);
+		_sortPriority.Add(DeckPreviewSort.Obtained);
 	}
 
 	private void RefreshCards()
@@ -666,6 +795,27 @@ public partial class DeckPreviewOverlay : Control
 		return LocalizationService.Text(key);
 	}
 
+	private static string GetContextTitle(DeckPreviewContext context)
+	{
+		var contextKey = context switch
+		{
+			DeckPreviewContext.DrawPile => LocalizationKeys.DeckPreviewContextDraw,
+			DeckPreviewContext.DiscardPile => LocalizationKeys.DeckPreviewContextDiscard,
+			_ => LocalizationKeys.DeckPreviewContextDeck,
+		};
+		return $"{LocalizationService.Text(LocalizationKeys.DeckPreviewTitle)} · {LocalizationService.Text(contextKey)}";
+	}
+
+	private static string GetContextHint(DeckPreviewContext context)
+	{
+		return context switch
+		{
+			DeckPreviewContext.DrawPile => LocalizationService.Text(LocalizationKeys.DeckPreviewDrawOrderHidden),
+			DeckPreviewContext.DiscardPile => LocalizationService.Text(LocalizationKeys.DeckPreviewContextDiscard),
+			_ => LocalizationService.Text(LocalizationKeys.DeckPreviewContextDeck),
+		};
+	}
+
 	private static string FormatArchetypes(IReadOnlyList<CardArchetype> archetypes)
 	{
 		return archetypes.Count == 0
@@ -722,17 +872,12 @@ public partial class DeckPreviewOverlay : Control
 			: translated;
 	}
 
-	private static Label CreateLabel(string name, string text, int fontSize)
+	private static void ConfigureLabel(Label label, string text, int fontSize)
 	{
-		var label = new Label
-		{
-			Name = name,
-			Text = text,
-			AutowrapMode = TextServer.AutowrapMode.WordSmart,
-		};
+		label.Text = text;
+		label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
 		label.AddThemeFontSizeOverride("font_size", fontSize);
 		label.AddThemeColorOverride("font_color", FrostText);
-		return label;
 	}
 
 	private static StyleBoxFlat CreatePanelStyle()
@@ -778,6 +923,18 @@ public partial class DeckPreviewOverlay : Control
 		style.SetBorderWidthAll(2);
 		style.SetCornerRadiusAll(7);
 		return style;
+	}
+
+	private T GetRequiredNode<T>(NodePath path)
+		where T : class
+	{
+		var node = GetNodeOrNull<T>(path);
+		if (node is null)
+		{
+			GD.PushError($"[DeckPreviewOverlay] Missing required {typeof(T).Name} at path: {path}");
+		}
+
+		return node;
 	}
 
 	private enum DeckPreviewSort

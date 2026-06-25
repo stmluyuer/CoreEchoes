@@ -48,7 +48,9 @@
 -> O17-A 运行时调试控制台适配已完成（详见 [M17](./M17-runtime-debug-console.md)）
 -> O17-B 开发期控制台调试指令已完成（详见 [M18](./M18-dev-debug-commands.md)）
 -> O17 Windows Desktop 导出和启动冒烟已完成
--> MVP / Jam 版主线收口完成；F022 保持可选 Ready（详见 [M19](./M19-deck-preview-card-details.md)）
+-> MVP / Jam 版主线收口完成；F022 只读卡组预览已完成（详见 [M19](./M19-deck-preview-card-details.md)）
+-> F023 游戏配置与资源映射迁移已完成
+-> F024 场景静态对象节点化已完成
 ```
 
 ## 任务文件何时拆分

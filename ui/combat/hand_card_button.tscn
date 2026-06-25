@@ -1,0 +1,74 @@
+[gd_scene format=3]
+
+[node name="HandCardButton" type="Button"]
+custom_minimum_size = Vector2(112, 126)
+size = Vector2(112, 126)
+mouse_default_cursor_shape = 2
+
+[node name="CardFrame" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="CardContentMargin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 7
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 7
+theme_override_constants/margin_bottom = 8
+
+[node name="CardContent" type="VBoxContainer" parent="CardContentMargin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="CardArt" type="TextureRect" parent="CardContentMargin/CardContent"]
+custom_minimum_size = Vector2(94, 54)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CardTitle" type="Label" parent="CardContentMargin/CardContent"]
+layout_mode = 2
+mouse_filter = 2
+text = "--"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="CardCost" type="Label" parent="CardContentMargin/CardContent"]
+layout_mode = 2
+mouse_filter = 2
+text = "Cost --"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="CardTarget" type="Label" parent="CardContentMargin/CardContent"]
+layout_mode = 2
+mouse_filter = 2
+text = "--"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="CardTags" type="Label" parent="CardContentMargin/CardContent"]
+layout_mode = 2
+mouse_filter = 2
+text = "--"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3

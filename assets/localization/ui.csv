@@ -130,6 +130,10 @@ UI_DECK_PREVIEW_OPEN,View Deck,查看牌组
 UI_DECK_PREVIEW_TITLE,Deck Preview,卡组预览
 UI_DECK_PREVIEW_CLOSE,Back,返回
 UI_DECK_PREVIEW_SUMMARY,{0} cards · Layer {1} · Gold {2} · Heat {3},{0} 张牌 · 第 {1} 层 · 金币 {2} · 热值 {3}
+UI_DECK_PREVIEW_CONTEXT_DECK,Deck,牌组
+UI_DECK_PREVIEW_CONTEXT_DRAW,Draw Pile,抽牌堆
+UI_DECK_PREVIEW_CONTEXT_DISCARD,Discard Pile,弃牌堆
+UI_DECK_PREVIEW_DRAW_ORDER_HIDDEN,Draw pile order is hidden. This list does not represent future draws.,抽牌堆顺序已隐藏；此列表不代表未来抽取顺序。
 UI_DECK_PREVIEW_EMPTY,No deck snapshot is available.,暂无可用牌组快照。
 UI_DECK_PREVIEW_SORT_OBTAINED,Obtained,获得顺序
 UI_DECK_PREVIEW_SORT_TYPE,Type,类型

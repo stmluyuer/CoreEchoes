@@ -2,7 +2,7 @@
 
 ## 元数据
 
-- 状态：Ready
+- 状态：Done
 - 优先级：P1
 - 适用阶段：O16-E / O17 前手打复核体验补强
 - 主要层：Runtime、Input、UI、Presentation、资源、本地化、测试

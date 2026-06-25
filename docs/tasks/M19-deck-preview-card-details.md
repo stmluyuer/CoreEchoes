@@ -6,10 +6,10 @@
 
 ## 当前状态
 
-- 状态：Ready
-- 已完成：F022 功能文档已定义目标、非目标、交互模型、排序、详情、输入阻断、响应式验收和实现交接提示。
-- 缺口：尚未实现 Runtime 只读预览快照、Battle HUD / 奖励 / 商店 / 暂停入口、卡组预览 Overlay、卡牌详情 Overlay、三档分辨率验证和任务收口记录。
-- 推荐执行时机：作为 O16-E / P1 体验补强，可在不影响 O18-A 配置迁移的前提下独立推进。
+- 状态：已完成
+- 已完成：T19.1-T19.6 已实现并通过验证。Runtime 已提供长期牌组、抽牌堆和弃牌堆只读预览；Battle HUD 已接入牌组 / 抽牌堆 / 弃牌堆入口和本地暂停态预览；Overlay 已支持动态网格、排序、详情、升级预览、逐层关闭、输入阻断和三档截图 smoke。
+- 缺口：未做标签筛选、全局快捷键、正式美术 polish 和真实手打一局专项体验复核；这些不阻塞 F022 首版验收。
+- 完成日期：2026-06-25。
 
 ## 前置条件
 
@@ -275,11 +275,38 @@ AI 预估：1.5-3 小时。
 
 ## 完成记录
 
-尚未实现。完成后记录：
+2026-06-25 已完成首版。
 
-- 改动文件。
-- 已完成的 T19.x 切片。
-- 验证命令和截图 / 手动检查结果。
-- 未验证原因。
-- 剩余风险。
-- Git commit 状态和中文 commit 信息。
+改动文件：
+
+- `game/combat/CombatRuntime.cs`：`CombatSnapshot` 增加抽牌堆 / 弃牌堆只读预览列表；抽牌堆按稳定展示顺序映射，不暴露未来抽牌顺序。
+- `ui/combat/DeckPreviewOverlay.cs`、`ui/combat/deck_preview_overlay.tscn`：新增 / 场景化顶层卡牌浏览 Overlay，支持牌组 / 抽牌堆 / 弃牌堆上下文、动态网格、排序栏、精简牌堆模式、第二层详情、左右切换、升级预览和逐层关闭。
+- `ui/combat/BattleHud.cs`、`ui/combat/battle_hud.tscn`：接入牌组、抽牌堆和弃牌堆入口；补充本地暂停态，暂停时阻断出牌、结束回合、P 键和流程动作，但仍允许打开预览；Overlay 打开时阻断底层 HUD 输入，关闭后恢复入口焦点。
+- `game/localization/LocalizationKeys.cs`、`assets/localization/ui.csv`：补充 F022 上下文和抽牌堆顺序隐藏提示文案。
+- `tests/combat/BattleHudSmokeValidation.cs`：扩展 Battle HUD 冒烟，覆盖牌组排序 / 详情 / 升级预览、真实升级卡状态显示，以及抽牌堆 / 弃牌堆上下文入口、奖励 / 商店挂起和暂停态阻断。
+- `docs/features/F022-deck-preview-card-details.md`、`docs/06_FEATURE_DESIGN.md`、`docs/02_BACKLOG.md`、`docs/tasks/README.md`、`docs/tasks/MVP_EXECUTION_ORDER.md`、`docs/tasks/M19-deck-preview-card-details.md`：同步 F022 完成状态、任务拆分和验证记录。
+- `docs/tasks/logs/2026/06/2026-06-25-f022-deck-preview-card-details.json`：记录本轮任务日志。
+
+已完成切片：
+
+- T19.1 Runtime 只读预览快照。
+- T19.2 牌组预览 Overlay 和长期牌组入口。
+- T19.3 第二层卡牌详情、升级预览和焦点恢复。
+- T19.4 抽牌堆 / 弃牌堆精简浏览。
+- T19.5 奖励 / 商店 / 暂停状态下的只读入口保持挂起：通过 Battle HUD 顶层入口访问牌组，关闭 Overlay 不触发领取、购买、跳过、离店或推进；暂停态下结束回合和 P 键请求被阻断。
+- T19.6 响应式、验证和收口。
+
+验证：
+
+- `dotnet build --no-restore CoreEchoes.csproj`：通过；保留既有 `RuntimeConsoleSmokeValidation.cs` async 警告。
+- `dotnet run --project tests\core\CoreEchoes.CoreTests.csproj`：通过。
+- Godot MCP 运行 `res://tests/combat/battle_hud_smoke_validation.tscn`：通过，`screenshots/battle_hud_smoke_result.txt` 为 `PASSED`；覆盖牌组 / 抽牌堆 / 弃牌堆入口、排序、详情、真实升级卡状态显示、升级预览、奖励 / 商店挂起、暂停态阻断和三档截图输出。
+- Godot MCP 运行 `res://tests/combat/run_flow_smoke_validation.tscn`：通过，`screenshots/run_flow_smoke_result.txt` 为 `PASSED`。
+
+剩余风险：
+
+- 未执行真实手打一局专项体验复核；仍建议用正式 HUD 手动检查奖励 / 商店决策前查看牌组是否足够顺手。
+- 抽牌堆预览当前按稳定字段排序，满足“不暴露未来顺序”，但不是分组统计 UI；后续若牌数增多可改成按卡名聚合。
+- 首版升级预览是只读说明，不展示升级后完整数值差异；后续可结合正式升级数据补细节。
+
+Git commit 状态：未提交；等待用户明确要求本地 commit。

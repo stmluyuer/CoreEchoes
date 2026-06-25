@@ -1,0 +1,146 @@
+{
+  "id": "2026-06-25-f022-deck-preview-card-details",
+  "date": "2026-06-25",
+  "status": "completed",
+  "source": "AI / Codex",
+  "request": "将 docs/features/F022-deck-preview-card-details.md 拆分 task，并按 task 实现 F022 卡组预览与卡牌详情。",
+  "scope": {
+    "summary": "完成 F022 首版只读卡组预览：Runtime 暴露长期牌组、抽牌堆和弃牌堆预览快照；Battle HUD 接入牌组 / 抽牌堆 / 弃牌堆入口和本地暂停态预览；DeckPreviewOverlay 支持动态网格、排序、详情、左右切换、升级预览、逐层关闭和输入阻断；同步任务拆分、状态文档和验证记录。",
+    "related_feature": "F022-deck-preview-card-details",
+    "related_milestone": "M19-deck-preview-card-details",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": true,
+      "input": true,
+      "scene": true,
+      "ui_presentation": true,
+      "assets_config": true,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "game/combat/CombatRuntime.cs",
+      "summary": "CombatSnapshot 增加抽牌堆和弃牌堆只读预览列表；抽牌堆按稳定字段排序映射，避免暴露真实未来抽取顺序。"
+    },
+    {
+      "path": "ui/combat/DeckPreviewOverlay.cs",
+      "summary": "扩展卡牌浏览 Overlay，支持 Deck / DrawPile / DiscardPile 上下文、精简牌堆排序模式、抽牌堆顺序隐藏提示、详情层和升级预览。"
+    },
+    {
+      "path": "ui/combat/deck_preview_overlay.tscn",
+      "summary": "新增 DeckPreviewOverlay 场景，供 Battle HUD 通过 PackedScene 加载。"
+    },
+    {
+      "path": "ui/combat/BattleHud.cs",
+      "summary": "接入牌组、抽牌堆和弃牌堆预览入口；补充本地暂停态，暂停时阻断出牌、结束回合、P 键和流程动作，但仍允许打开预览；关闭后恢复入口焦点。"
+    },
+    {
+      "path": "game/localization/LocalizationKeys.cs",
+      "summary": "补充 F022 上下文标题和抽牌堆顺序隐藏提示 key。"
+    },
+    {
+      "path": "assets/localization/ui.csv",
+      "summary": "补充 F022 中英文 UI 文案。"
+    },
+    {
+      "path": "tests/combat/BattleHudSmokeValidation.cs",
+      "summary": "扩展 Battle HUD 冒烟，覆盖牌组排序 / 详情 / 升级预览、真实升级卡状态显示、抽牌堆 / 弃牌堆预览上下文、奖励 / 商店挂起和暂停态阻断。"
+    },
+    {
+      "path": "docs/features/F022-deck-preview-card-details.md",
+      "summary": "同步功能状态为 Done。"
+    },
+    {
+      "path": "docs/06_FEATURE_DESIGN.md",
+      "summary": "同步 F022 索引状态和完成摘要。"
+    },
+    {
+      "path": "docs/02_BACKLOG.md",
+      "summary": "同步 F022 完成状态和下一步建议。"
+    },
+    {
+      "path": "docs/tasks/README.md",
+      "summary": "同步当前执行主线中的 F022 状态。"
+    },
+    {
+      "path": "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "summary": "同步 O16-E 为 Done，并记录收口状态。"
+    },
+    {
+      "path": "docs/tasks/M19-deck-preview-card-details.md",
+      "summary": "记录 T19.1-T19.6 完成情况、验证、剩余风险和 commit 状态。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/06/2026-06-25-f022-deck-preview-card-details.json",
+      "summary": "记录本轮任务日志。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "medium",
+    "notes": "本次只新增 Runtime 公开只读快照和 UI 浏览能力，不修改 Core 规则结算、牌组变更、抽弃牌、奖励、商店、P 键、死亡、Boss 或结局。UI 只排序和展示快照；抽牌堆预览不按 Core 抽取队列展示。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "dotnet build --no-restore CoreEchoes.csproj",
+        "result": "passed",
+        "notes": "C# 构建通过；保留既有 tests/debug/RuntimeConsoleSmokeValidation.cs 的 CS1998 async 警告。"
+      },
+      {
+        "command": "dotnet run --project tests\\core\\CoreEchoes.CoreTests.csproj",
+        "result": "passed",
+        "notes": "Core 规则回归通过，确认只读快照补充未改变规则行为。"
+      },
+      {
+        "command": "Godot MCP run_project scene=res://tests/combat/battle_hud_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "结果文件 screenshots/battle_hud_smoke_result.txt 为 PASSED；覆盖牌组预览排序 / 详情 / 真实升级卡状态显示 / 升级预览、抽牌堆 / 弃牌堆入口上下文、奖励 / 商店挂起、暂停态阻断和 1920x1080、1280x720、640x360 截图输出。"
+      },
+      {
+        "command": "Godot MCP run_project scene=res://tests/combat/run_flow_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "结果文件 screenshots/run_flow_smoke_result.txt 为 PASSED，确认 F022 改动未破坏完整 Run Flow 冒烟。"
+      }
+    ],
+    "manual_checks": [],
+    "not_run_reason": "未执行真实手打一局专项体验复核；建议后续在奖励 / 商店决策前人工确认查看牌组是否足够顺手。"
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库尚未建立可复跑任务日志生成器；未手工编辑 ai-change-log.json 或 AI_CHANGELOG.html。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "用户要求实现但未明确要求本地 commit；根据项目约定默认不自动 commit。",
+    "included_files": [
+      "assets/localization/ui.csv",
+      "docs/02_BACKLOG.md",
+      "docs/06_FEATURE_DESIGN.md",
+      "docs/features/F022-deck-preview-card-details.md",
+      "docs/tasks/M19-deck-preview-card-details.md",
+      "docs/tasks/MVP_EXECUTION_ORDER.md",
+      "docs/tasks/README.md",
+      "docs/tasks/logs/2026/06/2026-06-25-f022-deck-preview-card-details.json",
+      "game/combat/CombatRuntime.cs",
+      "game/localization/LocalizationKeys.cs",
+      "tests/combat/BattleHudSmokeValidation.cs",
+      "ui/combat/BattleHud.cs",
+      "ui/combat/DeckPreviewOverlay.cs",
+      "ui/combat/deck_preview_overlay.tscn"
+    ],
+    "excluded_files": [],
+    "commit_message": "实现卡组预览与卡牌详情",
+    "committed": false
+  },
+  "risks": [
+    "未做真实手打一局专项复核，奖励 / 商店决策前的使用手感仍需人工确认。",
+    "抽牌堆预览当前是稳定排序列表，不是按卡名聚合统计；牌数变多后可进一步优化可读性。",
+    "升级预览首版只显示只读提示，没有展示升级后完整数值差异。"
+  ],
+  "followups": [
+    "用正式 HUD 手打一局，重点检查奖励、商店和暂停状态下打开 / 关闭牌组预览是否顺手且不会误触底层操作。",
+    "如牌堆规模扩大，可将抽牌堆精简浏览升级为按卡名聚合数量展示。",
+    "后续若加入正式升级数据，可让升级预览展示升级后的费用或效果差异。"
+  ]
+}

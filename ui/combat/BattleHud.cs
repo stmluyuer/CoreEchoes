@@ -18,6 +18,9 @@ public partial class BattleHud : Control
 	/// 运行时读取它作为唯一默认战斗 HUD 表现资源映射。
 	/// </summary>
 	public const string CombatArtManifestPath = "res://assets/data/presentation/combat_art_manifest.json";
+	public const string DeckPreviewOverlayScenePath = "res://ui/combat/deck_preview_overlay.tscn";
+	public const string EnemyPanelScenePath = "res://ui/combat/enemy_panel.tscn";
+	public const string HandCardButtonScenePath = "res://ui/combat/hand_card_button.tscn";
 
 	private static readonly Color StonePanel = new(0.09f, 0.095f, 0.105f, 0.88f);
 	private static readonly Color StoneBorder = new(0.45f, 0.48f, 0.52f, 0.82f);
@@ -130,6 +133,10 @@ public partial class BattleHud : Control
 	private Label _runStatusLabel;
 	private Label _goldLabel;
 	private Button _deckPreviewButton;
+	private Button _pauseButton;
+	private Button _drawPilePreviewButton;
+	private Button _discardPilePreviewButton;
+	private Control _lastDeckPreviewEntry;
 	private Label _enemyStatusLabel;
 	private Control _battlefield;
 	private HBoxContainer _enemyRow;
@@ -162,6 +169,7 @@ public partial class BattleHud : Control
 	private string _activePKeyIconPath = string.Empty;
 	private int _generatedStatusIconCount;
 	private bool _usesGeneratedCardFrame;
+	private bool _isHudPaused;
 
 	/// <summary>
 	/// 最近一次初始化是否成功读取了战斗 HUD 美术 manifest。
@@ -202,7 +210,7 @@ public partial class BattleHud : Control
 
 	public override void _Input(InputEvent @event)
 	{
-		if (_deckPreviewOverlay?.IsOpen == true)
+		if (_deckPreviewOverlay?.IsOpen == true || _isHudPaused)
 		{
 			return;
 		}
@@ -257,6 +265,19 @@ public partial class BattleHud : Control
 			return;
 		}
 
+		if (@event.IsActionPressed(InputActions.Pause))
+		{
+			ToggleHudPause();
+			GetViewport().SetInputAsHandled();
+			return;
+		}
+
+		if (_isHudPaused)
+		{
+			GetViewport().SetInputAsHandled();
+			return;
+		}
+
 		if (@event.IsActionPressed(InputActions.Temptation) || @event.IsActionPressed(InputActions.PPressed))
 		{
 			RequestPKeyFromKeyboard();
@@ -296,6 +317,12 @@ public partial class BattleHud : Control
 	public string FeedbackText => _feedbackLabel?.Text ?? string.Empty;
 
 	public int HandCardCount => _cardButtons.Count;
+
+	public bool EnemyPanelUsesTemplateForSmokeTest =>
+		_enemyPanels.Any(panel => panel is not null && panel.SceneFilePath == EnemyPanelScenePath);
+
+	public bool HandCardUsesTemplateForSmokeTest =>
+		_cardButtons.Any(button => button is not null && button.SceneFilePath == HandCardButtonScenePath);
 
 	public bool HeartMarkVisible => _heartMarkLabel?.Visible == true;
 
@@ -349,7 +376,16 @@ public partial class BattleHud : Control
 
 	public string DeckPreviewDetailCardInstanceIdForSmokeTest => _deckPreviewOverlay?.DetailCardInstanceId ?? string.Empty;
 
+	public string DeckPreviewDetailBodyForSmokeTest => _deckPreviewOverlay?.DetailBodyText ?? string.Empty;
+
 	public bool DeckPreviewUpgradePreviewForSmokeTest => _deckPreviewOverlay?.ShowUpgradePreview == true;
+
+	public string DeckPreviewContextForSmokeTest => _deckPreviewOverlay?.CurrentContextName ?? string.Empty;
+
+	public bool DeckPreviewOverlayUsesSceneForSmokeTest =>
+		_deckPreviewOverlay?.SceneFilePath == DeckPreviewOverlayScenePath;
+
+	public bool HudPausedForSmokeTest => _isHudPaused;
 
 	public string VisibleEnemyTexturePathsForSmokeTest => string.Join("|", _visibleEnemyTexturePaths);
 
@@ -430,6 +466,16 @@ public partial class BattleHud : Control
 		OpenDeckPreview();
 	}
 
+	public void OpenDrawPilePreviewForSmokeTest()
+	{
+		OpenDrawPilePreview();
+	}
+
+	public void OpenDiscardPilePreviewForSmokeTest()
+	{
+		OpenDiscardPilePreview();
+	}
+
 	public void CloseDeckPreviewForSmokeTest()
 	{
 		_deckPreviewOverlay?.CloseAll();
@@ -463,6 +509,11 @@ public partial class BattleHud : Control
 	public void CloseDeckPreviewDetailForSmokeTest()
 	{
 		_deckPreviewOverlay?.CloseDetailForSmokeTest();
+	}
+
+	public void ToggleHudPauseForSmokeTest()
+	{
+		ToggleHudPause();
 	}
 
 	public CombatSnapshot StartDefaultCombatForSmokeTest(int seed = 0)
@@ -519,7 +570,9 @@ public partial class BattleHud : Control
 		);
 		_drawPileLabel.Text = LocalizationService.Format(LocalizationKeys.BattleDrawPileStatus, snapshot.DrawPileCount);
 		_discardPileLabel.Text = LocalizationService.Format(LocalizationKeys.BattleDiscardPileStatus, snapshot.DiscardPileCount);
-		_endTurnButton.Disabled = snapshot.Outcome != CombatOutcome.InProgress || snapshot.Phase != CombatPhase.PlayerTurn;
+		_endTurnButton.Disabled = _isHudPaused
+			|| snapshot.Outcome != CombatOutcome.InProgress
+			|| snapshot.Phase != CombatPhase.PlayerTurn;
 
 		RefreshEnemies(snapshot);
 		RefreshHand(snapshot);
@@ -728,6 +781,30 @@ public partial class BattleHud : Control
 		ApplyRuntimeResult(_runtime.BeginShopVisit());
 	}
 
+	public void UpgradeFirstDeckCardForSmokeTest()
+	{
+		if (_runtime is null || _snapshot is null)
+		{
+			SetFeedback(LocalizationService.Text(LocalizationKeys.BattleFeedbackNoRuntime));
+			return;
+		}
+
+		var target = _snapshot.Progression.Deck.FirstOrDefault(card => !card.IsUpgraded);
+		if (target is null)
+		{
+			SetFeedback(LocalizationService.Text(LocalizationKeys.BattleFeedbackNoCard));
+			return;
+		}
+
+		ApplyRuntimeResult(_runtime.DebugSetGold(100));
+		if (!_snapshot.Progression.Shop.IsActive)
+		{
+			ApplyRuntimeResult(_runtime.BeginShopVisit());
+		}
+
+		ApplyRuntimeResult(_runtime.UpgradeDeckCardInShop(target.InstanceId));
+	}
+
 	public void CompleteCombatAndGenerateRewardForSmokeTest()
 	{
 		if (_runtime is null)
@@ -853,7 +930,20 @@ public partial class BattleHud : Control
 			return false;
 		}
 
-		_deckPreviewOverlay = new DeckPreviewOverlay();
+		var deckPreviewScene = ResourceLoader.Load<PackedScene>(DeckPreviewOverlayScenePath);
+		if (deckPreviewScene is null)
+		{
+			GD.PushError($"[BattleHud] Missing deck preview overlay scene: {DeckPreviewOverlayScenePath}");
+			return false;
+		}
+
+		_deckPreviewOverlay = deckPreviewScene.Instantiate<DeckPreviewOverlay>();
+		if (_deckPreviewOverlay is null)
+		{
+			GD.PushError($"[BattleHud] Deck preview overlay scene root must be {nameof(DeckPreviewOverlay)}.");
+			return false;
+		}
+
 		_deckPreviewOverlay.CloseRequested += RestoreDeckPreviewEntryFocus;
 		deckPreviewOverlayHost.AddChild(_deckPreviewOverlay);
 		return true;
@@ -872,7 +962,7 @@ public partial class BattleHud : Control
 		_runStatusLabel = GetRequiredNode<Label>(RunStatusLabelPath);
 		_goldLabel = GetRequiredNode<Label>(GoldLabelPath);
 		_deckPreviewButton = GetRequiredNode<Button>(DeckPreviewButtonPath);
-		var pauseButton = GetRequiredNode<Button>(PauseButtonPath);
+		_pauseButton = GetRequiredNode<Button>(PauseButtonPath);
 
 		if (panel is null
 			|| row is null
@@ -885,7 +975,7 @@ public partial class BattleHud : Control
 			|| _runStatusLabel is null
 			|| _goldLabel is null
 			|| _deckPreviewButton is null
-			|| pauseButton is null)
+			|| _pauseButton is null)
 		{
 			return false;
 		}
@@ -912,10 +1002,11 @@ public partial class BattleHud : Control
 		_deckPreviewButton.CustomMinimumSize = new Vector2(112, 34);
 		_deckPreviewButton.Pressed += OpenDeckPreview;
 
-		pauseButton.Text = LocalizationService.Text(LocalizationKeys.BattlePause);
-		pauseButton.CustomMinimumSize = new Vector2(76, 34);
-		pauseButton.Disabled = true;
-		pauseButton.FocusMode = FocusModeEnum.None;
+		_pauseButton.Text = LocalizationService.Text(LocalizationKeys.BattlePause);
+		_pauseButton.CustomMinimumSize = new Vector2(76, 34);
+		_pauseButton.Disabled = false;
+		_pauseButton.FocusMode = FocusModeEnum.All;
+		_pauseButton.Pressed += ToggleHudPause;
 		return true;
 	}
 
@@ -1024,6 +1115,18 @@ public partial class BattleHud : Control
 		ConfigureStatusLabel(_actionPointLabel, LocalizationService.Format(LocalizationKeys.BattleActionPointStatus, "-", "-"), 104);
 		ConfigureStatusLabel(_drawPileLabel, LocalizationService.Format(LocalizationKeys.BattleDrawPileStatus, "--"), 104);
 		ConfigureStatusLabel(_discardPileLabel, LocalizationService.Format(LocalizationKeys.BattleDiscardPileStatus, "--"), 104);
+		_drawPilePreviewButton = CreatePilePreviewButton(
+			"DrawPilePreviewButton",
+			LocalizationService.Text(LocalizationKeys.DeckPreviewContextDraw),
+			OpenDrawPilePreview
+		);
+		_discardPilePreviewButton = CreatePilePreviewButton(
+			"DiscardPilePreviewButton",
+			LocalizationService.Text(LocalizationKeys.DeckPreviewContextDiscard),
+			OpenDiscardPilePreview
+		);
+		_pileColumn.AddChild(_drawPilePreviewButton);
+		_pileColumn.AddChild(_discardPilePreviewButton);
 
 		_handRow.CustomMinimumSize = HandFanMinimumSize;
 		_handRow.SizeFlagsHorizontal = SizeFlags.ExpandFill;
@@ -1102,27 +1205,25 @@ public partial class BattleHud : Control
 
 	private void AddEnemyPresentation(string nodeName, string texturePath, string title, string hpText, string intentText)
 	{
-		var panel = CreatePanel(nodeName);
+		var panel = InstantiateRequiredScene<PanelContainer>(EnemyPanelScenePath);
+		panel.Name = nodeName;
 		panel.CustomMinimumSize = new Vector2(148, 166);
-		var margin = CreateMargin(8, 8, 8, 8);
-		var column = new VBoxContainer();
-		column.AddThemeConstantOverride("separation", 4);
-		var sprite = new TextureRect
-		{
-			Texture = LoadTexture(texturePath),
-			ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-			StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-			CustomMinimumSize = new Vector2(96, 72),
-		};
-		var nameLabel = CreateCenteredLabel(title, 15);
-		var hpLabel = CreateCenteredLabel(hpText, 14);
-		var intentLabel = CreateCenteredLabel(intentText, 14);
-		column.AddChild(sprite);
-		column.AddChild(nameLabel);
-		column.AddChild(hpLabel);
-		column.AddChild(intentLabel);
-		margin.AddChild(column);
-		panel.AddChild(margin);
+		panel.AddThemeStyleboxOverride("panel", CreatePanelStyle());
+
+		var sprite = GetRequiredChild<TextureRect>(panel, "EnemyMargin/EnemyContent/EnemyArt");
+		var nameLabel = GetRequiredChild<Label>(panel, "EnemyMargin/EnemyContent/EnemyName");
+		var hpLabel = GetRequiredChild<Label>(panel, "EnemyMargin/EnemyContent/EnemyHp");
+		var intentLabel = GetRequiredChild<Label>(panel, "EnemyMargin/EnemyContent/EnemyIntent");
+
+		sprite.Texture = LoadTexture(texturePath);
+		sprite.ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize;
+		sprite.StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered;
+		sprite.CustomMinimumSize = new Vector2(96, 72);
+
+		ConfigureCenteredLabel(nameLabel, title, 15);
+		ConfigureCenteredLabel(hpLabel, hpText, 14);
+		ConfigureCenteredLabel(intentLabel, intentText, 14);
+
 		_enemyRow.AddChild(panel);
 		_enemyPanels.Add(panel);
 		_visibleEnemyTexturePaths.Add(texturePath);
@@ -1144,16 +1245,16 @@ public partial class BattleHud : Control
 
 		foreach (var card in snapshot.Hand.Take(6))
 		{
-			var button = new Button
-			{
-				Name = $"Card_{card.InstanceId}",
-				CustomMinimumSize = HandCardSize,
-				Size = HandCardSize,
-				PivotOffset = HandCardSize / 2.0f,
-				TooltipText = FormatCardTooltip(card),
-				Disabled = snapshot.Outcome != CombatOutcome.InProgress || snapshot.Phase != CombatPhase.PlayerTurn,
-				MouseDefaultCursorShape = CursorShape.PointingHand,
-			};
+			var button = InstantiateRequiredScene<Button>(HandCardButtonScenePath);
+			button.Name = $"Card_{card.InstanceId}";
+			button.CustomMinimumSize = HandCardSize;
+			button.Size = HandCardSize;
+			button.PivotOffset = HandCardSize / 2.0f;
+			button.TooltipText = FormatCardTooltip(card);
+			button.Disabled = _isHudPaused
+				|| snapshot.Outcome != CombatOutcome.InProgress
+				|| snapshot.Phase != CombatPhase.PlayerTurn;
+			button.MouseDefaultCursorShape = CursorShape.PointingHand;
 			button.GuiInput += inputEvent => HandleCardPointerInput(inputEvent, card, button);
 			button.MouseEntered += () => ApplyHandCardHover(button, true);
 			button.MouseExited += () => ApplyHandCardHover(button, false);
@@ -1168,44 +1269,43 @@ public partial class BattleHud : Control
 				RequestPlayCard(card);
 			};
 
-			var column = new VBoxContainer();
-			column.AddThemeConstantOverride("separation", 3);
-			var frame = new TextureRect
-			{
-				Name = "CardFrame",
-				Texture = LoadTexture(GetCardFramePath(card.CardId)),
-				ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-				StretchMode = TextureRect.StretchModeEnum.Scale,
-				MouseFilter = MouseFilterEnum.Ignore,
-			};
+			var frame = GetRequiredChild<TextureRect>(button, "CardFrame");
 			frame.SetAnchorsPreset(LayoutPreset.FullRect);
 			frame.SetOffsetsPreset(LayoutPreset.FullRect);
+			frame.Texture = LoadTexture(GetCardFramePath(card.CardId));
+			frame.ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize;
+			frame.StretchMode = TextureRect.StretchModeEnum.Scale;
+			frame.MouseFilter = MouseFilterEnum.Ignore;
 			_usesGeneratedCardFrame = true;
-			var art = new TextureRect
-			{
-				Texture = LoadCardTexture(card.CardId),
-				ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-				StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-				CustomMinimumSize = new Vector2(94, 54),
-				MouseFilter = MouseFilterEnum.Ignore,
-			};
-			var title = CreateCenteredLabel(LocalizeNameKey(card.NameKey), 13);
-			var cost = CreateCenteredLabel(LocalizationService.Format(LocalizationKeys.BattleCardCost, card.Cost), 13);
-			var target = CreateCenteredLabel(FormatTarget(card.TargetType), 12);
-			var tags = CreateCenteredLabel(FormatArchetypes(card.Archetypes), 10);
-			column.AddChild(art);
-			column.AddChild(title);
-			column.AddChild(cost);
-			column.AddChild(target);
-			column.AddChild(tags);
 
-			var contentMargin = CreateMargin(7, 10, 7, 8);
+			var contentMargin = GetRequiredChild<MarginContainer>(button, "CardContentMargin");
 			contentMargin.MouseFilter = MouseFilterEnum.Ignore;
 			contentMargin.SetAnchorsPreset(LayoutPreset.FullRect);
 			contentMargin.SetOffsetsPreset(LayoutPreset.FullRect);
-			contentMargin.AddChild(column);
-			button.AddChild(frame);
-			button.AddChild(contentMargin);
+			contentMargin.AddThemeConstantOverride("margin_left", 7);
+			contentMargin.AddThemeConstantOverride("margin_top", 10);
+			contentMargin.AddThemeConstantOverride("margin_right", 7);
+			contentMargin.AddThemeConstantOverride("margin_bottom", 8);
+
+			var column = GetRequiredChild<VBoxContainer>(button, "CardContentMargin/CardContent");
+			column.MouseFilter = MouseFilterEnum.Ignore;
+			column.AddThemeConstantOverride("separation", 3);
+			var art = GetRequiredChild<TextureRect>(button, "CardContentMargin/CardContent/CardArt");
+			var title = GetRequiredChild<Label>(button, "CardContentMargin/CardContent/CardTitle");
+			var cost = GetRequiredChild<Label>(button, "CardContentMargin/CardContent/CardCost");
+			var target = GetRequiredChild<Label>(button, "CardContentMargin/CardContent/CardTarget");
+			var tags = GetRequiredChild<Label>(button, "CardContentMargin/CardContent/CardTags");
+
+			art.Texture = LoadCardTexture(card.CardId);
+			art.ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize;
+			art.StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered;
+			art.CustomMinimumSize = new Vector2(94, 54);
+			art.MouseFilter = MouseFilterEnum.Ignore;
+			ConfigureCenteredLabel(title, LocalizeNameKey(card.NameKey), 13);
+			ConfigureCenteredLabel(cost, LocalizationService.Format(LocalizationKeys.BattleCardCost, card.Cost), 13);
+			ConfigureCenteredLabel(target, FormatTarget(card.TargetType), 12);
+			ConfigureCenteredLabel(tags, FormatArchetypes(card.Archetypes), 10);
+
 			_handRow.AddChild(button);
 			_cardButtons.Add(button);
 		}
@@ -1560,6 +1660,7 @@ public partial class BattleHud : Control
 	private bool CanRequestCard()
 	{
 		return _snapshot is not null
+			&& !_isHudPaused
 			&& _snapshot.Outcome == CombatOutcome.InProgress
 			&& _snapshot.Phase == CombatPhase.PlayerTurn;
 	}
@@ -1828,6 +1929,27 @@ public partial class BattleHud : Control
 		ApplyRuntimeResult(_runFlowRuntime.ContinueToNextEncounter(seed));
 	}
 
+	private void ToggleHudPause()
+	{
+		_isHudPaused = !_isHudPaused;
+		ClearCardDragState();
+		if (_pauseButton is not null)
+		{
+			_pauseButton.Text = _isHudPaused
+				? LocalizationService.Text(LocalizationKeys.PauseResume)
+				: LocalizationService.Text(LocalizationKeys.BattlePause);
+		}
+
+		if (_snapshot is not null)
+		{
+			ApplySnapshot(_snapshot);
+		}
+
+		SetFeedback(LocalizationService.Text(_isHudPaused
+			? LocalizationKeys.ToastPaused
+			: LocalizationKeys.ToastResumed));
+	}
+
 	private void AddFlowAction(string actionId, string text, Action action, bool emphasized = false)
 	{
 		var button = new Button
@@ -1836,6 +1958,7 @@ public partial class BattleHud : Control
 			Text = text,
 			CustomMinimumSize = emphasized ? new Vector2(186, 42) : new Vector2(112, 30),
 			FocusMode = FocusModeEnum.All,
+			Disabled = _isHudPaused,
 		};
 		button.AddThemeFontSizeOverride("font_size", emphasized ? 15 : 13);
 		button.Pressed += action;
@@ -1852,6 +1975,7 @@ public partial class BattleHud : Control
 			TooltipText = FormatCardTooltip(candidate),
 			CustomMinimumSize = new Vector2(164, 118),
 			FocusMode = FocusModeEnum.All,
+			Disabled = _isHudPaused,
 		};
 		button.AddThemeFontSizeOverride("font_size", 12);
 		button.AddThemeColorOverride("font_color", candidate.Kind == CardKind.Dark ? new Color(1f, 0.72f, 0.72f) : FrostText);
@@ -1921,6 +2045,12 @@ public partial class BattleHud : Control
 
 	private void RequestPKeyFromKeyboard()
 	{
+		if (_isHudPaused)
+		{
+			SetFeedback(LocalizationService.Text(LocalizationKeys.ToastPaused));
+			return;
+		}
+
 		if (_runtime is null)
 		{
 			SetFeedback(LocalizationService.Text(LocalizationKeys.BattleFeedbackNoRuntime));
@@ -1964,6 +2094,12 @@ public partial class BattleHud : Control
 
 	private void RequestEndTurn()
 	{
+		if (_isHudPaused)
+		{
+			SetFeedback(LocalizationService.Text(LocalizationKeys.ToastPaused));
+			return;
+		}
+
 		if (_runtime is null)
 		{
 			SetFeedback(LocalizationService.Text(LocalizationKeys.BattleFeedbackNoRuntime));
@@ -1982,6 +2118,12 @@ public partial class BattleHud : Control
 
 	private void RequestPlayCard(CardCombatSnapshot card, string targetId = null)
 	{
+		if (_isHudPaused)
+		{
+			SetFeedback(LocalizationService.Text(LocalizationKeys.ToastPaused));
+			return;
+		}
+
 		if (_runtime is null)
 		{
 			SetFeedback(LocalizationService.Text(LocalizationKeys.BattleFeedbackNoRuntime));
@@ -2034,10 +2176,42 @@ public partial class BattleHud : Control
 
 	private void OpenDeckPreview()
 	{
+		OpenDeckPreviewContext(
+			DeckPreviewOverlay.DeckPreviewContext.Deck,
+			_snapshot?.Progression.Deck ?? Array.Empty<DeckCardSnapshot>(),
+			_deckPreviewButton
+		);
+	}
+
+	private void OpenDrawPilePreview()
+	{
+		OpenDeckPreviewContext(
+			DeckPreviewOverlay.DeckPreviewContext.DrawPile,
+			_snapshot?.DrawPile ?? Array.Empty<DeckCardSnapshot>(),
+			_drawPilePreviewButton
+		);
+	}
+
+	private void OpenDiscardPilePreview()
+	{
+		OpenDeckPreviewContext(
+			DeckPreviewOverlay.DeckPreviewContext.DiscardPile,
+			_snapshot?.DiscardPile ?? Array.Empty<DeckCardSnapshot>(),
+			_discardPilePreviewButton
+		);
+	}
+
+	private void OpenDeckPreviewContext(
+		DeckPreviewOverlay.DeckPreviewContext context,
+		IReadOnlyList<DeckCardSnapshot> cards,
+		Control entry
+	)
+	{
 		ClearCardDragState();
-		var deck = _snapshot?.Progression.Deck ?? Array.Empty<DeckCardSnapshot>();
+		_lastDeckPreviewEntry = entry;
 		_deckPreviewOverlay.Open(
-			deck,
+			context,
+			cards,
 			_snapshot?.Progression.Gold ?? 0,
 			_snapshot?.Heat ?? 0,
 			_snapshot?.Run.CurrentLayer ?? 0
@@ -2046,7 +2220,7 @@ public partial class BattleHud : Control
 
 	private void RestoreDeckPreviewEntryFocus()
 	{
-		_deckPreviewButton?.CallDeferred(Control.MethodName.GrabFocus);
+		(_lastDeckPreviewEntry ?? _deckPreviewButton)?.CallDeferred(Control.MethodName.GrabFocus);
 	}
 
 	private void ShowPKeyTouchFlash()
@@ -3066,6 +3240,20 @@ public partial class BattleHud : Control
 		return label;
 	}
 
+	private static Button CreatePilePreviewButton(string name, string text, Action pressed)
+	{
+		var button = new Button
+		{
+			Name = name,
+			Text = text,
+			CustomMinimumSize = new Vector2(104, 28),
+			FocusMode = FocusModeEnum.All,
+		};
+		button.AddThemeFontSizeOverride("font_size", 12);
+		button.Pressed += pressed;
+		return button;
+	}
+
 	private static void ConfigureSmallStatusLabel(Label label, string text, Color color)
 	{
 		label.Text = text;
@@ -3102,6 +3290,17 @@ public partial class BattleHud : Control
 		return label;
 	}
 
+	private static void ConfigureCenteredLabel(Label label, string text, int fontSize)
+	{
+		label.Text = text;
+		label.HorizontalAlignment = HorizontalAlignment.Center;
+		label.VerticalAlignment = VerticalAlignment.Center;
+		label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+		label.MouseFilter = MouseFilterEnum.Ignore;
+		label.AddThemeFontSizeOverride("font_size", fontSize);
+		label.AddThemeColorOverride("font_color", FrostText);
+	}
+
 	private static Control CreateSpacer()
 	{
 		return new Control
@@ -3118,6 +3317,36 @@ public partial class BattleHud : Control
 		if (node is null)
 		{
 			GD.PushError($"[BattleHud] Missing required {typeof(T).Name} at path: {path}");
+		}
+
+		return node;
+	}
+
+	private static T InstantiateRequiredScene<T>(string scenePath)
+		where T : Node
+	{
+		var packedScene = ResourceLoader.Load<PackedScene>(scenePath);
+		if (packedScene is null)
+		{
+			throw new InvalidOperationException($"Missing PackedScene: {scenePath}");
+		}
+
+		var node = packedScene.Instantiate<T>();
+		if (node is null)
+		{
+			throw new InvalidOperationException($"PackedScene root has unexpected type. Path={scenePath}, Expected={typeof(T).Name}");
+		}
+
+		return node;
+	}
+
+	private static T GetRequiredChild<T>(Node parent, NodePath path)
+		where T : class
+	{
+		var node = parent.GetNodeOrNull<T>(path);
+		if (node is null)
+		{
+			throw new InvalidOperationException($"Missing required child {typeof(T).Name} at path '{path}' under '{parent.GetPath()}'.");
 		}
 
 		return node;

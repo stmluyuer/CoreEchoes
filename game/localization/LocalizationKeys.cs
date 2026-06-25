@@ -140,6 +140,10 @@ public static class LocalizationKeys
     public const string DeckPreviewTitle = "UI_DECK_PREVIEW_TITLE";
     public const string DeckPreviewClose = "UI_DECK_PREVIEW_CLOSE";
     public const string DeckPreviewSummary = "UI_DECK_PREVIEW_SUMMARY";
+    public const string DeckPreviewContextDeck = "UI_DECK_PREVIEW_CONTEXT_DECK";
+    public const string DeckPreviewContextDraw = "UI_DECK_PREVIEW_CONTEXT_DRAW";
+    public const string DeckPreviewContextDiscard = "UI_DECK_PREVIEW_CONTEXT_DISCARD";
+    public const string DeckPreviewDrawOrderHidden = "UI_DECK_PREVIEW_DRAW_ORDER_HIDDEN";
     public const string DeckPreviewEmpty = "UI_DECK_PREVIEW_EMPTY";
     public const string DeckPreviewSortObtained = "UI_DECK_PREVIEW_SORT_OBTAINED";
     public const string DeckPreviewSortType = "UI_DECK_PREVIEW_SORT_TYPE";

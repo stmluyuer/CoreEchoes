@@ -37,9 +37,9 @@
 | F017 | [终局 Boss、真结局试炼与结局](./features/F017-boss-trial-endings.md) | Done | P0 | O14 | Core 终局路线、地心之影、印记强化、暗黑卡回收、地心回生、真结局试炼、3 个结局、Runtime 快照和验证场景已完成。 |
 | F018 | [战斗 UI、低语反馈与表现](./features/F018-battle-ui-whisper-feedback.md) | Done | P1 | O15 | 正式 HUD、手牌请求、P 键低语、印记/回响显示、边缘反馈、音频请求、奖励 / 商店 / 终局状态入口和冒烟验证已完成。 |
 | F021 | [卡牌奖励预览与构筑分叉](./features/F021-card-reward-preview-archetypes.md) | Done | P1 | O16-D | 战斗奖励按钮改为简易卡牌预览，候选暴露效果 / 费用 / 标签，首批可获得卡补齐可执行效果，并让三选一尽量呈现不同主流派。 |
-| F022 | [卡组预览与卡牌详情](./features/F022-deck-preview-card-details.md) | Ready | P1 | O16-E | 参考 StS2 式大面板卡牌网格，定义战斗 / 奖励 / 商店 / 暂停中的只读牌组预览、筛选、详情和分辨率验收。 |
+| F022 | [卡组预览与卡牌详情](./features/F022-deck-preview-card-details.md) | Done | P1 | O16-E | 已实现只读卡组 / 抽牌堆 / 弃牌堆预览、动态卡牌网格、排序、第二层详情、升级预览、输入阻断、三档截图 smoke 和本地化文案；抽牌堆使用稳定展示顺序，不暴露未来抽牌顺序。 |
 | F023 | [游戏配置与资源映射迁移](./features/F023-gameplay-config-migration.md) | Done | P1 | O18-A | 玩法数据、表现资源映射和校验入口已迁移到 JSON / manifest；已移除已迁移域的代码内硬编码兜底。 |
-| F024 | [场景静态对象节点化](./features/F024-scene-authored-static-objects.md) | In Progress | P1 | O18-B | Battle HUD 根结构、顶栏、战场层、底栏和固定容器已迁入 `.tscn`；剩余 DeckPreviewOverlay、动态卡 / 敌人模板和调试 / 验证面板可后续拆。 |
+| F024 | [场景静态对象节点化](./features/F024-scene-authored-static-objects.md) | Done | P1 | O18-B | Battle HUD 固定结构、DeckPreviewOverlay 固定结构、手牌卡模板和敌人表现卡模板已迁入 `.tscn`；动态内容仍来自 Runtime 快照，工具面板不纳入本轮收口。 |
 
 ## 调试与导出辅助
 

@@ -4,7 +4,7 @@
 
 ## 当前阶段
 
-- 阶段：MVP / Jam 版主线、O17 前人工手打复核、Windows Desktop 最终导出和启动冒烟均已完成，当前无阻塞项；O16-E / F022 保持 Ready，O18-B / F024 已进入 HUD 场景静态对象节点化切片，作为可选体验 / 可维护性补强；O18-A / F023 已完成配置迁移收口。
+- 阶段：MVP / Jam 版主线、O17 前人工手打复核、Windows Desktop 最终导出和启动冒烟均已完成，当前无阻塞项；O16-E / F022 只读卡组预览、O18-A / F023 配置迁移、O18-B / F024 场景静态对象节点化均已完成。
 - 游戏目标：《地心回响》21 天 Game Jam 短流程卡牌构筑地下探索。
 - 当前框架：[单机规则型游戏开发框架_Godot轻量切片版.md](./单机规则型游戏开发框架_Godot轻量切片版.md)。
 - 当前原则：先用最小可运行链路跑通“打牌、压热值、忍住不要碰 P 键”，再扩内容和表现。
@@ -48,12 +48,12 @@
 | O16-B | [完整可通关 Run 流程](./tasks/M16-polish-playtest-content-cut.md) | Done | 正式 HUD 已能串联战斗、奖励、事件、商店、继续下潜、Boss / 试炼、结局和返回主菜单；完整 Run 冒烟覆盖两条终局路线 |
 | O16-C | [人工通关调参、修 Bug 和内容压缩](./tasks/O16-C-playtest-tuning-checklist.md) | Done | 自动回归、三档截图和正式 HUD 人工通关复核均已完成；当前未发现阻塞问题 |
 | O16-D | [F021 卡牌奖励预览与构筑分叉](./features/F021-card-reward-preview-archetypes.md) | Done | 战斗结束三选一奖励显示费用、目标、效果和标签；奖励池卡牌补齐可执行效果，候选尽量按主流派拉开差异 |
-| O16-E | [F022 卡组预览与卡牌详情](./features/F022-deck-preview-card-details.md) | Ready | StS2 式只读卡组预览大面板，覆盖战斗 / 奖励 / 商店 / 暂停入口、卡牌详情、筛选和分辨率验收；尚未实现 |
+| O16-E | [F022 卡组预览与卡牌详情](./features/F022-deck-preview-card-details.md) | Done | StS2 式只读卡组预览大面板已接入 Battle HUD，覆盖牌组 / 抽牌堆 / 弃牌堆入口、卡牌详情、排序、升级预览、输入阻断和分辨率 smoke；抽牌堆不暴露未来抽牌顺序 |
 
 ## P1：体验收口
 
 - 人工通关调参：已按 [O16-C 检查清单](./tasks/O16-C-playtest-tuning-checklist.md) 完成正式 HUD 手打复核，当前没有阻塞问题。
-- [F022 卡组预览与卡牌详情](./features/F022-deck-preview-card-details.md)：Ready。作为当前长期牌组只读预览的可选体验补强，不阻塞已完成的版本收口。
+- [F022 卡组预览与卡牌详情](./features/F022-deck-preview-card-details.md)：Done。当前已可在 Battle HUD 中只读查看长期牌组、抽牌堆和弃牌堆，并进入卡牌详情。
 - 最终提交材料整理与平台要求复查。
 - 卡牌、敌人、事件和 Boss 的数值调参。
 - 战斗 UI 适配 1920x1080 和 640x360。
@@ -63,7 +63,7 @@
 - [F019 运行时调试控制台适配](./features/F019-runtime-debug-console.md)：Done。当前可以在开发 / Debug 运行中查看战斗、Run、P 键、终局、事件和日志；首版保持只读，不改权威状态。
 - [F020 开发期控制台调试指令](./features/F020-dev-debug-commands.md)：Done。当前可以在开发 / Debug 运行中用 `dbg` 指令快速构造热值、生命、金币、P 键、奖励、商店、Run 和终局状态，正式导出默认禁用。
 - [F023 游戏配置与资源映射迁移](./features/F023-gameplay-config-migration.md)：Done。玩法数据、表现资源映射和校验入口已迁移到 JSON / manifest，已移除已迁移域的代码内硬编码兜底。
-- [F024 场景静态对象节点化](./features/F024-scene-authored-static-objects.md)：In Progress。Battle HUD 根结构、顶栏、战场层、底栏和固定容器已迁入 `.tscn`；动态手牌 / 敌人 / 流程按钮仍由 Runtime 刷新，DeckPreviewOverlay 和模板化可后续拆。
+- [F024 场景静态对象节点化](./features/F024-scene-authored-static-objects.md)：Done。Battle HUD 固定结构、DeckPreviewOverlay 固定结构、手牌卡模板和敌人表现卡模板已迁入 `.tscn`；动态内容仍由 Runtime 快照刷新，RuntimeConsole / 验证面板不纳入本轮收口。
 
 ## P2：暂缓
 
@@ -79,10 +79,10 @@
 ## 当前推荐下一任务
 
 ```text
-MVP / Jam 版收口已完成；按需整理最终提交材料，或继续 O16-E / F022、O18-B / F024 的剩余体验 / 可维护性切片
+MVP / Jam 版收口、F022 只读卡组预览、F023 配置迁移和 F024 场景静态对象节点化均已完成；按需整理最终提交材料或另开新的体验 / 可维护性切片
 ```
 
-理由：O16-C 人工复核、O17 Windows Desktop 最终导出和启动冒烟均已由用户确认完成，当前没有阻塞项。F022 尚未实现，但它是可选 P1 体验补强；F023 已完成配置迁移收口；F024 已完成正式 Battle HUD 的主要固定结构场景化，剩余切片不影响当前版本收口。
+理由：O16-C 人工复核、O17 Windows Desktop 最终导出和启动冒烟均已由用户确认完成，当前没有阻塞项。F022 已完成只读卡组预览体验补强；F023 已完成配置迁移收口；F024 已按两刀完成 DeckPreviewOverlay 场景化和手牌 / 敌人模板化，不继续保留“拼多多式”剩余拆分项。
 
 F009 导出检查和 O17 最终导出均已完成；后续只需按实际提交平台整理材料并复查平台要求。
 
@@ -92,7 +92,7 @@ F009 导出检查和 O17 最终导出均已完成；后续只需按实际提交�
 - 正式 HUD 已有 MVP 版本；正式美术、正式音效、完整本地化和终局长演出仍可作为赛后品质提升项。
 - Boss 数值、试炼热值、结局文本和通关节奏已完成人工复核；后续仍可根据更多玩家反馈继续调优。
 - F012-F018 的卡牌数据、敌人数据、下潜脚本、经济 / 热值数值、音频和 HUD 资源映射已按 F023 迁入数据入口；后续内容扩展应先更新 JSON / manifest 与校验。
-- F024 已把正式 Battle HUD 主要固定节点迁入 `ui/combat/battle_hud.tscn`；后续若继续拆 DeckPreviewOverlay、动态卡 / 敌人模板、验证场景或 RuntimeConsole，应保持动态内容来自 Runtime 快照。
+- F024 已把正式 Battle HUD 主要固定节点、DeckPreviewOverlay 固定结构、手牌卡模板和敌人表现卡模板迁入 `.tscn`；后续若另开工具 UI 场景化任务，仍应保持动态内容来自 Runtime 快照。
 - 赛事提交平台、压缩格式和截止时区仍需在实际提交时以官方页面为准。
 - Godot 显示工程名、Windows 导出默认文件名、C# assembly 和工程文件名已统一为 `CoreEchoes`。
 - 正式美术、音效和字体授权需要按 [F008](./features/F008-resource-organization.md) 继续记录。

@@ -67,6 +67,8 @@ public partial class BattleHudSmokeValidation : Control
         Assert(_hud.EnemyStatusText.Contains("HP 24/24"), "HUD should show enemy health.");
         Assert(_hud.EnemyStatusText.Contains("Intent attack 6"), "HUD should show enemy intent.");
         Assert(_hud.HandCardCount > 0, "HUD should create hand cards.");
+        Assert(_hud.HandCardUsesTemplateForSmokeTest, "HUD hand cards should be instantiated from their PackedScene template.");
+        Assert(_hud.EnemyPanelUsesTemplateForSmokeTest, "HUD enemy panels should be instantiated from their PackedScene template.");
         Assert(_hud.HandUsesFanLayoutForSmokeTest, "HUD hand should use a fan layout container.");
         Assert(_hud.HandFanRotatedCardCountForSmokeTest >= 2, "HUD hand fan should rotate outer cards.");
         _hud.BeginFirstCardDragForSmokeTest();
@@ -78,6 +80,7 @@ public partial class BattleHudSmokeValidation : Control
         Assert(_hud.ActivePKeyIconPathForSmokeTest.Contains("p_key_safe.png"), "HUD should use generated O17 safe P-key icon.");
         Assert(_hud.GeneratedStatusIconCountForSmokeTest >= 4, "HUD should use generated O17 status icons.");
         Assert(_hud.UsesGeneratedCardFrameForSmokeTest, "HUD should use generated O17 card frame assets.");
+        Assert(_hud.DeckPreviewOverlayUsesSceneForSmokeTest, "Deck preview overlay should be instantiated from its scene.");
         Assert(!_hud.HeartMarkVisible, "HUD should hide heart marks before first touch.");
         Assert(!_hud.RestraintEchoVisible, "HUD should hide restraint echo before it is gained.");
         Assert(_hud.PKeyHintText.Contains("Keyboard P"), "HUD should show localized keyboard P hint.");
@@ -109,6 +112,43 @@ public partial class BattleHudSmokeValidation : Control
         _hud.CloseDeckPreviewForSmokeTest();
         Assert(!_hud.DeckPreviewOpenForSmokeTest, "Deck preview should close without changing combat state.");
         Assert(_hud.SnapshotForSmokeTest.Progression.Deck.Count == snapshot.Progression.Deck.Count, "Deck preview sorting should not mutate the Runtime deck.");
+        _hud.OpenDrawPilePreviewForSmokeTest();
+        Assert(_hud.DeckPreviewOpenForSmokeTest, "Draw pile preview should open from the battle HUD.");
+        Assert(_hud.DeckPreviewContextForSmokeTest == "DrawPile", "Draw pile preview should use the draw pile context.");
+        Assert(_hud.DeckPreviewCardCountForSmokeTest == snapshot.DrawPile.Count, "Draw pile preview should show the public draw pile collection.");
+        Assert(_hud.DeckPreviewPrimarySortForSmokeTest != "Obtained", "Draw pile preview should not expose obtained-order sorting.");
+        _hud.OpenFirstDeckPreviewDetailForSmokeTest();
+        Assert(_hud.DeckPreviewDetailOpenForSmokeTest, "Draw pile preview should reuse the card detail layer.");
+        _hud.CloseDeckPreviewForSmokeTest();
+        _hud.OpenDiscardPilePreviewForSmokeTest();
+        Assert(_hud.DeckPreviewOpenForSmokeTest, "Discard pile preview should open from the battle HUD.");
+        Assert(_hud.DeckPreviewContextForSmokeTest == "DiscardPile", "Discard pile preview should use the discard pile context.");
+        Assert(_hud.DeckPreviewCardCountForSmokeTest == snapshot.DiscardPile.Count, "Discard pile preview should support empty discard snapshots.");
+        _hud.CloseDeckPreviewForSmokeTest();
+
+        _hud.StartDefaultCombatForSmokeTest(12);
+        _hud.UpgradeFirstDeckCardForSmokeTest();
+        var upgradedCardId = _hud.SnapshotForSmokeTest.Progression.Deck.First(card => card.IsUpgraded).InstanceId;
+        _hud.OpenDeckPreviewForSmokeTest();
+        Assert(_hud.DeckPreviewFirstCardInstanceIdForSmokeTest == upgradedCardId, "Deck preview should keep upgraded deck instances visible in obtained order.");
+        _hud.OpenFirstDeckPreviewDetailForSmokeTest();
+        Assert(_hud.DeckPreviewDetailBodyForSmokeTest.Contains("Upgraded"), "Deck preview details should show upgraded card state.");
+        _hud.CloseDeckPreviewForSmokeTest();
+        _hud.StartDefaultCombatForSmokeTest(12);
+
+        var pausedSnapshot = _hud.SnapshotForSmokeTest;
+        _hud.ToggleHudPauseForSmokeTest();
+        Assert(_hud.HudPausedForSmokeTest, "Battle HUD pause should enter a paused UI state.");
+        _hud.OpenDeckPreviewForSmokeTest();
+        Assert(_hud.DeckPreviewOpenForSmokeTest, "Deck preview should open while the Battle HUD is paused.");
+        _hud.CloseDeckPreviewForSmokeTest();
+        _hud.EndTurnForSmokeTest();
+        _hud.RequestPKeyForSmokeTest();
+        Assert(_hud.SnapshotForSmokeTest.TurnNumber == pausedSnapshot.TurnNumber, "Paused deck preview flow should not advance turns.");
+        Assert(_hud.SnapshotForSmokeTest.Player.ActionPoints == pausedSnapshot.Player.ActionPoints, "Paused deck preview flow should not spend AP.");
+        Assert(_hud.SnapshotForSmokeTest.Temptation.HeartMarks == pausedSnapshot.Temptation.HeartMarks, "Paused deck preview flow should not touch the P key.");
+        _hud.ToggleHudPauseForSmokeTest();
+        Assert(!_hud.HudPausedForSmokeTest, "Battle HUD pause should resume after toggling.");
 
         _hud.ClickPKeyForSmokeTest();
         Assert(_hud.FeedbackText.Contains("mouse"), "Mouse click on P key should only show a localized warning.");
@@ -206,12 +246,27 @@ public partial class BattleHudSmokeValidation : Control
         Assert(rewardText.Contains("Target") || rewardText.Contains("No Target"), "Reward card preview should show target information.");
         Assert(rewardText.Contains("Attack") || rewardText.Contains("攻击") || rewardText.Contains("Freeze") || rewardText.Contains("冻结") || rewardText.Contains("Block") || rewardText.Contains("格挡"), "Reward card preview should show archetype information.");
         Assert(rewardText.Contains("Deal") || rewardText.Contains("造成") || rewardText.Contains("Gain") || rewardText.Contains("获得") || rewardText.Contains("Lower") || rewardText.Contains("热值"), "Reward card preview should show effect text.");
+        var rewardCandidateCount = _hud.SnapshotForSmokeTest.Progression.Reward.Candidates.Count;
+        _hud.OpenDeckPreviewForSmokeTest();
+        Assert(_hud.DeckPreviewOpenForSmokeTest, "Reward state should allow opening the deck preview.");
+        _hud.CloseDeckPreviewForSmokeTest();
+        Assert(_hud.SnapshotForSmokeTest.Progression.Reward.IsAvailable, "Closing deck preview during reward should keep reward available.");
+        Assert(!_hud.SnapshotForSmokeTest.Progression.Reward.IsClaimed, "Closing deck preview during reward should not claim the reward.");
+        Assert(_hud.SnapshotForSmokeTest.Progression.Reward.Candidates.Count == rewardCandidateCount, "Closing deck preview during reward should preserve candidates.");
 
         _hud.StartDefaultCombatForSmokeTest(12);
         _hud.BeginShopForSmokeTest();
         Assert(_hud.ProgressStatusText.Contains("Shop: Open"), "Shop state should be visible in formal HUD.");
         Assert(_hud.ProgressStatusText.Contains("Cards 3/3"), "Shop state should show stock count.");
         Assert(_hud.LastAudioRequestIdForSmokeTest == "shop_open", "Opening shop should request shop open SFX.");
+        var shopGold = _hud.SnapshotForSmokeTest.Progression.Gold;
+        var availableShopItems = _hud.SnapshotForSmokeTest.Progression.Shop.Items.Count(item => !item.IsPurchased);
+        _hud.OpenDeckPreviewForSmokeTest();
+        Assert(_hud.DeckPreviewOpenForSmokeTest, "Shop state should allow opening the deck preview.");
+        _hud.CloseDeckPreviewForSmokeTest();
+        Assert(_hud.SnapshotForSmokeTest.Progression.Shop.IsActive, "Closing deck preview during shop should keep the shop open.");
+        Assert(_hud.SnapshotForSmokeTest.Progression.Gold == shopGold, "Closing deck preview during shop should not spend gold.");
+        Assert(_hud.SnapshotForSmokeTest.Progression.Shop.Items.Count(item => !item.IsPurchased) == availableShopItems, "Closing deck preview during shop should not buy items.");
 
         _hud.StartDefaultCombatForSmokeTest(12);
         _hud.AdvanceToTrialFinaleForSmokeTest();

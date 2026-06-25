@@ -2,7 +2,7 @@
 
 ## 元数据
 
-- 状态：In Progress
+- 状态：Done
 - 优先级：P1
 - 适用阶段：MVP 收口 / 后续可维护性改造
 - 主要层：Runtime、场景、Presentation / UI、资源 / 配置、工具 / 文档
@@ -45,8 +45,9 @@
 - 正式入口是 `project.godot -> scenes/main_menu.tscn -> scenes/combat_scene.tscn -> ui/combat/battle_hud.tscn`；`scenes/game_scene.tscn` 仍是通用占位场景，`scenes/combat_validation_scene.tscn` 是验证用 harness。
 - 第一刀已完成：`BuildLayout()` 中每次启动都存在的背景、遮罩、边缘反馈、P 键触碰覆盖层、HUD 根容器、玩家受击覆盖层和卡组预览挂载点已迁入 `ui/combat/battle_hud.tscn`，`BattleHud.cs` 通过导出 `NodePath` 绑定。
 - 第二刀已完成：`BuildTopBar()`、`BuildBattlefield()`、`BuildBottomBar()` 中固定栏位、状态 Label、按钮、进度条、手牌容器、敌人行容器和流程动作容器已迁入 `ui/combat/battle_hud.tscn`；`BattleHud.cs` 只负责绑定节点、刷新文本 / 贴图 / 可见性并连接按钮信号。
-- 动态手牌卡、敌人表现卡、奖励候选、商店商品和流程动作按钮仍由 Runtime 根据快照创建或清理；`EnemyRow`、`HandFan`、`FlowActions` 等固定容器保留在场景中。
-- `DeckPreviewOverlay`、`RuntimeConsole` 和 `CombatValidationController` 也存在代码构建的固定 UI，但它们不是第一刀目标；正式 HUD 稳定后再逐个拆。
+- 本轮第一刀已完成：`DeckPreviewOverlay` 的固定遮罩、面板、排序行、详情层和导航按钮已迁入独立 `ui/combat/deck_preview_overlay.tscn`；动态卡牌网格仍由 Runtime 快照刷新。
+- 本轮第二刀已完成：手牌卡和敌人表现卡已改为 `ui/combat/hand_card_button.tscn`、`ui/combat/enemy_panel.tscn` 模板实例化；名称、费用、贴图、血量、意图和交互仍由 Runtime / HUD 根据快照填充。
+- 奖励候选、商店商品和流程动作按钮仍由 Runtime 根据快照动态创建；`RuntimeConsole` 和 `CombatValidationController` 属于开发 / 验证工具，不纳入本轮 F024 收口范围。
 - `AudioManager` 创建的播放器节点属于服务内部运行节点，不影响场景布置；`RippleButton` 内部子节点属于控件封装，不作为本功能首版静态布景迁移对象。
 
 ## 当前优先迁移清单
@@ -55,9 +56,9 @@
 |---|---|---|---|---|
 | 1 | `ui/combat/BattleHud.cs` 的 `BuildLayout()` 固定背景、遮罩、边缘反馈、根容器和覆盖层 | `ui/combat/battle_hud.tscn` 中的可编辑节点 | 已完成；这些节点现在由场景持有，Runtime 绑定和刷新 | Battle HUD smoke + 三档截图目检已通过 |
 | 2 | `BuildTopBar()`、`BuildBattlefield()`、`BuildBottomBar()` 中固定面板、容器、状态 Label、按钮和占位容器 | `battle_hud.tscn` 的固定 UI 层级 | 已完成；顶栏、战场层、底栏和固定容器现在可在编辑器中布置 | Battle HUD smoke + 640x360 布局检查已通过 |
-| 3 | `DeckPreviewOverlay` 的固定遮罩、面板、排序行、详情层和导航按钮 | 独立 `deck_preview_overlay.tscn` 或 `battle_hud.tscn` 子场景 | 卡组预览是固定 UI 结构，适合编辑器布置；卡牌网格内容仍动态刷新 | F022 相关 smoke / 手动预览 |
-| 4 | `CombatValidationController` 的固定验证面板结构 | 测试专用场景节点 | 降低验证控制器代码噪声，但不影响正式玩家体验 | 现有 combat smoke |
-| 5 | `RuntimeConsole` 的固定控制台面板结构 | 调试控制台场景或子场景 | 便于后续调试 UI 调整；优先级低于正式 HUD | runtime console smoke |
+| 3 | `DeckPreviewOverlay` 的固定遮罩、面板、排序行、详情层和导航按钮 | 独立 `deck_preview_overlay.tscn` | 已完成；卡组预览固定外壳现在可在编辑器中布置，卡牌网格内容仍动态刷新 | Battle HUD smoke 已通过 |
+| 4 | 动态手牌卡和敌人表现卡 | `hand_card_button.tscn` / `enemy_panel.tscn` 模板 | 已完成；模板只描述显示结构，具体内容仍来自 Runtime 快照 | Battle HUD smoke 已通过 |
+| 5 | `CombatValidationController` / `RuntimeConsole` 工具面板 | 暂不迁移 | 本轮 F024 两刀收口不继续拆工具 UI，避免维护性任务无限扩张 | 后续如长期维护调试 UI 可另开小任务 |
 
 ## 静态与动态对象边界
 
@@ -66,7 +67,8 @@
 | 固定背景、遮罩、边缘反馈、全屏覆盖层 | 迁入 `.tscn`，Runtime 只切换可见性、颜色、透明度或贴图。 |
 | 固定栏位、面板、容器、按钮、状态文本 | 迁入 `.tscn`，Runtime 通过导出路径绑定并刷新文本、进度和信号。 |
 | 固定插槽容器，例如敌人行、手牌区、奖励动作区 | 容器迁入 `.tscn`，容器内的动态子项继续由 Runtime 创建或池化。 |
-| 动态手牌、敌人卡、奖励候选、商店商品 | 首版保持 Runtime 创建，因为数量、状态和交互都来自快照。后续可改为 `PackedScene` 模板实例化。 |
+| 动态手牌、敌人卡 | 使用 `PackedScene` 模板实例化，模板只描述显示结构；真实名称、费用、贴图、血量、意图和可交互状态仍来自 Runtime 快照。 |
+| 奖励候选、商店商品、流程动作按钮 | 首版保持 Runtime 创建，因为数量、状态、按钮命令和可见性都来自快照。 |
 | 规则数据、卡牌定义、敌人定义、下潜脚本 | 不属于本功能，继续按 Core / F023 边界处理。 |
 
 ## UI / 场景编辑要求
@@ -153,15 +155,15 @@
 
 ## 开放问题
 
-- `DeckPreviewOverlay` 是否拆成独立 `.tscn`；推荐在 Battle HUD 固定结构迁完后单独处理，避免和 F022 的交互细节混在同一切片。
-- 动态手牌和敌人 UI 后续是否改为 `PackedScene` 模板实例化；推荐首版只迁容器，等固定结构稳定后再评估模板化。该问题不阻塞第一刀实现。
-- `CombatValidationController` 和 `RuntimeConsole` 的固定面板结构是否继续场景化；推荐低于正式 HUD 和 DeckPreviewOverlay。
+- `DeckPreviewOverlay` 已拆成独立 `.tscn`。
+- 动态手牌和敌人 UI 已改为 `PackedScene` 模板实例化。
+- `CombatValidationController` 和 `RuntimeConsole` 的固定面板结构不作为本轮 F024 剩余项；如后续需要长期维护调试 UI，再单独开工具 UI 场景化任务。
 
 ## 实现交接提示
 
 1. 先读本文件、[F018](./F018-battle-ui-whisper-feedback.md)、[F023](./F023-gameplay-config-migration.md)，再打开 `ui/combat/battle_hud.tscn` 和 `ui/combat/BattleHud.cs`。
-2. 当前 `BattleHud` 根结构、顶栏、战场层、底栏和固定容器已迁入 `battle_hud.tscn`；继续改动时优先维护这些场景节点和对应导出路径。
+2. 当前 `BattleHud` 根结构、顶栏、战场层、底栏和固定容器已迁入 `battle_hud.tscn`；`DeckPreviewOverlay` 固定结构已迁入 `deck_preview_overlay.tscn`；手牌卡和敌人表现卡模板已迁入 `hand_card_button.tscn` / `enemy_panel.tscn`。
 3. C# 中继续通过导出 `NodePath` 和必需节点绑定方法访问这些节点，缺失时 `GD.PushError` 并停止初始化；不要静默创建替代节点掩盖场景错误。
 4. 动态敌人、手牌、奖励 / 商店动作按钮继续由 Runtime 根据快照刷新，暂不改规则和数据来源。
-5. 下一刀可选方向是把 `DeckPreviewOverlay` 拆成独立 `.tscn`，或为动态手牌 / 敌人 UI 增加 `PackedScene` 模板；二者都应保持内容来自 Runtime 快照。
-6. 完成后运行 Battle HUD smoke 或等价 Godot 冒烟，并检查三档截图；最终报告哪些节点已从代码生成迁入场景、哪些仍保留动态创建。
+5. 本轮 F024 已按两刀收口：`DeckPreviewOverlay` 场景化、手牌 / 敌人模板化。后续不要把 RuntimeConsole 或验证面板继续挂作 F024 未完成项。
+6. 已通过 `dotnet build --no-restore CoreEchoes.csproj` 和 Godot MCP 运行 `res://tests/combat/battle_hud_smoke_validation.tscn`；三档截图已刷新到本地忽略目录。

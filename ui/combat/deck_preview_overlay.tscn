@@ -1,0 +1,223 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/combat/DeckPreviewOverlay.cs" id="1_deck_preview_overlay"]
+
+[node name="DeckPreviewOverlay" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+script = ExtResource("1_deck_preview_overlay")
+
+[node name="DeckPreviewBackground" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+color = Color(0.015, 0.02, 0.028, 0.94)
+
+[node name="DeckPreviewMargin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 18
+
+[node name="DeckPreviewPanel" type="PanelContainer" parent="DeckPreviewMargin"]
+layout_mode = 2
+
+[node name="DeckPreviewContentMargin" type="MarginContainer" parent="DeckPreviewMargin/DeckPreviewPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 14
+
+[node name="DeckPreviewContent" type="VBoxContainer" parent="DeckPreviewMargin/DeckPreviewPanel/DeckPreviewContentMargin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="DeckPreviewTopRow" type="HBoxContainer" parent="DeckPreviewMargin/DeckPreviewPanel/DeckPreviewContentMargin/DeckPreviewContent"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="DeckPreviewCloseButton" type="Button" parent="DeckPreviewMargin/DeckPreviewPanel/DeckPreviewContentMargin/DeckPreviewContent/DeckPreviewTopRow"]
+custom_minimum_size = Vector2(92, 38)
+layout_mode = 2
+text = "Back"
+
+[node name="DeckPreviewTitle" type="Label" parent="DeckPreviewMargin/DeckPreviewPanel/DeckPreviewContentMargin/DeckPreviewContent/DeckPreviewTopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Deck"
+autowrap_mode = 3
+
+[node name="DeckPreviewSummary" type="Label" parent="DeckPreviewMargin/DeckPreviewPanel/DeckPreviewContentMargin/DeckPreviewContent/DeckPreviewTopRow"]
+layout_mode = 2
+text = "--"
+horizontal_alignment = 2
+autowrap_mode = 3
+
+[node name="DeckPreviewSortRow" type="HFlowContainer" parent="DeckPreviewMargin/DeckPreviewPanel/DeckPreviewContentMargin/DeckPreviewContent"]
+layout_mode = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 6
+
+[node name="DeckPreviewSortObtained" type="Button" parent="DeckPreviewMargin/DeckPreviewPanel/DeckPreviewContentMargin/DeckPreviewContent/DeckPreviewSortRow"]
+custom_minimum_size = Vector2(132, 36)
+layout_mode = 2
+text = "Obtained"
+
+[node name="DeckPreviewSortType" type="Button" parent="DeckPreviewMargin/DeckPreviewPanel/DeckPreviewContentMargin/DeckPreviewContent/DeckPreviewSortRow"]
+custom_minimum_size = Vector2(132, 36)
+layout_mode = 2
+text = "Type"
+
+[node name="DeckPreviewSortCost" type="Button" parent="DeckPreviewMargin/DeckPreviewPanel/DeckPreviewContentMargin/DeckPreviewContent/DeckPreviewSortRow"]
+custom_minimum_size = Vector2(132, 36)
+layout_mode = 2
+text = "Cost"
+
+[node name="DeckPreviewSortName" type="Button" parent="DeckPreviewMargin/DeckPreviewPanel/DeckPreviewContentMargin/DeckPreviewContent/DeckPreviewSortRow"]
+custom_minimum_size = Vector2(132, 36)
+layout_mode = 2
+text = "Name"
+
+[node name="DeckPreviewContextHint" type="Label" parent="DeckPreviewMargin/DeckPreviewPanel/DeckPreviewContentMargin/DeckPreviewContent"]
+layout_mode = 2
+text = "Deck"
+autowrap_mode = 3
+
+[node name="DeckPreviewUpgradeToggle" type="CheckButton" parent="DeckPreviewMargin/DeckPreviewPanel/DeckPreviewContentMargin/DeckPreviewContent"]
+layout_mode = 2
+text = "Show upgrades"
+
+[node name="DeckPreviewScroll" type="ScrollContainer" parent="DeckPreviewMargin/DeckPreviewPanel/DeckPreviewContentMargin/DeckPreviewContent"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="DeckPreviewGrid" type="GridContainer" parent="DeckPreviewMargin/DeckPreviewPanel/DeckPreviewContentMargin/DeckPreviewContent/DeckPreviewScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+columns = 5
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+
+[node name="DeckPreviewEmpty" type="Label" parent="DeckPreviewMargin/DeckPreviewPanel/DeckPreviewContentMargin/DeckPreviewContent"]
+layout_mode = 2
+size_flags_vertical = 3
+text = "No cards"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="DeckPreviewDetailLayer" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+
+[node name="DeckPreviewDetailDimmer" type="ColorRect" parent="DeckPreviewDetailLayer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+color = Color(0, 0, 0, 0.55)
+
+[node name="DeckPreviewDetailPanel" type="PanelContainer" parent="DeckPreviewDetailLayer"]
+custom_minimum_size = Vector2(520, 420)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = -210.0
+offset_right = 260.0
+offset_bottom = 210.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+
+[node name="DeckPreviewDetailMargin" type="MarginContainer" parent="DeckPreviewDetailLayer/DeckPreviewDetailPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 16
+
+[node name="DeckPreviewDetailContent" type="VBoxContainer" parent="DeckPreviewDetailLayer/DeckPreviewDetailPanel/DeckPreviewDetailMargin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="DeckPreviewDetailTopRow" type="HBoxContainer" parent="DeckPreviewDetailLayer/DeckPreviewDetailPanel/DeckPreviewDetailMargin/DeckPreviewDetailContent"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="DeckPreviewDetailTitle" type="Label" parent="DeckPreviewDetailLayer/DeckPreviewDetailPanel/DeckPreviewDetailMargin/DeckPreviewDetailContent/DeckPreviewDetailTopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "--"
+autowrap_mode = 3
+
+[node name="DeckPreviewDetailCloseButton" type="Button" parent="DeckPreviewDetailLayer/DeckPreviewDetailPanel/DeckPreviewDetailMargin/DeckPreviewDetailContent/DeckPreviewDetailTopRow"]
+custom_minimum_size = Vector2(92, 34)
+layout_mode = 2
+text = "Back"
+
+[node name="DeckPreviewDetailBody" type="Label" parent="DeckPreviewDetailLayer/DeckPreviewDetailPanel/DeckPreviewDetailMargin/DeckPreviewDetailContent"]
+layout_mode = 2
+size_flags_vertical = 3
+text = "--"
+autowrap_mode = 3
+
+[node name="DeckPreviewDetailPosition" type="Label" parent="DeckPreviewDetailLayer/DeckPreviewDetailPanel/DeckPreviewDetailMargin/DeckPreviewDetailContent"]
+layout_mode = 2
+text = "--"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="DeckPreviewDetailPreviousButton" type="Button" parent="DeckPreviewDetailLayer"]
+custom_minimum_size = Vector2(116, 44)
+layout_mode = 1
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 32.0
+offset_top = -22.0
+offset_right = 148.0
+offset_bottom = 22.0
+text = "Previous"
+
+[node name="DeckPreviewDetailNextButton" type="Button" parent="DeckPreviewDetailLayer"]
+custom_minimum_size = Vector2(116, 44)
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -148.0
+offset_top = -22.0
+offset_right = -32.0
+offset_bottom = 22.0
+text = "Next"
