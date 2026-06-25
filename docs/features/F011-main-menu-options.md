@@ -75,7 +75,7 @@
 - 选项菜单和由它打开的设置、语言、控制、显示、开发人员名单小面板都使用标题区域作为拖拽把手；拖拽后应限制在当前 Viewport 内。
 - 视觉先复用现有 Theme、字体和占位 UI 资源，可使用深色背景、居中文字和轻量高亮，目标气质参考暗色游戏菜单，但不在本功能中锁定正式美术主题。
 - 语言设置应出现在选项主面板中，位于 `显示` 和 `开发人员名单` 之间，而不是主菜单首屏的独立语言按钮。
-- `设置` 页第一版提供 Master / BGM / SFX / UI 音量滑杆；`显示` 页第一版提供窗口、全屏、无边框全屏和 1920x1080、1280x720、当前窗口尺寸；`控制` 与 `开发人员名单` 仍显示“后续补充”。
+- `设置` 页第一版提供主音量、音乐音量、音效音量、界面音效音量滑杆；`显示` 页第一版提供窗口、全屏、无边框全屏和 1920x1080、1280x720、当前窗口尺寸；`控制` 与 `开发人员名单` 仍显示“后续补充”。
 - 所有可见文案都应通过 `LocalizationKeys` 和 `assets/localization/ui.csv` 管理，不再新增长期裸字符串。
 
 ## 边界约束
@@ -92,7 +92,7 @@
 - 配置字段：复用 `UserSettings.MasterVolume`、`BgmVolume`、`SfxVolume`、`UiVolume`、`WindowMode`、`ResolutionWidth`、`ResolutionHeight` 和 `Language`。
 - 保存路径：复用 `UserSettingsStore.DefaultPath = "user://settings.json"`。
 - 语言允许值：沿用 F006 / F010 的 `auto`、`zh_CN`、`en`。
-- 第一版语言控件使用三个独立按钮：`自动`、`简体中文`、`English`，覆盖全部允许值。
+- 第一版语言控件使用三个独立按钮：`自动`、`简体中文`、`英语`，覆盖全部允许值。
 - 第一版显示控件使用三个窗口模式按钮和三个分辨率按钮：`windowed`、`fullscreen`、`borderless_fullscreen`、`1920x1080`、`1280x720` 和当前窗口尺寸。
 - 新增本地化 key 建议覆盖：
   - 主菜单：选项、退出游戏。
@@ -110,7 +110,7 @@
 6. Given 用户在设置中切换语言，When 保存配置成功，Then `user://settings.json` 的 `language` 字段更新，当前主菜单和选项菜单文案立即刷新。
 7. Given 用户在设置中切换语言，When 保存配置失败，Then 当前 UI 不崩溃，并输出可诊断错误。
 8. Given 当前 locale 为中文或英文，When 主菜单和选项菜单显示，Then 所有新增可见文案都使用本地化 key 对应文本。
-9. Given 用户调整 Master / BGM / SFX / UI 音量，When 保存成功，Then `user://settings.json` 中对应音量字段更新，并立即应用到 Godot 音频总线。
+9. Given 用户调整主音量、音乐音量、音效音量或界面音效音量，When 保存成功，Then `user://settings.json` 中对应音量字段更新，并立即应用到 Godot 音频总线。
 10. Given 用户在显示页选择窗口模式或分辨率，When 保存成功，Then `user://settings.json` 中 `window_mode`、`resolution_width`、`resolution_height` 更新，并立即应用到当前窗口。
 11. Given 用户调整任一设置，When 保存失败，Then 当前 UI 不崩溃，并给出日志或可见状态反馈，不阻止返回主菜单。
 12. Given 选项页显示 `控制`、`开发人员名单`，When 用户点击任一入口，Then 另开对应占位小面板并显示“后续补充”，不触发缺失节点、空白错误页或异常。
@@ -128,7 +128,7 @@
 ## 实现记录
 
 - `scenes/main_menu.tscn`：主菜单首屏改为开始游戏、选项、退出游戏；新增可拖拽 `OptionsPanel`，语言作为选项主面板项目放在显示和开发人员名单之间；新增设置 / 控制 / 显示 / 开发人员名单小面板、语言小面板，以及各面板右上角 `X`。
-- `scenes/main_menu.tscn`：设置小面板接入 Master / BGM / SFX / UI 音量滑杆；显示小面板接入窗口 / 全屏 / 无边框全屏和 1920x1080 / 1280x720 / 当前窗口尺寸按钮。
+- `scenes/main_menu.tscn`：设置小面板接入主音量、音乐音量、音效音量、界面音效音量滑杆；显示小面板接入窗口 / 全屏 / 无边框全屏和 1920x1080 / 1280x720 / 当前窗口尺寸按钮。
 - `ui/menus/MainMenu.cs`：接入选项面板打开 / 关闭、二级小面板打开 / 关闭、标题栏拖拽、音量保存与应用、显示保存与应用、语言按钮保存和当前 UI 文案刷新。
 - `game/localization/LocalizationKeys.cs` 和 `assets/localization/ui.csv`：新增主菜单选项、退出、设置分类、语言选项、音量设置、显示设置和占位页文案 key。
 - `tests/ui/main_menu_options_smoke_validation.tscn` 和 `tests/ui/MainMenuOptionsSmokeValidation.cs`：新增并扩展 F011 冒烟验证，覆盖选项主面板、二级小面板、音量滑杆、显示设置、语言小面板、语言按钮和关闭行为。
@@ -141,7 +141,7 @@
 - Godot MCP 运行 `res://tests/ui/main_menu_options_smoke_validation.tscn`：通过，输出 `[MainMenuOptionsSmokeValidation] Passed.`，errors 为空。
 - Godot MCP 运行 `res://tests/ui/ui_smoke_validation.tscn`：通过，输出 `[UiSmokeValidation] Passed.`，errors 为空。
 - Godot MCP 运行 `res://scenes/main_menu.tscn`：通过，输出 `[MainMenu] Ready.`，errors 为空。
-- Godot MCP 尝试运行 `res://tests/localization/localization_smoke_validation.tscn`：场景快速退出后 MCP 未保留可读取输出，未取得可记录结果；新增本地化 key 已由 `tests/localization/LocalizationSmokeValidation.cs` 补充断言，后续可用本地 Godot 命令行或编辑器再复查。
+- Godot MCP 运行 `res://tests/localization/localization_smoke_validation.tscn`：通过，结果文件 `screenshots/localization_smoke_result.txt` 为 `PASSED`。
 
 ## 开放问题
 

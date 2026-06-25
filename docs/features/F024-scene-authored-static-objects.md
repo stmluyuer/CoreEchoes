@@ -2,7 +2,7 @@
 
 ## 元数据
 
-- 状态：Ready
+- 状态：In Progress
 - 优先级：P1
 - 适用阶段：MVP 收口 / 后续可维护性改造
 - 主要层：Runtime、场景、Presentation / UI、资源 / 配置、工具 / 文档
@@ -40,12 +40,12 @@
 | 资源 / 配置 | 节点的默认贴图、布局、锚点、尺寸和层级可由场景维护；资源 ID 到路径映射仍归 F023。 |
 | 工具 / 文档 | 增加节点命名、绑定失败、场景冒烟和截图检查要求。 |
 
-## 当前现状扫描
+## 当前实现状态
 
 - 正式入口是 `project.godot -> scenes/main_menu.tscn -> scenes/combat_scene.tscn -> ui/combat/battle_hud.tscn`；`scenes/game_scene.tscn` 仍是通用占位场景，`scenes/combat_validation_scene.tscn` 是验证用 harness。
-- `ui/combat/battle_hud.tscn` 当前基本只有 `BattleHud` 根 `Control` 和脚本，真实 HUD 布局主要在 `ui/combat/BattleHud.cs` 的 `BuildLayout()`、`BuildTopBar()`、`BuildBattlefield()` 和 `BuildBottomBar()` 中创建。
-- `BuildLayout()` 每次启动都会创建 `CaveBackground`、`Dimmer`、`LowHealthEdge`、`HeatEdge`、`MarkEdge`、`EchoEdge`、`PKeyTouchFlashOverlay`、`BattleHudRoot`、`BattleHudColumns`、`PlayerDamageFlashOverlay` 和 `DeckPreviewOverlay`。
-- `BuildTopBar()`、`BuildBattlefield()`、`BuildBottomBar()` 继续创建固定栏位、状态 Label、按钮、进度条、手牌容器、敌人行容器和流程动作容器；这些适合第二刀迁移。
+- 第一刀已完成：`BuildLayout()` 中每次启动都存在的背景、遮罩、边缘反馈、P 键触碰覆盖层、HUD 根容器、玩家受击覆盖层和卡组预览挂载点已迁入 `ui/combat/battle_hud.tscn`，`BattleHud.cs` 通过导出 `NodePath` 绑定。
+- 第二刀已完成：`BuildTopBar()`、`BuildBattlefield()`、`BuildBottomBar()` 中固定栏位、状态 Label、按钮、进度条、手牌容器、敌人行容器和流程动作容器已迁入 `ui/combat/battle_hud.tscn`；`BattleHud.cs` 只负责绑定节点、刷新文本 / 贴图 / 可见性并连接按钮信号。
+- 动态手牌卡、敌人表现卡、奖励候选、商店商品和流程动作按钮仍由 Runtime 根据快照创建或清理；`EnemyRow`、`HandFan`、`FlowActions` 等固定容器保留在场景中。
 - `DeckPreviewOverlay`、`RuntimeConsole` 和 `CombatValidationController` 也存在代码构建的固定 UI，但它们不是第一刀目标；正式 HUD 稳定后再逐个拆。
 - `AudioManager` 创建的播放器节点属于服务内部运行节点，不影响场景布置；`RippleButton` 内部子节点属于控件封装，不作为本功能首版静态布景迁移对象。
 
@@ -53,8 +53,8 @@
 
 | 优先级 | 当前位置 | 迁移目标 | 原因 | 推荐验证 |
 |---|---|---|---|---|
-| 1 | `ui/combat/BattleHud.cs` 的 `BuildLayout()` 固定背景、遮罩、边缘反馈、根容器和覆盖层 | `ui/combat/battle_hud.tscn` 中的可编辑节点 | 这些节点每次 HUD 启动都存在，且当前在编辑器里不可布置，适合先从代码生成改为场景绑定 | Battle HUD smoke + 三档截图目检 |
-| 2 | `BuildTopBar()`、`BuildBattlefield()`、`BuildBottomBar()` 中固定面板、容器、状态 Label、按钮和占位容器 | `battle_hud.tscn` 的固定 UI 层级 | 方便调整 HUD 构图、锚点和间距，减少 C# 布局代码体积 | Battle HUD smoke + 640x360 布局检查 |
+| 1 | `ui/combat/BattleHud.cs` 的 `BuildLayout()` 固定背景、遮罩、边缘反馈、根容器和覆盖层 | `ui/combat/battle_hud.tscn` 中的可编辑节点 | 已完成；这些节点现在由场景持有，Runtime 绑定和刷新 | Battle HUD smoke + 三档截图目检已通过 |
+| 2 | `BuildTopBar()`、`BuildBattlefield()`、`BuildBottomBar()` 中固定面板、容器、状态 Label、按钮和占位容器 | `battle_hud.tscn` 的固定 UI 层级 | 已完成；顶栏、战场层、底栏和固定容器现在可在编辑器中布置 | Battle HUD smoke + 640x360 布局检查已通过 |
 | 3 | `DeckPreviewOverlay` 的固定遮罩、面板、排序行、详情层和导航按钮 | 独立 `deck_preview_overlay.tscn` 或 `battle_hud.tscn` 子场景 | 卡组预览是固定 UI 结构，适合编辑器布置；卡牌网格内容仍动态刷新 | F022 相关 smoke / 手动预览 |
 | 4 | `CombatValidationController` 的固定验证面板结构 | 测试专用场景节点 | 降低验证控制器代码噪声，但不影响正式玩家体验 | 现有 combat smoke |
 | 5 | `RuntimeConsole` 的固定控制台面板结构 | 调试控制台场景或子场景 | 便于后续调试 UI 调整；优先级低于正式 HUD | runtime console smoke |
@@ -121,7 +121,7 @@
 ## 边界情况
 
 - 必需节点缺失、类型错误或路径错误时，HUD 初始化应失败并输出明确错误，而不是创建临时替代节点。
-- 资源 manifest 缺失或资源路径错误仍按 F023 / 现有 HUD 资源回退策略处理，不由场景节点决定规则或内容。
+- 资源 manifest 缺失或资源路径错误仍按 F023 的校验和加载失败策略处理，不由场景节点决定规则或内容。
 - 动态列表刷新时必须只清理动态子项，不能误删场景中预布置的固定容器。
 - Overlay 打开时仍要保持输入阻断，迁入场景后不能让底层手牌、结束回合或 P 键收到穿透输入。
 - 多分辨率下如果编辑器布局和旧代码布局有差异，优先按截图验收调整 `.tscn`，不要在 Runtime 中新增大量分辨率分支。
@@ -153,15 +153,15 @@
 
 ## 开放问题
 
-- 第一刀是否只迁 `BattleHud.BuildLayout()` 的固定根结构，还是同时迁顶栏 / 战场 / 底栏全部固定控件；推荐先迁固定根结构和容器，降低一次性回归风险。该问题不阻塞第一刀实现。
+- `DeckPreviewOverlay` 是否拆成独立 `.tscn`；推荐在 Battle HUD 固定结构迁完后单独处理，避免和 F022 的交互细节混在同一切片。
 - 动态手牌和敌人 UI 后续是否改为 `PackedScene` 模板实例化；推荐首版只迁容器，等固定结构稳定后再评估模板化。该问题不阻塞第一刀实现。
-- `DeckPreviewOverlay` 是否拆成独立 `.tscn`；推荐在 Battle HUD 固定结构迁完后单独处理，避免和 F022 的交互细节混在同一切片。该问题不阻塞第一刀实现。
+- `CombatValidationController` 和 `RuntimeConsole` 的固定面板结构是否继续场景化；推荐低于正式 HUD 和 DeckPreviewOverlay。
 
 ## 实现交接提示
 
 1. 先读本文件、[F018](./F018-battle-ui-whisper-feedback.md)、[F023](./F023-gameplay-config-migration.md)，再打开 `ui/combat/battle_hud.tscn` 和 `ui/combat/BattleHud.cs`。
-2. 第一刀建议只迁 `BuildLayout()` 中每次启动都存在的固定根结构：背景、遮罩、边缘反馈、P 键触碰覆盖层、主根容器、玩家受击覆盖层和卡组预览挂载点。
-3. C# 中新增或复用导出 `NodePath` 绑定这些节点，缺失时 `GD.PushError` 并停止初始化；不要静默创建替代节点掩盖场景错误。
+2. 当前 `BattleHud` 根结构、顶栏、战场层、底栏和固定容器已迁入 `battle_hud.tscn`；继续改动时优先维护这些场景节点和对应导出路径。
+3. C# 中继续通过导出 `NodePath` 和必需节点绑定方法访问这些节点，缺失时 `GD.PushError` 并停止初始化；不要静默创建替代节点掩盖场景错误。
 4. 动态敌人、手牌、奖励 / 商店动作按钮继续由 Runtime 根据快照刷新，暂不改规则和数据来源。
-5. 第二刀再迁 `BuildTopBar()`、`BuildBattlefield()`、`BuildBottomBar()` 的固定控件；如果第一刀后发现绑定路径过多，先抽一个小的节点绑定 helper，再继续迁移。
+5. 下一刀可选方向是把 `DeckPreviewOverlay` 拆成独立 `.tscn`，或为动态手牌 / 敌人 UI 增加 `PackedScene` 模板；二者都应保持内容来自 Runtime 快照。
 6. 完成后运行 Battle HUD smoke 或等价 Godot 冒烟，并检查三档截图；最终报告哪些节点已从代码生成迁入场景、哪些仍保留动态创建。

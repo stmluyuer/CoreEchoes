@@ -70,9 +70,9 @@
 |---|---|---|
 | `project.godot` | Godot 工程配置 | 当前显示工程名和 assembly name 均为 `CoreEchoes`，默认主场景为 `res://scenes/main_menu.tscn` |
 | `export_presets.cfg` | Godot 导出预设 | 当前有 Windows Desktop 基础 preset；提交前必须检查敏感字段 |
-| `scenes/` | 入口或组合场景 | 当前包含主菜单、游戏占位场景和临时验证场景；正式战斗场景尚未创建 |
-| `game/` | Godot 运行时和未来正式玩法接入口 | 当前已有 runtime、input、config、localization、audio；正式 combat/cards/run 等目录按需要创建 |
-| `game/runtime/` | 运行时调度入口 | 当前包含最小 `SceneRouter` 和游戏占位场景控制器；后续承接 `LocalGameRuntime` |
+| `scenes/` | 入口或组合场景 | 当前包含主菜单、正式战斗场景、游戏占位场景和临时验证场景；默认开始游戏入口指向 `res://scenes/combat_scene.tscn` |
+| `game/` | Godot 运行时和正式玩法接入口 | 当前已有 runtime、input、config、localization、audio、combat 等目录；后续 cards/run 等目录按需要创建 |
+| `game/runtime/` | 运行时调度入口 | 当前包含 `SceneRouter` 和游戏占位场景控制器；正式开始游戏路由进入战斗场景 |
 | `game/input/` | 通用输入映射常量和输入适配 | 后续补战斗意图和 P 键请求；只表达请求，不裁定玩法状态 |
 | `game/config/` | 用户偏好配置入口 | 处理 `user://settings.json`，不处理 gameplay 存档 |
 | `game/localization/` | 本地化接入入口 | 当前管理 UI 文案 key 和 `TranslationServer` 注册 / locale 应用 |

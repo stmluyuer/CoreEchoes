@@ -56,7 +56,7 @@
 - [features/F020-dev-debug-commands.md](./features/F020-dev-debug-commands.md)：开发期控制台调试指令。
 - [features/F021-card-reward-preview-archetypes.md](./features/F021-card-reward-preview-archetypes.md)：卡牌奖励预览与构筑分叉。
 - [features/F022-deck-preview-card-details.md](./features/F022-deck-preview-card-details.md)：卡组预览与卡牌详情。
-- [features/F023-gameplay-config-migration.md](./features/F023-gameplay-config-migration.md)：游戏配置与资源映射迁移。
+- [features/F023-gameplay-config-migration.md](./features/F023-gameplay-config-migration.md)：游戏配置与资源映射迁移，已完成玩法数据、表现资源映射和校验入口收口。
 - [features/F024-scene-authored-static-objects.md](./features/F024-scene-authored-static-objects.md)：场景静态对象节点化。
 - [features/TEMPLATE-feature-design.md](./features/TEMPLATE-feature-design.md)：后续功能文档模板。
 - [tasks/README.md](./tasks/README.md)：任务目录说明。
@@ -72,6 +72,11 @@
 - [production/AUDIO_TASKS.md](./production/AUDIO_TASKS.md)：音效 / BGM 需求和 1 位音效的初始分工。
 - [production/PROGRAM_TASKS.md](./production/PROGRAM_TASKS.md)：程序需求和 2 位程序的初始分工。
 - [production/LEVEL_PLAN.md](./production/LEVEL_PLAN.md)：阶段、关卡、机制和可砍内容规划。
+
+## 本地参考资料
+
+- `STS2/sts2_decompiled/` 是本地反编译研究资料，不是项目源码或依赖；使用时只提炼交互结构、数据组织和场景组织思路，不复制代码、素材、命名、场景文件或专有视觉资源。
+- 当前已确认的参考结论：STS2 的卡牌等开发期内容主要是 C# 模型类型 + `ModelDb` + 卡池代码组织，文本和美术再由本地化 / Godot 资源补齐；战斗房间会实例化新的 `combat_room.tscn` 子场景并替换 run 容器中的当前 room，但不是整局切换 Godot 主场景。
 
 ## 文档约定
 

@@ -32,7 +32,7 @@ O00 F001 工程基础与文档基线 [Done]
 -> O17 前人工手打复核 [Done]
 -> O17 Windows Desktop 导出、启动冒烟和提交材料 [Done]
 -> O18-A F023 游戏配置与资源映射迁移 [Done]
--> O18-B F024 场景静态对象节点化 [Ready]
+-> O18-B F024 场景静态对象节点化 [In Progress]
 ```
 
 F009 和 O17 最终导出、启动冒烟均已收口；实际提交时仍需按平台要求复查材料格式和敏感字段。O18-A / O18-B 属于 MVP 收口后的可维护性改造，不阻塞已完成版本。
@@ -341,7 +341,7 @@ F009 和 O17 最终导出、启动冒烟均已收口；实际提交时仍需按�
 
 ### O16-E F022 卡组预览与卡牌详情
 
-状态：Ready
+状态：In Progress
 
 功能文档：[F022-deck-preview-card-details.md](../features/F022-deck-preview-card-details.md)
 
@@ -453,12 +453,15 @@ F009 和 O17 最终导出、启动冒烟均已收口；实际提交时仍需按�
 当前状态：
 
 - 功能文档已定义静态 / 动态对象边界、优先迁移清单、节点绑定约束、验收标准和验证方式。
-- 第一刀建议从 `ui/combat/BattleHud.cs` 的 `BuildLayout()` 固定根结构迁入 `ui/combat/battle_hud.tscn`，不触碰 Core 规则。
+- 第一刀已完成：`BuildLayout()` 固定根结构、背景、遮罩、边缘反馈、P 键触碰覆盖层、玩家受击覆盖层和卡组预览挂载点已迁入 `ui/combat/battle_hud.tscn`。
+- 第二刀已完成：顶栏、战场层、底栏、关键按钮 / Label、`EnemyRow`、`HandFan`、`FlowActions` 等固定容器已迁入 `ui/combat/battle_hud.tscn`；动态敌人、手牌、奖励 / 商店动作按钮仍由 Runtime 根据快照刷新。
+- 已通过 `dotnet build --no-restore CoreEchoes.csproj`、Godot MCP 运行 `res://tests/combat/battle_hud_smoke_validation.tscn`，并刷新 / 目检 1920x1080、1280x720、640x360 战斗 HUD 截图。
+- 下一步可选：拆 `DeckPreviewOverlay` 为独立 `.tscn`，或为动态手牌 / 敌人 UI 增加 `PackedScene` 模板；`CombatValidationController` 和 `RuntimeConsole` 固定面板优先级更低。
 
 ## 当前推荐下一步
 
 ```text
-MVP / Jam 版主线已收口；按需整理最终提交材料，或选择实现 O16-E / F022、O18-B / F024
+MVP / Jam 版主线已收口；按需整理最终提交材料，或继续 O16-E / F022、O18-B / F024 的剩余体验 / 可维护性切片
 ```
 
-若继续实现 O16-E，先读取 `docs/features/F022-deck-preview-card-details.md`；若继续 O18-B，先读取 `docs/features/F024-scene-authored-static-objects.md`，并从 Battle HUD 固定根结构开始。
+若继续实现 O16-E，先读取 `docs/features/F022-deck-preview-card-details.md`；若继续 O18-B，先读取 `docs/features/F024-scene-authored-static-objects.md`，并优先选择 DeckPreviewOverlay 场景化或动态手牌 / 敌人 UI 模板化的小切片。
