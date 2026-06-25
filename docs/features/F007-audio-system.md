@@ -64,7 +64,8 @@ Master
 - `default_bus_layout.tres`：提交 `Master`、`BGM`、`SFX`、`UI` 的轻量总线布局。
 - `project.godot`：将 `res://game/audio/AudioManager.cs` 注册为 Autoload。
 - `assets/data/presentation/audio_manifest.json`：提交到仓库的表现层音频资源映射，记录 BGM / SFX / UI 音频 ID 到 `res://` 资源路径的关系。
-- `game/audio/AudioManager.cs`：启动时优先读取 `audio_manifest.json`，读取失败时回退内置默认资源表；确保 BGM / SFX / UI 总线存在，读取 `UserSettingsStore.Load()` 并应用音量；提供 BGM、SFX、UI 三类播放请求入口，并将测试音频与 AUD-001 到 AUD-037 的占位音频 ID 路由到对应资源和总线。
+- `game/presentation/PresentationManifestValidator.cs`：统一检查表现层 manifest 的分类结构和 `res://` 资源路径存在性；音频 smoke 会调用它验证 `audio_manifest.json`。
+- `game/audio/AudioManager.cs`：启动时读取 `audio_manifest.json` 作为唯一默认音频资源映射；确保 BGM / SFX / UI 总线存在，读取 `UserSettingsStore.Load()` 并应用音量；提供 BGM、SFX、UI 三类播放请求入口，并将测试音频与 AUD-001 到 AUD-037 的占位音频 ID 路由到对应资源和总线。
 - `ui/menus/MainMenu.cs` 与 `scenes/main_menu.tscn`：在主菜单设置面板接入 Master / BGM / SFX / UI 四个音量滑杆，写回 F006 的 `user://settings.json`，并立即应用到音频总线。
 - `assets/audio/music/main_menu_loop.wav`：自制 6 秒占位菜单 BGM，保留用于历史测试素材。
 - `assets/audio/music/main_menu_theme.wav`、`combat_cavern_loop.wav`、`boss_debt_reclaim_loop.wav`、`true_trial_echo_loop.wav`、`ending_screen_loop.wav`：生产音频表对应的 BGM 占位资源。
@@ -131,13 +132,14 @@ assets/audio/sfx/ui/
 5. Given F006 提供 `master_volume`、`bgm_volume`、`sfx_volume`、`ui_volume`，When `AudioManager` 应用配置，Then 只调整对应总线音量，不保存配置文件。
 6. Given 音频资源缺失或音效 ID 未配置，When 播放请求到达 `AudioManager`，Then 记录诊断信息并跳过播放，不导致规则层异常。
 7. Given 主菜单设置面板打开，When 用户调整 Master / BGM / SFX / UI 音量滑杆，Then 设置写回 `user://settings.json` 并立即应用到对应音频总线。
-8. Given `audio_manifest.json` 存在，When `AudioManager` 初始化，Then 优先读取 manifest 中的 BGM / SFX / UI 映射，失败时回退内置默认表并输出诊断。
+8. Given `audio_manifest.json` 存在，When `AudioManager` 初始化，Then 读取 manifest 中的 BGM / SFX / UI 映射；文件缺失或结构非法时明确失败。
 9. Given 测试音频资源已导入，When 请求 `main_menu`、`placeholder_hit`、`ui_confirm` 或 `ui_cancel`，Then `AudioManager` 能加载对应资源并通过正确总线播放。
+10. Given `audio_manifest.json` 中存在资源路径，When 音频 smoke 运行，Then `PresentationManifestValidator` 会检查路径使用 `res://` 且 Godot 能找到对应资源。
 
 ## 验证方式
 
 - `dotnet build CoreEchoes.csproj --no-restore`：确认 C# 编译通过。
-- Godot MCP 运行 `res://tests/audio/audio_smoke_validation.tscn`：确认总线存在、音量映射、测试音频资源加载播放和未知 ID 请求边界。
+- Godot MCP 运行 `res://tests/audio/audio_smoke_validation.tscn`：确认 manifest 路径校验、总线存在、音量映射、测试音频资源加载播放和未知 ID 请求边界。
 - Godot MCP 运行 `res://tests/ui/main_menu_options_smoke_validation.tscn`：确认主菜单设置面板音量滑杆可应用到音频总线。
 - 边界检查：确认 Core / Runtime 不引用 `AudioStream`、`AudioStreamPlayer`、Godot 总线对象或具体音频资源路径。
 
@@ -145,7 +147,7 @@ assets/audio/sfx/ui/
 
 - 后续如果 F018 的低语、心跳、试炼音乐或结局演出需要，是否增加 `Ambient`、`Voice` 或 `Cinematic` 等额外总线。
 - BGM 是否需要淡入淡出、分层音乐或战斗 / 探索段落切换。
-- 后续是否为 `audio_manifest.json` 增加独立资源缺失检查工具，或继续由音频 smoke 覆盖。
+- 后续是否需要把 `PresentationManifestValidator` 做成独立编辑器 / CLI 检查入口；当前先由音频 smoke 和战斗 HUD smoke 覆盖。
 
 ## 实现交接提示
 

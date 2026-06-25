@@ -73,6 +73,7 @@ public static class GameplayConfigValidator
 
             ValidateCardPool(rootElement, "normalCardIds", CardKind.Normal, cardIds, issues);
             ValidateCardPool(rootElement, "initialCardIds", CardKind.Normal, cardIds, issues);
+            ValidateInitialDeck(rootElement, cardIds, issues);
             ValidateCardPool(rootElement, "darkCardIds", CardKind.Dark, cardIds, issues);
             ValidateCardPool(rootElement, "echoCardIds", CardKind.Echo, cardIds, issues);
         }
@@ -263,6 +264,33 @@ public static class GameplayConfigValidator
             {
                 issues.Add(new GameplayConfigIssue(CardCatalog.CardDataPath, $"{propertyName} references unknown card id: {cardId}."));
             }
+        }
+    }
+
+    private static void ValidateInitialDeck(
+        JsonElement root,
+        HashSet<string> cardIds,
+        List<GameplayConfigIssue> issues
+    )
+    {
+        if (!TryReadArray(root, "initialDeck", CardCatalog.CardDataPath, issues, out var deck))
+        {
+            return;
+        }
+
+        foreach (var item in deck.EnumerateArray())
+        {
+            if (!TryReadRequiredString(item, "cardId", CardCatalog.CardDataPath, issues, out var cardId))
+            {
+                continue;
+            }
+
+            if (!cardIds.Contains(cardId))
+            {
+                issues.Add(new GameplayConfigIssue(CardCatalog.CardDataPath, $"initialDeck references unknown card id: {cardId}."));
+            }
+
+            _ = TryReadPositiveInt(item, "count", CardCatalog.CardDataPath, issues, out _);
         }
     }
 

@@ -108,7 +108,7 @@ public static class CombatHeatRules
 {
     /// <summary>
     /// 提交到仓库的默认热值阈值和压力数据。
-    /// Core 优先读取它；读取失败时回退到内置默认值。
+    /// Core 读取它作为唯一默认热值规则数据源。
     /// </summary>
     public const string HeatDataPath = "assets/data/gameplay/heat.json";
 
@@ -175,65 +175,44 @@ public static class CombatHeatRules
 
     private static CombatHeatRuleData LoadRuleData()
     {
-        var defaults = CombatHeatRuleData.Default;
         var path = ResolveDataPath();
-        if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
+        using var document = JsonDocument.Parse(File.ReadAllText(path));
+        var root = document.RootElement;
+        if (!TryReadNonNegativeInt(root, "minHeat", out var minHeat)
+            || !TryReadPositiveInt(root, "maxHeat", out var maxHeat)
+            || !TryReadNonNegativeInt(root, "heatOnDepthEnter", out var heatOnDepthEnter)
+            || !TryReadPositiveInt(root, "mediumHeatStart", out var mediumHeatStart)
+            || !TryReadPositiveInt(root, "highHeatStart", out var highHeatStart)
+            || !TryReadNonNegativeInt(root, "mediumHeatDamage", out var mediumHeatDamage)
+            || !TryReadNonNegativeInt(root, "highHeatDamage", out var highHeatDamage)
+            || !TryReadNonNegativeInt(root, "highHeatDrawPenalty", out var highHeatDrawPenalty)
+            || !TryReadNonNegativeInt(root, "minTurnStartHeatIncrease", out var minTurnStartHeatIncrease)
+            || !TryReadNonNegativeInt(root, "maxTurnStartHeatIncrease", out var maxTurnStartHeatIncrease))
         {
-            return defaults;
+            throw new InvalidOperationException($"{HeatDataPath} contains invalid heat rule fields.");
         }
 
-        try
+        if (minHeat >= mediumHeatStart
+            || mediumHeatStart >= highHeatStart
+            || highHeatStart >= maxHeat
+            || minTurnStartHeatIncrease > maxTurnStartHeatIncrease)
         {
-            using var document = JsonDocument.Parse(File.ReadAllText(path));
-            var root = document.RootElement;
-            if (!TryReadNonNegativeInt(root, "minHeat", out var minHeat)
-                || !TryReadPositiveInt(root, "maxHeat", out var maxHeat)
-                || !TryReadNonNegativeInt(root, "heatOnDepthEnter", out var heatOnDepthEnter)
-                || !TryReadPositiveInt(root, "mediumHeatStart", out var mediumHeatStart)
-                || !TryReadPositiveInt(root, "highHeatStart", out var highHeatStart)
-                || !TryReadNonNegativeInt(root, "mediumHeatDamage", out var mediumHeatDamage)
-                || !TryReadNonNegativeInt(root, "highHeatDamage", out var highHeatDamage)
-                || !TryReadNonNegativeInt(root, "highHeatDrawPenalty", out var highHeatDrawPenalty)
-                || !TryReadNonNegativeInt(root, "minTurnStartHeatIncrease", out var minTurnStartHeatIncrease)
-                || !TryReadNonNegativeInt(root, "maxTurnStartHeatIncrease", out var maxTurnStartHeatIncrease))
-            {
-                return defaults;
-            }
+            throw new InvalidOperationException($"{HeatDataPath} has invalid threshold ordering.");
+        }
 
-            if (minHeat >= mediumHeatStart
-                || mediumHeatStart >= highHeatStart
-                || highHeatStart >= maxHeat
-                || minTurnStartHeatIncrease > maxTurnStartHeatIncrease)
-            {
-                return defaults;
-            }
-
-            return new CombatHeatRuleData(
-                minHeat,
-                maxHeat,
-                heatOnDepthEnter,
-                mediumHeatStart,
-                highHeatStart,
-                mediumHeatDamage,
-                highHeatDamage,
-                highHeatDrawPenalty,
-                minTurnStartHeatIncrease,
-                maxTurnStartHeatIncrease,
-                IsDataFileLoaded: true
-            );
-        }
-        catch (IOException)
-        {
-            return defaults;
-        }
-        catch (JsonException)
-        {
-            return defaults;
-        }
-        catch (InvalidOperationException)
-        {
-            return defaults;
-        }
+        return new CombatHeatRuleData(
+            minHeat,
+            maxHeat,
+            heatOnDepthEnter,
+            mediumHeatStart,
+            highHeatStart,
+            mediumHeatDamage,
+            highHeatDamage,
+            highHeatDrawPenalty,
+            minTurnStartHeatIncrease,
+            maxTurnStartHeatIncrease,
+            IsDataFileLoaded: true
+        );
     }
 
     private static string ResolveDataPath()
@@ -250,7 +229,12 @@ public static class CombatHeatRules
         }
 
         var currentDirectoryPath = Path.Combine(Environment.CurrentDirectory, HeatDataPath);
-        return File.Exists(currentDirectoryPath) ? currentDirectoryPath : string.Empty;
+        if (File.Exists(currentDirectoryPath))
+        {
+            return currentDirectoryPath;
+        }
+
+        throw new FileNotFoundException($"Required heat data file is missing: {HeatDataPath}", HeatDataPath);
     }
 
     private static bool TryReadPositiveInt(JsonElement item, string propertyName, out int value)
@@ -283,22 +267,7 @@ public static class CombatHeatRules
         int MinTurnStartHeatIncrease,
         int MaxTurnStartHeatIncrease,
         bool IsDataFileLoaded
-    )
-    {
-        public static CombatHeatRuleData Default => new(
-            MinHeat: 0,
-            MaxHeat: 100,
-            HeatOnDepthEnter: 8,
-            MediumHeatStart: 50,
-            HighHeatStart: 75,
-            MediumHeatDamage: 2,
-            HighHeatDamage: 4,
-            HighHeatDrawPenalty: 1,
-            MinTurnStartHeatIncrease: 0,
-            MaxTurnStartHeatIncrease: 4,
-            IsDataFileLoaded: false
-        );
-    }
+    );
 }
 
 /// <summary>

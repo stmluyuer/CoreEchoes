@@ -68,7 +68,7 @@
 
 ## 数据与配置
 
-当前默认数值位于 `assets/data/gameplay/heat.json`；`CombatHeatRules` 优先读取该文件，读取失败时回退内置默认值。Core 仍负责热值夹取、阶段判断、阶段伤害、抽牌惩罚和死亡入口裁定。
+当前默认数值位于 `assets/data/gameplay/heat.json`；`CombatHeatRules` 读取该文件作为唯一默认热值规则数据源，文件缺失或字段非法时明确失败。Core 仍负责热值夹取、阶段判断、阶段伤害、抽牌惩罚和死亡入口裁定。
 
 默认常量：
 

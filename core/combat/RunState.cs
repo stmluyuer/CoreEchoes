@@ -77,7 +77,7 @@ public sealed class RunState
 {
     /// <summary>
     /// 提交到仓库的默认下潜脚本数据。
-    /// Core 优先读取它；读取失败时回退到内置默认值。
+    /// Core 读取它作为唯一默认下潜脚本数据源。
     /// </summary>
     public const string RunScriptDataPath = "assets/data/gameplay/run_script.json";
 
@@ -131,50 +131,32 @@ public sealed class RunState
 
     private static RunScriptData LoadDefaultRunScript()
     {
-        var fallback = RunScriptData.Default;
         var path = ResolveRunScriptPath();
-        if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
+        using var document = JsonDocument.Parse(File.ReadAllText(path));
+        var root = document.RootElement;
+        if (!root.TryGetProperty("encounters", out var encountersElement)
+            || encountersElement.ValueKind != JsonValueKind.Array)
         {
-            return fallback;
+            throw new InvalidOperationException($"{RunScriptDataPath} must define an encounters array.");
         }
 
-        try
+        var encounters = new List<RunEncounterDefinition>();
+        foreach (var item in encountersElement.EnumerateArray())
         {
-            using var document = JsonDocument.Parse(File.ReadAllText(path));
-            var root = document.RootElement;
-            if (!root.TryGetProperty("encounters", out var encountersElement)
-                || encountersElement.ValueKind != JsonValueKind.Array)
+            if (!TryReadEncounter(item, out var encounter))
             {
-                return fallback;
+                throw new InvalidOperationException($"{RunScriptDataPath} contains an invalid encounter definition.");
             }
 
-            var encounters = new List<RunEncounterDefinition>();
-            foreach (var item in encountersElement.EnumerateArray())
-            {
-                if (!TryReadEncounter(item, out var encounter))
-                {
-                    return fallback;
-                }
+            encounters.Add(encounter);
+        }
 
-                encounters.Add(encounter);
-            }
+        if (encounters.Count == 0)
+        {
+            throw new InvalidOperationException($"{RunScriptDataPath} must define at least one encounter.");
+        }
 
-            return encounters.Count == 0
-                ? fallback
-                : new RunScriptData(Array.AsReadOnly(encounters.OrderBy(item => item.Layer).ToArray()), IsDataFileLoaded: true);
-        }
-        catch (IOException)
-        {
-            return fallback;
-        }
-        catch (JsonException)
-        {
-            return fallback;
-        }
-        catch (InvalidOperationException)
-        {
-            return fallback;
-        }
+        return new RunScriptData(Array.AsReadOnly(encounters.OrderBy(item => item.Layer).ToArray()), IsDataFileLoaded: true);
     }
 
     private static string ResolveRunScriptPath()
@@ -191,7 +173,12 @@ public sealed class RunState
         }
 
         var currentDirectoryPath = Path.Combine(Environment.CurrentDirectory, RunScriptDataPath);
-        return File.Exists(currentDirectoryPath) ? currentDirectoryPath : string.Empty;
+        if (File.Exists(currentDirectoryPath))
+        {
+            return currentDirectoryPath;
+        }
+
+        throw new FileNotFoundException($"Required run script data file is missing: {RunScriptDataPath}", RunScriptDataPath);
     }
 
     private static bool TryReadEncounter(JsonElement item, out RunEncounterDefinition encounter)
@@ -277,22 +264,5 @@ public sealed class RunState
     private sealed record RunScriptData(
         IReadOnlyList<RunEncounterDefinition> Encounters,
         bool IsDataFileLoaded
-    )
-    {
-        public static RunScriptData Default => new(
-            Array.AsReadOnly(new[]
-            {
-                new RunEncounterDefinition(1, RunRegion.ShallowMine, RunEncounterType.NormalCombat, "normal_heat_rock_worm", "run.encounter.heat_rock_worm", EnemyIds.HeatRockWorm, TurnStartHeatIncrease: 0),
-                new RunEncounterDefinition(2, RunRegion.ShallowMine, RunEncounterType.NormalCombat, "normal_cave_bat", "run.encounter.cave_bat", EnemyIds.CaveBat, TurnStartHeatIncrease: 1),
-                new RunEncounterDefinition(3, RunRegion.ShallowMine, RunEncounterType.Event, "event_cracked_supply_chest", "run.event.cracked_supply_chest", EventId: RunEventId.CrackedSupplyChest, TurnStartHeatIncrease: 1),
-                new RunEncounterDefinition(4, RunRegion.ScorchingCavern, RunEncounterType.NormalCombat, "normal_stone_golem", "run.encounter.stone_golem", EnemyIds.StoneGolem, TurnStartHeatIncrease: 2),
-                new RunEncounterDefinition(5, RunRegion.ScorchingCavern, RunEncounterType.Shop, "shop_scorching_cavern", "run.encounter.shop", TurnStartHeatIncrease: 2),
-                new RunEncounterDefinition(6, RunRegion.ScorchingCavern, RunEncounterType.Event, "event_trapped_explorer", "run.event.trapped_explorer", EventId: RunEventId.TrappedExplorer, TurnStartHeatIncrease: 3),
-                new RunEncounterDefinition(7, RunRegion.ScorchingCavern, RunEncounterType.EliteCombat, "elite_black_ice_guard", "run.encounter.black_ice_guard", EnemyIds.BlackIceGuard, TurnStartHeatIncrease: 3),
-                new RunEncounterDefinition(8, RunRegion.HeartCore, RunEncounterType.Shop, "shop_heart_core", "run.encounter.heart_core_shop", TurnStartHeatIncrease: 4),
-                new RunEncounterDefinition(9, RunRegion.HeartCore, RunEncounterType.FinaleEntrance, "finale_entrance", "run.encounter.finale", TurnStartHeatIncrease: 4)
-            }),
-            IsDataFileLoaded: false
-        );
-    }
+    );
 }

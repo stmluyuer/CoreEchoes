@@ -79,7 +79,7 @@
 
 ## 数据与配置
 
-第一版已固定的数据。默认经济数值位于 `assets/data/gameplay/progression.json`；`RunProgressionRules` 优先读取该文件，读取失败时回退内置默认值。金币消费、奖励领取、商店购买、升级、删除和 P 键商店馈赠仍由 Core 裁定。
+第一版已固定的数据。默认经济数值位于 `assets/data/gameplay/progression.json`；`RunProgressionRules` 读取该文件作为唯一默认经济数据源，文件缺失或字段非法时明确失败。金币消费、奖励领取、商店购买、升级、删除和 P 键商店馈赠仍由 Core 裁定。
 
 | 数据 | 数值 / 说明 |
 |---|---|

@@ -13,7 +13,7 @@ public static class RunProgressionRules
 {
     /// <summary>
     /// 提交到仓库的默认牌组成长、奖励和商店经济数据。
-    /// Core 优先读取它；读取失败时回退到内置默认值。
+    /// Core 读取它作为唯一默认牌组成长数据源。
     /// </summary>
     public const string ProgressionDataPath = "assets/data/gameplay/progression.json";
 
@@ -32,50 +32,32 @@ public static class RunProgressionRules
 
     private static RunProgressionRuleData LoadRuleData()
     {
-        var defaults = RunProgressionRuleData.Default;
         var path = ResolveDataPath();
-        if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
+        using var document = JsonDocument.Parse(File.ReadAllText(path));
+        var root = document.RootElement;
+        if (!TryReadNonNegativeInt(root, "initialGold", out var initialGold)
+            || !TryReadPositiveInt(root, "normalCombatGoldReward", out var normalCombatGoldReward)
+            || !TryReadPositiveInt(root, "rewardCardChoiceCount", out var rewardCardChoiceCount)
+            || !TryReadPositiveInt(root, "normalCardPrice", out var normalCardPrice)
+            || !TryReadPositiveInt(root, "upgradePrice", out var upgradePrice)
+            || !TryReadPositiveInt(root, "removePrice", out var removePrice)
+            || !TryReadPositiveInt(root, "minimumDeckSize", out var minimumDeckSize)
+            || !TryReadPositiveInt(root, "echoUnlockRestraintEcho", out var echoUnlockRestraintEcho))
         {
-            return defaults;
+            throw new InvalidOperationException($"{ProgressionDataPath} contains invalid progression rule fields.");
         }
 
-        try
-        {
-            using var document = JsonDocument.Parse(File.ReadAllText(path));
-            var root = document.RootElement;
-            return TryReadNonNegativeInt(root, "initialGold", out var initialGold)
-                && TryReadPositiveInt(root, "normalCombatGoldReward", out var normalCombatGoldReward)
-                && TryReadPositiveInt(root, "rewardCardChoiceCount", out var rewardCardChoiceCount)
-                && TryReadPositiveInt(root, "normalCardPrice", out var normalCardPrice)
-                && TryReadPositiveInt(root, "upgradePrice", out var upgradePrice)
-                && TryReadPositiveInt(root, "removePrice", out var removePrice)
-                && TryReadPositiveInt(root, "minimumDeckSize", out var minimumDeckSize)
-                && TryReadPositiveInt(root, "echoUnlockRestraintEcho", out var echoUnlockRestraintEcho)
-                    ? new RunProgressionRuleData(
-                        initialGold,
-                        normalCombatGoldReward,
-                        rewardCardChoiceCount,
-                        normalCardPrice,
-                        upgradePrice,
-                        removePrice,
-                        minimumDeckSize,
-                        echoUnlockRestraintEcho,
-                        IsDataFileLoaded: true
-                    )
-                    : defaults;
-        }
-        catch (IOException)
-        {
-            return defaults;
-        }
-        catch (JsonException)
-        {
-            return defaults;
-        }
-        catch (InvalidOperationException)
-        {
-            return defaults;
-        }
+        return new RunProgressionRuleData(
+            initialGold,
+            normalCombatGoldReward,
+            rewardCardChoiceCount,
+            normalCardPrice,
+            upgradePrice,
+            removePrice,
+            minimumDeckSize,
+            echoUnlockRestraintEcho,
+            IsDataFileLoaded: true
+        );
     }
 
     private static string ResolveDataPath()
@@ -92,7 +74,12 @@ public static class RunProgressionRules
         }
 
         var currentDirectoryPath = Path.Combine(Environment.CurrentDirectory, ProgressionDataPath);
-        return File.Exists(currentDirectoryPath) ? currentDirectoryPath : string.Empty;
+        if (File.Exists(currentDirectoryPath))
+        {
+            return currentDirectoryPath;
+        }
+
+        throw new FileNotFoundException($"Required progression data file is missing: {ProgressionDataPath}", ProgressionDataPath);
     }
 
     private static bool TryReadPositiveInt(JsonElement item, string propertyName, out int value)
@@ -123,20 +110,7 @@ public static class RunProgressionRules
         int MinimumDeckSize,
         int EchoUnlockRestraintEcho,
         bool IsDataFileLoaded
-    )
-    {
-        public static RunProgressionRuleData Default => new(
-            InitialGold: 0,
-            NormalCombatGoldReward: 30,
-            RewardCardChoiceCount: 3,
-            NormalCardPrice: 30,
-            UpgradePrice: 50,
-            RemovePrice: 40,
-            MinimumDeckSize: 5,
-            EchoUnlockRestraintEcho: 2,
-            IsDataFileLoaded: false
-        );
-    }
+    );
 }
 
 public sealed record DeckCardInstance(
@@ -261,10 +235,11 @@ public sealed class RunProgressionState
     public static RunProgressionState CreateDefault()
     {
         var deck = new List<DeckCardInstance>();
-        AddInitialCards(deck, CardIds.IceBlade, 4);
-        AddInitialCards(deck, CardIds.IceShield, 3);
-        AddInitialCards(deck, CardIds.IceBreath, 2);
-        AddInitialCards(deck, CardIds.WaterFlow, 1);
+        foreach (var group in CardCatalog.InitialDeckCardIds.GroupBy(cardId => cardId))
+        {
+            AddInitialCards(deck, group.Key, group.Count());
+        }
+
         return new RunProgressionState(RunProgressionRules.InitialGold, deck, deck.Count + 1);
     }
 

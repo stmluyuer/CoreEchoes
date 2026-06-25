@@ -31,7 +31,7 @@ O00 F001 工程基础与文档基线 [Done]
 -> O17-B F020 开发期控制台调试指令 [Done]
 -> O17 前人工手打复核 [Done]
 -> O17 Windows Desktop 导出、启动冒烟和提交材料 [Done]
--> O18-A F023 游戏配置与资源映射迁移 [In Progress]
+-> O18-A F023 游戏配置与资源映射迁移 [Done]
 -> O18-B F024 场景静态对象节点化 [Ready]
 ```
 
@@ -422,21 +422,21 @@ F009 和 O17 最终导出、启动冒烟均已收口；实际提交时仍需按�
 
 ### O18-A F023 游戏配置与资源映射迁移
 
-状态：In Progress
+状态：Done
 
 功能文档：[F023-gameplay-config-migration.md](../features/F023-gameplay-config-migration.md)
 
 目标：
 
 - 把用户偏好、玩法数据、表现资源映射和工程配置分层，避免继续混在代码硬编码和 `user://settings.json` 里。
-- 先迁移音频 / HUD 资源映射，再逐域迁移卡牌、敌人、下潜脚本、经济和热值等 Core 玩法数据。
-- 每个切片保留旧行为等价验证，不让配置加载器或 UI 接管规则裁定。
+- 已迁移音频 / HUD 资源映射、卡牌、敌人、下潜脚本、经济和热值等 Core 玩法数据。
+- 每个切片保留旧行为等价验证，不让配置加载器或 UI 接管规则裁定；已迁移域不保留代码内硬编码兜底。
 
 当前状态：
 
-- 功能文档已定义迁移边界、优先级清单、目标结构、验收标准和验证方式。
-- 第一刀已实现 `audio_manifest`：`AudioManager` 优先读取表现层音频资源映射，读取失败时回退内置默认表。
-- 下一刀推荐选择 `combat_art_manifest`，避免同时触碰 Core 规则。
+- 功能文档已收口为 Done。
+- 默认 gameplay JSON 由 Core 测试校验，默认 presentation manifest 由音频 smoke 和战斗 HUD smoke 校验。
+- `initialDeck` 数量已迁入 `cards.json`，`echo_trial` 表现资源已补入 `combat_art_manifest.json`。
 
 ### O18-B F024 场景静态对象节点化
 
@@ -458,7 +458,7 @@ F009 和 O17 最终导出、启动冒烟均已收口；实际提交时仍需按�
 ## 当前推荐下一步
 
 ```text
-MVP / Jam 版主线已收口；按需整理最终提交材料，或选择实现 O16-E / F022、O18-A / F023、O18-B / F024
+MVP / Jam 版主线已收口；按需整理最终提交材料，或选择实现 O16-E / F022、O18-B / F024
 ```
 
-若继续实现 O16-E，先读取 `docs/features/F022-deck-preview-card-details.md`；若继续 O18-A，先读取 `docs/features/F023-gameplay-config-migration.md`，并从表现资源映射小切片开始；若继续 O18-B，先读取 `docs/features/F024-scene-authored-static-objects.md`，并从 Battle HUD 固定根结构开始。
+若继续实现 O16-E，先读取 `docs/features/F022-deck-preview-card-details.md`；若继续 O18-B，先读取 `docs/features/F024-scene-authored-static-objects.md`，并从 Battle HUD 固定根结构开始。

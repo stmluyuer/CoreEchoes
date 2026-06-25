@@ -20,6 +20,12 @@
     "ice_breath",
     "water_flow"
   ],
+  "initialDeck": [
+    { "cardId": "ice_blade", "count": 4 },
+    { "cardId": "ice_shield", "count": 3 },
+    { "cardId": "ice_breath", "count": 2 },
+    { "cardId": "water_flow", "count": 1 }
+  ],
   "darkCardIds": [
     "heart_claw",
     "black_blood_return",

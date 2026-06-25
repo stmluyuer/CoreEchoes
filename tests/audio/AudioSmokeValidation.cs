@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 
 /**
@@ -11,6 +12,12 @@ public partial class AudioSmokeValidation : Node
         var manager = new AudioManager();
         AddChild(manager);
 
+        var manifestValidation = PresentationManifestValidator.ValidateDefaultManifests();
+        Assert(
+            manifestValidation.IsValid,
+            "Presentation manifests should reference existing resources: "
+            + string.Join("; ", manifestValidation.Issues.Select(issue => $"{issue.Source}: {issue.Message}"))
+        );
         Assert(FileAccess.FileExists(AudioManager.AudioManifestPath), "Audio manifest should exist.");
         Assert(manager.IsAudioManifestLoaded, "AudioManager should load audio_manifest.json.");
 

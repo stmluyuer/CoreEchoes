@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using EarthcoreEchoes.Core.Combat;
 using Godot;
 
@@ -33,6 +34,12 @@ public partial class BattleHudSmokeValidation : Control
         SetAnchorsPreset(LayoutPreset.FullRect);
         SetOffsetsPreset(LayoutPreset.FullRect);
 
+        var manifestValidation = PresentationManifestValidator.ValidateDefaultManifests();
+        Assert(
+            manifestValidation.IsValid,
+            "Presentation manifests should reference existing resources: "
+            + string.Join("; ", manifestValidation.Issues.Select(issue => $"{issue.Source}: {issue.Message}"))
+        );
         Assert(ResourceLoader.Exists(BattleHudScenePath, "PackedScene"), "Battle HUD scene is missing.");
         Assert(FileAccess.FileExists(BattleHud.CombatArtManifestPath), "Combat art manifest is missing.");
 
@@ -53,8 +60,8 @@ public partial class BattleHudSmokeValidation : Control
 
         var snapshot = _hud.StartDefaultCombatForSmokeTest(12);
         Assert(snapshot.Outcome == CombatOutcome.InProgress, "Default combat should start.");
-        Assert(_hud.PlayerStatusText.Contains("HP 60/60"), "HUD should show player health.");
-        Assert(_hud.PlayerStatusText.Contains("Block 0"), "HUD should show localized player block.");
+        Assert(_hud.PlayerStatusText.Contains("HP 60/60"), $"HUD should show player health. Actual='{_hud.PlayerStatusText}'");
+        Assert(_hud.PlayerStatusText.Contains("Block 0"), $"HUD should show localized player block. Actual='{_hud.PlayerStatusText}'");
         Assert(_hud.HeatStatusText.Contains("Heat 0/100"), "HUD should show localized initial heat.");
         Assert(_hud.ActionStatusText.Contains("AP 3/3"), "HUD should show action points.");
         Assert(_hud.EnemyStatusText.Contains("HP 24/24"), "HUD should show enemy health.");

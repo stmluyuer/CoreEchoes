@@ -38,7 +38,7 @@
 | F018 | [战斗 UI、低语反馈与表现](./features/F018-battle-ui-whisper-feedback.md) | Done | P1 | O15 | 正式 HUD、手牌请求、P 键低语、印记/回响显示、边缘反馈、音频请求、奖励 / 商店 / 终局状态入口和冒烟验证已完成。 |
 | F021 | [卡牌奖励预览与构筑分叉](./features/F021-card-reward-preview-archetypes.md) | Done | P1 | O16-D | 战斗奖励按钮改为简易卡牌预览，候选暴露效果 / 费用 / 标签，首批可获得卡补齐可执行效果，并让三选一尽量呈现不同主流派。 |
 | F022 | [卡组预览与卡牌详情](./features/F022-deck-preview-card-details.md) | Ready | P1 | O16-E | 参考 StS2 式大面板卡牌网格，定义战斗 / 奖励 / 商店 / 暂停中的只读牌组预览、筛选、详情和分辨率验收。 |
-| F023 | [游戏配置与资源映射迁移](./features/F023-gameplay-config-migration.md) | In Progress | P1 | O18-A | 将玩法数据、表现资源映射和用户偏好配置分层；首个切片已把音频资源映射迁到 `audio_manifest.json`。 |
+| F023 | [游戏配置与资源映射迁移](./features/F023-gameplay-config-migration.md) | Done | P1 | O18-A | 玩法数据、表现资源映射和校验入口已迁移到 JSON / manifest；已移除已迁移域的代码内硬编码兜底。 |
 | F024 | [场景静态对象节点化](./features/F024-scene-authored-static-objects.md) | Ready | P1 | O18-B | 将运行时代码创建、但固定存在的 HUD / 场景表现对象迁为 `.tscn` 节点，方便在 Godot 编辑器中布置和调整。 |
 
 ## 调试与导出辅助

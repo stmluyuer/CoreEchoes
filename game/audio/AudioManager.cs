@@ -73,7 +73,7 @@ public partial class AudioManager : Node
 
 	/// <summary>
 	/// 提交到仓库的表现层音频资源映射。
-	/// 运行时优先读取它；读取失败时回退到内置默认表，避免资源配置问题阻止启动。
+	/// 运行时读取它作为唯一默认音频资源映射。
 	/// </summary>
 	public const string AudioManifestPath = "res://assets/data/presentation/audio_manifest.json";
 
@@ -114,60 +114,9 @@ public partial class AudioManager : Node
 
 	private const float MutedVolumeDb = -80.0f;
 
-	// 内置表只作为 manifest 缺失或损坏时的兜底；正常运行使用 audio_manifest.json。
-	private static readonly Dictionary<string, string> DefaultBgmResources = new()
-	{
-		[MainMenuBgmId] = "res://assets/audio/music/main_menu_theme.ogg",
-		[CombatBgmId] = "res://assets/audio/music/combat_cavern_loop.ogg",
-		[BossBgmId] = "res://assets/audio/music/boss_debt_reclaim_loop.ogg",
-		[TrialBgmId] = "res://assets/audio/music/true_trial_echo_loop.ogg",
-		[EndingBgmId] = "res://assets/audio/music/ending_screen_loop.ogg",
-	};
-
-	private static readonly Dictionary<string, string> DefaultSfxResources = new()
-	{
-		[PlaceholderHitId] = "res://assets/audio/sfx/placeholder_hit.wav",
-		[CardDrawId] = "res://assets/audio/sfx/card_draw.wav",
-		[CardPlayGenericId] = "res://assets/audio/sfx/card_play_generic.wav",
-		[IceAttackId] = "res://assets/audio/sfx/ice_attack.wav",
-		[IceShieldId] = "res://assets/audio/sfx/ice_shield.wav",
-		[HeatDownId] = "res://assets/audio/sfx/heat_down.wav",
-		[DrawActionGainId] = "res://assets/audio/sfx/draw_action_gain.wav",
-		[FreezeApplyId] = "res://assets/audio/sfx/freeze_apply.wav",
-		[FreezeShatterId] = "res://assets/audio/sfx/freeze_shatter.wav",
-		[PlayerHurtId] = "res://assets/audio/sfx/player_hurt.wav",
-		[EnemyHurtId] = "res://assets/audio/sfx/enemy_hurt.wav",
-		[EnemyDeathId] = "res://assets/audio/sfx/enemy_death.wav",
-		[HeatRiseId] = "res://assets/audio/sfx/heat_rise.wav",
-		[HeatHighWarningId] = "res://assets/audio/sfx/heat_high_warning.wav",
-		[PKeyLowHumId] = "res://assets/audio/sfx/p_key_low_hum.wav",
-		[PKeyHeartbeatId] = "res://assets/audio/sfx/p_key_heartbeat.wav",
-		[TouchItMomentId] = "res://assets/audio/sfx/touch_it_moment.wav",
-		[DarkCardPlayId] = "res://assets/audio/sfx/dark_card_play.wav",
-		[HeartMarkGainId] = "res://assets/audio/sfx/heart_mark_gain.wav",
-		[RestraintEchoGainId] = "res://assets/audio/sfx/restraint_echo_gain.wav",
-		[ShopOpenId] = "res://assets/audio/sfx/shop_open.wav",
-		[ShopPurchaseUpgradeId] = "res://assets/audio/sfx/shop_purchase_upgrade.wav",
-		[EventOpenId] = "res://assets/audio/sfx/event_open.wav",
-		[EventTouchItId] = "res://assets/audio/sfx/event_touch_it.wav",
-		[BossEntranceId] = "res://assets/audio/sfx/boss_entrance.wav",
-		[BossReclaimTriggerId] = "res://assets/audio/sfx/boss_reclaim_trigger.wav",
-		[BossEarthcoreRebirthId] = "res://assets/audio/sfx/boss_earthcore_rebirth.wav",
-		[TrueTrialTurnChimeId] = "res://assets/audio/sfx/true_trial_turn_chime.wav",
-		[EndingDeathStingerId] = "res://assets/audio/sfx/ending_death_stinger.wav",
-		[EndingIncompleteTruthStingerId] = "res://assets/audio/sfx/ending_incomplete_truth_stinger.wav",
-		[EndingTrueStingerId] = "res://assets/audio/sfx/ending_true_stinger.wav",
-	};
-
-	private static readonly Dictionary<string, string> DefaultUiResources = new()
-	{
-		[UiConfirmId] = "res://assets/audio/sfx/ui/ui_confirm_gem.wav",
-		[UiCancelId] = "res://assets/audio/sfx/ui/ui_cancel_stone.wav",
-	};
-
-	private Dictionary<string, string> _bgmResources = new(DefaultBgmResources);
-	private Dictionary<string, string> _sfxResources = new(DefaultSfxResources);
-	private Dictionary<string, string> _uiResources = new(DefaultUiResources);
+	private Dictionary<string, string> _bgmResources = new();
+	private Dictionary<string, string> _sfxResources = new();
+	private Dictionary<string, string> _uiResources = new();
 
 	// Autoload 节点在运行时创建播放器，避免每个场景重复铺 AudioStreamPlayer。
 	private AudioStreamPlayer _bgmPlayer;
@@ -282,21 +231,18 @@ public partial class AudioManager : Node
 
 		if (!FileAccess.FileExists(AudioManifestPath))
 		{
-			GD.Print($"[AudioManager] Audio manifest not found. Using built-in defaults: {AudioManifestPath}");
-			return;
+			throw new InvalidOperationException($"Audio manifest not found: {AudioManifestPath}");
 		}
 
 		using var file = FileAccess.Open(AudioManifestPath, FileAccess.ModeFlags.Read);
 		if (file is null)
 		{
-			GD.Print($"[AudioManager] Could not open audio manifest. Using built-in defaults: {AudioManifestPath}");
-			return;
+			throw new InvalidOperationException($"Could not open audio manifest: {AudioManifestPath}");
 		}
 
 		if (!TryParseAudioManifest(file.GetAsText(), out var manifest))
 		{
-			GD.Print($"[AudioManager] Invalid audio manifest. Using built-in defaults: {AudioManifestPath}");
-			return;
+			throw new InvalidOperationException($"Invalid audio manifest: {AudioManifestPath}");
 		}
 
 		_bgmResources = manifest.Bgm;
@@ -307,7 +253,7 @@ public partial class AudioManager : Node
 
 	private static bool TryParseAudioManifest(string json, out AudioResourceManifest manifest)
 	{
-		manifest = AudioResourceManifest.Default;
+		manifest = null;
 
 		if (string.IsNullOrWhiteSpace(json))
 		{
@@ -494,12 +440,5 @@ public partial class AudioManager : Node
 		Dictionary<string, string> Bgm,
 		Dictionary<string, string> Sfx,
 		Dictionary<string, string> Ui
-	)
-	{
-		public static AudioResourceManifest Default => new(
-			new Dictionary<string, string>(DefaultBgmResources),
-			new Dictionary<string, string>(DefaultSfxResources),
-			new Dictionary<string, string>(DefaultUiResources)
-		);
-	}
+	);
 }

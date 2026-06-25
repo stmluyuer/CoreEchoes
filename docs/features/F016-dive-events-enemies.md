@@ -103,7 +103,7 @@
 9 终局：Boss 或试炼
 ```
 
-后续可再扩展到 10 层。`RunState.CreateDefaultScript()` 仍保留旧公开入口，但运行时会优先读取 `run_script.json`，读取失败时回退内置默认脚本。
+后续可再扩展到 10 层。`RunState.CreateDefaultScript()` 仍保留旧公开入口，但运行时读取 `run_script.json` 作为唯一默认下潜脚本；文件缺失或字段非法时明确失败。
 
 当前敌人基础生命、名称 key 和初始意图已迁入 `assets/data/gameplay/enemies.json`；`CombatStarter.CreateEnemy(id)` 读取该文件生成 Core 敌人状态。破盾、冻结延迟、热值额外伤害、费用增加、Boss 强化等行为仍由 Core 规则代码裁定，不写入表现层或资源配置。
 

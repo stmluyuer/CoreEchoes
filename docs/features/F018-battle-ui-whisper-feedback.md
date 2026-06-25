@@ -34,7 +34,7 @@
 | 资源 / 配置 | 字体、图标、音效、低语文本、本地化 key。 |
 | 工具 / 文档 | UI 冒烟、分辨率检查、手动体验检查。 |
 
-当前战斗 HUD 的背景、敌人图、卡图、P 键图标、覆盖层和状态图标映射已迁入 `assets/data/presentation/combat_art_manifest.json`；HUD 读取失败时保留内置默认表回退，避免表现资源配置问题阻断启动。
+当前战斗 HUD 的背景、敌人图、卡图、P 键图标、覆盖层和状态图标映射已迁入 `assets/data/presentation/combat_art_manifest.json`；HUD 读取该 manifest 作为唯一默认表现资源映射，文件缺失或字段非法时明确失败。`game/presentation/PresentationManifestValidator.cs` 会在战斗 HUD smoke 中检查 manifest 分类结构和 `res://` 资源路径存在性。
 
 ## 用户流程或开发流程
 
@@ -195,6 +195,7 @@
 - UI 冒烟：实例化战斗 UI，喂入 mock 状态和事件，确认文本、图标和控件存在。
 - 输入冒烟：P 键请求和鼠标点击区分明确。
 - 分辨率检查：1920x1080、1280x720、640x360 下检查手牌、状态栏和 P 键图标。
+- 资源映射检查：战斗 HUD smoke 调用 `PresentationManifestValidator.ValidateDefaultManifests()`，确认 `combat_art_manifest.json` 中的背景、敌人图、卡图、P 键图标、覆盖层和 UI 资源路径存在。
 - 布局截图检查：保存或人工查看 1920x1080、1280x720、640x360 三档截图，确认顶部资源栏、中场敌人、底部手牌和右下 P 键符合概念图信息层级。
 - 手动体验检查：高危时 P 键诱惑足够明显，但不会遮挡玩家操作。
 
@@ -203,6 +204,7 @@
 - T15.1-T15.6 已完成：新增第一人称 HUD 场景、快照刷新、手牌点击出牌、结束回合、Core 拒绝反馈、P 键鼠标 / 键盘边界、中文低语、印记 / 回响显示、低生命 / 高热值 / 印记 / 回响边缘反馈、音频请求、奖励 / 商店 / 终局状态入口和三档分辨率冒烟截图。
 - O17 音频接入已完成：HUD 根据现有 Core / Runtime 事件请求 AUD 占位音频，覆盖战斗 BGM、Boss / 试炼 / 结局 BGM、出牌、护盾、热值、P 键、商店、事件、奖励、Boss 回收和结局音效；音频仍只做表现反馈，不反向裁定规则。
 - F023 第二刀已完成：HUD 表现资源映射迁入 `combat_art_manifest.json`，smoke 会检查 manifest 存在且已加载。
+- F023 第八刀已完成：战斗 HUD smoke 会通过 `PresentationManifestValidator` 统一检查表现资源 manifest 的 `res://` 路径存在性。
 - 后续不再作为 F018 阻塞：正式美术、正式音效素材、完整本地化、终局长演出、手感 polish 和通关节奏调参进入 O16 / O17。
 
 ## 开放问题

@@ -18,6 +18,7 @@
     "stone_golem": "res://assets/ui/placeholders/generated/enemies/enemy_stone_golem_320.png",
     "ash_priest": "res://assets/ui/placeholders/generated/enemies/enemy_ash_priest_320.png",
     "black_ice_guard": "res://assets/ui/placeholders/generated/enemies/enemy_black_ice_guard_384.png",
+    "echo_trial": "res://assets/ui/placeholders/generated/enemies/boss_earthcore_shadow_phase2_512.png",
     "boss.earthcore_shadow": "res://assets/ui/placeholders/generated/enemies/boss_earthcore_shadow_512.png",
     "boss.earthcore_shadow_phase2": "res://assets/ui/placeholders/generated/enemies/boss_earthcore_shadow_phase2_512.png"
   },
