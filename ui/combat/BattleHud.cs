@@ -32,6 +32,13 @@ public partial class BattleHud : Control
 	private static readonly Vector2 HandCardSize = new(112, 126);
 	private static readonly Vector2 HandFanMinimumSize = new(700, 150);
 	private static readonly Vector2 DragPreviewScale = new(1.1f, 1.1f);
+	private static readonly Color DragPreviewNeutralTint = new(1.0f, 1.0f, 1.0f, 0.86f);
+	private static readonly Color DragPreviewPlayableTint = new(1.0f, 0.96f, 0.78f, 0.94f);
+	private static readonly Color DragPreviewCancelTint = new(1.0f, 0.62f, 0.62f, 0.78f);
+	private const float HandHoverLift = 34.0f;
+	private const float HandHoverScale = 1.1f;
+	private const float HandHoverTweenDuration = 0.12f;
+	private const float HandReturnTweenDuration = 0.18f;
 	private const double PKeyTouchFlashDuration = 0.45;
 	private const float PKeyTouchFlashStartAlpha = 0.52f;
 	private const double PlayerDamageFlashDuration = 0.32;
@@ -126,11 +133,16 @@ public partial class BattleHud : Control
 	private Button _draggedCardButton;
 	private Control _dragPreview;
 	private Vector2 _dragPreviewTargetPosition;
+	private PanelContainer _dragHighlightedEnemyPanel;
+	private Button _hoveredCardButton;
+	private readonly Dictionary<Button, Tween> _handCardTweens = new();
+	private bool _handFanLayoutQueued;
 	private CombatRuntime _runtime;
 	private RunFlowRuntime _runFlowRuntime;
 	private IRuntimeDebugProvider _debugProvider;
 	private CombatSnapshot _snapshot;
 	private bool _shopGiftChoicesVisible;
+	private bool _rewardSkipButtonConnected;
 	private int _pKeyDangerLevel;
 	private string _lastAudioRequestId = string.Empty;
 	private string _lastBgmRequestId = string.Empty;
@@ -230,6 +242,20 @@ public partial class BattleHud : Control
 
 		if (!_isDraggingCard)
 		{
+			return;
+		}
+
+		if (@event.IsActionPressed(InputActions.Cancel))
+		{
+			CancelCardDrag("Drag cancelled.");
+			GetViewport().SetInputAsHandled();
+			return;
+		}
+
+		if (@event is InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true })
+		{
+			CancelCardDrag("Drag cancelled.");
+			GetViewport().SetInputAsHandled();
 			return;
 		}
 
@@ -361,7 +387,47 @@ public partial class BattleHud : Control
 	public int HandFanRotatedCardCountForSmokeTest =>
 		_cardButtons.Count(button => button is not null && IsInstanceValid(button) && Mathf.Abs(button.RotationDegrees) > 0.1f);
 
+	public bool HandFanCardsCenteredForSmokeTest
+	{
+		get
+		{
+			if (_handRow is null || _cardButtons.Count == 0 || _handRow.Size.X <= 0.0f)
+			{
+				return false;
+			}
+
+			var validButtons = _cardButtons
+				.Where(button => button is not null && IsInstanceValid(button))
+				.ToList();
+			if (validButtons.Count == 0)
+			{
+				return false;
+			}
+
+			var cardCenter = validButtons.Average(button => button.Position.X + HandCardSize.X * button.Scale.X / 2.0f);
+			return Mathf.Abs(cardCenter - _handRow.Size.X / 2.0f) <= 4.0f;
+		}
+	}
+
+	public bool HandHoverActiveForSmokeTest =>
+		_hoveredCardButton is not null
+		&& IsInstanceValid(_hoveredCardButton)
+		&& _hoveredCardButton.ZIndex >= 100;
+
 	public bool DragPreviewVisibleForSmokeTest => _dragPreview is not null && IsInstanceValid(_dragPreview);
+
+	public bool DragPreviewPlayableForSmokeTest =>
+		_dragPreview is not null
+		&& IsInstanceValid(_dragPreview)
+		&& _dragPreview.Modulate == DragPreviewPlayableTint;
+
+	public bool DragPreviewCannotPlayForSmokeTest =>
+		_dragPreview is not null
+		&& IsInstanceValid(_dragPreview)
+		&& _dragPreview.Modulate == DragPreviewCancelTint;
+
+	public bool EnemyTargetHighlightedForSmokeTest =>
+		_enemyPanels.Any(panel => panel is not null && IsInstanceValid(panel) && panel.Modulate != Colors.White);
 
 	public int FlowActionCountForSmokeTest => _flowActionButtons.Count;
 
@@ -562,6 +628,45 @@ public partial class BattleHud : Control
 		throw new InvalidOperationException($"Could not find opening hand with card: {cardId}");
 	}
 
+	public CombatSnapshot StartDefaultCombatWithNoActionPointsAndEnemyCardForSmokeTest()
+	{
+		for (var seed = 0; seed < 64; seed++)
+		{
+			StartDefaultCombatForSmokeTest(seed);
+			var reservedEnemyCard = _snapshot?.Hand.FirstOrDefault(item => item.TargetType == CardTargetType.Enemy && item.Cost > 0);
+			if (reservedEnemyCard is null)
+			{
+				continue;
+			}
+
+			while (_snapshot?.Player.ActionPoints > 0)
+			{
+				var spender = _snapshot.Hand.FirstOrDefault(item =>
+					item.Cost > 0
+					&& item.TargetType != CardTargetType.Enemy
+					&& !string.Equals(item.InstanceId, reservedEnemyCard.InstanceId, StringComparison.Ordinal));
+				if (spender is null)
+				{
+					break;
+				}
+
+				RequestPlayCard(spender, spender.TargetType == CardTargetType.Enemy ? GetFirstEnemyId() : string.Empty);
+				if (_snapshot?.Outcome != CombatOutcome.InProgress || _snapshot.Phase != CombatPhase.PlayerTurn)
+				{
+					break;
+				}
+			}
+
+			if (_snapshot?.Player.ActionPoints == 0
+				&& _snapshot.Hand.Any(item => string.Equals(item.InstanceId, reservedEnemyCard.InstanceId, StringComparison.Ordinal)))
+			{
+				return _snapshot;
+			}
+		}
+
+		throw new InvalidOperationException("Could not build a smoke state with 0 AP and an enemy-target card in hand.");
+	}
+
 	public void ApplySnapshot(CombatSnapshot snapshot)
 	{
 		_snapshot = snapshot;
@@ -723,6 +828,38 @@ public partial class BattleHud : Control
 			? button.GetGlobalRect().Position + button.GetGlobalRect().Size / 2.0f
 			: GetBattlefieldDropPosition();
 		BeginCardDrag(card, startPosition);
+	}
+
+	public void HoverFirstCardForSmokeTest()
+	{
+		var card = _snapshot?.Hand.FirstOrDefault();
+		if (card is null)
+		{
+			SetFeedback(LocalizationService.Text(LocalizationKeys.BattleFeedbackNoCard));
+			return;
+		}
+
+		var button = FindCardButton(card);
+		ApplyHandCardHover(button, true);
+	}
+
+	public void DragFirstEnemyCardOverEnemyForSmokeTest()
+	{
+		var card = _snapshot?.Hand.FirstOrDefault(item => item.TargetType == CardTargetType.Enemy);
+		if (card is null)
+		{
+			SetFeedback(LocalizationService.Text(LocalizationKeys.BattleFeedbackNoEnemyCard));
+			return;
+		}
+
+		var dropPosition = GetFirstEnemyDropPosition();
+		BeginCardDrag(card, dropPosition);
+		HandleCardPointerMove(dropPosition);
+	}
+
+	public void ReleaseCurrentCardDragOnEnemyForSmokeTest()
+	{
+		HandleCardPointerRelease(GetFirstEnemyDropPosition());
 	}
 
 	public void CancelCardDragForSmokeTest()
@@ -1213,6 +1350,7 @@ public partial class BattleHud : Control
 		_handRow.CustomMinimumSize = HandFanMinimumSize;
 		_handRow.SizeFlagsHorizontal = SizeFlags.ExpandFill;
 		_handRow.SizeFlagsVertical = SizeFlags.ExpandFill;
+		_handRow.Resized += QueueHandFanLayout;
 
 		_actionColumn.CustomMinimumSize = new Vector2(154, 0);
 		_actionColumn.AddThemeConstantOverride("separation", 8);
@@ -1323,6 +1461,9 @@ public partial class BattleHud : Control
 
 	private void RefreshHand(CombatSnapshot snapshot)
 	{
+		ClearHandCardTweens();
+		_hoveredCardButton = null;
+
 		foreach (var button in _cardButtons)
 		{
 			button.QueueFree();
@@ -1403,6 +1544,7 @@ public partial class BattleHud : Control
 		}
 
 		LayoutHandFan();
+		QueueHandFanLayout();
 	}
 
 	private void LayoutHandFan()
@@ -1422,13 +1564,30 @@ public partial class BattleHud : Control
 			}
 
 			var transform = GetHandFanTransform(index, count);
-			button.Position = transform.Position;
-			button.RotationDegrees = transform.Rotation;
-			button.Scale = transform.Scale;
-			button.ZIndex = transform.ZIndex;
-			button.PivotOffset = HandCardSize / 2.0f;
-			button.Size = HandCardSize;
+			ApplyHandCardTransform(button, transform.Position, transform.Rotation, transform.Scale, transform.ZIndex, false);
 		}
+	}
+
+	private void QueueHandFanLayout()
+	{
+		if (_handFanLayoutQueued)
+		{
+			return;
+		}
+
+		_handFanLayoutQueued = true;
+		CallDeferred(nameof(ApplyQueuedHandFanLayout));
+	}
+
+	private void ApplyQueuedHandFanLayout()
+	{
+		_handFanLayoutQueued = false;
+		if (!IsInsideTree())
+		{
+			return;
+		}
+
+		LayoutHandFan();
 	}
 
 	private (Vector2 Position, float Rotation, Vector2 Scale, int ZIndex) GetHandFanTransform(int index, int count)
@@ -1477,15 +1636,108 @@ public partial class BattleHud : Control
 
 		if (!isHovered)
 		{
-			LayoutHandFan();
+			if (_hoveredCardButton == button)
+			{
+				_hoveredCardButton = null;
+			}
+
+			var baseTransform = GetHandFanTransform(index, _cardButtons.Count);
+			ApplyHandCardTransform(button, baseTransform.Position, baseTransform.Rotation, baseTransform.Scale, baseTransform.ZIndex, true);
 			return;
 		}
 
+		if (_hoveredCardButton is not null && _hoveredCardButton != button && IsInstanceValid(_hoveredCardButton))
+		{
+			var previousIndex = _cardButtons.IndexOf(_hoveredCardButton);
+			if (previousIndex >= 0)
+			{
+				var previousTransform = GetHandFanTransform(previousIndex, _cardButtons.Count);
+				ApplyHandCardTransform(
+					_hoveredCardButton,
+					previousTransform.Position,
+					previousTransform.Rotation,
+					previousTransform.Scale,
+					previousTransform.ZIndex,
+					true
+				);
+			}
+		}
+
+		_hoveredCardButton = button;
 		var transform = GetHandFanTransform(index, _cardButtons.Count);
-		button.Position = transform.Position + new Vector2(0.0f, -34.0f * transform.Scale.Y);
-		button.RotationDegrees = 0.0f;
-		button.Scale = transform.Scale * 1.08f;
-		button.ZIndex = 100 + index;
+		ApplyHandCardTransform(
+			button,
+			transform.Position + new Vector2(0.0f, -HandHoverLift * transform.Scale.Y),
+			0.0f,
+			transform.Scale * HandHoverScale,
+			100 + index,
+			true
+		);
+	}
+
+	private void ApplyHandCardTransform(
+		Button button,
+		Vector2 position,
+		float rotationDegrees,
+		Vector2 scale,
+		int zIndex,
+		bool animate
+	)
+	{
+		if (button is null || !IsInstanceValid(button))
+		{
+			return;
+		}
+
+		KillHandCardTween(button);
+		button.PivotOffset = HandCardSize / 2.0f;
+		button.Size = HandCardSize;
+		button.ZIndex = zIndex;
+
+		if (!animate)
+		{
+			button.Position = position;
+			button.RotationDegrees = rotationDegrees;
+			button.Scale = scale;
+			return;
+		}
+
+		var duration = zIndex >= 100 ? HandHoverTweenDuration : HandReturnTweenDuration;
+		var tween = button.CreateTween();
+		tween.SetParallel();
+		tween.TweenProperty(button, "position", position, duration).SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Cubic);
+		tween.TweenProperty(button, "rotation_degrees", rotationDegrees, duration).SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Cubic);
+		tween.TweenProperty(button, "scale", scale, duration).SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Cubic);
+		tween.Finished += () => _handCardTweens.Remove(button);
+		_handCardTweens[button] = tween;
+	}
+
+	private void KillHandCardTween(Button button)
+	{
+		if (button is null)
+		{
+			return;
+		}
+
+		if (_handCardTweens.TryGetValue(button, out var tween) && tween is not null && IsInstanceValid(tween))
+		{
+			tween.Kill();
+		}
+
+		_handCardTweens.Remove(button);
+	}
+
+	private void ClearHandCardTweens()
+	{
+		foreach (var tween in _handCardTweens.Values)
+		{
+			if (tween is not null && IsInstanceValid(tween))
+			{
+				tween.Kill();
+			}
+		}
+
+		_handCardTweens.Clear();
 	}
 
 	private void HandleCardPointerInput(InputEvent inputEvent, CardCombatSnapshot card, Control cardControl)
@@ -1559,8 +1811,10 @@ public partial class BattleHud : Control
 		_suppressNextCardPress = true;
 		_draggedCard = card;
 		_draggedCardButton = FindCardButton(card);
+		_hoveredCardButton = null;
 		if (_draggedCardButton is not null && IsInstanceValid(_draggedCardButton))
 		{
+			KillHandCardTween(_draggedCardButton);
 			_draggedCardButton.Visible = false;
 		}
 
@@ -1581,7 +1835,7 @@ public partial class BattleHud : Control
 		preview.PivotOffset = HandCardSize / 2.0f;
 		preview.Scale = DragPreviewScale;
 		preview.MouseFilter = MouseFilterEnum.Ignore;
-		preview.Modulate = new Color(1.0f, 1.0f, 1.0f, 0.86f);
+		preview.Modulate = DragPreviewNeutralTint;
 		preview.ZIndex = 100;
 
 		var margin = CreateMargin(7, 8, 7, 8);
@@ -1612,14 +1866,18 @@ public partial class BattleHud : Control
 		}
 
 		_dragPreviewTargetPosition = pointerPosition - _dragPreview.Size * DragPreviewScale / 2.0f;
-		UpdateEnemyTargetHighlight(TryGetEnemyTargetAt(pointerPosition, out _));
+		var evaluation = EvaluateDraggedCardAt(pointerPosition);
+		_dragPreview.Modulate = evaluation.IsValidRelease && evaluation.IsAffordable
+			? DragPreviewPlayableTint
+			: DragPreviewCancelTint;
+		UpdateEnemyTargetHighlight(evaluation.TargetId);
+		SetFeedback(evaluation.Feedback);
 	}
 
 	private void FinishCardDrag(Vector2 pointerPosition)
 	{
 		var card = _draggedCard;
-		var isOverEnemyTarget = TryGetEnemyTargetAt(pointerPosition, out var targetId);
-		var isOverBattlefield = IsPointerOverBattlefield(pointerPosition);
+		var evaluation = EvaluateDraggedCardAt(pointerPosition);
 		ClearCardDragState();
 		_suppressNextCardPress = true;
 
@@ -1628,31 +1886,72 @@ public partial class BattleHud : Control
 			return;
 		}
 
-		if (card.TargetType == CardTargetType.Enemy)
+		if (!evaluation.IsValidRelease)
 		{
-			if (!isOverEnemyTarget)
-			{
-				SetFeedback("Drag cancelled: release enemy cards on an enemy.");
-				PlayUiAudio(AudioManager.UiCancelId);
-				return;
-			}
-
-			RequestPlayCard(card, targetId);
+			SetFeedback(evaluation.Feedback.StartsWith("Drag cancelled", StringComparison.Ordinal)
+				? evaluation.Feedback
+				: $"Drag cancelled: {evaluation.Feedback}");
+			PlayUiAudio(AudioManager.UiCancelId);
 			return;
 		}
 
-		if (!isOverBattlefield)
+		if (card.TargetType == CardTargetType.Enemy)
 		{
-			SetFeedback("Drag cancelled: release this card over the battlefield.");
-			PlayUiAudio(AudioManager.UiCancelId);
+			RequestPlayCard(card, evaluation.TargetId);
 			return;
 		}
 
 		RequestPlayCard(card, string.Empty);
 	}
 
+	private DragDropEvaluation EvaluateDraggedCardAt(Vector2 pointerPosition)
+	{
+		if (_draggedCard is null)
+		{
+			return new DragDropEvaluation(false, false, string.Empty, "Drag cancelled.");
+		}
+
+		var isAffordable = IsDraggedCardAffordable();
+		if (_draggedCard.TargetType == CardTargetType.Enemy)
+		{
+			if (TryGetEnemyTargetAt(pointerPosition, out var targetId))
+			{
+				var targetFeedback = isAffordable
+					? "Release to play this card on the highlighted enemy."
+					: "Not enough action points.";
+				return new DragDropEvaluation(true, isAffordable, targetId, targetFeedback);
+			}
+
+			var enemyFeedback = IsPointerOverHandCancelZone(pointerPosition)
+				? "Release here to cancel."
+				: "Drag this card onto an enemy.";
+			return new DragDropEvaluation(false, isAffordable, string.Empty, enemyFeedback);
+		}
+
+		if (IsPointerOverBattlefield(pointerPosition) && !IsPointerOverHandCancelZone(pointerPosition))
+		{
+			var battlefieldFeedback = isAffordable
+				? "Release to play this card."
+				: "Not enough action points.";
+			return new DragDropEvaluation(true, isAffordable, string.Empty, battlefieldFeedback);
+		}
+
+		var cancelFeedback = IsPointerOverHandCancelZone(pointerPosition)
+			? "Release here to cancel."
+			: "Release this card over the battlefield.";
+		return new DragDropEvaluation(false, isAffordable, string.Empty, cancelFeedback);
+	}
+
+	private bool IsDraggedCardAffordable()
+	{
+		return _draggedCard is not null
+			&& _snapshot is not null
+			&& _snapshot.Player.ActionPoints >= _draggedCard.Cost;
+	}
+
 	private bool TryGetEnemyTargetAt(Vector2 pointerPosition, out string targetId)
 	{
+		_dragHighlightedEnemyPanel = null;
 		foreach (var panel in _enemyPanels)
 		{
 			if (panel is null || !IsInstanceValid(panel) || !panel.GetGlobalRect().HasPoint(pointerPosition))
@@ -1660,6 +1959,7 @@ public partial class BattleHud : Control
 				continue;
 			}
 
+			_dragHighlightedEnemyPanel = panel;
 			var name = panel.Name.ToString();
 			targetId = name.StartsWith("Enemy_", StringComparison.Ordinal)
 				? name["Enemy_".Length..]
@@ -1676,6 +1976,17 @@ public partial class BattleHud : Control
 		return _battlefield is not null
 			&& IsInstanceValid(_battlefield)
 			&& _battlefield.GetGlobalRect().HasPoint(pointerPosition);
+	}
+
+	private bool IsPointerOverHandCancelZone(Vector2 pointerPosition)
+	{
+		if (_handRow is not null && IsInstanceValid(_handRow) && _handRow.GetGlobalRect().Grow(10.0f).HasPoint(pointerPosition))
+		{
+			return true;
+		}
+
+		var visibleRect = GetViewport().GetVisibleRect();
+		return pointerPosition.Y > visibleRect.Size.Y * 0.92f;
 	}
 
 	private Vector2 GetFirstEnemyDropPosition()
@@ -1701,7 +2012,7 @@ public partial class BattleHud : Control
 		return rect.Position + rect.Size / 2.0f;
 	}
 
-	private void UpdateEnemyTargetHighlight(bool isHighlighted)
+	private void UpdateEnemyTargetHighlight(string highlightedTargetId)
 	{
 		foreach (var panel in _enemyPanels)
 		{
@@ -1710,10 +2021,22 @@ public partial class BattleHud : Control
 				continue;
 			}
 
+			var panelTargetId = GetEnemyTargetIdFromPanel(panel);
+			var isHighlighted = !string.IsNullOrWhiteSpace(highlightedTargetId)
+				&& (string.Equals(panelTargetId, highlightedTargetId, StringComparison.Ordinal)
+					|| ReferenceEquals(panel, _dragHighlightedEnemyPanel));
 			panel.Modulate = isHighlighted
 				? new Color(1.0f, 0.88f, 0.72f, 1.0f)
 				: Colors.White;
 		}
+	}
+
+	private string GetEnemyTargetIdFromPanel(PanelContainer panel)
+	{
+		var name = panel.Name.ToString();
+		return name.StartsWith("Enemy_", StringComparison.Ordinal)
+			? name["Enemy_".Length..]
+			: string.Empty;
 	}
 
 	private Button FindCardButton(CardCombatSnapshot card)
@@ -1745,8 +2068,22 @@ public partial class BattleHud : Control
 		_dragPreview = null;
 		_draggedCardButton = null;
 		_draggedCard = null;
+		_dragHighlightedEnemyPanel = null;
 		_isDraggingCard = false;
-		UpdateEnemyTargetHighlight(false);
+		UpdateEnemyTargetHighlight(string.Empty);
+	}
+
+	private void CancelCardDrag(string feedback)
+	{
+		if (!_isDraggingCard)
+		{
+			return;
+		}
+
+		ClearCardDragState();
+		_suppressNextCardPress = true;
+		SetFeedback(feedback);
+		PlayUiAudio(AudioManager.UiCancelId);
 	}
 
 	private bool CanRequestCard()
@@ -2093,7 +2430,12 @@ public partial class BattleHud : Control
 
 		_rewardSkipButton.Text = LocalizationService.Text(LocalizationKeys.BattleFlowSkipReward);
 		_rewardSkipButton.Disabled = _isHudPaused;
-		_rewardSkipButton.Pressed += RequestSkipRewardFromOverlay;
+		if (!_rewardSkipButtonConnected)
+		{
+			_rewardSkipButton.Pressed += RequestSkipRewardFromOverlay;
+			_rewardSkipButtonConnected = true;
+		}
+
 		_flowActionButtons.Add("skip_reward", _rewardSkipButton);
 	}
 
@@ -2133,9 +2475,10 @@ public partial class BattleHud : Control
 			_rewardSelectionOverlay.Visible = false;
 		}
 
-		if (_rewardSkipButton is not null)
+		if (_rewardSkipButton is not null && _rewardSkipButtonConnected)
 		{
 			_rewardSkipButton.Pressed -= RequestSkipRewardFromOverlay;
+			_rewardSkipButtonConnected = false;
 		}
 	}
 
@@ -3649,5 +3992,12 @@ public partial class BattleHud : Control
 		int MetaFontSize,
 		int TagFontSize,
 		int DescriptionFontSize
+	);
+
+	private sealed record DragDropEvaluation(
+		bool IsValidRelease,
+		bool IsAffordable,
+		string TargetId,
+		string Feedback
 	);
 }

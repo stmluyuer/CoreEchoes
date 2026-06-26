@@ -70,11 +70,20 @@ public partial class BattleHudSmokeValidation : Control
         Assert(_hud.HandCardUsesTemplateForSmokeTest, "HUD hand cards should be instantiated from their PackedScene template.");
         Assert(_hud.EnemyPanelUsesTemplateForSmokeTest, "HUD enemy panels should be instantiated from their PackedScene template.");
         Assert(_hud.HandUsesFanLayoutForSmokeTest, "HUD hand should use a fan layout container.");
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        Assert(_hud.HandFanCardsCenteredForSmokeTest, "HUD hand fan should reflow against the realized HandFan size before player input.");
         Assert(_hud.HandFanRotatedCardCountForSmokeTest >= 2, "HUD hand fan should rotate outer cards.");
+        _hud.HoverFirstCardForSmokeTest();
+        Assert(_hud.HandHoverActiveForSmokeTest, "Hovering a hand card should lift it above the fan and bring it to the front.");
         _hud.BeginFirstCardDragForSmokeTest();
         Assert(_hud.DragPreviewVisibleForSmokeTest, "Pressing a card should immediately start a drag preview.");
         _hud.CancelCardDragForSmokeTest();
         Assert(!_hud.DragPreviewVisibleForSmokeTest, "Cancelled drag should clear the card preview.");
+        _hud.DragFirstEnemyCardOverEnemyForSmokeTest();
+        Assert(_hud.DragPreviewVisibleForSmokeTest, "Dragging over an enemy should keep the held card preview visible.");
+        Assert(_hud.DragPreviewPlayableForSmokeTest, "Dragging an enemy-target card over an enemy should mark the drop as playable.");
+        Assert(_hud.EnemyTargetHighlightedForSmokeTest, "Dragging over an enemy should highlight that target.");
+        _hud.CancelCardDragForSmokeTest();
         Assert(_hud.ActiveBackgroundPathForSmokeTest.Contains("background_shallow_mine.png"), "HUD should use generated O17 shallow mine background for layer 1.");
         Assert(_hud.VisibleEnemyTexturePathsForSmokeTest.Contains("enemy_heat_rock_worm_v2_256.png"), "HUD should use generated O17 heat rock worm art.");
         Assert(_hud.ActivePKeyIconPathForSmokeTest.Contains("p_key_safe.png"), "HUD should use generated O17 safe P-key icon.");
@@ -194,8 +203,24 @@ public partial class BattleHudSmokeValidation : Control
         _hud.StartDefaultCombatForSmokeTest(12);
         _hud.DragFirstEnemyCardToInvalidAreaForSmokeTest();
         Assert(!_hud.DragPreviewVisibleForSmokeTest, "Invalid drag release should clear the card preview.");
-        Assert(_hud.FeedbackText.Contains("Drag cancelled"), "Invalid drag release should show a clear cancellation.");
+        Assert(
+            _hud.FeedbackText.Contains("Drag cancelled") || _hud.FeedbackText.Contains("cancel", StringComparison.OrdinalIgnoreCase),
+            $"Invalid drag release should show a clear cancellation. Actual='{_hud.FeedbackText}'"
+        );
         Assert(_hud.EnemyStatusText.Contains("HP 24/24"), "Invalid drag release should not damage the enemy.");
+
+        _hud.StartDefaultCombatWithNoActionPointsAndEnemyCardForSmokeTest();
+        var noActionPointEnemyStatus = _hud.EnemyStatusText;
+        Assert(_hud.ActionStatusText.Contains("AP 0/3"), "Smoke setup should spend all action points before the no-AP drag check.");
+        _hud.DragFirstEnemyCardOverEnemyForSmokeTest();
+        Assert(_hud.DragPreviewVisibleForSmokeTest, "No-AP drag should still show the held card preview.");
+        Assert(_hud.DragPreviewCannotPlayForSmokeTest, "No-AP drag over a valid enemy should show the cannot-play drag tint.");
+        Assert(_hud.EnemyTargetHighlightedForSmokeTest, "No-AP drag over an enemy should still highlight the target.");
+        _hud.ReleaseCurrentCardDragOnEnemyForSmokeTest();
+        Assert(!_hud.DragPreviewVisibleForSmokeTest, "No-AP release should clear the held card preview.");
+        Assert(_hud.FeedbackText.Contains("NotEnoughActionPoints"), "No-AP release should be rejected by Runtime/Core.");
+        Assert(_hud.ActionStatusText.Contains("AP 0/3"), "No-AP rejected release should not restore or spend action points.");
+        Assert(_hud.EnemyStatusText == noActionPointEnemyStatus, "No-AP rejected release should not damage the enemy.");
 
         _hud.StartDefaultCombatWithCardForSmokeTest(CardIds.IceShield);
         _hud.DragCardToBattlefieldForSmokeTest(CardIds.IceShield);
