@@ -10,6 +10,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+z_index = 1000
 mouse_filter = 0
 script = ExtResource("1_deck_preview_overlay")
 
@@ -50,25 +51,28 @@ layout_mode = 2
 theme_override_constants/separation = 10
 
 [node name="DeckPreviewTopRow" type="HBoxContainer" parent="DeckPreviewMargin/DeckPreviewPanel/DeckPreviewContentMargin/DeckPreviewContent"]
+custom_minimum_size = Vector2(0, 38)
 layout_mode = 2
 theme_override_constants/separation = 12
 
 [node name="DeckPreviewCloseButton" type="Button" parent="DeckPreviewMargin/DeckPreviewPanel/DeckPreviewContentMargin/DeckPreviewContent/DeckPreviewTopRow"]
 custom_minimum_size = Vector2(92, 38)
 layout_mode = 2
+size_flags_vertical = 4
 text = "Back"
 
 [node name="DeckPreviewTitle" type="Label" parent="DeckPreviewMargin/DeckPreviewPanel/DeckPreviewContentMargin/DeckPreviewContent/DeckPreviewTopRow"]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 4
 text = "Deck"
-autowrap_mode = 3
 
 [node name="DeckPreviewSummary" type="Label" parent="DeckPreviewMargin/DeckPreviewPanel/DeckPreviewContentMargin/DeckPreviewContent/DeckPreviewTopRow"]
+custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
+size_flags_vertical = 4
 text = "--"
 horizontal_alignment = 2
-autowrap_mode = 3
 
 [node name="DeckPreviewSortRow" type="HFlowContainer" parent="DeckPreviewMargin/DeckPreviewPanel/DeckPreviewContentMargin/DeckPreviewContent"]
 layout_mode = 2
@@ -132,6 +136,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+z_index = 10
 mouse_filter = 0
 
 [node name="DeckPreviewDetailDimmer" type="ColorRect" parent="DeckPreviewDetailLayer"]

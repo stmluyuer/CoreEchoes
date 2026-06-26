@@ -78,7 +78,7 @@ public partial class BattleHudSmokeValidation : Control
         Assert(_hud.ActiveBackgroundPathForSmokeTest.Contains("background_shallow_mine.png"), "HUD should use generated O17 shallow mine background for layer 1.");
         Assert(_hud.VisibleEnemyTexturePathsForSmokeTest.Contains("enemy_heat_rock_worm_v2_256.png"), "HUD should use generated O17 heat rock worm art.");
         Assert(_hud.ActivePKeyIconPathForSmokeTest.Contains("p_key_safe.png"), "HUD should use generated O17 safe P-key icon.");
-        Assert(_hud.GeneratedStatusIconCountForSmokeTest >= 4, "HUD should use generated O17 status icons.");
+        Assert(_hud.SceneAuthoredStaticTextureCountForSmokeTest >= 5, "HUD should use scene-authored static HUD textures.");
         Assert(_hud.UsesGeneratedCardFrameForSmokeTest, "HUD should use generated O17 card frame assets.");
         Assert(_hud.DeckPreviewOverlayUsesSceneForSmokeTest, "Deck preview overlay should be instantiated from its scene.");
         Assert(!_hud.HeartMarkVisible, "HUD should hide heart marks before first touch.");

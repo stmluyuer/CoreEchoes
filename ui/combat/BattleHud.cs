@@ -167,7 +167,7 @@ public partial class BattleHud : Control
 	private DeckPreviewOverlay _deckPreviewOverlay;
 	private string _activeBackgroundPath = string.Empty;
 	private string _activePKeyIconPath = string.Empty;
-	private int _generatedStatusIconCount;
+	private int _sceneAuthoredStaticTextureCount;
 	private bool _usesGeneratedCardFrame;
 	private bool _isHudPaused;
 
@@ -358,7 +358,7 @@ public partial class BattleHud : Control
 
 	public string ActivePKeyIconPathForSmokeTest => _activePKeyIconPath;
 
-	public int GeneratedStatusIconCountForSmokeTest => _generatedStatusIconCount;
+	public int SceneAuthoredStaticTextureCountForSmokeTest => _sceneAuthoredStaticTextureCount;
 
 	public bool UsesGeneratedCardFrameForSmokeTest => _usesGeneratedCardFrame;
 
@@ -876,7 +876,7 @@ public partial class BattleHud : Control
 		SetAnchorsPreset(LayoutPreset.FullRect);
 		SetOffsetsPreset(LayoutPreset.FullRect);
 		Theme = ResourceLoader.Load<Theme>("res://ui/common/default_theme.tres");
-		_generatedStatusIconCount = 0;
+		_sceneAuthoredStaticTextureCount = 0;
 
 		_activeBackgroundPath = GetBackgroundResource("region.scorching_cavern");
 		_backgroundTexture = GetRequiredNode<TextureRect>(BackgroundTexturePath);
@@ -912,10 +912,11 @@ public partial class BattleHud : Control
 		_markEdge.Visible = false;
 		_echoEdge.Visible = false;
 
-		_pKeyTouchFlashOverlay.Texture = LoadTexture(GetOverlayResource("p_key_touch_flash"));
-		_pKeyTouchFlashOverlay.ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize;
-		_pKeyTouchFlashOverlay.StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered;
-		_pKeyTouchFlashOverlay.MouseFilter = MouseFilterEnum.Ignore;
+		if (!ConfigureSceneAuthoredTexture(_pKeyTouchFlashOverlay, new Vector2(0, 0), TextureRect.StretchModeEnum.KeepAspectCovered))
+		{
+			return false;
+		}
+
 		_pKeyTouchFlashOverlay.Visible = false;
 		_pKeyTouchFlashOverlay.Modulate = new Color(1f, 1f, 1f, 0f);
 
@@ -984,9 +985,13 @@ public partial class BattleHud : Control
 		panel.CustomMinimumSize = new Vector2(0, 58);
 		row.AddThemeConstantOverride("separation", 10);
 
-		ConfigureGeneratedIcon(healthIcon, GetUiResource("bar_health"), new Vector2(32, 24));
-		ConfigureGeneratedIcon(shieldIcon, GetUiResource("bar_shield"), new Vector2(32, 24));
-		ConfigureGeneratedIcon(heatIcon, GetUiResource("bar_heat"), new Vector2(32, 24));
+		if (!ConfigureSceneAuthoredTexture(healthIcon, new Vector2(32, 24), TextureRect.StretchModeEnum.KeepAspectCentered)
+			|| !ConfigureSceneAuthoredTexture(shieldIcon, new Vector2(32, 24), TextureRect.StretchModeEnum.KeepAspectCentered)
+			|| !ConfigureSceneAuthoredTexture(heatIcon, new Vector2(32, 24), TextureRect.StretchModeEnum.KeepAspectCentered))
+		{
+			return false;
+		}
+
 		ConfigureStatusLabel(_playerStatusLabel, LocalizationService.Format(LocalizationKeys.BattlePlayerStatus, "--", "--", "--"), 176);
 		ConfigureStatusLabel(_heatStatusLabel, LocalizationService.Format(LocalizationKeys.BattleHeatStatus, "--", "--"), 126);
 		ConfigureStatusLabel(_runStatusLabel, LocalizationService.Format(LocalizationKeys.BattleRunStatus, "-", "--"), 190);
@@ -1109,7 +1114,11 @@ public partial class BattleHud : Control
 		_pileColumn.CustomMinimumSize = new Vector2(112, 0);
 		_pileColumn.AddThemeConstantOverride("separation", 8);
 
-		ConfigureGeneratedIcon(actionPointIcon, GetUiResource("icon_action_point"), new Vector2(34, 34));
+		if (!ConfigureSceneAuthoredTexture(actionPointIcon, new Vector2(34, 34), TextureRect.StretchModeEnum.KeepAspectCentered))
+		{
+			return false;
+		}
+
 		actionPointIcon.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
 
 		ConfigureStatusLabel(_actionPointLabel, LocalizationService.Format(LocalizationKeys.BattleActionPointStatus, "-", "-"), 104);
@@ -3181,28 +3190,24 @@ public partial class BattleHud : Control
 		return style;
 	}
 
-	private TextureRect CreateGeneratedIcon(string name, string path, Vector2 size)
+	private bool ConfigureSceneAuthoredTexture(TextureRect icon, Vector2 size, TextureRect.StretchModeEnum stretchMode)
 	{
-		_generatedStatusIconCount++;
-		return new TextureRect
+		if (icon.Texture is null)
 		{
-			Name = name,
-			Texture = LoadTexture(path),
-			ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-			StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-			CustomMinimumSize = size,
-			MouseFilter = MouseFilterEnum.Ignore,
-		};
-	}
+			GD.PushError($"[BattleHud] Scene-authored TextureRect '{icon.GetPath()}' must have a texture assigned in battle_hud.tscn.");
+			return false;
+		}
 
-	private void ConfigureGeneratedIcon(TextureRect icon, string path, Vector2 size)
-	{
-		_generatedStatusIconCount++;
-		icon.Texture = LoadTexture(path);
+		_sceneAuthoredStaticTextureCount++;
 		icon.ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize;
-		icon.StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered;
-		icon.CustomMinimumSize = size;
+		icon.StretchMode = stretchMode;
+		if (size != Vector2.Zero)
+		{
+			icon.CustomMinimumSize = size;
+		}
+
 		icon.MouseFilter = MouseFilterEnum.Ignore;
+		return true;
 	}
 
 	private static MarginContainer CreateMargin(int left, int top, int right, int bottom)

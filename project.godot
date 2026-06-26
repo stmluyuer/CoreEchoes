@@ -13,7 +13,7 @@ config_version=5
 config/name="CoreEchoes"
 run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.6", "C#", "GL Compatibility")
-config/icon="res://icon.svg"
+config/icon="res://assets/ui/rpg_ui_pack/icon.svg"
 
 [autoload]
 

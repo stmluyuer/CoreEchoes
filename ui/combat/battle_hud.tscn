@@ -1,6 +1,11 @@
 [gd_scene format=3 uid="uid://b7cmf8w5l13nq"]
 
 [ext_resource type="Script" uid="uid://dbtpkakuf6lwy" path="res://ui/combat/BattleHud.cs" id="1_battle_hud"]
+[ext_resource type="Texture2D" path="res://assets/ui/placeholders/generated/ui/bar_health.png" id="2_health_bar"]
+[ext_resource type="Texture2D" path="res://assets/ui/placeholders/generated/ui/bar_shield.png" id="3_shield_bar"]
+[ext_resource type="Texture2D" path="res://assets/ui/placeholders/generated/ui/bar_heat.png" id="4_heat_bar"]
+[ext_resource type="Texture2D" path="res://assets/ui/placeholders/generated/overlays/p_key_touch_flash_overlay.png" id="5_p_key_touch_flash"]
+[ext_resource type="Texture2D" path="res://assets/ui/placeholders/generated/ui/icon_action_point.png" id="6_action_point"]
 
 [node name="BattleHud" type="Control" unique_id=278639012]
 layout_mode = 3
@@ -86,6 +91,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+texture = ExtResource("5_p_key_touch_flash")
 expand_mode = 1
 stretch_mode = 6
 
@@ -124,6 +130,7 @@ theme_override_constants/separation = 10
 custom_minimum_size = Vector2(32, 24)
 layout_mode = 2
 mouse_filter = 2
+texture = ExtResource("2_health_bar")
 expand_mode = 1
 stretch_mode = 5
 
@@ -138,6 +145,7 @@ clip_text = true
 custom_minimum_size = Vector2(32, 24)
 layout_mode = 2
 mouse_filter = 2
+texture = ExtResource("3_shield_bar")
 expand_mode = 1
 stretch_mode = 5
 
@@ -145,6 +153,7 @@ stretch_mode = 5
 custom_minimum_size = Vector2(32, 24)
 layout_mode = 2
 mouse_filter = 2
+texture = ExtResource("4_heat_bar")
 expand_mode = 1
 stretch_mode = 5
 
@@ -305,6 +314,7 @@ custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
+texture = ExtResource("6_action_point")
 expand_mode = 1
 stretch_mode = 5
 

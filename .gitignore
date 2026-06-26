@@ -220,7 +220,8 @@ DerivedData/
 /user_data/
 /userdata/
 
-/tmp/
+/tmp/*
+!/tmp/.gdignore
 /.godot-xdg/
 /tools/
 /temp/

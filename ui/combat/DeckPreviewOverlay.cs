@@ -13,6 +13,8 @@ public partial class DeckPreviewOverlay : Control
 {
 	private const float MinimumCardWidth = 176f;
 	private const int MaximumColumns = 6;
+	private const int OverlayZIndex = 1000;
+	private const int DetailLayerZIndex = 10;
 
 	private static readonly Color OverlayColor = new(0.015f, 0.02f, 0.028f, 0.94f);
 	private static readonly Color PanelColor = new(0.07f, 0.08f, 0.095f, 0.98f);
@@ -288,6 +290,7 @@ public partial class DeckPreviewOverlay : Control
 		Name = "DeckPreviewOverlay";
 		SetAnchorsPreset(LayoutPreset.FullRect);
 		SetOffsetsPreset(LayoutPreset.FullRect);
+		ZIndex = OverlayZIndex;
 		MouseFilter = MouseFilterEnum.Stop;
 		ProcessMode = ProcessModeEnum.Always;
 
@@ -419,15 +422,24 @@ public partial class DeckPreviewOverlay : Control
 
 		content.AddThemeConstantOverride("separation", 10);
 		topRow.AddThemeConstantOverride("separation", 12);
+		topRow.CustomMinimumSize = new Vector2(0, 38);
 
 		_closeButton.Text = LocalizationService.Text(LocalizationKeys.DeckPreviewClose);
 		_closeButton.CustomMinimumSize = new Vector2(92, 38);
+		_closeButton.SizeFlagsVertical = SizeFlags.ShrinkCenter;
 		_closeButton.Pressed += Close;
 
 		ConfigureLabel(_titleLabel, LocalizationService.Text(LocalizationKeys.DeckPreviewTitle), 26);
+		_titleLabel.AutowrapMode = TextServer.AutowrapMode.Off;
 		_titleLabel.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+		_titleLabel.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+		_titleLabel.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
 		ConfigureLabel(_summaryLabel, string.Empty, 15);
+		_summaryLabel.AutowrapMode = TextServer.AutowrapMode.Off;
+		_summaryLabel.CustomMinimumSize = new Vector2(300, 0);
 		_summaryLabel.HorizontalAlignment = HorizontalAlignment.Right;
+		_summaryLabel.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+		_summaryLabel.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
 		ConfigureLabel(_contextHintLabel, string.Empty, 14);
 
 		sortRow.AddThemeConstantOverride("h_separation", 8);
@@ -455,6 +467,7 @@ public partial class DeckPreviewOverlay : Control
 
 		_detailLayer.Visible = false;
 		_detailLayer.MouseFilter = MouseFilterEnum.Stop;
+		_detailLayer.ZIndex = DetailLayerZIndex;
 		_detailLayer.SetAnchorsPreset(LayoutPreset.FullRect);
 		_detailLayer.SetOffsetsPreset(LayoutPreset.FullRect);
 
@@ -467,9 +480,14 @@ public partial class DeckPreviewOverlay : Control
 		detailPanel.CustomMinimumSize = new Vector2(520, 420);
 		detailPanel.MouseFilter = MouseFilterEnum.Stop;
 		detailPanel.AddThemeStyleboxOverride("panel", CreateDetailStyle());
-		detailPanel.SetAnchorsPreset(LayoutPreset.Center);
-		detailPanel.SetOffsetsPreset(LayoutPreset.Center);
-		detailPanel.Position = new Vector2(-260, -210);
+		detailPanel.AnchorLeft = 0.5f;
+		detailPanel.AnchorTop = 0.5f;
+		detailPanel.AnchorRight = 0.5f;
+		detailPanel.AnchorBottom = 0.5f;
+		detailPanel.OffsetLeft = -260f;
+		detailPanel.OffsetTop = -210f;
+		detailPanel.OffsetRight = 260f;
+		detailPanel.OffsetBottom = 210f;
 
 		detailMargin.AddThemeConstantOverride("margin_left", 18);
 		detailMargin.AddThemeConstantOverride("margin_top", 16);
