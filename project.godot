@@ -33,6 +33,19 @@ window/size/min_height=360
 
 project/assembly_name="CoreEchoes"
 
+[file_customization]
+
+folder_colors={
+"res://addons/": "gray",
+"res://assets/": "yellow",
+"res://core/": "purple",
+"res://game/": "blue",
+"res://scenes/": "orange",
+"res://scripts/": "teal",
+"res://tests/": "green",
+"res://ui/": "pink"
+}
+
 [input]
 
 move_left={

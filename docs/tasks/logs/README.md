@@ -12,7 +12,7 @@
 
 ## 生成物
 
-当前仓库还没有可复跑的 AI changelog JSON / HTML / 索引生成器说明。若 `docs/tasks/ai-change-log.json` 或 `docs/tasks/AI_CHANGELOG.html` 存在，它们只视为历史生成物或临时输出，不作为权威状态源。
+当前仓库还没有可复跑的 AI changelog JSON / HTML / 索引生成器说明；旧的汇总生成物已删除，不作为权威状态源。
 
 后续如果恢复生成流程：
 

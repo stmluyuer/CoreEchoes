@@ -13,16 +13,16 @@
 
 ## AI 上下文读取顺序
 
-每次开始任务前，按任务规模读取最少必要文档：
+每次开始任务前，先判断问题类型，再读取 1-3 份最相关文档；不要把所有入口文档当作固定前置项。
 
-1. 先读 [README.md](../README.md)、[docs/README.md](./README.md)、[00_PROJECT_BRIEF.md](./00_PROJECT_BRIEF.md) 和 `project.godot`。
-2. 涉及玩法规则时读 [01_GAME_DESIGN.md](./01_GAME_DESIGN.md)，必要时再参考 [《地心回响》策划简案.md](./%E3%80%8A%E5%9C%B0%E5%BF%83%E5%9B%9E%E5%93%8D%E3%80%8B%E7%AD%96%E5%88%92%E7%AE%80%E6%A1%88.md)。
-3. 做优先级和下一步判断时读 [02_BACKLOG.md](./02_BACKLOG.md) 与 [tasks/MVP_EXECUTION_ORDER.md](./tasks/MVP_EXECUTION_ORDER.md)。
-4. 做功能设计或实现时读 [06_FEATURE_DESIGN.md](./06_FEATURE_DESIGN.md) 与对应 `docs/features/Fxxx-*.md`。
-5. 涉及目录职责时读 [04_PROJECT_STRUCTURE.md](./04_PROJECT_STRUCTURE.md)。
-6. 涉及架构、测试、Git、日志或验证时读本文档。
+1. 不确定该看哪份时，先读 [docs/README.md](./README.md) 的“先看哪份”。
+2. 问当前状态、下一步、阻塞或优先级时，读 [02_BACKLOG.md](./02_BACKLOG.md)；需要顺序细节时再读 [tasks/MVP_EXECUTION_ORDER.md](./tasks/MVP_EXECUTION_ORDER.md)。
+3. 涉及玩法规则、数值、卡牌、敌人、P 键、Boss、结局时，读 [01_GAME_DESIGN.md](./01_GAME_DESIGN.md)；只有需要策划原文语境时再参考 [《地心回响》策划简案.md](./%E3%80%8A%E5%9C%B0%E5%BF%83%E5%9B%9E%E5%93%8D%E3%80%8B%E7%AD%96%E5%88%92%E7%AE%80%E6%A1%88.md)。
+4. 做功能设计或实现时，读 [06_FEATURE_DESIGN.md](./06_FEATURE_DESIGN.md) 和对应 `docs/features/Fxxx-*.md`。
+5. 涉及目录职责时读 [04_PROJECT_STRUCTURE.md](./04_PROJECT_STRUCTURE.md)；涉及架构、测试、Git、日志或验证时读本文档。
+6. 只有确认入口、主场景、导出或项目配置可能相关时，才读根 [README.md](../README.md) 或 `project.godot`。
 
-不要默认通读全部历史文档。`docs/forme/` 是本地忽略的草稿区，不作为正式状态源。
+不要默认通读全部历史文档、已完成任务文档或任务日志。`docs/forme/` 是本地忽略的草稿区，不作为正式状态源。
 
 ## 当前架构底线
 

@@ -2,7 +2,14 @@
 
 本目录记录 MVP 和后续阶段的执行顺序。当前项目已确定为《地心回响》，任务顺序从通用工程基础转入正式玩法闭环。
 
-## 当前任务入口
+## 日常入口
+
+- 当前执行顺序和推荐下一步只看 [MVP_EXECUTION_ORDER.md](./MVP_EXECUTION_ORDER.md)。
+- 已完成的 `Mxx*.md` / `Oxx*.md` 是历史任务档案，用来追溯当时的切片、验收和验证，不作为当前状态入口。
+- [logs/](./logs/) 是结构化任务日志归档；需要查验证证据或交接记录时再看。
+- 旧的 `ai-change-log.json` 和 `AI_CHANGELOG.html` 生成物已删除；当前不维护汇总生成物。
+
+## 任务档案
 
 - [MVP_EXECUTION_ORDER.md](./MVP_EXECUTION_ORDER.md)：当前推荐执行顺序。
 - [M09-card-combat-core.md](./M09-card-combat-core.md)：F012 卡牌战斗核心的里程碑任务拆分。
@@ -31,7 +38,7 @@
 - `docs/features/Fxxx-*.md`：功能目标、边界、验收和交接。
 - `docs/tasks/Mxx*.md`：具体里程碑的执行步骤、前置条件和验证。
 
-## 当前执行主线
+## 当前执行主线摘要
 
 ```text
 已完成基础设施 F001-F011
@@ -85,4 +92,4 @@ Ready
 - 代码、场景、资源或配置变更需要记录验证命令或手动检查结果。
 - 正式功能文档、流程文档、代码、场景、资源、配置、重型流程、多步里程碑、跨层架构调整、Core 规则、存档、导出、发布、第三方库、CI、回滚和热修复，建议或需要按风险使用 `game-task-log-manager` 在 `docs/tasks/logs/YYYY/MM/*.json` 创建或更新结构化日志。
 - 只有形成完整可回退切片、用户要求提交或当前任务明确需要提交时，才判断是否本地 commit；默认不自动 commit，不自动 push。
-- 当前尚未建立可复跑的自动生成工具；`ai-change-log.json` 和 `AI_CHANGELOG.html` 若存在，视为历史生成物或临时输出，不作为当前权威状态源。
+- 当前尚未建立可复跑的自动生成工具；不维护 `ai-change-log.json` 或 `AI_CHANGELOG.html` 这类汇总生成物。

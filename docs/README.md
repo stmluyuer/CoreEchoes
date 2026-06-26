@@ -2,6 +2,21 @@
 
 本目录记录当前 Godot .NET 项目的设计源、功能文档、执行顺序和协作流程。项目已经从 Game Jam 赛前通用模板切换为《地心回响》的正式开发基线。
 
+## 先看哪份
+
+日常开发只从这里选 1-3 份，不需要通读整个 `docs/`：
+
+| 你要做什么 | 先看 |
+|---|---|
+| 判断当前阶段、阻塞、推荐下一步 | [02_BACKLOG.md](./02_BACKLOG.md) |
+| 判断执行顺序或是否已收口 | [tasks/MVP_EXECUTION_ORDER.md](./tasks/MVP_EXECUTION_ORDER.md) |
+| 查某个功能状态 | [06_FEATURE_DESIGN.md](./06_FEATURE_DESIGN.md) |
+| 查玩法规则、数值、核心循环 | [01_GAME_DESIGN.md](./01_GAME_DESIGN.md) |
+| 查协作、验证、Git、日志规则 | [03_DEV_WORKFLOW.md](./03_DEV_WORKFLOW.md) |
+| 查目录职责 | [04_PROJECT_STRUCTURE.md](./04_PROJECT_STRUCTURE.md) |
+
+`docs/tasks/logs/` 和已完成的 `docs/tasks/Mxx*.md` 主要是历史证据或归档产物，不作为日常入口。旧的 AI changelog JSON / HTML 生成物已删除，不再维护。
+
 状态源约定：
 
 - 玩法事实以 [01_GAME_DESIGN.md](./01_GAME_DESIGN.md) 为准。
@@ -24,12 +39,10 @@
 - [06_FEATURE_DESIGN.md](./06_FEATURE_DESIGN.md)：功能设计索引。
 - [《地心回响》策划简案.md](./%E3%80%8A%E5%9C%B0%E5%BF%83%E5%9B%9E%E5%93%8D%E3%80%8B%E7%AD%96%E5%88%92%E7%AE%80%E6%A1%88.md)：21 天 Game Jam 内容量适配版策划原文。
 - [GAME_JAM_EVENT.md](./GAME_JAM_EVENT.md)：赛事流程、参赛作品要求和当前项目约束。
-- [PRE_JAM_PREP_CHECKLIST.md](./PRE_JAM_PREP_CHECKLIST.md)：赛前准备清单的历史归档和当前衔接说明。
 - [COLLABORATION.md](./COLLABORATION.md)：团队在线协作文档与仓库正式文档的同步边界。
 - [TEMPLATE_CSHARP_COMMENT_STYLE.md](./TEMPLATE_CSHARP_COMMENT_STYLE.md)：C# 注释风格模板，供 AI 和协作者编写代码时参考。
 - [production/](./production/)：美术、音效、程序和关卡制作需求分配表。
 - [单机规则型游戏开发框架_Godot轻量切片版.md](./单机规则型游戏开发框架_Godot轻量切片版.md)：当前优先采用的项目框架参考。
-- [单机规则型游戏开发框架_Godot完整治理版.md](./单机规则型游戏开发框架_Godot完整治理版.md)：当规则、存档、调试和内容规模变复杂后再参考升级。
 
 ## 功能与任务
 

@@ -9,16 +9,25 @@ Use this skill to coordinate Godot 4 game development projects that rely on livi
 
 Always treat the current project's docs as the source of truth. This skill describes the method; it does not replace project-specific rules, gameplay, values, APIs, paths, Godot version, or milestone status.
 
+## Default complexity gate
+
+Classify the request before running the full workflow.
+
+- For simple/minor tasks such as typo fixes, wording edits, read-only lookups, single-file display tweaks, or obvious local bugs, use the fast path: read only the directly relevant file or doc, make the smallest change if requested, run the narrowest useful validation, and report the result. Do not create feature docs, task logs, backlog updates, generated indexes, or commits unless the project rules or user explicitly require them.
+- For ordinary feature slices, read the docs needed to confirm scope and boundaries, implement one verifiable slice, and validate that slice.
+- Use the full orchestrator workflow only for new systems, Core/rules changes, cross-layer behavior, authority/network risks, milestone execution or closeout, task-log/handoff requests, or explicit user requests for planning, docs sync, validation evidence, or commits.
+
 ## Quick start workflow
 
-1. Read the project's `docs/README.md` or nearest docs index first.
-2. Identify the task type: feature design, next milestone execution, implementation, architecture review, validation, task log, or handoff.
-3. Read only the 1 to 3 source docs directly needed for this task.
-4. Check the authority boundary before proposing or editing code.
-5. For new features, write or update feature design before implementation.
-6. For implementation, split work into verifiable slices and run the narrowest useful tests.
-7. Record validation and handoff state in the project's task log process when files changed.
-8. Report what changed, what was verified, residual risks, and the next actionable step.
+1. Classify the request with the default complexity gate.
+2. Read the project's `docs/README.md` or nearest docs index first unless the task clearly qualifies for the fast path.
+3. Identify the task type: feature design, next milestone execution, implementation, architecture review, validation, task log, or handoff.
+4. Read only the 1 to 3 source docs directly needed for this task.
+5. Check the authority boundary before proposing or editing code.
+6. For new features, write or update feature design before implementation.
+7. For implementation, split work into verifiable slices and run the narrowest useful tests.
+8. Record validation and handoff state in the project's task log process when files changed and required.
+9. Report what changed, what was verified, residual risks, and the next actionable step.
 
 ## How to choose which docs to read
 
