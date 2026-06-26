@@ -39,6 +39,7 @@ public partial class BattleHud : Control
 	private const float HandHoverScale = 1.1f;
 	private const float HandHoverTweenDuration = 0.12f;
 	private const float HandReturnTweenDuration = 0.18f;
+	private const float UnaffordableDragRadius = 42.0f;
 	private const double PKeyTouchFlashDuration = 0.45;
 	private const float PKeyTouchFlashStartAlpha = 0.52f;
 	private const double PlayerDamageFlashDuration = 0.32;
@@ -133,6 +134,7 @@ public partial class BattleHud : Control
 	private Button _draggedCardButton;
 	private Control _dragPreview;
 	private Vector2 _dragPreviewTargetPosition;
+	private Vector2 _dragStartPointerPosition;
 	private PanelContainer _dragHighlightedEnemyPanel;
 	private Button _hoveredCardButton;
 	private readonly Dictionary<Button, Tween> _handCardTweens = new();
@@ -425,6 +427,11 @@ public partial class BattleHud : Control
 		_dragPreview is not null
 		&& IsInstanceValid(_dragPreview)
 		&& _dragPreview.Modulate == DragPreviewCancelTint;
+
+	public bool DragPreviewLimitedForSmokeTest =>
+		_dragPreview is not null
+		&& IsInstanceValid(_dragPreview)
+		&& _dragPreviewTargetPosition.DistanceTo(_dragStartPointerPosition - _dragPreview.Size * DragPreviewScale / 2.0f) <= UnaffordableDragRadius + 1.0f;
 
 	public bool EnemyTargetHighlightedForSmokeTest =>
 		_enemyPanels.Any(panel => panel is not null && IsInstanceValid(panel) && panel.Modulate != Colors.White);
@@ -855,6 +862,23 @@ public partial class BattleHud : Control
 		var dropPosition = GetFirstEnemyDropPosition();
 		BeginCardDrag(card, dropPosition);
 		HandleCardPointerMove(dropPosition);
+	}
+
+	public void DragFirstEnemyCardTowardEnemyForSmokeTest()
+	{
+		var card = _snapshot?.Hand.FirstOrDefault(item => item.TargetType == CardTargetType.Enemy);
+		if (card is null)
+		{
+			SetFeedback(LocalizationService.Text(LocalizationKeys.BattleFeedbackNoEnemyCard));
+			return;
+		}
+
+		var button = FindCardButton(card);
+		var startPosition = button is not null && IsInstanceValid(button)
+			? button.GetGlobalRect().Position + button.GetGlobalRect().Size / 2.0f
+			: GetBattlefieldDropPosition();
+		BeginCardDrag(card, startPosition);
+		HandleCardPointerMove(GetFirstEnemyDropPosition());
 	}
 
 	public void ReleaseCurrentCardDragOnEnemyForSmokeTest()
@@ -1810,6 +1834,7 @@ public partial class BattleHud : Control
 		_isDraggingCard = true;
 		_suppressNextCardPress = true;
 		_draggedCard = card;
+		_dragStartPointerPosition = pointerPosition;
 		_draggedCardButton = FindCardButton(card);
 		_hoveredCardButton = null;
 		if (_draggedCardButton is not null && IsInstanceValid(_draggedCardButton))
@@ -1822,9 +1847,12 @@ public partial class BattleHud : Control
 		AddChild(_dragPreview);
 		_dragPreview.GlobalPosition = pointerPosition - _dragPreview.Size * DragPreviewScale / 2.0f;
 		UpdateCardDragPreview(pointerPosition);
-		SetFeedback(card.TargetType == CardTargetType.Enemy
-			? "Drag this card onto an enemy."
-			: "Release this card over the battlefield.");
+		if (IsDraggedCardAffordable())
+		{
+			SetFeedback(card.TargetType == CardTargetType.Enemy
+				? "Drag this card onto an enemy."
+				: "Release this card over the battlefield.");
+		}
 	}
 
 	private Control CreateCardDragPreview(CardCombatSnapshot card)
@@ -1865,8 +1893,9 @@ public partial class BattleHud : Control
 			return;
 		}
 
-		_dragPreviewTargetPosition = pointerPosition - _dragPreview.Size * DragPreviewScale / 2.0f;
-		var evaluation = EvaluateDraggedCardAt(pointerPosition);
+		var effectivePointerPosition = GetEffectiveCardDragPointerPosition(pointerPosition);
+		_dragPreviewTargetPosition = effectivePointerPosition - _dragPreview.Size * DragPreviewScale / 2.0f;
+		var evaluation = EvaluateDraggedCardAt(effectivePointerPosition);
 		_dragPreview.Modulate = evaluation.IsValidRelease && evaluation.IsAffordable
 			? DragPreviewPlayableTint
 			: DragPreviewCancelTint;
@@ -1877,7 +1906,8 @@ public partial class BattleHud : Control
 	private void FinishCardDrag(Vector2 pointerPosition)
 	{
 		var card = _draggedCard;
-		var evaluation = EvaluateDraggedCardAt(pointerPosition);
+		var effectivePointerPosition = GetEffectiveCardDragPointerPosition(pointerPosition);
+		var evaluation = EvaluateDraggedCardAt(effectivePointerPosition);
 		ClearCardDragState();
 		_suppressNextCardPress = true;
 
@@ -1912,6 +1942,11 @@ public partial class BattleHud : Control
 		}
 
 		var isAffordable = IsDraggedCardAffordable();
+		if (!isAffordable)
+		{
+			return new DragDropEvaluation(false, false, string.Empty, "Not enough action points.");
+		}
+
 		if (_draggedCard.TargetType == CardTargetType.Enemy)
 		{
 			if (TryGetEnemyTargetAt(pointerPosition, out var targetId))
@@ -1947,6 +1982,22 @@ public partial class BattleHud : Control
 		return _draggedCard is not null
 			&& _snapshot is not null
 			&& _snapshot.Player.ActionPoints >= _draggedCard.Cost;
+	}
+
+	private Vector2 GetEffectiveCardDragPointerPosition(Vector2 pointerPosition)
+	{
+		if (IsDraggedCardAffordable())
+		{
+			return pointerPosition;
+		}
+
+		var dragOffset = pointerPosition - _dragStartPointerPosition;
+		if (dragOffset.Length() <= UnaffordableDragRadius)
+		{
+			return pointerPosition;
+		}
+
+		return _dragStartPointerPosition + dragOffset.Normalized() * UnaffordableDragRadius;
 	}
 
 	private bool TryGetEnemyTargetAt(Vector2 pointerPosition, out string targetId)

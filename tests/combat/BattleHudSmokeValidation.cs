@@ -212,15 +212,16 @@ public partial class BattleHudSmokeValidation : Control
         _hud.StartDefaultCombatWithNoActionPointsAndEnemyCardForSmokeTest();
         var noActionPointEnemyStatus = _hud.EnemyStatusText;
         Assert(_hud.ActionStatusText.Contains("AP 0/3"), "Smoke setup should spend all action points before the no-AP drag check.");
-        _hud.DragFirstEnemyCardOverEnemyForSmokeTest();
+        _hud.DragFirstEnemyCardTowardEnemyForSmokeTest();
         Assert(_hud.DragPreviewVisibleForSmokeTest, "No-AP drag should still show the held card preview.");
-        Assert(_hud.DragPreviewCannotPlayForSmokeTest, "No-AP drag over a valid enemy should show the cannot-play drag tint.");
-        Assert(_hud.EnemyTargetHighlightedForSmokeTest, "No-AP drag over an enemy should still highlight the target.");
+        Assert(_hud.DragPreviewLimitedForSmokeTest, "No-AP drag should only move a short distance away from the hand.");
+        Assert(_hud.DragPreviewCannotPlayForSmokeTest, "No-AP drag should show the cannot-play drag tint.");
+        Assert(!_hud.EnemyTargetHighlightedForSmokeTest, "No-AP drag should not enter target-highlight mode.");
         _hud.ReleaseCurrentCardDragOnEnemyForSmokeTest();
-        Assert(!_hud.DragPreviewVisibleForSmokeTest, "No-AP release should clear the held card preview.");
-        Assert(_hud.FeedbackText.Contains("NotEnoughActionPoints"), "No-AP release should be rejected by Runtime/Core.");
-        Assert(_hud.ActionStatusText.Contains("AP 0/3"), "No-AP rejected release should not restore or spend action points.");
-        Assert(_hud.EnemyStatusText == noActionPointEnemyStatus, "No-AP rejected release should not damage the enemy.");
+        Assert(!_hud.DragPreviewVisibleForSmokeTest, "No-AP release should rebound and clear the held card preview.");
+        Assert(_hud.FeedbackText.Contains("Not enough action points"), "No-AP rebound should keep a clear cannot-play reason.");
+        Assert(_hud.ActionStatusText.Contains("AP 0/3"), "No-AP rebound should not restore or spend action points.");
+        Assert(_hud.EnemyStatusText == noActionPointEnemyStatus, "No-AP rebound should not damage the enemy.");
 
         _hud.StartDefaultCombatWithCardForSmokeTest(CardIds.IceShield);
         _hud.DragCardToBattlefieldForSmokeTest(CardIds.IceShield);
