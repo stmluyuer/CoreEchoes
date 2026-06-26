@@ -5,7 +5,7 @@
 这是一个 Godot 4.x / C# 项目，游戏名为《地心回响》/ `CoreEchoes`。
 
 - 默认主场景：`res://scenes/main_menu.tscn`
-- 当前主菜单和 `res://scenes/game_scene.tscn` 主要用于确认通用工程基础，不代表正式战斗内容。
+- 当前主菜单“开始游戏”进入 `res://scenes/combat_scene.tscn` 正式战斗入口；旧 `game_scene.tscn` 占位场景已清理。
 - 项目事实优先级：`README.md`、`docs/README.md`、`docs/01_GAME_DESIGN.md`、`docs/02_BACKLOG.md`、`docs/06_FEATURE_DESIGN.md`、`docs/tasks/MVP_EXECUTION_ORDER.md`。
 - `docs/forme/` 是本地忽略的草稿区，不作为正式状态源。
 

@@ -36,8 +36,6 @@
 +-- scenes/
 |   +-- main_menu.tscn
 |   +-- combat_scene.tscn
-|   +-- game_scene.tscn
-|   +-- mcp_complex_validation_scene.tscn
 +-- docs/
 |   +-- README.md
 |   +-- 00_PROJECT_BRIEF.md
@@ -56,7 +54,6 @@
 |   +-- config/
 |   +-- input/
 |   +-- localization/
-|   +-- pause_flow/
 |   +-- resolution/
 |   +-- scene_flow/
 |   +-- ui/
@@ -70,9 +67,9 @@
 |---|---|---|
 | `project.godot` | Godot 工程配置 | 当前显示工程名和 assembly name 均为 `CoreEchoes`，默认主场景为 `res://scenes/main_menu.tscn` |
 | `export_presets.cfg` | Godot 导出预设 | 当前有 Windows Desktop 基础 preset；提交前必须检查敏感字段 |
-| `scenes/` | 入口或组合场景 | 当前包含主菜单、正式战斗场景、游戏占位场景和临时验证场景；默认开始游戏入口指向 `res://scenes/combat_scene.tscn` |
+| `scenes/` | 入口或组合场景 | 当前包含主菜单和正式战斗场景；默认开始游戏入口指向 `res://scenes/combat_scene.tscn` |
 | `game/` | Godot 运行时和正式玩法接入口 | 当前已有 runtime、input、config、localization、audio、combat 等目录；后续 cards/run 等目录按需要创建 |
-| `game/runtime/` | 运行时调度入口 | 当前包含 `SceneRouter` 和游戏占位场景控制器；正式开始游戏路由进入战斗场景 |
+| `game/runtime/` | 运行时调度入口 | 当前包含 `SceneRouter`；正式开始游戏路由进入战斗场景 |
 | `game/input/` | 通用输入映射常量和输入适配 | 后续补战斗意图和 P 键请求；只表达请求，不裁定玩法状态 |
 | `game/config/` | 用户偏好配置入口 | 处理 `user://settings.json`，不处理 gameplay 存档 |
 | `game/localization/` | 本地化接入入口 | 当前管理 UI 文案 key 和 `TranslationServer` 注册 / locale 应用 |
@@ -138,7 +135,7 @@ tests/
 - 不为尚未实现的玩法创建空目录。
 - `core/` 只在 F012 开始实现纯规则时创建。
 - 新资源进入正式仓库前，先确认是全局共享素材、UI / 表现占位素材，还是某个玩法对象的私有素材。
-- 当前 `ui/` 顶层 PNG 是游戏占位场景的临时表现验证素材；若后续继续使用，需要改为稳定命名、确认来源 / 授权并按 F008 规则归档。
+- 旧游戏占位场景使用过的临时表现素材不作为正式玩法资源；若后续继续使用，需要改为稳定命名、确认来源 / 授权并按 F008 规则归档。
 - 临时下载、参考图、未筛选素材可以先放在本地 `assetstemp/`，不直接视为正式 `assets/` 内容。
 
 ## 临时素材整理流程

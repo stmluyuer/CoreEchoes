@@ -42,7 +42,7 @@
 
 ## 当前实现状态
 
-- 正式入口是 `project.godot -> scenes/main_menu.tscn -> scenes/combat_scene.tscn -> ui/combat/battle_hud.tscn`；`scenes/game_scene.tscn` 仍是通用占位场景，`scenes/combat_validation_scene.tscn` 是验证用 harness。
+- 正式入口是 `project.godot -> scenes/main_menu.tscn -> scenes/combat_scene.tscn -> ui/combat/battle_hud.tscn`；旧 `scenes/game_scene.tscn` 占位场景已清理，`scenes/combat_validation_scene.tscn` 是验证用 harness。
 - 第一刀已完成：`BuildLayout()` 中每次启动都存在的背景、遮罩、边缘反馈、P 键触碰覆盖层、HUD 根容器、玩家受击覆盖层和卡组预览挂载点已迁入 `ui/combat/battle_hud.tscn`，`BattleHud.cs` 通过导出 `NodePath` 绑定。
 - 第二刀已完成：`BuildTopBar()`、`BuildBattlefield()`、`BuildBottomBar()` 中固定栏位、状态 Label、按钮、进度条、手牌容器、敌人行容器和流程动作容器已迁入 `ui/combat/battle_hud.tscn`；`BattleHud.cs` 只负责绑定节点、刷新文本 / 贴图 / 可见性并连接按钮信号。
 - 本轮第一刀已完成：`DeckPreviewOverlay` 的固定遮罩、面板、排序行、详情层和导航按钮已迁入独立 `ui/combat/deck_preview_overlay.tscn`；动态卡牌网格仍由 Runtime 快照刷新。

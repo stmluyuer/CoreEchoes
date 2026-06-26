@@ -22,7 +22,7 @@
 - MVP / Jam 版主线已收口：卡牌战斗、热值、P 键诱惑、商店奖励、下潜事件、Boss / 试炼、结局、正式 Battle HUD 和完整 Run 流程均已完成。
 - O16-C 人工体验复核、O17 Windows Desktop 最终导出和启动冒烟均已完成，当前没有阻塞提交的问题。
 - F022 卡组预览、F023 游戏配置与资源映射迁移、F024 场景静态对象节点化均已完成，属于 MVP 收口后的体验和可维护性补强。
-- `res://scenes/game_scene.tscn` 仍保留为工程占位 / 回归验证场景，不代表正式战斗入口。
+- 旧 `res://scenes/game_scene.tscn`、MCP 工具验证场景和对应占位暂停 smoke 已清理；当前场景流只保留主菜单、正式战斗入口和必要验证 harness。
 
 ## 核心体验
 
@@ -76,8 +76,6 @@
 +-- scenes/
 |   +-- main_menu.tscn
 |   +-- combat_scene.tscn
-|   +-- game_scene.tscn
-|   +-- mcp_complex_validation_scene.tscn
 +-- game/
 |   +-- README.md
 |   +-- runtime/
@@ -114,7 +112,6 @@
 |   +-- config/
 |   +-- input/
 |   +-- localization/
-|   +-- pause_flow/
 |   +-- resolution/
 |   +-- scene_flow/
 |   +-- ui/
@@ -144,7 +141,7 @@
 1. 使用 Godot 打开本仓库目录。
 2. 打开项目后运行主场景。
 3. 如果需要手动打开场景，选择 `scenes/main_menu.tscn`。
-4. 点击主菜单“开始游戏”进入 `scenes/combat_scene.tscn` 正式战斗入口；如需验证旧基础设施，可手动打开 `scenes/game_scene.tscn`。
+4. 点击主菜单“开始游戏”进入 `scenes/combat_scene.tscn` 正式战斗入口。
 
 服务器或无图形界面环境可以使用 headless 模式运行默认场景。因为当前工程使用 Godot .NET / C#，如果本地临时放置了 `tools/dotnet/`，需要把它加入 `DOTNET_ROOT` 和 `PATH`：
 

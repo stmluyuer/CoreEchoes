@@ -45,7 +45,7 @@
 | 层 | 影响 |
 |---|---|
 | Core / 规则 | 无。菜单只发起导航和配置请求，不进入规则状态。 |
-| Runtime | 可复用现有 `SceneRouter.RequestStartGame` 进入游戏占位场景；退出游戏只请求 `SceneTree.Quit`。 |
+| Runtime | 可复用现有 `SceneRouter.RequestStartGame` 进入正式战斗场景；退出游戏只请求 `SceneTree.Quit`。 |
 | Input | 不新增 InputMap；按钮焦点、确认和关闭行为使用 Godot Control 默认交互；通用 `cancel` / ESC 会关闭当前最上层选项面板，不触发退出游戏。 |
 | Presentation / UI | 调整 `scenes/main_menu.tscn` 的主菜单结构，新增可拖拽选项面板、右上角关闭按钮、设置小面板、显示小面板、语言小面板和占位小面板。 |
 | 资源 / 配置 | 复用 `user://settings.json` 中的音量、窗口模式、分辨率和 `language` 字段；新增或调整 UI 本地化 key。 |
@@ -102,7 +102,7 @@
 
 ## 验收标准
 
-1. Given 主菜单显示，When 用户点击 `开始游戏`，Then 继续通过现有场景流进入 `res://scenes/game_scene.tscn`。
+1. Given 主菜单显示，When 用户点击 `开始游戏`，Then 继续通过现有场景流进入 `res://scenes/combat_scene.tscn`。
 2. Given 主菜单显示，When 用户点击 `选项`，Then 当前界面打开选项面板，并显示右上角 `X` 关闭按钮。
 3. Given 选项面板已打开，When 用户点击右上角 `X`，Then 选项面板关闭，焦点回到主菜单的 `选项` 或合理的主菜单按钮。
 4. Given 选项面板或任一小面板已打开，When 用户按 `cancel` / ESC，Then 先关闭最上层小面板；没有小面板时关闭选项主面板，不退出游戏。

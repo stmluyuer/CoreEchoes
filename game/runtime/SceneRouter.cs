@@ -12,11 +12,6 @@ public static class SceneRouter
     public const string MainMenuScenePath = "res://scenes/main_menu.tscn";
 
     /// <summary>
-    /// 当前通用游戏占位场景路径；不代表正式战斗场景入口。
-    /// </summary>
-    public const string GameScenePath = "res://scenes/game_scene.tscn";
-
-    /// <summary>
     /// 当前正式战斗场景路径。
     /// </summary>
     public const string CombatScenePath = "res://scenes/combat_scene.tscn";
@@ -36,7 +31,6 @@ public static class SceneRouter
         return route switch
         {
             SceneRoute.MainMenu => MainMenuScenePath,
-            SceneRoute.Game => GameScenePath,
             SceneRoute.Combat => CombatScenePath,
             _ => string.Empty,
         };

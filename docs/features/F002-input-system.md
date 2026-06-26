@@ -61,11 +61,11 @@ Godot Input / UI Button
 
 - 已在 `project.godot` 预留通用 InputMap：`move_left`、`move_right`、`move_up`、`move_down`、`confirm`、`cancel`、`pause`。
 - 已新增 `game/input/InputActions.cs` 和 `game/input/InputDebugAdapter.cs`，当前只把输入转换为 Debug 日志请求，不修改场景对象或权威状态。
-- 已将 `InputDebugAdapter` 挂到 `scenes/simple_mcp_scene.tscn` 根节点，作为 F002 临时验证入口。
+- 早期曾将 `InputDebugAdapter` 挂到 `scenes/simple_mcp_scene.tscn` 作为临时验证入口；该场景已清理，当前以 `tests/input/input_smoke_validation.tscn` 为验证入口。
 - 已新增 `tests/input/input_smoke_validation.tscn` 和 `tests/input/InputSmokeValidation.cs`，用于验证 7 个通用动作 pressed / released 后产生 14 条输入请求。
 
 ## 验证记录
 
 - `dotnet build CoreEchoes.csproj --no-restore`：通过；当前离线环境无法读取 NuGet 漏洞数据，因此保留 `NU1900` 警告。
 - Godot MCP 运行 `res://tests/input/input_smoke_validation.tscn`：通过，输出 `[InputSmokeValidation] Passed. requests=14`，errors 为空。
-- Godot MCP 运行 `res://scenes/simple_mcp_scene.tscn`：通过，`InputDebugAdapter` 正常启动，errors 为空。
+- 早期 `res://scenes/simple_mcp_scene.tscn` 验证记录仅作历史参考；当前场景已清理。

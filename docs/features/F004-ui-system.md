@@ -66,7 +66,7 @@ ui/
 - `ui/common/default_theme.tres` 统一接入占位字体，`GameButton.cs` 提供基础焦点和鼠标光标行为。
 - `ui/hud/hud.tscn` / `HUD.cs` 提供只读状态展示、Toast、弹窗和暂停请求信号。
 - `ui/menus/pause_menu.tscn` / `PauseMenu.cs` 提供暂停菜单显示、恢复请求和返回主菜单请求信号；实际暂停调度留给 F005。
-- `scenes/main_menu.tscn` 和 `scenes/game_scene.tscn` 已引用占位 UI 素材、HUD / PauseMenu 和当前临时表现素材。
+- 早期 `scenes/game_scene.tscn` 曾引用占位 UI 素材、HUD / PauseMenu 和临时表现素材；该占位场景已清理，正式入口使用 `scenes/combat_scene.tscn` 和 `ui/combat/battle_hud.tscn`。
 - `scenes/main_menu.tscn` / `ui/menus/MainMenu.cs` 的选项入口已提供可拖拽设置页、语言页、显示页和占位分类；设置页支持 Master / BGM / SFX / UI 音量，显示页支持窗口 / 全屏 / 无边框全屏与 1920x1080、1280x720、当前窗口尺寸。
 - `tests/ui/ui_smoke_validation.tscn` 覆盖 HUD、弹窗、Toast、暂停菜单和资源路径加载。
 - `tests/ui/main_menu_options_smoke_validation.tscn` 覆盖主菜单选项、设置页音量、显示设置、语言切换、关闭和 cancel 行为。
@@ -78,5 +78,5 @@ ui/
 - Godot MCP 运行 `res://tests/ui/main_menu_options_smoke_validation.tscn`：通过，覆盖主菜单选项、音量设置、显示设置、语言切换和关闭行为。
 - Godot MCP 运行 `res://tests/ui/ui_smoke_validation.tscn`：通过，输出 `[UiSmokeValidation] Passed.`，errors 为空。
 - Godot MCP 运行 `res://tests/scene_flow/scene_flow_smoke_validation.tscn`：通过，输出 `[SceneFlowSmokeValidation] Passed.`，errors 为空。
-- Godot MCP 运行 `res://scenes/main_menu.tscn` 和 `res://scenes/game_scene.tscn`：均可启动，errors 为空。
+- Godot MCP 运行 `res://scenes/main_menu.tscn`：通过，errors 为空；旧 `res://scenes/game_scene.tscn` 验证记录仅作历史参考。
 - headless 运行 `res://tests/resolution/resolution_smoke_validation.tscn`：通过，输出 `[ResolutionSmokeValidation] Passed.`。

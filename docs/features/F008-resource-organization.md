@@ -37,7 +37,7 @@
 - `assets/ui/rpg_ui_pack/` 保存 F004 UI 系统使用的第三方占位图集和像素字体，来源与授权已记录到 `assets/third_party/sources.md`。
 - `assets/localization/ui.csv` 保存 F010 的第一版 UI 翻译表；Godot 导入生成的 `.translation` 属于导入产物，运行验证前需要确保已导入。
 - `ui/theme/textures/` 保存当前 UI 面板样式资源。
-- `ui/` 顶层 PNG 当前被 `res://scenes/game_scene.tscn` 用作背景和角色占位表现素材；它们不是正式玩法素材，后续继续使用前需要改为稳定命名、确认来源 / 授权并归档到合适目录。
+- `ui/` 顶层 PNG 曾被旧 `res://scenes/game_scene.tscn` 用作背景和角色占位表现素材；该场景已清理，这些图片不是正式玩法素材，后续继续使用前需要改为稳定命名、确认来源 / 授权并归档到合适目录。
 
 ## 资源归档原则
 

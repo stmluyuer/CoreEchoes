@@ -37,23 +37,21 @@ pause input / PauseButton
 
 ## 当前进度
 
-- `GameSceneController` 作为当前轻量 Runtime 边界，统一维护 `IsPaused` 并切换 `SceneTree.Paused`。
-- HUD 暂停按钮和 `pause` 输入只请求 Runtime 暂停或恢复。
-- `PauseMenu` 在暂停状态下仍可处理继续和返回主菜单请求。
-- 返回主菜单前会先清理暂停状态，避免把 `SceneTree.Paused` 泄漏到主菜单。
-- 新增 `tests/pause_flow/pause_flow_smoke_validation.tscn`，覆盖暂停输入、恢复、菜单显示和 HUD Modal 取消优先级。
+- 早期 `GameSceneController` / `game_scene.tscn` 负责轻量暂停验证；该占位场景和 `tests/pause_flow/pause_flow_smoke_validation.tscn` 已清理。
+- 当前正式 Battle HUD 使用本地暂停态阻断出牌、结束回合、P 键和流程动作，并允许卡组预览保持只读打开；覆盖在 `tests/combat/battle_hud_smoke_validation.tscn` 中。
+- 通用 `PauseMenu` 仍可作为 UI 组件保留，但当前不再由旧占位场景作为正式流程入口。
 
 ## 验收标准
 
-1. Given 游戏运行中，When 按暂停，Then Runtime 进入暂停状态并显示菜单。已由暂停流程冒烟验证覆盖。
-2. Given 暂停菜单显示，When 点击继续，Then 返回运行状态。已由暂停流程冒烟验证覆盖。
-3. Given 暂停菜单显示，When 点击返回主菜单，Then 通过场景切换流程返回。当前由代码路径清理暂停状态后调用 `SceneRouter.RequestMainMenu`；手动点击仍建议在编辑器中复查。
-4. Given 弹窗打开，When 按取消，Then 优先关闭弹窗，不误恢复或退出。已由暂停流程冒烟验证覆盖 HUD Modal 取消不恢复暂停。
+1. Given 正式 Battle HUD 处于战斗中，When 进入暂停态，Then 战斗、Run 和 HUD 输入不推进。已由 Battle HUD 冒烟验证覆盖。
+2. Given 暂停态打开卡组预览，When 关闭 Overlay，Then 不触发领取、购买、跳过、离店或推进。已由 Battle HUD 冒烟验证覆盖。
+3. Given 后续重新接入全局暂停菜单，When 点击返回主菜单，Then 必须先清理暂停状态再通过 `SceneRouter.RequestMainMenu` 返回。
+4. Given 弹窗或 Overlay 打开，When 按取消，Then 优先关闭顶层 UI，不误恢复或退出。
 
 ## 验证方式
 
 - `dotnet build CoreEchoes.csproj --no-restore`。
-- `tools/godot --headless --path /root/sandbox res://tests/pause_flow/pause_flow_smoke_validation.tscn --quit-after 3`。
 - `tools/godot --headless --path /root/sandbox res://tests/ui/ui_smoke_validation.tscn --quit-after 3`。
 - `tools/godot --headless --path /root/sandbox res://tests/scene_flow/scene_flow_smoke_validation.tscn --quit-after 3`。
-- 仍建议后续在编辑器中手动点击暂停菜单的继续和返回主菜单按钮，确认实际焦点和鼠标交互手感。
+- `tools/godot --headless --path /root/sandbox res://tests/combat/battle_hud_smoke_validation.tscn --quit-after 3`。
+- 若后续重新启用全局暂停菜单，建议在编辑器中手动点击继续和返回主菜单按钮，确认实际焦点和鼠标交互手感。

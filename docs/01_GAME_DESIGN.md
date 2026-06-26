@@ -9,7 +9,7 @@
 - 玩家人数：单人。
 - 目标平台：PC 优先，最终以 Game Jam 提交要求为准。
 - 当前工程入口：`res://scenes/main_menu.tscn`。
-- 当前正式玩法实现状态：尚未实现；现有 `game_scene.tscn` 仍是工程占位场景。
+- 当前正式玩法实现状态：主菜单已进入 `res://scenes/combat_scene.tscn` 正式战斗入口；旧 `game_scene.tscn` 占位场景已清理。
 
 ## 核心概念
 
