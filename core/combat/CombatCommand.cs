@@ -171,6 +171,11 @@ public enum CombatEventType
     CardDiscarded,
 
     /// <summary>
+    /// 单张打出的卡牌本场战斗内被消耗，不进入弃牌堆。
+    /// </summary>
+    CardExhausted,
+
+    /// <summary>
     /// 回合结束时丢弃整手牌。
     /// </summary>
     HandDiscarded,

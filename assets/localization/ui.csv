@@ -181,18 +181,20 @@ card.echo_trade.name,Echo Trade,回响交易
 card.calm_echo.name,Calm Echo,平静回响
 card.guard_heart.name,Guard Heart,护心回响
 card.surface_memory.name,Surface Memory,地表记忆
-card.ice_blade.desc,Deal 6 damage. Lower Heat by 3.,造成 6 点伤害，热值 -3。
-card.ice_shield.desc,Gain 8 Block. Lower Heat by 2.,获得 8 护盾，热值 -2。
-card.ice_breath.desc,Lower Heat by 5. Draw 1 card.,热值 -5，抽 1 张牌。
-card.water_flow.desc,Deal 4 damage. Apply 1 Freeze.,造成 4 点伤害，施加 1 层冻结。
-card.frost_slash.desc,Deal 14 damage. If the target is Frozen deal 20 instead.,造成 14 点伤害；若目标有冻结，改为 20 点。
-card.shatter_ice.desc,Deal 8 to all enemies. Frozen enemies take 14 and lose Freeze.,对所有敌人造成 8 点伤害；冻结敌人受到 14 点并移除冻结。
-card.frost_armor.desc,Gain 16 Block. If Heat is above 50 lower Heat by 5.,获得 16 护盾；热值高于 50 时热值 -5。
-card.cold_entanglement.desc,Gain 5 Block. Apply 1 Freeze to all enemies.,获得 5 护盾；所有敌人获得 1 层冻结。
-card.cold_surge.desc,Lower Heat by 20. If Heat was above 70 draw 1 card.,热值 -20；若原热值高于 70，抽 1 张牌。
-card.frozen_blood.desc,Lower Heat by 12. Lose 3 HP.,热值 -12，失去 3 点生命。
-card.steady_descent.desc,Gain 6 Block. If Heat is below 50 gain 1 Gold.,获得 6 护盾；若热值低于 50，获得 1 金币。
-card.recenter_breath.desc,Draw 2 cards. Your next cooling card lowers 3 extra Heat this turn.,抽 2 张牌；本回合下一张降热牌额外降低 3 点热值。
+card.lingering_cold_echo.name,Lingering Cold Echo,余寒回响
+card.stillness_echo.name,Stillness Echo,静滞回响
+card.ice_blade.desc,Deal 6 damage. Frozen targets still take 6. Lower Heat by 2.,造成 6 点伤害；冻结目标仍受到 6 点。热值 -2。
+card.ice_shield.desc,Gain 6 Block. Lower Heat by 2.,获得 6 护盾，热值 -2。
+card.ice_breath.desc,Lower Heat by 6. Draw 1 card. If Heat did not drop gain 4 Block.,热值 -6，抽 1 张牌；若热值没有实际降低，获得 4 护盾。
+card.water_flow.desc,Deal 4 damage. Apply 1 Freeze. Lower Heat by 2.,造成 4 点伤害，施加 1 层冻结。热值 -2。
+card.frost_slash.desc,Deal 14 damage. Frozen targets still take 14. Lower Heat by 4.,造成 14 点伤害；冻结目标仍受到 14 点。热值 -4。
+card.shatter_ice.desc,Deal 8 to all enemies. Frozen enemies still take 8. Lower Heat by 4.,对所有敌人造成 8 点伤害；冻结敌人仍受到 8 点。热值 -4。
+card.frost_armor.desc,Gain 15 Block. Lower Heat by 4.,获得 15 护盾，热值 -4。
+card.cold_entanglement.desc,Gain 8 Block. Apply 1 Freeze to all enemies. Lower Heat by 2.,获得 8 护盾；所有敌人获得 1 层冻结。热值 -2。
+card.cold_surge.desc,Lower Heat by 25. At 50+ previous Heat draw 2 and gain 2 AP; at 30+ draw 1 and gain 1 AP.,热值 -25；原热值 50+ 时抽 2 并获得 2 AP，30+ 时抽 1 并获得 1 AP。
+card.frozen_blood.desc,Lower Heat by 18. Lose 4 HP. Gain 2 AP.,热值 -18，失去 4 点生命，获得 2 AP。
+card.steady_descent.desc,Lower Heat by 2. Gain Gold by previous Heat: >90 gain 20; >80 gain 10; >50 gain 5; otherwise gain 3.,热值 -2；按原热值获得金币：>90 得 20，>80 得 10，>50 得 5，否则得 3。
+card.recenter_breath.desc,Draw 3 cards. Lower Heat by 2.,抽 3 张牌，热值 -2。
 card.heart_claw.desc,Deal 18 damage. Gain 10 Heat.,造成 18 点伤害，热值 +10。
 card.black_blood_return.desc,Heal 40% of current Heat. Max HP -2.,回复当前热值 40% 的生命；最大生命 -2。
 card.borrowed_cold.desc,Lower Heat by 40. Draw 1. Gain 1 Heart Mark.,热值 -40，抽 1 张牌，获得 1 层地心印记。
@@ -200,6 +202,8 @@ card.echo_trade.desc,Draw 4 cards and gain 1 AP this turn. The Core remembers th
 card.calm_echo.desc,Lower Heat by 4. If you never touched it this run draw 1.,热值 -4；若本局从未触碰它，抽 1 张牌。
 card.guard_heart.desc,Gain 10 Block. If Heart Marks are 0 gain 15 instead.,获得 10 护盾；若地心印记为 0，改为 15。
 card.surface_memory.desc,Lower Heat by 12 and heal 5. If you never touched it double both.,热值 -12 并回复 5；若从未触碰它，二者翻倍。
+card.lingering_cold_echo.desc,Deal damage equal to Heat actually lowered this combat.,造成等同本场战斗已实际降低热值的伤害。
+card.stillness_echo.desc,Freeze an enemy for its next action. Exhaust.,冻结一个敌人的下一次行动。消耗。
 enemy.heat_rock_worm.name,Heat Rock Worm,热岩虫
 enemy.cave_bat.name,Cave Bat,矿洞蝠
 enemy.stone_golem.name,Stone Golem,裂石傀儡

@@ -50,6 +50,8 @@ public static class CardIds
 	public const string CalmEcho = "calm_echo";
 	public const string GuardHeart = "guard_heart";
 	public const string SurfaceMemory = "surface_memory";
+	public const string LingeringColdEcho = "lingering_cold_echo";
+	public const string StillnessEcho = "stillness_echo";
 }
 
 public enum CardKind

@@ -41,7 +41,9 @@
     "echo_trade": "res://assets/ui/placeholders/generated/cards/card_echo_trade.png",
     "calm_echo": "res://assets/ui/placeholders/generated/cards/card_calm_echo.png",
     "guard_heart": "res://assets/ui/placeholders/generated/cards/card_guard_heart.png",
-    "surface_memory": "res://assets/ui/placeholders/generated/cards/card_surface_memory.png"
+    "surface_memory": "res://assets/ui/placeholders/generated/cards/card_surface_memory.png",
+    "lingering_cold_echo": "res://assets/ui/placeholders/generated/cards/card_universal_echo.png",
+    "stillness_echo": "res://assets/ui/placeholders/generated/cards/card_universal_echo.png"
   },
   "pKeyIcons": {
     "safe": "res://assets/ui/placeholders/generated/icons/p_key_safe.png",

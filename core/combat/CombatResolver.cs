@@ -82,8 +82,16 @@ public static class CombatResolver
         // 只有通过全部前置校验后才真正应用效果，保证拒绝命令不会留下半截状态。
         ApplyEffect(state, definition, card, targetIndex, events);
 
-        state.Piles.MutableDiscardPile.Add(card);
-        events.Add(new CombatEvent(CombatEventType.CardDiscarded, card.InstanceId, string.Empty, 1));
+        if (ShouldExhaustAfterPlay(definition))
+        {
+            events.Add(new CombatEvent(CombatEventType.CardExhausted, card.InstanceId, string.Empty, 1));
+        }
+        else
+        {
+            state.Piles.MutableDiscardPile.Add(card);
+            events.Add(new CombatEvent(CombatEventType.CardDiscarded, card.InstanceId, string.Empty, 1));
+        }
+
         events.AddRange(RefreshOutcome(state).Events);
 
         return CombatCommandResult.AcceptedWith(events);
@@ -616,6 +624,7 @@ public static class CombatResolver
             state.Phase = CombatPhase.PlayerTurn;
             state.Outcome = CombatOutcome.InProgress;
             state.DeathReason = CombatDeathReason.None;
+            state.TotalHeatLoweredThisCombat = 0;
             state.TurnNumber = 1;
         }
         else if (encounter.Type == RunEncounterType.Shop && !state.Temptation.IsShopVisitActive)
@@ -989,6 +998,10 @@ public static class CombatResolver
 
         state.Heat = nextHeat;
         events.Add(new CombatEvent(CombatEventType.HeatChanged, sourceId, string.Empty, actualChange));
+        if (actualChange < 0 && IsCombatActive(state))
+        {
+            state.TotalHeatLoweredThisCombat += -actualChange;
+        }
 
         if (nextHeat < CombatHeatRules.MaxHeat || state.Outcome != CombatOutcome.InProgress)
         {
@@ -1246,63 +1259,69 @@ public static class CombatResolver
         {
             case CardIds.IceBlade:
                 DealDamage(state, targetIndex!.Value, card, damage: 6, events);
-                ChangeHeatFromCard(state, amount: -3, card, events);
+                ApplyNormalCardCooling(state, definition, card, events);
                 break;
             case CardIds.FrostSlash:
-                var frostSlashTarget = state.Enemies[targetIndex!.Value];
-                DealDamage(state, targetIndex.Value, card, damage: frostSlashTarget.FreezeStacks > 0 ? 20 : 14, events);
+                DealDamage(state, targetIndex!.Value, card, damage: 14, events);
+                ApplyNormalCardCooling(state, definition, card, events);
                 break;
             case CardIds.ShatterIce:
-                DealDamageToAllEnemies(state, card, baseDamage: 8, frozenBonusDamage: 6, consumeFreeze: true, events);
+                DealDamageToAllEnemies(state, card, baseDamage: 8, frozenMultiplier: 1, events);
+                ApplyNormalCardCooling(state, definition, card, events);
                 break;
             case CardIds.IceShield:
-                GainBlock(state, card, block: 8, events);
-                ChangeHeatFromCard(state, amount: -2, card, events);
+                GainBlock(state, card, block: 6, events);
+                ApplyNormalCardCooling(state, definition, card, events);
                 break;
             case CardIds.FrostArmor:
-                GainBlock(state, card, block: 16, events);
-                if (state.Heat > 50)
-                {
-                    ChangeHeatFromCard(state, amount: -5, card, events);
-                }
-
+                GainBlock(state, card, block: 15, events);
+                ApplyNormalCardCooling(state, definition, card, events);
                 break;
             case CardIds.ColdEntanglement:
-                GainBlock(state, card, block: 5, events);
+                GainBlock(state, card, block: 8, events);
                 ApplyFreezeToAllEnemies(state, card, stacks: 1, events);
+                ApplyNormalCardCooling(state, definition, card, events);
                 break;
             case CardIds.IceBreath:
                 DrawCards(state, card.InstanceId, count: 1, events);
-                ChangeHeatFromCard(state, amount: -5, card, events);
+                if (ChangeHeatFromCard(state, amount: -6, card, events) == 0)
+                {
+                    GainBlock(state, card, block: 4, events);
+                }
                 break;
             case CardIds.ColdSurge:
                 var heatBeforeColdSurge = state.Heat;
-                ChangeHeatFromCard(state, amount: -20, card, events);
-                if (heatBeforeColdSurge > 70)
+                ChangeHeatFromCard(state, amount: -25, card, events);
+                if (heatBeforeColdSurge >= 50)
+                {
+                    DrawCards(state, card.InstanceId, count: 2, events);
+                    GainActionPoints(state, amount: 2);
+                }
+                else if (heatBeforeColdSurge >= 30)
                 {
                     DrawCards(state, card.InstanceId, count: 1, events);
+                    GainActionPoints(state, amount: 1);
                 }
 
                 break;
             case CardIds.FrozenBlood:
-                ChangeHeatFromCard(state, amount: -12, card, events);
-                LosePlayerHealth(state, card.InstanceId, amount: 3, events);
+                ChangeHeatFromCard(state, amount: -18, card, events);
+                LosePlayerHealth(state, card.InstanceId, amount: 4, events);
+                GainActionPoints(state, amount: 2);
                 break;
             case CardIds.SteadyDescent:
-                GainBlock(state, card, block: 6, events);
-                if (state.Heat < 50)
-                {
-                    AddGold(state, amount: 1, card.InstanceId, events);
-                }
-
+                var heatBeforeSteadyDescent = state.Heat;
+                ApplyNormalCardCooling(state, definition, card, events);
+                AddGold(state, GetSteadyDescentGold(heatBeforeSteadyDescent), card.InstanceId, events);
                 break;
             case CardIds.RecenterBreath:
-                DrawCards(state, card.InstanceId, count: 2, events);
-                state.MutablePendingCoolingBonus += 3;
+                DrawCards(state, card.InstanceId, count: 3, events);
+                ApplyNormalCardCooling(state, definition, card, events);
                 break;
             case CardIds.WaterFlow:
                 DealDamage(state, targetIndex!.Value, card, damage: 4, events);
                 ApplyFreeze(state, targetIndex.Value, card, stacks: 1, events);
+                ApplyNormalCardCooling(state, definition, card, events);
                 break;
             case CardIds.HeartClaw:
                 DealDamage(state, targetIndex!.Value, card, damage: 18, events);
@@ -1339,18 +1358,46 @@ public static class CombatResolver
                 ChangeHeatFromCard(state, amount: neverTouched ? -24 : -12, card, events);
                 HealPlayer(state, amount: neverTouched ? 10 : 5, card.InstanceId, events);
                 break;
+            case CardIds.LingeringColdEcho:
+                DealDamage(state, targetIndex!.Value, card, damage: state.TotalHeatLoweredThisCombat, events);
+                break;
+            case CardIds.StillnessEcho:
+                ApplyFrozenTurnSkip(state, targetIndex!.Value, card, events);
+                break;
             default:
                 throw new InvalidOperationException($"No combat effect resolver for card id: {definition.Id}.");
         }
     }
 
-    private static void ChangeHeatFromCard(
+    private static bool ShouldExhaustAfterPlay(CardDefinition definition)
+    {
+        return definition.Id == CardIds.StillnessEcho;
+    }
+
+    private static int ApplyNormalCardCooling(
+        CombatState state,
+        CardDefinition definition,
+        CardInstance card,
+        List<CombatEvent> events
+    )
+    {
+        if (definition.Kind != CardKind.Normal)
+        {
+            return 0;
+        }
+
+        var amount = definition.Cost <= 1 ? -2 : -4;
+        return ChangeHeatFromCard(state, amount, card, events);
+    }
+
+    private static int ChangeHeatFromCard(
         CombatState state,
         int amount,
         CardInstance card,
         List<CombatEvent> events
     )
     {
+        var previousHeat = state.Heat;
         var adjustedAmount = amount;
         if (amount < 0 && state.PendingCoolingBonus > 0)
         {
@@ -1359,6 +1406,27 @@ public static class CombatResolver
         }
 
         ChangeHeat(state, adjustedAmount, card.InstanceId, events);
+        return state.Heat - previousHeat;
+    }
+
+    private static int GetSteadyDescentGold(int heat)
+    {
+        if (heat > 90)
+        {
+            return 20;
+        }
+
+        if (heat > 80)
+        {
+            return 10;
+        }
+
+        if (heat > 50)
+        {
+            return 5;
+        }
+
+        return 3;
     }
 
     // 伤害第一版直接扣敌人生命，敌人格挡规则后续需要时再接入。
@@ -1385,8 +1453,7 @@ public static class CombatResolver
         CombatState state,
         CardInstance card,
         int baseDamage,
-        int frozenBonusDamage,
-        bool consumeFreeze,
+        int frozenMultiplier,
         List<CombatEvent> events
     )
     {
@@ -1398,18 +1465,14 @@ public static class CombatResolver
                 continue;
             }
 
-            var damage = enemy.FreezeStacks > 0 ? baseDamage + frozenBonusDamage : baseDamage;
+            var damage = enemy.FreezeStacks > 0 ? baseDamage * frozenMultiplier : baseDamage;
             var nextHealth = enemy.Health - damage;
             if (enemy.Id == EnemyIds.EchoTrial)
             {
                 nextHealth = Math.Max(1, nextHealth);
             }
 
-            state.MutableEnemies[index] = enemy with
-            {
-                Health = nextHealth,
-                FreezeStacks = consumeFreeze ? 0 : enemy.FreezeStacks
-            };
+            state.MutableEnemies[index] = enemy with { Health = nextHealth };
             events.Add(new CombatEvent(CombatEventType.DamageDealt, card.InstanceId, enemy.Id, damage));
         }
     }
@@ -1476,6 +1539,14 @@ public static class CombatResolver
             events.Add(new CombatEvent(CombatEventType.FinaleBossAbilityResolved, enemy.Id, "ClearFreeze", 1));
         }
 
+        if (enemy.FrozenTurnSkips > 0)
+        {
+            var index = state.MutableEnemies.FindIndex(item => item.Id == enemy.Id);
+            state.MutableEnemies[index] = enemy with { FrozenTurnSkips = enemy.FrozenTurnSkips - 1 };
+            events.Add(new CombatEvent(CombatEventType.EnemyActionDelayed, enemy.Id, "frozen_turn", 1));
+            return;
+        }
+
         if (enemy.Id == EnemyIds.StoneGolem && enemy.FreezeStacks > 0)
         {
             var index = state.MutableEnemies.FindIndex(item => item.Id == enemy.Id);
@@ -1513,7 +1584,8 @@ public static class CombatResolver
 
         if (enemy.Id == EnemyIds.HeatRockWorm)
         {
-            ChangeHeat(state, 3, enemy.Id, events);
+            var heatIncrease = enemy.FreezeStacks > 0 ? 1 : 3;
+            ChangeHeat(state, heatIncrease, enemy.Id, events);
         }
     }
 
@@ -1799,6 +1871,18 @@ public static class CombatResolver
         events.Add(new CombatEvent(CombatEventType.FreezeApplied, card.InstanceId, enemy.Id, stacks));
     }
 
+    private static void ApplyFrozenTurnSkip(
+        CombatState state,
+        int targetIndex,
+        CardInstance card,
+        List<CombatEvent> events
+    )
+    {
+        var enemy = state.MutableEnemies[targetIndex];
+        state.MutableEnemies[targetIndex] = enemy with { FrozenTurnSkips = enemy.FrozenTurnSkips + 1 };
+        events.Add(new CombatEvent(CombatEventType.FreezeApplied, card.InstanceId, enemy.Id, 1));
+    }
+
     private static void SyncFinaleBossHealthFromEnemy(CombatState state)
     {
         if (state.Finale.Phase != FinalePhase.Boss)
@@ -1857,6 +1941,7 @@ public static class CombatResolver
         state.Phase = CombatPhase.PlayerTurn;
         state.Outcome = CombatOutcome.InProgress;
         state.DeathReason = CombatDeathReason.None;
+        state.TotalHeatLoweredThisCombat = 0;
         state.TurnNumber = 1;
         state.Player = state.Player with
         {
@@ -1942,6 +2027,7 @@ public static class CombatResolver
         state.Phase = CombatPhase.PlayerTurn;
         state.Outcome = CombatOutcome.InProgress;
         state.DeathReason = CombatDeathReason.None;
+        state.TotalHeatLoweredThisCombat = 0;
         state.TurnNumber = 1;
         state.Player = state.Player with
         {
@@ -1969,7 +2055,15 @@ public static class CombatResolver
         state.Phase = CombatPhase.Complete;
         state.Outcome = CombatOutcome.InProgress;
         state.DeathReason = CombatDeathReason.None;
+        state.TotalHeatLoweredThisCombat = 0;
         state.TurnNumber = 1;
+    }
+
+    private static bool IsCombatActive(CombatState state)
+    {
+        return state.Outcome == CombatOutcome.InProgress
+            && state.Phase is CombatPhase.PlayerTurn or CombatPhase.EnemyTurn
+            && state.Enemies.Any(enemy => enemy.Health > 0);
     }
 
     private static bool TryResolveBossRebirth(CombatState state, List<CombatEvent> events)

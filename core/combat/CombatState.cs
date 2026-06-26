@@ -304,6 +304,7 @@ public sealed record EnemyIntent(string Id, int Damage);
 /// <param name="Health">敌人当前生命。</param>
 /// <param name="Block">敌人当前格挡。</param>
 /// <param name="FreezeStacks">敌人冻结层数。</param>
+/// <param name="FrozenTurnSkips">敌人下次行动会被完整跳过的次数。</param>
 /// <param name="Intent">敌人当前意图。</param>
 public sealed record EnemyCombatState(
     string Id,
@@ -312,7 +313,8 @@ public sealed record EnemyCombatState(
     int Health,
     int Block,
     int FreezeStacks,
-    EnemyIntent Intent
+    EnemyIntent Intent,
+    int FrozenTurnSkips = 0
 );
 
 /// <summary>
@@ -485,6 +487,12 @@ public sealed class CombatState
     /// 仅允许 Core 结算代码通过统一热值入口修改。
     /// </summary>
     public int Heat { get; internal set; }
+
+    /// <summary>
+    /// 当前这场战斗中已经实际降低过的热值总量。
+    /// 非战斗事件、商店和层间流程不计入；进入新战斗时重置。
+    /// </summary>
+    public int TotalHeatLoweredThisCombat { get; internal set; }
 
     /// <summary>
     /// 当前热值阶段。

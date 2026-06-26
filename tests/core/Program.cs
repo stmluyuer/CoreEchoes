@@ -64,10 +64,19 @@ progressionTests.CombatRewardOffersDifferentPrimaryArchetypes();
 
 var playCardTests = new CombatPlayCardTests();
 playCardTests.IceBladeDamagesEnemySpendsActionPointAndMovesToDiscard();
+playCardTests.IceBladeDoesNotConsumeFreeze();
 playCardTests.IceShieldGrantsBlockSpendsActionPointAndMovesToDiscard();
 playCardTests.IceBreathDrawsOneCardWithoutSpendingActionPoint();
+playCardTests.IceBreathGainsBlockWhenHeatCannotLower();
 playCardTests.WaterFlowDamagesEnemyAndAppliesFreeze();
-playCardTests.FrostSlashDealsBonusDamageAgainstFrozenTarget();
+playCardTests.FrostSlashDoesNotConsumeFreeze();
+playCardTests.ShatterIceKeepsBaseDamageWithoutConsumingFreeze();
+playCardTests.ColdSurgeRewardsByHeatThreshold();
+playCardTests.FrozenBloodLosesHealthAndReturnsActionPoints();
+playCardTests.SteadyDescentGrantsHeatTierGold();
+playCardTests.RecenterBreathDrawsThreeAndUsesNormalCooling();
+playCardTests.LingeringColdEchoDealsActualCombatCoolingAsDamage();
+playCardTests.StillnessEchoSkipsNextEnemyActionAndExhausts();
 playCardTests.InvalidPlayCardCommandIsRejectedWithoutChangingState();
 playCardTests.CommandResultEventsExposeReadOnlyView();
 
@@ -692,32 +701,51 @@ internal sealed class CombatPlayCardTests
         AssertTrue(result.Accepted, $"Expected accepted command, got {result.RejectionReason}.");
         AssertEqual(2, state.Player.ActionPoints, "Action points after Ice Blade");
         AssertEqual(enemyHealth - 6, state.Enemies[0].Health, "Enemy health after Ice Blade");
-        AssertEqual(7, state.Heat, "Heat after Ice Blade");
+        AssertEqual(8, state.Heat, "Heat after Ice Blade");
         AssertTrue(!state.Piles.Hand.Any(handCard => handCard.InstanceId == card.InstanceId), "Ice Blade should leave hand.");
         AssertTrue(state.Piles.DiscardPile.Any(discarded => discarded.InstanceId == card.InstanceId), "Ice Blade should enter discard pile.");
         AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.DamageDealt && combatEvent.Amount == 6), "Missing damage event.");
-        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.HeatChanged && combatEvent.Amount == -3), "Missing heat change event.");
+        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.HeatChanged && combatEvent.Amount == -2), "Missing heat change event.");
         AssertTrue(result.Events.All(combatEvent => combatEvent.Type != CombatEventType.PendingHeatChange), "Ice Blade should not emit pending heat event after F013 hookup.");
+    }
+
+    public void IceBladeDoesNotConsumeFreeze()
+    {
+        // Given 冰刃目标已有冻结
+        var state = CombatStarter.StartDefault(seed: 12);
+        state.Heat = 10;
+        var card = TestCombatHelpers.EnsureCardInHand(state, CardIds.IceBlade);
+        state.MutableEnemies[0] = state.Enemies[0] with { FreezeStacks = 1 };
+        var enemyHealth = state.Enemies[0].Health;
+
+        // When 打出冰刃
+        var result = CombatResolver.PlayCard(state, new PlayCardCommand(card.InstanceId, state.Enemies[0].Id));
+
+        // Then 冰刃对冻结目标仍造成基础伤害，且不消耗冻结
+        AssertTrue(result.Accepted, $"Expected accepted frozen Ice Blade, got {result.RejectionReason}.");
+        AssertEqual(enemyHealth - 6, state.Enemies[0].Health, "Enemy health after frozen Ice Blade");
+        AssertEqual(1, state.Enemies[0].FreezeStacks, "Ice Blade should not consume freeze.");
+        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.DamageDealt && combatEvent.Amount == 6), "Missing frozen Ice Blade damage event.");
     }
 
     public void IceShieldGrantsBlockSpendsActionPointAndMovesToDiscard()
     {
         // Given 玩家手中有冰盾且行动点足够
         var state = CombatStarter.StartDefault(seed: 12);
-        state.Heat = 1;
+        state.Heat = 3;
         var card = TestCombatHelpers.EnsureCardInHand(state, CardIds.IceShield);
 
         // When 打出冰盾
         var result = CombatResolver.PlayCard(state, new PlayCardCommand(card.InstanceId));
 
-        // Then 玩家护盾增加 8，行动点减少 1
+        // Then 玩家护盾增加 6，行动点减少 1
         AssertTrue(result.Accepted, $"Expected accepted command, got {result.RejectionReason}.");
         AssertEqual(2, state.Player.ActionPoints, "Action points after Ice Shield");
-        AssertEqual(8, state.Player.Block, "Player block after Ice Shield");
-        AssertEqual(0, state.Heat, "Heat after Ice Shield");
+        AssertEqual(6, state.Player.Block, "Player block after Ice Shield");
+        AssertEqual(1, state.Heat, "Heat after Ice Shield");
         AssertTrue(state.Piles.DiscardPile.Any(discarded => discarded.InstanceId == card.InstanceId), "Ice Shield should enter discard pile.");
-        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.BlockGained && combatEvent.Amount == 8), "Missing block event.");
-        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.HeatChanged && combatEvent.Amount == -1), "Missing clamped heat change event.");
+        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.BlockGained && combatEvent.Amount == 6), "Missing block event.");
+        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.HeatChanged && combatEvent.Amount == -2), "Missing heat change event.");
         AssertTrue(result.Events.All(combatEvent => combatEvent.Type != CombatEventType.PendingHeatChange), "Ice Shield should not emit pending heat event after F013 hookup.");
     }
 
@@ -739,11 +767,29 @@ internal sealed class CombatPlayCardTests
         AssertEqual(actionPoints, state.Player.ActionPoints, "Action points after Ice Breath");
         AssertEqual(handCount, state.Piles.Hand.Count, "Hand count after Ice Breath plays and draws");
         AssertEqual(drawPileCount - 1, state.Piles.DrawPile.Count, "Draw pile count after Ice Breath");
-        AssertEqual(3, state.Heat, "Heat after Ice Breath");
+        AssertEqual(2, state.Heat, "Heat after Ice Breath");
         AssertTrue(state.Piles.DiscardPile.Any(discarded => discarded.InstanceId == card.InstanceId), "Ice Breath should enter discard pile.");
         AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.CardDrawn && combatEvent.Amount == 1), "Missing draw event.");
-        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.HeatChanged && combatEvent.Amount == -5), "Missing heat change event.");
+        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.HeatChanged && combatEvent.Amount == -6), "Missing heat change event.");
         AssertTrue(result.Events.All(combatEvent => combatEvent.Type != CombatEventType.PendingHeatChange), "Ice Breath should not emit pending heat event after F013 hookup.");
+    }
+
+    public void IceBreathGainsBlockWhenHeatCannotLower()
+    {
+        // Given 玩家低热时手中有冰之呼吸
+        var state = CombatStarter.StartDefault(seed: 12);
+        state.Heat = 0;
+        var card = TestCombatHelpers.EnsureCardInHand(state, CardIds.IceBreath);
+
+        // When 打出冰之呼吸
+        var result = CombatResolver.PlayCard(state, new PlayCardCommand(card.InstanceId));
+
+        // Then 仍然抽牌，并因没有实际降热而获得 4 护盾
+        AssertTrue(result.Accepted, $"Expected accepted low-heat Ice Breath, got {result.RejectionReason}.");
+        AssertEqual(0, state.Heat, "Heat after low-heat Ice Breath");
+        AssertEqual(4, state.Player.Block, "Ice Breath low-heat block");
+        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.HeatChanged && combatEvent.Amount == 0), "Missing clamped Ice Breath heat event.");
+        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.BlockGained && combatEvent.Amount == 4), "Missing Ice Breath low-heat block event.");
     }
 
     public void WaterFlowDamagesEnemyAndAppliesFreeze()
@@ -765,7 +811,7 @@ internal sealed class CombatPlayCardTests
         AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.FreezeApplied && combatEvent.Amount == 1), "Missing freeze event.");
     }
 
-    public void FrostSlashDealsBonusDamageAgainstFrozenTarget()
+    public void FrostSlashDoesNotConsumeFreeze()
     {
         // Given 冻结目标面前有一张奖励池攻击牌
         var state = CombatStarter.StartDefault(seed: 12);
@@ -778,13 +824,162 @@ internal sealed class CombatPlayCardTests
         // When 打出霜斩
         var result = CombatResolver.PlayCard(state, new PlayCardCommand(card.InstanceId, enemyId));
 
-        // Then Core 结算冻结加成伤害，而不是把奖励卡当作占位死牌
+        // Then Core 结算基础伤害，并保留冻结层数
         AssertTrue(result.Accepted, $"Expected accepted Frost Slash, got {result.RejectionReason}.");
-        AssertEqual(enemyHealth - 20, state.Enemies[0].Health, "Enemy health after frozen Frost Slash");
+        AssertEqual(enemyHealth - 14, state.Enemies[0].Health, "Enemy health after frozen Frost Slash");
         AssertEqual(1, state.Enemies[0].FreezeStacks, "Frost Slash should not consume freeze.");
         AssertEqual(1, state.Player.ActionPoints, "Action points after Frost Slash");
         AssertTrue(state.Piles.DiscardPile.Any(discarded => discarded.InstanceId == card.InstanceId), "Frost Slash should enter discard pile.");
-        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.DamageDealt && combatEvent.Amount == 20), "Missing frozen Frost Slash damage event.");
+        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.DamageDealt && combatEvent.Amount == 14), "Missing frozen Frost Slash damage event.");
+    }
+
+    public void ShatterIceKeepsBaseDamageWithoutConsumingFreeze()
+    {
+        // Given 冻结目标面前有碎冰
+        var state = CombatStarter.StartDefault(seed: 12);
+        state.Heat = 10;
+        var card = new CardInstance("test_shatter_ice", CardIds.ShatterIce);
+        state.Piles.MutableHand.Add(card);
+        state.MutableEnemies[0] = state.Enemies[0] with { FreezeStacks = 1 };
+        var enemyHealth = state.Enemies[0].Health;
+
+        // When 打出碎冰
+        var result = CombatResolver.PlayCard(state, new PlayCardCommand(card.InstanceId));
+
+        // Then 碎冰对冻结目标造成基础伤害，且不消耗冻结
+        AssertTrue(result.Accepted, $"Expected accepted Shatter Ice, got {result.RejectionReason}.");
+        AssertEqual(enemyHealth - 8, state.Enemies[0].Health, "Enemy health after frozen Shatter Ice");
+        AssertEqual(1, state.Enemies[0].FreezeStacks, "Shatter Ice should not consume freeze.");
+        AssertEqual(6, state.Heat, "Heat after Shatter Ice");
+        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.DamageDealt && combatEvent.Amount == 8), "Missing frozen Shatter Ice damage event.");
+    }
+
+    public void ColdSurgeRewardsByHeatThreshold()
+    {
+        // Given 热值 50+ 时手中有寒潮
+        var state = CombatStarter.StartDefault(seed: 12);
+        state.Heat = 55;
+        var card = new CardInstance("test_cold_surge", CardIds.ColdSurge);
+        state.Piles.MutableHand.Add(card);
+        var handCount = state.Piles.Hand.Count;
+        var drawPileCount = state.Piles.DrawPile.Count;
+
+        // When 打出寒潮
+        var result = CombatResolver.PlayCard(state, new PlayCardCommand(card.InstanceId));
+
+        // Then 降低 25 热，同时抽 2 并返还 2 行动点
+        AssertTrue(result.Accepted, $"Expected accepted Cold Surge, got {result.RejectionReason}.");
+        AssertEqual(30, state.Heat, "Heat after Cold Surge");
+        AssertEqual(3, state.Player.ActionPoints, "Cold Surge should refund 2 AP at 50+ heat");
+        AssertEqual(handCount + 1, state.Piles.Hand.Count, "Hand count after Cold Surge");
+        AssertEqual(drawPileCount - 2, state.Piles.DrawPile.Count, "Draw pile after Cold Surge");
+        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.CardDrawn && combatEvent.Amount == 2), "Missing Cold Surge draw event.");
+    }
+
+    public void FrozenBloodLosesHealthAndReturnsActionPoints()
+    {
+        // Given 手中有冻血
+        var state = CombatStarter.StartDefault(seed: 12);
+        state.Heat = 50;
+        var card = new CardInstance("test_frozen_blood", CardIds.FrozenBlood);
+        state.Piles.MutableHand.Add(card);
+
+        // When 打出冻血
+        var result = CombatResolver.PlayCard(state, new PlayCardCommand(card.InstanceId));
+
+        // Then 降低 18 热，失去 4 生命，并返还 2 AP
+        AssertTrue(result.Accepted, $"Expected accepted Frozen Blood, got {result.RejectionReason}.");
+        AssertEqual(32, state.Heat, "Heat after Frozen Blood");
+        AssertEqual(56, state.Player.Health, "Health after Frozen Blood");
+        AssertEqual(4, state.Player.ActionPoints, "Frozen Blood should refund 2 AP after spending 1");
+        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.PlayerDamaged && combatEvent.Amount == 4), "Missing Frozen Blood health loss event.");
+    }
+
+    public void SteadyDescentGrantsHeatTierGold()
+    {
+        // Given 热值 80+ 时手中有稳步下潜
+        var state = CombatStarter.StartDefault(seed: 12);
+        state.Heat = 85;
+        var card = new CardInstance("test_steady_descent", CardIds.SteadyDescent);
+        state.Piles.MutableHand.Add(card);
+
+        // When 打出稳步下潜
+        var result = CombatResolver.PlayCard(state, new PlayCardCommand(card.InstanceId));
+
+        // Then 按出牌前热值获得阶梯金币，并按 1 费普通降热
+        AssertTrue(result.Accepted, $"Expected accepted Steady Descent, got {result.RejectionReason}.");
+        AssertEqual(83, state.Heat, "Heat after Steady Descent");
+        AssertEqual(10, state.Progression.Gold, "Steady Descent gold at 80+ heat");
+        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.GoldChanged && combatEvent.Amount == 10), "Missing Steady Descent gold event.");
+    }
+
+    public void RecenterBreathDrawsThreeAndUsesNormalCooling()
+    {
+        // Given 手中有重整呼吸
+        var state = CombatStarter.StartDefault(seed: 12);
+        state.Heat = 10;
+        var card = new CardInstance("test_recenter_breath", CardIds.RecenterBreath);
+        state.Piles.MutableHand.Add(card);
+        var handCount = state.Piles.Hand.Count;
+        var drawPileCount = state.Piles.DrawPile.Count;
+
+        // When 打出重整呼吸
+        var result = CombatResolver.PlayCard(state, new PlayCardCommand(card.InstanceId));
+
+        // Then 抽 3，并按 1 费普通降热，不再保留下一张降热加成
+        AssertTrue(result.Accepted, $"Expected accepted Recenter Breath, got {result.RejectionReason}.");
+        AssertEqual(8, state.Heat, "Heat after Recenter Breath");
+        AssertEqual(handCount + 2, state.Piles.Hand.Count, "Hand count after Recenter Breath");
+        AssertEqual(drawPileCount - 3, state.Piles.DrawPile.Count, "Draw pile after Recenter Breath");
+        AssertEqual(0, state.PendingCoolingBonus, "Recenter Breath should not keep pending cooling bonus.");
+        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.CardDrawn && combatEvent.Amount == 3), "Missing Recenter Breath draw event.");
+    }
+
+    public void LingeringColdEchoDealsActualCombatCoolingAsDamage()
+    {
+        // Given 本场战斗中热值被实际降低过，且低热夹取只统计实际降低值
+        var state = CombatStarter.StartDefault(seed: 12);
+        state.Heat = 12;
+        var cooling = CombatResolver.ChangeHeat(state, amount: -20, sourceId: "test_cooling");
+        AssertTrue(cooling.Accepted, $"Expected accepted cooling, got {cooling.RejectionReason}.");
+
+        var card = new CardInstance("test_lingering_cold_echo", CardIds.LingeringColdEcho);
+        state.Piles.MutableHand.Add(card);
+        var enemyId = state.Enemies[0].Id;
+        var enemyHealth = state.Enemies[0].Health;
+
+        // When 打出余寒回响
+        var result = CombatResolver.PlayCard(state, new PlayCardCommand(card.InstanceId, enemyId));
+
+        // Then 它按本场实际降热 12 点造成等量伤害
+        AssertTrue(result.Accepted, $"Expected accepted Lingering Cold Echo, got {result.RejectionReason}.");
+        AssertEqual(enemyHealth - 12, state.Enemies[0].Health, "Enemy health after Lingering Cold Echo");
+        AssertTrue(state.Piles.DiscardPile.Any(discarded => discarded.InstanceId == card.InstanceId), "Lingering Cold Echo should enter discard pile.");
+        AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.DamageDealt && combatEvent.Amount == 12), "Missing Lingering Cold Echo damage event.");
+    }
+
+    public void StillnessEchoSkipsNextEnemyActionAndExhausts()
+    {
+        // Given 手中有静滞回响
+        var state = CombatStarter.StartDefault(seed: 12);
+        var card = new CardInstance("test_stillness_echo", CardIds.StillnessEcho);
+        state.Piles.MutableHand.Add(card);
+        var enemyId = state.Enemies[0].Id;
+        var playerHealth = state.Player.Health;
+
+        // When 打出静滞回响并结束回合
+        var play = CombatResolver.PlayCard(state, new PlayCardCommand(card.InstanceId, enemyId));
+        var endTurn = CombatResolver.EndPlayerTurn(state);
+
+        // Then 该牌本场战斗内消耗，目标下一次行动被完整跳过
+        AssertTrue(play.Accepted, $"Expected accepted Stillness Echo, got {play.RejectionReason}.");
+        AssertTrue(endTurn.Accepted, $"Expected accepted turn end after Stillness Echo, got {endTurn.RejectionReason}.");
+        AssertTrue(!state.Piles.Hand.Any(handCard => handCard.InstanceId == card.InstanceId), "Stillness Echo should leave hand.");
+        AssertTrue(!state.Piles.DiscardPile.Any(discarded => discarded.InstanceId == card.InstanceId), "Stillness Echo should not enter discard pile.");
+        AssertTrue(play.Events.Any(combatEvent => combatEvent.Type == CombatEventType.CardExhausted), "Missing Stillness Echo exhaust event.");
+        AssertEqual(playerHealth, state.Player.Health, "Player health after skipped enemy action");
+        AssertEqual(0, state.Enemies[0].FrozenTurnSkips, "Frozen turn skip should be consumed.");
+        AssertTrue(endTurn.Events.Any(combatEvent => combatEvent.Type == CombatEventType.EnemyActionDelayed && combatEvent.TargetId == "frozen_turn"), "Missing frozen turn skip event.");
     }
 
     public void InvalidPlayCardCommandIsRejectedWithoutChangingState()
@@ -1737,6 +1932,17 @@ internal sealed class RunFlowTests
         AssertTrue(wormResult.Accepted, $"Expected worm turn, got {wormResult.RejectionReason}.");
         AssertEqual(54, worm.Player.Health, "Worm damage");
         AssertEqual(3, worm.Heat, "Worm heat");
+
+        // Given 热岩虫被冻结
+        var frozenWorm = CreateCombatStateWithEnemy(EnemyIds.HeatRockWorm);
+        frozenWorm.MutableEnemies[0] = frozenWorm.Enemies[0] with { FreezeStacks = 1 };
+        var frozenWormResult = CombatResolver.EndPlayerTurn(frozenWorm);
+
+        // Then 普通敌人攻击仍造成伤害，但攻击附带的热值增加减半向下取整
+        AssertTrue(frozenWormResult.Accepted, $"Expected frozen worm turn, got {frozenWormResult.RejectionReason}.");
+        AssertEqual(54, frozenWorm.Player.Health, "Frozen worm damage");
+        AssertEqual(1, frozenWorm.Heat, "Frozen worm heat");
+        AssertEqual(1, frozenWorm.Enemies[0].FreezeStacks, "Frozen worm should keep freeze stacks.");
 
         // Given 矿洞蝠行动且玩家有护盾
         var bat = CreateCombatStateWithEnemy(EnemyIds.CaveBat);
@@ -2697,6 +2903,7 @@ internal sealed record CombatSnapshot(
     int PlayerBlock,
     int PlayerActionPoints,
     int Heat,
+    int TotalHeatLoweredThisCombat,
     string Hand,
     string DrawPile,
     string DiscardPile,
@@ -2710,10 +2917,11 @@ internal sealed record CombatSnapshot(
             state.Player.Block,
             state.Player.ActionPoints,
             state.Heat,
+            state.TotalHeatLoweredThisCombat,
             SerializeCards(state.Piles.Hand),
             SerializeCards(state.Piles.DrawPile),
             SerializeCards(state.Piles.DiscardPile),
-            string.Join("|", state.Enemies.Select(enemy => $"{enemy.Id}:{enemy.Health}:{enemy.Block}:{enemy.FreezeStacks}"))
+            string.Join("|", state.Enemies.Select(enemy => $"{enemy.Id}:{enemy.Health}:{enemy.Block}:{enemy.FreezeStacks}:{enemy.FrozenTurnSkips}"))
         );
     }
 

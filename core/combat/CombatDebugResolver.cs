@@ -38,6 +38,7 @@ public static class CombatDebugResolver
             clone.MutableTemporaryCardCostModifiers[item.Key] = item.Value;
         }
 
+        clone.TotalHeatLoweredThisCombat = state.TotalHeatLoweredThisCombat;
         return clone;
     }
 

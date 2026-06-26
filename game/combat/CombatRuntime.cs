@@ -481,6 +481,7 @@ public sealed class CombatRuntime
 			enemy.Health,
 			enemy.Block,
 			enemy.FreezeStacks,
+			enemy.FrozenTurnSkips,
 			enemy.Intent.Id,
 			enemy.Intent.Damage
 		);
@@ -824,6 +825,7 @@ public sealed record CardCombatSnapshot(
 /// <param name="Health">敌人当前生命。</param>
 /// <param name="Block">敌人当前格挡。</param>
 /// <param name="FreezeStacks">敌人当前冻结层数。</param>
+/// <param name="FrozenTurnSkips">敌人完整跳过下次行动的剩余次数。</param>
 /// <param name="IntentId">敌人当前意图 ID。</param>
 /// <param name="IntentDamage">敌人当前意图显示的伤害值。</param>
 public sealed record EnemyCombatSnapshot(
@@ -833,6 +835,7 @@ public sealed record EnemyCombatSnapshot(
 	int Health,
 	int Block,
 	int FreezeStacks,
+	int FrozenTurnSkips,
 	string IntentId,
 	int IntentDamage
 );

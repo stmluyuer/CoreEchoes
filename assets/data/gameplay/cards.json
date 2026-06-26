@@ -35,7 +35,9 @@
   "echoCardIds": [
     "calm_echo",
     "guard_heart",
-    "surface_memory"
+    "surface_memory",
+    "lingering_cold_echo",
+    "stillness_echo"
   ],
   "cards": [
     {
@@ -245,6 +247,28 @@
       "effectType": "Unimplemented",
       "kind": "Echo",
       "archetypes": ["RestraintEcho", "Cooling"],
+      "isCombatEffectImplemented": true
+    },
+    {
+      "id": "lingering_cold_echo",
+      "nameKey": "card.lingering_cold_echo.name",
+      "descriptionKey": "card.lingering_cold_echo.desc",
+      "cost": 1,
+      "targetType": "Enemy",
+      "effectType": "Damage",
+      "kind": "Echo",
+      "archetypes": ["RestraintEcho", "Attack", "Cooling"],
+      "isCombatEffectImplemented": true
+    },
+    {
+      "id": "stillness_echo",
+      "nameKey": "card.stillness_echo.name",
+      "descriptionKey": "card.stillness_echo.desc",
+      "cost": 1,
+      "targetType": "Enemy",
+      "effectType": "DamageAndFreeze",
+      "kind": "Echo",
+      "archetypes": ["RestraintEcho", "Freeze"],
       "isCombatEffectImplemented": true
     }
   ]
