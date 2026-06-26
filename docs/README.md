@@ -41,6 +41,7 @@
 - [GAME_JAM_EVENT.md](./GAME_JAM_EVENT.md)：赛事流程、参赛作品要求和当前项目约束。
 - [COLLABORATION.md](./COLLABORATION.md)：团队在线协作文档与仓库正式文档的同步边界。
 - [TEMPLATE_CSHARP_COMMENT_STYLE.md](./TEMPLATE_CSHARP_COMMENT_STYLE.md)：C# 注释风格模板，供 AI 和协作者编写代码时参考。
+- [research/STS2-card-design-extraction.md](./research/STS2-card-design-extraction.md)：本地 STS2 卡牌模型、卡池统计和 CoreEchoes 卡牌改造参考。
 - [production/](./production/)：美术、音效、程序和关卡制作需求分配表。
 - [单机规则型游戏开发框架_Godot轻量切片版.md](./单机规则型游戏开发框架_Godot轻量切片版.md)：当前优先采用的项目框架参考。
 
@@ -90,6 +91,7 @@
 
 - `STS2/sts2_decompiled/` 是本地反编译研究资料，不是项目源码或依赖；使用时只提炼交互结构、数据组织和场景组织思路，不复制代码、素材、命名、场景文件或专有视觉资源。
 - 当前已确认的参考结论：STS2 的卡牌等开发期内容主要是 C# 模型类型 + `ModelDb` + 卡池代码组织，文本和美术再由本地化 / Godot 资源补齐；战斗房间会实例化新的 `combat_room.tscn` 子场景并替换 run 容器中的当前 room，但不是整局切换 Godot 主场景。
+- 详细卡牌提取见 [research/STS2-card-design-extraction.md](./research/STS2-card-design-extraction.md)；它是设计参考，不是新的功能状态源。
 
 ## 文档约定
 

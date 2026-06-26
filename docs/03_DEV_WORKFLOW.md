@@ -56,6 +56,7 @@ Godot 输入 / UI 请求
 
 - STS2 的卡牌等开发期内容主要由 C# 模型类型承载，通过 `ModelDb` 注册、`CardModel` 表达卡牌规则、`CardPoolModel` 组织卡池，本地化和 Godot 资源再补齐文本与美术。这个设计适合复杂规则和强类型维护，但不适合直接作为《地心回响》的默认内容生产方式；本项目仍优先保留 Core 规则权威，普通数值和表现映射可走配置 / manifest，特殊效果再落到 Core 代码。
 - STS2 普通战斗会新实例化战斗 room 子场景，并替换 run 容器中的当前 room；它不是每场战斗都调用 Godot 主场景切换。若《地心回响》后续扩展为多 room / 多 overlay 流程，可参考“稳定 run 容器 + 当前 room 子节点替换”的结构，但不要因此绕过现有 Runtime / Core 权威边界。
+- 详细卡牌提取和 CoreEchoes 改造建议见 [research/STS2-card-design-extraction.md](./research/STS2-card-design-extraction.md)。该文档只作为研究参考；若进入实现，应先更新对应卡牌 / Core 功能文档和验收标准。
 
 ## 推荐目录演进
 
