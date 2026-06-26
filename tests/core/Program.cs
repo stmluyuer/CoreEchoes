@@ -64,7 +64,7 @@ progressionTests.CombatRewardOffersDifferentPrimaryArchetypes();
 
 var playCardTests = new CombatPlayCardTests();
 playCardTests.IceBladeDamagesEnemySpendsActionPointAndMovesToDiscard();
-playCardTests.IceBladeDoesNotConsumeFreeze();
+playCardTests.IceBladeConsumesOneFreezeStack();
 playCardTests.IceShieldGrantsBlockSpendsActionPointAndMovesToDiscard();
 playCardTests.IceBreathDrawsOneCardWithoutSpendingActionPoint();
 playCardTests.IceBreathGainsBlockWhenHeatCannotLower();
@@ -709,22 +709,22 @@ internal sealed class CombatPlayCardTests
         AssertTrue(result.Events.All(combatEvent => combatEvent.Type != CombatEventType.PendingHeatChange), "Ice Blade should not emit pending heat event after F013 hookup.");
     }
 
-    public void IceBladeDoesNotConsumeFreeze()
+    public void IceBladeConsumesOneFreezeStack()
     {
         // Given 冰刃目标已有冻结
         var state = CombatStarter.StartDefault(seed: 12);
         state.Heat = 10;
         var card = TestCombatHelpers.EnsureCardInHand(state, CardIds.IceBlade);
-        state.MutableEnemies[0] = state.Enemies[0] with { FreezeStacks = 1 };
+        state.MutableEnemies[0] = state.Enemies[0] with { FreezeStacks = 2 };
         var enemyHealth = state.Enemies[0].Health;
 
         // When 打出冰刃
         var result = CombatResolver.PlayCard(state, new PlayCardCommand(card.InstanceId, state.Enemies[0].Id));
 
-        // Then 冰刃对冻结目标仍造成基础伤害，且不消耗冻结
+        // Then 冰刃对冻结目标造成基础伤害，并消耗 1 层冻结
         AssertTrue(result.Accepted, $"Expected accepted frozen Ice Blade, got {result.RejectionReason}.");
         AssertEqual(enemyHealth - 6, state.Enemies[0].Health, "Enemy health after frozen Ice Blade");
-        AssertEqual(1, state.Enemies[0].FreezeStacks, "Ice Blade should not consume freeze.");
+        AssertEqual(1, state.Enemies[0].FreezeStacks, "Ice Blade should consume one freeze stack.");
         AssertTrue(result.Events.Any(combatEvent => combatEvent.Type == CombatEventType.DamageDealt && combatEvent.Amount == 6), "Missing frozen Ice Blade damage event.");
     }
 

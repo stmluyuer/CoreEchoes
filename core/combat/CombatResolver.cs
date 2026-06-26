@@ -1259,6 +1259,7 @@ public static class CombatResolver
         {
             case CardIds.IceBlade:
                 DealDamage(state, targetIndex!.Value, card, damage: 6, events);
+                ConsumeFreeze(state, targetIndex.Value, stacks: 1);
                 ApplyNormalCardCooling(state, definition, card, events);
                 break;
             case CardIds.FrostSlash:
@@ -1475,6 +1476,20 @@ public static class CombatResolver
             state.MutableEnemies[index] = enemy with { Health = nextHealth };
             events.Add(new CombatEvent(CombatEventType.DamageDealt, card.InstanceId, enemy.Id, damage));
         }
+    }
+
+    private static void ConsumeFreeze(CombatState state, int targetIndex, int stacks)
+    {
+        var enemy = state.MutableEnemies[targetIndex];
+        if (enemy.FreezeStacks <= 0 || stacks <= 0)
+        {
+            return;
+        }
+
+        state.MutableEnemies[targetIndex] = enemy with
+        {
+            FreezeStacks = Math.Max(0, enemy.FreezeStacks - stacks)
+        };
     }
 
     // 格挡累加到玩家状态，实际抵消伤害发生在敌人攻击结算中。
