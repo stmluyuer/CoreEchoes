@@ -113,10 +113,12 @@ public partial class AudioManager : Node
 	public const string EndingTrueStingerId = "ending_true_stinger";
 
 	private const float MutedVolumeDb = -80.0f;
+	private const float MinResourceGainDb = -24.0f;
+	private const float MaxResourceGainDb = 12.0f;
 
-	private Dictionary<string, string> _bgmResources = new();
-	private Dictionary<string, string> _sfxResources = new();
-	private Dictionary<string, string> _uiResources = new();
+	private Dictionary<string, AudioResourceEntry> _bgmResources = new();
+	private Dictionary<string, AudioResourceEntry> _sfxResources = new();
+	private Dictionary<string, AudioResourceEntry> _uiResources = new();
 
 	// Autoload 节点在运行时创建播放器，避免每个场景重复铺 AudioStreamPlayer。
 	private AudioStreamPlayer _bgmPlayer;
@@ -142,6 +144,11 @@ public partial class AudioManager : Node
 	/// 最近一次成功加载的音频资源路径。
 	/// </summary>
 	public string LastRequestResourcePath { get; private set; } = string.Empty;
+
+	/// <summary>
+	/// 最近一次成功应用的单资源基础增益，单位为分贝。
+	/// </summary>
+	public float LastRequestGainDb { get; private set; }
 
 	/// <summary>
 	/// 最近一次初始化是否成功读取了音频 manifest。
@@ -289,9 +296,9 @@ public partial class AudioManager : Node
 		}
 	}
 
-	private static Dictionary<string, string> ReadManifestCategory(JsonElement root, string propertyName)
+	private static Dictionary<string, AudioResourceEntry> ReadManifestCategory(JsonElement root, string propertyName)
 	{
-		var resources = new Dictionary<string, string>();
+		var resources = new Dictionary<string, AudioResourceEntry>();
 		if (!root.TryGetProperty(propertyName, out var category) || category.ValueKind != JsonValueKind.Object)
 		{
 			return resources;
@@ -299,28 +306,69 @@ public partial class AudioManager : Node
 
 		foreach (var item in category.EnumerateObject())
 		{
-			if (item.Value.ValueKind != JsonValueKind.String)
+			if (string.IsNullOrWhiteSpace(item.Name) || !TryReadAudioResourceEntry(item.Value, out var entry))
 			{
 				continue;
 			}
 
-			var resourcePath = item.Value.GetString();
-			if (string.IsNullOrWhiteSpace(item.Name) || string.IsNullOrWhiteSpace(resourcePath))
-			{
-				continue;
-			}
-
-			resources[item.Name] = resourcePath;
+			resources[item.Name] = entry;
 		}
 
 		return resources;
+	}
+
+	private static bool TryReadAudioResourceEntry(JsonElement value, out AudioResourceEntry entry)
+	{
+		entry = null;
+
+		if (value.ValueKind == JsonValueKind.String)
+		{
+			var resourcePath = value.GetString();
+			if (string.IsNullOrWhiteSpace(resourcePath))
+			{
+				return false;
+			}
+
+			entry = new AudioResourceEntry(resourcePath, 0.0f);
+			return true;
+		}
+
+		if (value.ValueKind != JsonValueKind.Object)
+		{
+			return false;
+		}
+
+		if (!value.TryGetProperty("path", out var pathElement) || pathElement.ValueKind != JsonValueKind.String)
+		{
+			return false;
+		}
+
+		var path = pathElement.GetString();
+		if (string.IsNullOrWhiteSpace(path))
+		{
+			return false;
+		}
+
+		var gainDb = 0.0f;
+		if (value.TryGetProperty("gain_db", out var gainElement) && gainElement.ValueKind == JsonValueKind.Number)
+		{
+			if (!gainElement.TryGetSingle(out gainDb))
+			{
+				return false;
+			}
+
+			gainDb = Mathf.Clamp(gainDb, MinResourceGainDb, MaxResourceGainDb);
+		}
+
+		entry = new AudioResourceEntry(path, gainDb);
+		return true;
 	}
 
 	private bool RequestAudio(
 		AudioRequestCategory category,
 		string audioId,
 		string busName,
-		Dictionary<string, string> resources,
+		Dictionary<string, AudioResourceEntry> resources,
 		AudioStreamPlayer player
 	)
 	{
@@ -328,6 +376,7 @@ public partial class AudioManager : Node
 		LastRequestId = audioId ?? string.Empty;
 		LastRequestBusName = busName;
 		LastRequestResourcePath = string.Empty;
+		LastRequestGainDb = 0.0f;
 
 		if (string.IsNullOrWhiteSpace(audioId))
 		{
@@ -342,16 +391,16 @@ public partial class AudioManager : Node
 			return false;
 		}
 
-		if (!resources.TryGetValue(audioId, out var resourcePath))
+		if (!resources.TryGetValue(audioId, out var entry))
 		{
 			GD.Print($"[AudioManager] No audio resource configured for {category} id '{audioId}'.");
 			return false;
 		}
 
-		var stream = ResourceLoader.Load<AudioStream>(resourcePath);
+		var stream = ResourceLoader.Load<AudioStream>(entry.Path);
 		if (stream is null)
 		{
-			GD.Print($"[AudioManager] Could not load audio resource for {category} id '{audioId}': {resourcePath}");
+			GD.Print($"[AudioManager] Could not load audio resource for {category} id '{audioId}': {entry.Path}");
 			return false;
 		}
 
@@ -367,8 +416,10 @@ public partial class AudioManager : Node
 
 		player.Bus = busName;
 		player.Stream = stream;
+		player.VolumeDb = entry.GainDb;
 		player.Play();
-		LastRequestResourcePath = resourcePath;
+		LastRequestResourcePath = entry.Path;
+		LastRequestGainDb = entry.GainDb;
 		return true;
 	}
 
@@ -452,8 +503,10 @@ public partial class AudioManager : Node
 	}
 
 	private sealed record AudioResourceManifest(
-		Dictionary<string, string> Bgm,
-		Dictionary<string, string> Sfx,
-		Dictionary<string, string> Ui
+		Dictionary<string, AudioResourceEntry> Bgm,
+		Dictionary<string, AudioResourceEntry> Sfx,
+		Dictionary<string, AudioResourceEntry> Ui
 	);
+
+	private sealed record AudioResourceEntry(string Path, float GainDb);
 }

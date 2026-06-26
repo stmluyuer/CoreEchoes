@@ -105,28 +105,72 @@ public static class PresentationManifestValidator
             return;
         }
 
-        if (item.Value.ValueKind != JsonValueKind.String)
+        if (item.Value.ValueKind == JsonValueKind.String)
         {
-            issues.Add(new PresentationManifestIssue(manifestPath, $"{categoryName}.{item.Name} must be a resource path string."));
+            ValidateResourcePath(manifestPath, categoryName, item.Name, item.Value.GetString() ?? string.Empty, issues);
             return;
         }
 
-        var resourcePath = item.Value.GetString() ?? string.Empty;
+        if (string.Equals(manifestPath, AudioManager.AudioManifestPath, StringComparison.Ordinal)
+            && item.Value.ValueKind == JsonValueKind.Object)
+        {
+            ValidateAudioResourceEntry(manifestPath, categoryName, item, issues);
+            return;
+        }
+
+        if (string.Equals(manifestPath, AudioManager.AudioManifestPath, StringComparison.Ordinal))
+        {
+            issues.Add(new PresentationManifestIssue(manifestPath, $"{categoryName}.{item.Name} must be a resource path string or audio resource object."));
+            return;
+        }
+
+        issues.Add(new PresentationManifestIssue(manifestPath, $"{categoryName}.{item.Name} must be a resource path string."));
+    }
+
+    private static void ValidateAudioResourceEntry(
+        string manifestPath,
+        string categoryName,
+        JsonProperty item,
+        List<PresentationManifestIssue> issues
+    )
+    {
+        if (!item.Value.TryGetProperty("path", out var pathElement) || pathElement.ValueKind != JsonValueKind.String)
+        {
+            issues.Add(new PresentationManifestIssue(manifestPath, $"{categoryName}.{item.Name}.path must be a resource path string."));
+            return;
+        }
+
+        ValidateResourcePath(manifestPath, categoryName, item.Name, pathElement.GetString() ?? string.Empty, issues);
+
+        if (item.Value.TryGetProperty("gain_db", out var gainElement) && gainElement.ValueKind != JsonValueKind.Number)
+        {
+            issues.Add(new PresentationManifestIssue(manifestPath, $"{categoryName}.{item.Name}.gain_db must be a number when present."));
+        }
+    }
+
+    private static void ValidateResourcePath(
+        string manifestPath,
+        string categoryName,
+        string resourceId,
+        string resourcePath,
+        List<PresentationManifestIssue> issues
+    )
+    {
         if (string.IsNullOrWhiteSpace(resourcePath))
         {
-            issues.Add(new PresentationManifestIssue(manifestPath, $"{categoryName}.{item.Name} must not use an empty resource path."));
+            issues.Add(new PresentationManifestIssue(manifestPath, $"{categoryName}.{resourceId} must not use an empty resource path."));
             return;
         }
 
         if (!resourcePath.StartsWith("res://", StringComparison.Ordinal))
         {
-            issues.Add(new PresentationManifestIssue(manifestPath, $"{categoryName}.{item.Name} must use a res:// resource path: {resourcePath}"));
+            issues.Add(new PresentationManifestIssue(manifestPath, $"{categoryName}.{resourceId} must use a res:// resource path: {resourcePath}"));
             return;
         }
 
         if (!ResourceLoader.Exists(resourcePath))
         {
-            issues.Add(new PresentationManifestIssue(manifestPath, $"{categoryName}.{item.Name} resource is missing: {resourcePath}"));
+            issues.Add(new PresentationManifestIssue(manifestPath, $"{categoryName}.{resourceId} resource is missing: {resourcePath}"));
         }
     }
 }

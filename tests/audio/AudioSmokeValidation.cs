@@ -54,6 +54,7 @@ public partial class AudioSmokeValidation : Node
         Assert(played, "Configured UI confirm sound should play.");
         Assert(manager.LastRequestCategory == AudioRequestCategory.Ui, "UI sound request should be classified as UI.");
         Assert(manager.LastRequestBusName == AudioManager.UiBusName, "UI sound request should route to the UI bus.");
+        Assert(Mathf.IsEqualApprox(manager.LastRequestGainDb, 0.0f), "UI confirm base gain should default to 0 dB.");
         Assert(runtimeMarker == "runtime-state-is-not-audio-owned", "Audio request should not mutate runtime state.");
 
         played = manager.RequestUiSound(AudioManager.UiCancelId);
@@ -70,11 +71,13 @@ public partial class AudioSmokeValidation : Node
         Assert(played, "Configured placeholder SFX resource should play.");
         Assert(manager.LastRequestCategory == AudioRequestCategory.Sfx, "SFX request should be classified as SFX.");
         Assert(manager.LastRequestBusName == AudioManager.SfxBusName, "SFX request should route to the SFX bus.");
+        Assert(Mathf.IsEqualApprox(manager.LastRequestGainDb, 0.0f), "Placeholder SFX base gain should default to 0 dB.");
 
         played = manager.RequestBgm(AudioManager.MainMenuBgmId);
         Assert(played, "Configured main menu BGM resource should play.");
         Assert(manager.LastRequestCategory == AudioRequestCategory.Bgm, "BGM request should be classified as BGM.");
         Assert(manager.LastRequestBusName == AudioManager.BgmBusName, "BGM request should route to the BGM bus.");
+        Assert(Mathf.IsEqualApprox(manager.LastRequestGainDb, 0.0f), "Main menu BGM base gain should default to 0 dB.");
 
         foreach (var soundId in new[]
         {

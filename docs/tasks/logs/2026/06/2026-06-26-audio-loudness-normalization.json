@@ -1,0 +1,114 @@
+{
+  "id": "2026-06-26-audio-loudness-normalization",
+  "date": "2026-06-26",
+  "status": "completed",
+  "source": "AI / Codex",
+  "request": "读取 assets/audio 每个音频的声音大小，并直接从音频文件本身调整到游戏内协调播放的大小。",
+  "scope": {
+    "summary": "使用 ffmpeg loudnorm 对 assets/audio 下 51 个 WAV/OGG/MP3 音频做分类响度归一化；BGM、SFX、UI 分别使用不同目标，并为极短音效使用真峰值兜底。",
+    "related_feature": "F007-audio-system / O17 audio polish",
+    "related_milestone": "O17 资源 polish",
+    "affected_layers": {
+      "core_rules": false,
+      "runtime": false,
+      "input": false,
+      "scene": false,
+      "ui_presentation": true,
+      "assets_config": true,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "assets/audio/**/*.wav",
+      "summary": "按 BGM / SFX / UI 分类目标重写 WAV 音频本体。"
+    },
+    {
+      "path": "assets/audio/**/*.ogg",
+      "summary": "同步重写运行时使用的 OGG BGM 文件。"
+    },
+    {
+      "path": "assets/audio/**/*.mp3",
+      "summary": "同步处理 formal_candidates 中的 MP3 候选音频。"
+    },
+    {
+      "path": "scripts/normalize_audio_loudness.py",
+      "summary": "新增可复现的 ffmpeg loudnorm 二遍归一化脚本，包含短音效真峰值兜底、备份和报告输出。"
+    },
+    {
+      "path": "docs/production/AUDIO_LOUDNESS_REPORT.md",
+      "summary": "记录本次每个音频改前 / 改后响度、真峰值和应用偏移。"
+    },
+    {
+      "path": "docs/tasks/logs/2026/06/2026-06-26-audio-loudness-normalization.json",
+      "summary": "记录本次音频响度归一化、验证和剩余风险。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "low",
+    "notes": "本次只调整表现层音频资源文件和资源处理脚本，不修改 Core 规则、Runtime 裁定、输入流程、场景节点或 AudioManager 播放 ID。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "python scripts/normalize_audio_loudness.py --dry-run --ffmpeg D:\\PATH\\ffmpeg\\bin\\ffmpeg.exe --ffprobe D:\\PATH\\ffmpeg\\bin\\ffprobe.exe --timestamp 20260626-dryrun",
+        "result": "passed",
+        "notes": "51 个 WAV/OGG/MP3 音频均可被 ffmpeg loudnorm 分析。"
+      },
+      {
+        "command": "python scripts/normalize_audio_loudness.py --ffmpeg D:\\PATH\\ffmpeg\\bin\\ffmpeg.exe --ffprobe D:\\PATH\\ffmpeg\\bin\\ffprobe.exe --timestamp 20260626-audio-loudness",
+        "result": "passed",
+        "notes": "完成 51 个音频文件本体重写；原文件备份到 tmp/audio_loudness_backup/20260626-audio-loudness。"
+      },
+      {
+        "command": "ffprobe stream check for all assets/audio WAV/OGG/MP3 files",
+        "result": "passed",
+        "notes": "ffprobe passed: 51 audio files readable。"
+      },
+      {
+        "command": "Godot MCP run_project scene=res://tests/audio/audio_smoke_validation.tscn",
+        "result": "passed",
+        "notes": "停止运行时 finalOutput 包含 [AudioSmokeValidation] Passed.；同时出现既有 res://icon.svg 打开错误，不影响本次音频 smoke 结论。"
+      }
+    ],
+    "manual_checks": [
+      "确认响度目标按类别区分：music -23 LUFS、sfx -18 LUFS、ui -20 LUFS。",
+      "确认 9 个 integrated loudness 为 -inf 的极短音效未被强行 LUFS 放大，而是按真峰值兜底：SFX 约 -1 dBTP，UI 约 -6 dBTP。",
+      "确认没有修改 AudioManager、CombatRuntime、BattleHud 或 Core 规则代码。"
+    ],
+    "not_run_reason": ""
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "当前仓库没有可用任务日志生成器；未手动刷新 ai-change-log.json 或 AI_CHANGELOG.html。Godot .import 元数据未手改，运行项目时由 Godot 按源资源重新导入。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "用户未要求 commit；任务开始前已有 game/audio/AudioManager.cs、assets/data/presentation/audio_manifest.json、game/presentation/PresentationManifestValidator.cs、tests/audio/AudioSmokeValidation.cs 等未提交改动，本次不混入提交。",
+    "included_files": [
+      "assets/audio/**/*.wav",
+      "assets/audio/**/*.ogg",
+      "assets/audio/**/*.mp3",
+      "docs/production/AUDIO_LOUDNESS_REPORT.md",
+      "docs/tasks/logs/2026/06/2026-06-26-audio-loudness-normalization.json",
+      "scripts/normalize_audio_loudness.py"
+    ],
+    "excluded_files": [
+      "任务开始前已有的 assets/data/presentation/audio_manifest.json",
+      "任务开始前已有的 game/audio/AudioManager.cs",
+      "任务开始前已有的 game/presentation/PresentationManifestValidator.cs",
+      "任务开始前已有的 tests/audio/AudioSmokeValidation.cs"
+    ],
+    "commit_message": "",
+    "committed": false
+  },
+  "risks": [
+    "响度归一化不能替代完整人工试听；长音效和短促冲击音在实际战斗混播时仍可能需要个别艺术性微调。",
+    "部分 SFX 受真峰值限制，归一化后 integrated loudness 未完全到 -18 LUFS，这是为了避免削波和过度压缩。",
+    "Godot smoke 输出中仍有 res://icon.svg 打开错误；本次没有处理该既有项目资源提示。"
+  ],
+  "followups": [
+    "进入主菜单和普通战斗人工试听 BGM、UI 点击、抽牌、出牌、受伤、热值和 P 键音效的混播关系。",
+    "如人工试听发现个别音效仍抢戏，优先在源文件或 manifest gain_db 中做单项微调，而不是重新统一拉齐全部音频。"
+  ]
+}
