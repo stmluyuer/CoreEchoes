@@ -100,41 +100,41 @@ public partial class RuntimeConsoleSmokeValidation : Control
         console.Execute("pkey");
         AssertOutputContains(console, "marks 1", "P key command should refresh from provider snapshot.");
 
-        console.Execute("dbg help");
-        AssertOutputContains(console, "dbg commands", "Debug help should list dbg commands.");
+        console.Execute("help");
+        AssertOutputContains(console, "debug commands", "Help should list debug command mode.");
 
-        console.Execute("dbg status");
+        console.Execute("status");
         AssertOutputContains(console, "debug target available", "Debug status should show mutable target.");
 
-        console.Execute("dbg snapshot save");
+        console.Execute("snapshot save");
         AssertOutputContains(console, "checkpoint saved", "Debug snapshot save should report success.");
 
-        console.Execute("dbg heat 90");
+        console.Execute("heat 90");
         AssertOutputContains(console, "accepted heat", "Debug heat should mutate through Runtime.");
         console.Execute("combat");
         AssertOutputContains(console, "heat 90", "Combat command should show debug heat.");
 
-        console.Execute("dbg hp 5");
+        console.Execute("hp 5");
         AssertOutputContains(console, "accepted hp", "Debug hp should mutate through Runtime.");
         console.Execute("player");
         AssertOutputContains(console, "HP 5/60", "Player command should show debug hp.");
 
-        console.Execute("dbg gold 200");
+        console.Execute("gold 200");
         console.Execute("shop");
         AssertOutputContains(console, "gold 200", "Shop command should show debug gold.");
 
-        console.Execute("dbg pkey marks 3");
+        console.Execute("pkey marks 3");
         console.Execute("pkey");
         AssertOutputContains(console, "marks 3", "P key command should show debug marks.");
 
-        console.Execute("dbg snapshot restore");
+        console.Execute("snapshot restore");
         console.Execute("combat");
         AssertOutputContains(console, "heat 0", "Snapshot restore should restore heat.");
 
-        console.Execute("dbg heat 999");
+        console.Execute("heat 999");
         AssertOutputContains(console, "heat must be between 0 and 100", "Invalid debug heat should be rejected.");
 
-        console.Execute("dbg combat win");
+        console.Execute("combat win");
         AssertOutputContains(console, "accepted combat win", "Debug combat win should be accepted.");
         console.Execute("reward");
         AssertOutputContains(console, "available True", "Debug combat win should enter reward chain.");
@@ -158,6 +158,7 @@ public partial class RuntimeConsoleSmokeValidation : Control
         Assert(console.IsConsoleVisible, "Scene change regression setup should open the console.");
         WriteResult("RUNNING_SCENE_CHANGE_CHECK");
 
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         var sentinel = new SceneChangeSentinel();
         GetTree().Root.AddChild(sentinel);
         var sceneChange = SceneRouter.RequestStartGame(this);

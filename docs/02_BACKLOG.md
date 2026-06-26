@@ -61,7 +61,7 @@
 - 新手第一层引导和首局可理解性检查。
 - Jam 页面素材、截图和 GIF 准备。
 - [F019 运行时调试控制台适配](./features/F019-runtime-debug-console.md)：Done。当前可以在开发 / Debug 运行中查看战斗、Run、P 键、终局、事件和日志；首版保持只读，不改权威状态。
-- [F020 开发期控制台调试指令](./features/F020-dev-debug-commands.md)：Done。当前可以在开发 / Debug 运行中用 `dbg` 指令快速构造热值、生命、金币、P 键、奖励、商店、Run 和终局状态，正式导出默认禁用。
+- [F020 开发期控制台调试指令](./features/F020-dev-debug-commands.md)：Done。当前可以在开发 / Debug 运行中用无 `dbg` 前缀的调试指令快速构造热值、生命、金币、P 键、奖励、商店、Run 和终局状态，正式导出默认禁用。
 - [F023 游戏配置与资源映射迁移](./features/F023-gameplay-config-migration.md)：Done。玩法数据、表现资源映射和校验入口已迁移到 JSON / manifest，已移除已迁移域的代码内硬编码兜底。
 - [F024 场景静态对象节点化](./features/F024-scene-authored-static-objects.md)：Done。Battle HUD 固定结构、DeckPreviewOverlay 固定结构、手牌卡模板和敌人表现卡模板已迁入 `.tscn`；动态内容仍由 Runtime 快照刷新，RuntimeConsole / 验证面板不纳入本轮收口。
 

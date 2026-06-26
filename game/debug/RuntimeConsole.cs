@@ -266,7 +266,7 @@ public partial class RuntimeConsole : CanvasLayer
                 lines.Add($"  {name,-8} {_commands[name].Description}");
             }
 
-            lines.Add($"mutating commands: {(_allowMutatingCommands ? "enabled" : "disabled")} (use dbg help)");
+            lines.Add($"debug commands: {(_allowMutatingCommands ? "enabled" : "disabled")}");
             return string.Join("\n", lines);
         });
         RegisterCommand("clear", "清空输出。", _ =>
@@ -284,18 +284,35 @@ public partial class RuntimeConsole : CanvasLayer
             return string.Empty;
         });
         RegisterCommand("status", "显示控制台和 provider 状态。", _ => FormatStatus());
-        RegisterCommand("combat", "显示战斗摘要。", _ => WithSnapshot(FormatCombat));
+        RegisterCommand("combat", "显示战斗摘要；Debug 可用 combat win|reset [seed]。", args => args.Length == 0 ? WithSnapshot(FormatCombat) : HandleDebugCommand("combat", args));
         RegisterCommand("player", "显示玩家摘要。", _ => WithSnapshot(FormatPlayer));
         RegisterCommand("cards", "显示手牌和牌堆摘要。", _ => WithSnapshot(FormatCards));
         RegisterCommand("enemies", "显示敌人摘要。", _ => WithSnapshot(FormatEnemies));
-        RegisterCommand("run", "显示下潜 Run 摘要。", _ => WithSnapshot(FormatRun));
-        RegisterCommand("reward", "显示奖励摘要。", _ => WithSnapshot(FormatReward));
-        RegisterCommand("shop", "显示商店摘要。", _ => WithSnapshot(FormatShop));
-        RegisterCommand("pkey", "显示 P 键 / 印记摘要。", _ => WithSnapshot(FormatPKey));
-        RegisterCommand("finale", "显示终局摘要。", _ => WithSnapshot(FormatFinale));
+        RegisterCommand("run", "显示下潜 Run 摘要；Debug 可用 run next [seed]。", args => args.Length == 0 ? WithSnapshot(FormatRun) : HandleDebugCommand("run", args));
+        RegisterCommand("reward", "显示奖励摘要；Debug 可用 reward generate [seed]。", args => args.Length == 0 ? WithSnapshot(FormatReward) : HandleDebugCommand("reward", args));
+        RegisterCommand("shop", "显示商店摘要；Debug 可用 shop open [seed]。", args => args.Length == 0 ? WithSnapshot(FormatShop) : HandleDebugCommand("shop", args));
+        RegisterCommand("pkey", "显示 P 键 / 印记摘要；Debug 可用 pkey touch|marks|echo。", args => args.Length == 0 ? WithSnapshot(FormatPKey) : HandleDebugCommand("pkey", args));
+        RegisterCommand("finale", "显示终局摘要；Debug 可用 finale enter。", args => args.Length == 0 ? WithSnapshot(FormatFinale) : HandleDebugCommand("finale", args));
         RegisterCommand("events", "显示最近事件：events [count]。", FormatEventsCommand);
         RegisterCommand("logs", "显示日志：logs [level] [count]。", FormatLogsCommand);
-        RegisterCommand("dbg", "开发期可变调试指令：dbg help。", HandleDebugCommand);
+        RegisterDebugCommands();
+    }
+
+    private void RegisterDebugCommands()
+    {
+        if (!_allowMutatingCommands)
+        {
+            return;
+        }
+
+        RegisterCommand("snapshot", "开发期检查点：snapshot save|restore|clear。", args => HandleDebugCommand("snapshot", args));
+        RegisterCommand("heat", "开发期设置热值：heat <0-100>。", args => HandleDebugCommand("heat", args));
+        RegisterCommand("hp", "开发期设置玩家生命：hp <0-max>。", args => HandleDebugCommand("hp", args));
+        RegisterCommand("gold", "开发期设置金币：gold <0-999>。", args => HandleDebugCommand("gold", args));
+        RegisterCommand("deck", "开发期牌组辅助：deck add <card_id>。", args => HandleDebugCommand("deck", args));
+        RegisterCommand("enemy", "开发期敌人辅助：enemy kill all。", args => HandleDebugCommand("enemy", args));
+        RegisterCommand("dump", "开发期输出诊断：dump combat|run|all。", args => HandleDebugCommand("dump", args));
+        RegisterCommand("screenshot", "开发期保存截图：screenshot <name>。", args => HandleDebugCommand("screenshot", args));
     }
 
     private void OnInputGuiInput(InputEvent @event)
@@ -370,6 +387,7 @@ public partial class RuntimeConsole : CanvasLayer
             $"scene {scene}",
             $"paused {paused} | visible {_consoleVisible} | enabled {_consoleEnabled}",
             $"provider {provider} | snapshot {snapshotState}",
+            $"debug target {(_debugProvider is IRuntimeDebugCommandTarget ? "available" : "none")} | checkpoint {((_debugProvider as IRuntimeDebugCommandTarget)?.HasCheckpoint == true ? "saved" : "empty")}",
             $"commands {_commands.Count} | logs {_logs.Count}/{MaxLogEntries} | events {_events.Count}/{MaxEventEntries}",
             $"trace {(TraceEnabled ? "on" : "off")} | mutating {(_allowMutatingCommands ? "on" : "off")}");
     }
@@ -383,7 +401,7 @@ public partial class RuntimeConsole : CanvasLayer
             $"piles draw {snapshot.DrawPileCount} | hand {snapshot.Hand.Count} | discard {snapshot.DiscardPileCount}",
             enemy is null
                 ? "enemy none"
-                : $"enemy {enemy.Id} HP {enemy.Health}/{enemy.MaxHealth} | block {enemy.Block} | freeze {enemy.FreezeStacks} | intent {enemy.IntentId} {enemy.IntentDamage}");
+                : $"enemy {enemy.Id} HP {enemy.Health}/{enemy.MaxHealth} | block {enemy.Block} | freeze {enemy.FreezeStacks} | skip {enemy.FrozenTurnSkips} | intent {enemy.IntentId} {enemy.IntentDamage}");
     }
 
     private static string FormatPlayer(CombatSnapshot snapshot)
@@ -413,7 +431,7 @@ public partial class RuntimeConsole : CanvasLayer
         var lines = new List<string>();
         foreach (var enemy in snapshot.Enemies)
         {
-            lines.Add($"{enemy.Id} HP {enemy.Health}/{enemy.MaxHealth} | block {enemy.Block} | freeze {enemy.FreezeStacks} | intent {enemy.IntentId} {enemy.IntentDamage}");
+            lines.Add($"{enemy.Id} HP {enemy.Health}/{enemy.MaxHealth} | block {enemy.Block} | freeze {enemy.FreezeStacks} | skip {enemy.FrozenTurnSkips} | intent {enemy.IntentId} {enemy.IntentDamage}");
         }
 
         return string.Join("\n", lines);
@@ -523,8 +541,17 @@ public partial class RuntimeConsole : CanvasLayer
         return string.Join("\n", lines);
     }
 
-    private string HandleDebugCommand(string[] args)
+    private string HandleDebugCommand(string command, string[] commandArgs)
     {
+        if (!_allowMutatingCommands)
+        {
+            return "disabled: debug commands are not available.";
+        }
+
+        var args = new string[commandArgs.Length + 1];
+        args[0] = command;
+        Array.Copy(commandArgs, 0, args, 1, commandArgs.Length);
+
         if (args.Length == 0 || IsArg(args, 0, "help"))
         {
             return FormatDebugHelp();
@@ -621,26 +648,26 @@ public partial class RuntimeConsole : CanvasLayer
         catch (Exception exception)
         {
             AppendLog(RuntimeConsoleLogLevel.Error, "debug", $"debug command failed: {Sanitize(exception.Message)}");
-            return $"[color=#cc0000]dbg error:[/color] {Sanitize(exception.Message)}";
+            return $"[color=#cc0000]debug error:[/color] {Sanitize(exception.Message)}";
         }
 
-        return $"[color=#cc0000]dbg error:[/color] unknown subcommand '{Sanitize(args[0])}'. use dbg help.";
+        return $"[color=#cc0000]debug error:[/color] unknown command '{Sanitize(args[0])}'. use help.";
     }
 
     private string FormatDebugHelp()
     {
         return string.Join("\n",
-            "dbg commands (development only):",
+            "debug commands (development only):",
             $"  mutating: {(_allowMutatingCommands ? "enabled" : "disabled")}",
-            "  dbg status",
-            "  dbg snapshot save|restore|clear",
-            "  dbg heat <0-100> | dbg hp <0-max> | dbg gold <0-999>",
-            "  dbg pkey touch | dbg pkey marks <0-9> | dbg pkey echo <0-9>",
-            "  dbg combat win | dbg combat reset [seed]",
-            "  dbg run next [seed] | dbg finale enter",
-            "  dbg reward generate [seed] | dbg shop open [seed]",
-            "  dbg deck add <card_id> | dbg enemy kill all",
-            "  dbg dump combat|run|all | dbg screenshot <name>",
+            "  status",
+            "  snapshot save|restore|clear",
+            "  heat <0-100> | hp <0-max> | gold <0-999>",
+            "  pkey touch | pkey marks <0-9> | pkey echo <0-9>",
+            "  combat win | combat reset [seed]",
+            "  run next [seed] | finale enter",
+            "  reward generate [seed] | shop open [seed]",
+            "  deck add <card_id> | enemy kill all",
+            "  dump combat|run|all | screenshot <name>",
             "all mutations go through Runtime/Core debug entry points and log [debug mutation].");
     }
 
@@ -658,7 +685,7 @@ public partial class RuntimeConsole : CanvasLayer
     {
         if (args.Length < 2)
         {
-            return "[color=#cc0000]dbg error:[/color] usage: dbg snapshot save|restore|clear";
+            return "[color=#cc0000]debug error:[/color] usage: snapshot save|restore|clear";
         }
 
         if (IsArg(args, 1, "save"))
@@ -689,14 +716,14 @@ public partial class RuntimeConsole : CanvasLayer
             return "checkpoint clear is not available in the single-checkpoint MVP; save again to overwrite.";
         }
 
-        return "[color=#cc0000]dbg error:[/color] usage: dbg snapshot save|restore|clear";
+        return "[color=#cc0000]debug error:[/color] usage: snapshot save|restore|clear";
     }
 
     private string HandleDebugPKey(string[] args, IRuntimeDebugCommandTarget target)
     {
         if (args.Length < 2)
         {
-            return "[color=#cc0000]dbg error:[/color] usage: dbg pkey touch|marks <0-9>|echo <0-9>";
+            return "[color=#cc0000]debug error:[/color] usage: pkey touch|marks <0-9>|echo <0-9>";
         }
 
         if (IsArg(args, 1, "touch"))
@@ -714,14 +741,14 @@ public partial class RuntimeConsole : CanvasLayer
             return RequireInt(args, 2, 0, 9, "echo", value => FormatDebugResult("pkey echo", target.SetRestraintEcho(value)));
         }
 
-        return "[color=#cc0000]dbg error:[/color] usage: dbg pkey touch|marks <0-9>|echo <0-9>";
+        return "[color=#cc0000]debug error:[/color] usage: pkey touch|marks <0-9>|echo <0-9>";
     }
 
     private string HandleDebugCombat(string[] args, IRuntimeDebugCommandTarget target)
     {
         if (args.Length < 2)
         {
-            return "[color=#cc0000]dbg error:[/color] usage: dbg combat win|reset [seed]";
+            return "[color=#cc0000]debug error:[/color] usage: combat win|reset [seed]";
         }
 
         if (IsArg(args, 1, "win"))
@@ -735,7 +762,7 @@ public partial class RuntimeConsole : CanvasLayer
             return FormatDebugResult("combat reset", target.ResetCombat(seed));
         }
 
-        return "[color=#cc0000]dbg error:[/color] usage: dbg combat win|reset [seed]";
+        return "[color=#cc0000]debug error:[/color] usage: combat win|reset [seed]";
     }
 
     private string HandleDebugRun(string[] args, IRuntimeDebugCommandTarget target)
@@ -746,7 +773,7 @@ public partial class RuntimeConsole : CanvasLayer
             return FormatDebugResult("run next", target.RunNext(seed));
         }
 
-        return "[color=#cc0000]dbg error:[/color] usage: dbg run next [seed]";
+        return "[color=#cc0000]debug error:[/color] usage: run next [seed]";
     }
 
     private string HandleDebugFinale(string[] args, IRuntimeDebugCommandTarget target)
@@ -756,7 +783,7 @@ public partial class RuntimeConsole : CanvasLayer
             return FormatDebugResult("finale enter", target.EnterFinale());
         }
 
-        return "[color=#cc0000]dbg error:[/color] usage: dbg finale enter";
+        return "[color=#cc0000]debug error:[/color] usage: finale enter";
     }
 
     private string HandleDebugReward(string[] args, IRuntimeDebugCommandTarget target)
@@ -767,7 +794,7 @@ public partial class RuntimeConsole : CanvasLayer
             return FormatDebugResult("reward generate", target.GenerateReward(seed));
         }
 
-        return "[color=#cc0000]dbg error:[/color] usage: dbg reward generate [seed]";
+        return "[color=#cc0000]debug error:[/color] usage: reward generate [seed]";
     }
 
     private string HandleDebugShop(string[] args, IRuntimeDebugCommandTarget target)
@@ -778,7 +805,7 @@ public partial class RuntimeConsole : CanvasLayer
             return FormatDebugResult("shop open", target.OpenShop(seed));
         }
 
-        return "[color=#cc0000]dbg error:[/color] usage: dbg shop open [seed]";
+        return "[color=#cc0000]debug error:[/color] usage: shop open [seed]";
     }
 
     private string HandleDebugDeck(string[] args, IRuntimeDebugCommandTarget target)
@@ -788,7 +815,7 @@ public partial class RuntimeConsole : CanvasLayer
             return FormatDebugResult("deck add", target.AddDeckCard(args[2]));
         }
 
-        return "[color=#cc0000]dbg error:[/color] usage: dbg deck add <card_id>";
+        return "[color=#cc0000]debug error:[/color] usage: deck add <card_id>";
     }
 
     private string HandleDebugEnemy(string[] args, IRuntimeDebugCommandTarget target)
@@ -798,38 +825,38 @@ public partial class RuntimeConsole : CanvasLayer
             return FormatDebugResult("enemy kill all", target.KillAllEnemies());
         }
 
-        return "[color=#cc0000]dbg error:[/color] usage: dbg enemy kill all";
+        return "[color=#cc0000]debug error:[/color] usage: enemy kill all";
     }
 
     private string FormatDebugDump(string[] args)
     {
         if (args.Length < 2)
         {
-            return "[color=#cc0000]dbg error:[/color] usage: dbg dump combat|run|all";
+            return "[color=#cc0000]debug error:[/color] usage: dump combat|run|all";
         }
 
         return IsArg(args, 1, "combat") ? WithSnapshot(FormatCombat)
             : IsArg(args, 1, "run") ? WithSnapshot(snapshot => string.Join("\n", FormatRun(snapshot), FormatPKey(snapshot), FormatFinale(snapshot)))
             : IsArg(args, 1, "all") ? WithSnapshot(snapshot => string.Join("\n", FormatCombat(snapshot), FormatRun(snapshot), FormatReward(snapshot), FormatShop(snapshot), FormatPKey(snapshot), FormatFinale(snapshot)))
-            : "[color=#cc0000]dbg error:[/color] usage: dbg dump combat|run|all";
+            : "[color=#cc0000]debug error:[/color] usage: dump combat|run|all";
     }
 
     private string SaveDebugScreenshot(string[] args)
     {
         if (!_allowMutatingCommands)
         {
-            return "disabled: mutating debug commands are not available.";
+            return "disabled: debug commands are not available.";
         }
 
         if (args.Length < 2 || string.IsNullOrWhiteSpace(args[1]))
         {
-            return "[color=#cc0000]dbg error:[/color] usage: dbg screenshot <name>";
+            return "[color=#cc0000]debug error:[/color] usage: screenshot <name>";
         }
 
         var name = SanitizeFileName(args[1]);
         if (string.IsNullOrWhiteSpace(name))
         {
-            return "[color=#cc0000]dbg error:[/color] screenshot name contains no safe characters.";
+            return "[color=#cc0000]debug error:[/color] screenshot name contains no safe characters.";
         }
 
         var directory = ProjectSettings.GlobalizePath("res://screenshots");
@@ -839,7 +866,7 @@ public partial class RuntimeConsole : CanvasLayer
         var error = image.SavePng(path);
         if (error != Error.Ok)
         {
-            return $"[color=#cc0000]dbg error:[/color] screenshot failed: {error}";
+            return $"[color=#cc0000]debug error:[/color] screenshot failed: {error}";
         }
 
         AppendDebugMutationLog($"screenshot {name}", null);
@@ -896,7 +923,7 @@ public partial class RuntimeConsole : CanvasLayer
             return true;
         }
 
-        message = "disabled: mutating debug commands are not available.";
+        message = "disabled: debug commands are not available.";
         return false;
     }
 
@@ -914,7 +941,7 @@ public partial class RuntimeConsole : CanvasLayer
             || value < min
             || value > max)
         {
-            return $"[color=#cc0000]dbg error:[/color] {label} must be between {min} and {max}.";
+            return $"[color=#cc0000]debug error:[/color] {label} must be between {min} and {max}.";
         }
 
         return action(value);

@@ -46,7 +46,7 @@
 | ID | 功能 | 状态 | 优先级 | 实现顺序 | 说明 |
 |---|---|---|---|---|---|
 | F019 | [运行时调试控制台适配](./features/F019-runtime-debug-console.md) | Done | P1 | O17-A | 已基于 `RuntimeConsole` 接入只读 Runtime provider、Combat / Run / P 键 / 终局快照命令、事件 / 日志缓冲、命令历史、焦点处理和正式导出默认禁用边界。 |
-| F020 | [开发期控制台调试指令](./features/F020-dev-debug-commands.md) | Done | P1 | O17-B | 已实现 `dbg` 可变状态指令、安全门、默认检查点、状态 / 流程 / 内容 / 截图 / dump 辅助命令、Core / Runtime 调试入口和验证；仅开发 / Debug 可用，不进入正式导出默认能力。 |
+| F020 | [开发期控制台调试指令](./features/F020-dev-debug-commands.md) | Done | P1 | O17-B | 已实现无 `dbg` 前缀的可变状态指令、安全门、默认检查点、状态 / 流程 / 内容 / 截图 / dump 辅助命令、Core / Runtime 调试入口和验证；仅开发 / Debug 可用，不进入正式导出默认能力。 |
 
 ## 功能文档边界
 
