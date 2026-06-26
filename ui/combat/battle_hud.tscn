@@ -1,11 +1,13 @@
 [gd_scene format=3 uid="uid://b7cmf8w5l13nq"]
 
 [ext_resource type="Script" uid="uid://dbtpkakuf6lwy" path="res://ui/combat/BattleHud.cs" id="1_battle_hud"]
-[ext_resource type="Texture2D" path="res://assets/ui/placeholders/generated/ui/bar_health.png" id="2_health_bar"]
-[ext_resource type="Texture2D" path="res://assets/ui/placeholders/generated/ui/bar_shield.png" id="3_shield_bar"]
-[ext_resource type="Texture2D" path="res://assets/ui/placeholders/generated/ui/bar_heat.png" id="4_heat_bar"]
-[ext_resource type="Texture2D" path="res://assets/ui/placeholders/generated/overlays/p_key_touch_flash_overlay.png" id="5_p_key_touch_flash"]
-[ext_resource type="Texture2D" path="res://assets/ui/placeholders/generated/ui/icon_action_point.png" id="6_action_point"]
+[ext_resource type="Texture2D" uid="uid://kghs4h4d0sfj" path="res://assets/ui/placeholders/generated/ui/bar_health.png" id="2_health_bar"]
+[ext_resource type="Texture2D" uid="uid://bdakm1fiorhws" path="res://assets/ui/placeholders/generated/ui/bar_shield.png" id="3_shield_bar"]
+[ext_resource type="Texture2D" uid="uid://sj6jvu1yy3tv" path="res://assets/ui/placeholders/generated/ui/bar_heat.png" id="4_heat_bar"]
+[ext_resource type="Texture2D" uid="uid://dgg7m6x8822r8" path="res://assets/ui/placeholders/generated/overlays/p_key_touch_flash_overlay.png" id="5_p_key_touch_flash"]
+[ext_resource type="Texture2D" uid="uid://biklqg1ntqaik" path="res://assets/ui/placeholders/generated/ui/icon_action_point.png" id="6_action_point"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_bottom_action_bar"]
 
 [node name="BattleHud" type="Control" unique_id=278639012]
 layout_mode = 3
@@ -111,101 +113,99 @@ theme_override_constants/margin_bottom = 14
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="TopResourceBar" type="PanelContainer" parent="BattleHudRoot/BattleHudColumns"]
+[node name="TopResourceBar" type="PanelContainer" parent="BattleHudRoot/BattleHudColumns" unique_id=1560463789]
 custom_minimum_size = Vector2(0, 58)
 layout_mode = 2
 
-[node name="Margin" type="MarginContainer" parent="BattleHudRoot/BattleHudColumns/TopResourceBar"]
+[node name="Margin" type="MarginContainer" parent="BattleHudRoot/BattleHudColumns/TopResourceBar" unique_id=287388114]
 layout_mode = 2
 theme_override_constants/margin_left = 14
 theme_override_constants/margin_top = 8
 theme_override_constants/margin_right = 14
 theme_override_constants/margin_bottom = 8
 
-[node name="TopResourceRow" type="HBoxContainer" parent="BattleHudRoot/BattleHudColumns/TopResourceBar/Margin"]
+[node name="TopResourceRow" type="HBoxContainer" parent="BattleHudRoot/BattleHudColumns/TopResourceBar/Margin" unique_id=444221180]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="HealthBarIcon" type="TextureRect" parent="BattleHudRoot/BattleHudColumns/TopResourceBar/Margin/TopResourceRow"]
-custom_minimum_size = Vector2(32, 24)
+[node name="HealthBarIcon" type="TextureRect" parent="BattleHudRoot/BattleHudColumns/TopResourceBar/Margin/TopResourceRow" unique_id=1356657420]
+custom_minimum_size = Vector2(44, 14)
 layout_mode = 2
 mouse_filter = 2
 texture = ExtResource("2_health_bar")
 expand_mode = 1
-stretch_mode = 5
 
-[node name="PlayerStatus" type="Label" parent="BattleHudRoot/BattleHudColumns/TopResourceBar/Margin/TopResourceRow"]
+[node name="PlayerStatus" type="Label" parent="BattleHudRoot/BattleHudColumns/TopResourceBar/Margin/TopResourceRow" unique_id=1094492089]
 custom_minimum_size = Vector2(176, 0)
 layout_mode = 2
 text = "生命 --/-- 护盾 --"
 vertical_alignment = 1
 clip_text = true
 
-[node name="ShieldBarIcon" type="TextureRect" parent="BattleHudRoot/BattleHudColumns/TopResourceBar/Margin/TopResourceRow"]
-custom_minimum_size = Vector2(32, 24)
+[node name="ShieldBarIcon" type="TextureRect" parent="BattleHudRoot/BattleHudColumns/TopResourceBar/Margin/TopResourceRow" unique_id=2144937190]
+custom_minimum_size = Vector2(44, 14)
 layout_mode = 2
 mouse_filter = 2
 texture = ExtResource("3_shield_bar")
 expand_mode = 1
-stretch_mode = 5
 
-[node name="HeatBarIcon" type="TextureRect" parent="BattleHudRoot/BattleHudColumns/TopResourceBar/Margin/TopResourceRow"]
-custom_minimum_size = Vector2(32, 24)
+[node name="HeatBarIcon" type="TextureRect" parent="BattleHudRoot/BattleHudColumns/TopResourceBar/Margin/TopResourceRow" unique_id=1775219718]
+custom_minimum_size = Vector2(44, 14)
 layout_mode = 2
 mouse_filter = 2
 texture = ExtResource("4_heat_bar")
 expand_mode = 1
-stretch_mode = 5
 
-[node name="HeatStatus" type="Label" parent="BattleHudRoot/BattleHudColumns/TopResourceBar/Margin/TopResourceRow"]
+[node name="HeatStatus" type="Label" parent="BattleHudRoot/BattleHudColumns/TopResourceBar/Margin/TopResourceRow" unique_id=1696390853]
 custom_minimum_size = Vector2(126, 0)
 layout_mode = 2
 text = "热值 --/100 --"
 vertical_alignment = 1
 clip_text = true
 
-[node name="HeatBar" type="ProgressBar" parent="BattleHudRoot/BattleHudColumns/TopResourceBar/Margin/TopResourceRow"]
+[node name="HeatBar" type="ProgressBar" parent="BattleHudRoot/BattleHudColumns/TopResourceBar/Margin/TopResourceRow" unique_id=1462521219]
 custom_minimum_size = Vector2(110, 20)
 layout_mode = 2
 show_percentage = false
 
-[node name="RunStatus" type="Label" parent="BattleHudRoot/BattleHudColumns/TopResourceBar/Margin/TopResourceRow"]
+[node name="RunStatus" type="Label" parent="BattleHudRoot/BattleHudColumns/TopResourceBar/Margin/TopResourceRow" unique_id=745252974]
 custom_minimum_size = Vector2(190, 0)
 layout_mode = 2
 text = "第 - 层 --"
 vertical_alignment = 1
 clip_text = true
 
-[node name="GoldStatus" type="Label" parent="BattleHudRoot/BattleHudColumns/TopResourceBar/Margin/TopResourceRow"]
+[node name="GoldStatus" type="Label" parent="BattleHudRoot/BattleHudColumns/TopResourceBar/Margin/TopResourceRow" unique_id=1200063526]
 custom_minimum_size = Vector2(84, 0)
 layout_mode = 2
 text = "金币 --"
 vertical_alignment = 1
 clip_text = true
 
-[node name="Spacer" type="Control" parent="BattleHudRoot/BattleHudColumns/TopResourceBar/Margin/TopResourceRow"]
+[node name="Spacer" type="Control" parent="BattleHudRoot/BattleHudColumns/TopResourceBar/Margin/TopResourceRow" unique_id=723112622]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="DeckPreviewButton" type="Button" parent="BattleHudRoot/BattleHudColumns/TopResourceBar/Margin/TopResourceRow"]
+[node name="DeckPreviewButton" type="Button" parent="BattleHudRoot/BattleHudColumns/TopResourceBar/Margin/TopResourceRow" unique_id=1554222274]
 custom_minimum_size = Vector2(112, 34)
 layout_mode = 2
 text = "查看牌组"
 
-[node name="PauseButton" type="Button" parent="BattleHudRoot/BattleHudColumns/TopResourceBar/Margin/TopResourceRow"]
+[node name="PauseButton" type="Button" parent="BattleHudRoot/BattleHudColumns/TopResourceBar/Margin/TopResourceRow" unique_id=1282187649]
 custom_minimum_size = Vector2(76, 34)
 layout_mode = 2
+focus_mode = 0
 disabled = true
 text = "暂停"
-focus_mode = 0
 
-[node name="FirstPersonBattlefield" type="Control" parent="BattleHudRoot/BattleHudColumns"]
+[node name="FirstPersonBattlefield" type="Control" parent="BattleHudRoot/BattleHudColumns" unique_id=1348432204]
 custom_minimum_size = Vector2(0, 132)
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="WhisperLabel" type="Label" parent="BattleHudRoot/BattleHudColumns/FirstPersonBattlefield"]
+[node name="WhisperLabel" type="Label" parent="BattleHudRoot/BattleHudColumns/FirstPersonBattlefield" unique_id=441747293]
 layout_mode = 1
+anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -260.0
@@ -217,8 +217,9 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="EnemyRow" type="HBoxContainer" parent="BattleHudRoot/BattleHudColumns/FirstPersonBattlefield"]
+[node name="EnemyRow" type="HBoxContainer" parent="BattleHudRoot/BattleHudColumns/FirstPersonBattlefield" unique_id=1855453660]
 layout_mode = 1
+anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
@@ -230,8 +231,9 @@ offset_bottom = 110.0
 theme_override_constants/separation = 18
 alignment = 1
 
-[node name="EnemySummary" type="Label" parent="BattleHudRoot/BattleHudColumns/FirstPersonBattlefield"]
+[node name="EnemySummary" type="Label" parent="BattleHudRoot/BattleHudColumns/FirstPersonBattlefield" unique_id=1956933990]
 layout_mode = 1
+anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
@@ -244,8 +246,9 @@ text = "--"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="FeedbackLabel" type="Label" parent="BattleHudRoot/BattleHudColumns/FirstPersonBattlefield"]
+[node name="FeedbackLabel" type="Label" parent="BattleHudRoot/BattleHudColumns/FirstPersonBattlefield" unique_id=1006331515]
 layout_mode = 1
+anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 4.0
@@ -256,8 +259,9 @@ text = "等待行动"
 vertical_alignment = 2
 autowrap_mode = 3
 
-[node name="ProgressStatusPanel" type="PanelContainer" parent="BattleHudRoot/BattleHudColumns/FirstPersonBattlefield"]
+[node name="ProgressStatusPanel" type="PanelContainer" parent="BattleHudRoot/BattleHudColumns/FirstPersonBattlefield" unique_id=1381576152]
 layout_mode = 1
+anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -520.0
@@ -265,51 +269,52 @@ offset_top = 72.0
 offset_right = -4.0
 offset_bottom = 236.0
 
-[node name="Margin" type="MarginContainer" parent="BattleHudRoot/BattleHudColumns/FirstPersonBattlefield/ProgressStatusPanel"]
+[node name="Margin" type="MarginContainer" parent="BattleHudRoot/BattleHudColumns/FirstPersonBattlefield/ProgressStatusPanel" unique_id=769860311]
 layout_mode = 2
 theme_override_constants/margin_left = 10
 theme_override_constants/margin_top = 8
 theme_override_constants/margin_right = 10
 theme_override_constants/margin_bottom = 8
 
-[node name="ProgressColumn" type="VBoxContainer" parent="BattleHudRoot/BattleHudColumns/FirstPersonBattlefield/ProgressStatusPanel/Margin"]
+[node name="ProgressColumn" type="VBoxContainer" parent="BattleHudRoot/BattleHudColumns/FirstPersonBattlefield/ProgressStatusPanel/Margin" unique_id=43336081]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="ProgressStatus" type="Label" parent="BattleHudRoot/BattleHudColumns/FirstPersonBattlefield/ProgressStatusPanel/Margin/ProgressColumn"]
+[node name="ProgressStatus" type="Label" parent="BattleHudRoot/BattleHudColumns/FirstPersonBattlefield/ProgressStatusPanel/Margin/ProgressColumn" unique_id=1398126762]
 layout_mode = 2
 text = "战斗"
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="FlowActions" type="HFlowContainer" parent="BattleHudRoot/BattleHudColumns/FirstPersonBattlefield/ProgressStatusPanel/Margin/ProgressColumn"]
+[node name="FlowActions" type="HFlowContainer" parent="BattleHudRoot/BattleHudColumns/FirstPersonBattlefield/ProgressStatusPanel/Margin/ProgressColumn" unique_id=1574634619]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_constants/h_separation = 6
 theme_override_constants/v_separation = 5
 
-[node name="BottomActionBar" type="PanelContainer" parent="BattleHudRoot/BattleHudColumns"]
+[node name="BottomActionBar" type="PanelContainer" parent="BattleHudRoot/BattleHudColumns" unique_id=827400146]
 custom_minimum_size = Vector2(0, 150)
 layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_bottom_action_bar")
 
-[node name="Margin" type="MarginContainer" parent="BattleHudRoot/BattleHudColumns/BottomActionBar"]
+[node name="Margin" type="MarginContainer" parent="BattleHudRoot/BattleHudColumns/BottomActionBar" unique_id=284417734]
 layout_mode = 2
 theme_override_constants/margin_left = 12
 theme_override_constants/margin_top = 10
 theme_override_constants/margin_right = 12
 theme_override_constants/margin_bottom = 10
 
-[node name="BottomActionRow" type="HBoxContainer" parent="BattleHudRoot/BattleHudColumns/BottomActionBar/Margin"]
+[node name="BottomActionRow" type="HBoxContainer" parent="BattleHudRoot/BattleHudColumns/BottomActionBar/Margin" unique_id=2006776488]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="PileColumn" type="VBoxContainer" parent="BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow"]
+[node name="PileColumn" type="VBoxContainer" parent="BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow" unique_id=1268999207]
 custom_minimum_size = Vector2(112, 0)
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="ActionPointIcon" type="TextureRect" parent="BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow/PileColumn"]
+[node name="ActionPointIcon" type="TextureRect" parent="BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow/PileColumn" unique_id=2129623773]
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
 size_flags_horizontal = 4
@@ -318,64 +323,64 @@ texture = ExtResource("6_action_point")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="ActionPointStatus" type="Label" parent="BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow/PileColumn"]
+[node name="ActionPointStatus" type="Label" parent="BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow/PileColumn" unique_id=56729297]
 custom_minimum_size = Vector2(104, 0)
 layout_mode = 2
 text = "行动点 -/-"
 vertical_alignment = 1
 clip_text = true
 
-[node name="DrawPileStatus" type="Label" parent="BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow/PileColumn"]
+[node name="DrawPileStatus" type="Label" parent="BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow/PileColumn" unique_id=1601942861]
 custom_minimum_size = Vector2(104, 0)
 layout_mode = 2
 text = "抽牌 --"
 vertical_alignment = 1
 clip_text = true
 
-[node name="DiscardPileStatus" type="Label" parent="BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow/PileColumn"]
+[node name="DiscardPileStatus" type="Label" parent="BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow/PileColumn" unique_id=577496581]
 custom_minimum_size = Vector2(104, 0)
 layout_mode = 2
 text = "弃牌 --"
 vertical_alignment = 1
 clip_text = true
 
-[node name="HandFan" type="Control" parent="BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow"]
+[node name="HandFan" type="Control" parent="BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow" unique_id=1615030583]
 custom_minimum_size = Vector2(700, 150)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="ActionColumn" type="VBoxContainer" parent="BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow"]
+[node name="ActionColumn" type="VBoxContainer" parent="BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow" unique_id=1005245312]
 custom_minimum_size = Vector2(154, 0)
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="EndTurnButton" type="Button" parent="BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow/ActionColumn"]
+[node name="EndTurnButton" type="Button" parent="BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow/ActionColumn" unique_id=32803736]
 custom_minimum_size = Vector2(132, 42)
 layout_mode = 2
 text = "结束回合"
 
-[node name="PKeyButton" type="Button" parent="BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow/ActionColumn"]
+[node name="PKeyButton" type="Button" parent="BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow/ActionColumn" unique_id=1720804722]
 custom_minimum_size = Vector2(76, 54)
 layout_mode = 2
 tooltip_text = "仅键盘 P"
+focus_mode = 0
 mouse_default_cursor_shape = 2
 text = "P"
-focus_mode = 0
 expand_icon = true
 
-[node name="PKeyHint" type="Label" parent="BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow/ActionColumn"]
+[node name="PKeyHint" type="Label" parent="BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow/ActionColumn" unique_id=1769545214]
 layout_mode = 2
 text = "键盘 P"
 autowrap_mode = 3
 
-[node name="HeartMarkStatus" type="Label" parent="BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow/ActionColumn"]
+[node name="HeartMarkStatus" type="Label" parent="BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow/ActionColumn" unique_id=940292848]
 visible = false
 layout_mode = 2
 text = "印记 0"
 autowrap_mode = 3
 
-[node name="RestraintEchoStatus" type="Label" parent="BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow/ActionColumn"]
+[node name="RestraintEchoStatus" type="Label" parent="BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow/ActionColumn" unique_id=348356559]
 visible = false
 layout_mode = 2
 text = "回响 0"
@@ -391,6 +396,76 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 color = Color(0.95, 0.02, 0.04, 0)
+
+[node name="RewardSelectionOverlay" type="Control" parent="." unique_id=735104072]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+
+[node name="RewardBackdrop" type="ColorRect" parent="RewardSelectionOverlay" unique_id=565672074]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+color = Color(0.015, 0.018, 0.022, 0.64)
+
+[node name="RewardWindow" type="PanelContainer" parent="RewardSelectionOverlay" unique_id=509411612]
+custom_minimum_size = Vector2(760, 430)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -380.0
+offset_top = -215.0
+offset_right = 380.0
+offset_bottom = 215.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="RewardMargin" type="MarginContainer" parent="RewardSelectionOverlay/RewardWindow" unique_id=1885493318]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 14
+
+[node name="RewardColumn" type="VBoxContainer" parent="RewardSelectionOverlay/RewardWindow/RewardMargin" unique_id=825899881]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="RewardTitle" type="Label" parent="RewardSelectionOverlay/RewardWindow/RewardMargin/RewardColumn" unique_id=1209366973]
+layout_mode = 2
+text = "选择一张卡"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RewardGold" type="Label" parent="RewardSelectionOverlay/RewardWindow/RewardMargin/RewardColumn" unique_id=1514347382]
+layout_mode = 2
+text = "金币 +--"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RewardCardRow" type="HBoxContainer" parent="RewardSelectionOverlay/RewardWindow/RewardMargin/RewardColumn" unique_id=1134966474]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="RewardSkipButton" type="Button" parent="RewardSelectionOverlay/RewardWindow/RewardMargin/RewardColumn" unique_id=1466265304]
+custom_minimum_size = Vector2(180, 36)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "跳过卡牌"
 
 [node name="DeckPreviewOverlayHost" type="Control" parent="." unique_id=1490748022]
 layout_mode = 1

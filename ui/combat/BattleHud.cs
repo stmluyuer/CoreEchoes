@@ -28,6 +28,7 @@ public partial class BattleHud : Control
 	private static readonly Color HeartRedDim = new(0.24f, 0.035f, 0.045f, 0.92f);
 	private static readonly Color EchoBlue = new(0.25f, 0.66f, 0.92f, 1f);
 	private static readonly Color FrostText = new(0.82f, 0.94f, 1f, 1f);
+	private static readonly Vector2 TopResourceBarIconSize = new(44, 14);
 	private static readonly Vector2 HandCardSize = new(112, 126);
 	private static readonly Vector2 HandFanMinimumSize = new(700, 150);
 	private static readonly Vector2 DragPreviewScale = new(1.1f, 1.1f);
@@ -45,6 +46,12 @@ public partial class BattleHud : Control
 	[Export] public NodePath PKeyTouchFlashOverlayPathNode { get; set; } = "PKeyTouchFlashOverlay";
 	[Export] public NodePath BattleHudColumnsPath { get; set; } = "BattleHudRoot/BattleHudColumns";
 	[Export] public NodePath PlayerDamageFlashOverlayPath { get; set; } = "PlayerDamageFlashOverlay";
+	[Export] public NodePath RewardSelectionOverlayPath { get; set; } = "RewardSelectionOverlay";
+	[Export] public NodePath RewardWindowPath { get; set; } = "RewardSelectionOverlay/RewardWindow";
+	[Export] public NodePath RewardTitleLabelPath { get; set; } = "RewardSelectionOverlay/RewardWindow/RewardMargin/RewardColumn/RewardTitle";
+	[Export] public NodePath RewardGoldLabelPath { get; set; } = "RewardSelectionOverlay/RewardWindow/RewardMargin/RewardColumn/RewardGold";
+	[Export] public NodePath RewardCardRowPath { get; set; } = "RewardSelectionOverlay/RewardWindow/RewardMargin/RewardColumn/RewardCardRow";
+	[Export] public NodePath RewardSkipButtonPath { get; set; } = "RewardSelectionOverlay/RewardWindow/RewardMargin/RewardColumn/RewardSkipButton";
 	[Export] public NodePath DeckPreviewOverlayHostPath { get; set; } = "DeckPreviewOverlayHost";
 	[Export] public NodePath TopResourceBarPath { get; set; } = "BattleHudRoot/BattleHudColumns/TopResourceBar";
 	[Export] public NodePath TopResourceRowPath { get; set; } = "BattleHudRoot/BattleHudColumns/TopResourceBar/Margin/TopResourceRow";
@@ -81,18 +88,18 @@ public partial class BattleHud : Control
 
 	private static readonly IReadOnlyDictionary<string, string> CardDescriptionFallbacks = new Dictionary<string, string>
 	{
-		["card.ice_blade.desc"] = "造成 6 点伤害，热值 -3。",
-		["card.ice_shield.desc"] = "获得 8 护盾，热值 -2。",
-		["card.ice_breath.desc"] = "热值 -5，抽 1 张牌。",
-		["card.water_flow.desc"] = "造成 4 点伤害，施加 1 层冻结。",
-		["card.frost_slash.desc"] = "造成 14 点伤害；若目标有冻结，改为 20 点。",
-		["card.shatter_ice.desc"] = "对所有敌人造成 8 点伤害；冻结敌人受到 14 点并移除冻结。",
-		["card.frost_armor.desc"] = "获得 16 护盾；热值高于 50 时热值 -5。",
-		["card.cold_entanglement.desc"] = "获得 5 护盾；所有敌人获得 1 层冻结。",
-		["card.cold_surge.desc"] = "热值 -20；若原热值高于 70，抽 1 张牌。",
-		["card.frozen_blood.desc"] = "热值 -12，失去 3 点生命。",
-		["card.steady_descent.desc"] = "获得 6 护盾；若热值低于 50，获得 1 金币。",
-		["card.recenter_breath.desc"] = "抽 2 张牌；本回合下一张降热牌额外热值 -3。",
+		["card.ice_blade.desc"] = "造成 6 点伤害；冻结目标仍受到 6 点。热值 -2。",
+		["card.ice_shield.desc"] = "获得 6 护盾，热值 -2。",
+		["card.ice_breath.desc"] = "热值 -6，抽 1 张牌；若热值没有实际降低，获得 4 护盾。",
+		["card.water_flow.desc"] = "造成 4 点伤害，施加 1 层冻结。热值 -2。",
+		["card.frost_slash.desc"] = "造成 14 点伤害；冻结目标仍受到 14 点。热值 -4。",
+		["card.shatter_ice.desc"] = "对所有敌人造成 8 点伤害；冻结敌人仍受到 8 点。热值 -4。",
+		["card.frost_armor.desc"] = "获得 15 护盾，热值 -4。",
+		["card.cold_entanglement.desc"] = "获得 8 护盾；所有敌人获得 1 层冻结。热值 -2。",
+		["card.cold_surge.desc"] = "热值 -25；原热值 50+ 时抽 2 并获得 2 AP，30+ 时抽 1 并获得 1 AP。",
+		["card.frozen_blood.desc"] = "热值 -18，失去 4 点生命，获得 2 AP。",
+		["card.steady_descent.desc"] = "热值 -2；按原热值获得金币：>90 得 20，>80 得 10，>50 得 5，否则得 3。",
+		["card.recenter_breath.desc"] = "抽 3 张牌，热值 -2。",
 		["card.heart_claw.desc"] = "造成 18 点伤害，热值 +10。",
 		["card.black_blood_return.desc"] = "回复当前热值 40% 的生命；最大生命 -2。",
 		["card.borrowed_cold.desc"] = "热值 -40，抽 1 张牌，获得 1 层地心印记。",
@@ -155,6 +162,12 @@ public partial class BattleHud : Control
 	private Label _feedbackLabel;
 	private Label _progressStatusLabel;
 	private HFlowContainer _flowActionContainer;
+	private Control _rewardSelectionOverlay;
+	private PanelContainer _rewardWindow;
+	private Label _rewardTitleLabel;
+	private Label _rewardGoldLabel;
+	private HBoxContainer _rewardCardRow;
+	private Button _rewardSkipButton;
 	private TextureRect _backgroundTexture;
 	private ColorRect _lowHealthEdge;
 	private ColorRect _heatEdge;
@@ -352,6 +365,10 @@ public partial class BattleHud : Control
 
 	public int FlowActionCountForSmokeTest => _flowActionButtons.Count;
 
+	public bool RewardSelectionVisibleForSmokeTest => _rewardSelectionOverlay?.Visible == true;
+
+	public int RewardSelectionCardCountForSmokeTest => _rewardCardRow?.GetChildCount() ?? 0;
+
 	public CombatSnapshot SnapshotForSmokeTest => _snapshot;
 
 	public string ActiveBackgroundPathForSmokeTest => _activeBackgroundPath;
@@ -379,6 +396,9 @@ public partial class BattleHud : Control
 	public string DeckPreviewDetailBodyForSmokeTest => _deckPreviewOverlay?.DetailBodyText ?? string.Empty;
 
 	public bool DeckPreviewUpgradePreviewForSmokeTest => _deckPreviewOverlay?.ShowUpgradePreview == true;
+
+	public bool DeckPreviewDetailPanelFitsViewportForSmokeTest =>
+		_deckPreviewOverlay?.DetailPanelFitsViewportForSmokeTest == true;
 
 	public string DeckPreviewContextForSmokeTest => _deckPreviewOverlay?.CurrentContextName ?? string.Empty;
 
@@ -436,9 +456,14 @@ public partial class BattleHud : Control
 
 	public string GetFlowActionTextForSmokeTest(string actionId)
 	{
-		return _flowActionButtons.TryGetValue(actionId, out var button)
-			? button.Text
-			: string.Empty;
+		if (!_flowActionButtons.TryGetValue(actionId, out var button))
+		{
+			return string.Empty;
+		}
+
+		return button.HasMeta("smoke_text")
+			? button.GetMeta("smoke_text").AsString()
+			: button.Text;
 	}
 
 	public void PressFlowActionForSmokeTest(string actionId)
@@ -649,6 +674,18 @@ public partial class BattleHud : Control
 	public void PlayFirstCardForSmokeTest()
 	{
 		var card = _snapshot?.Hand.FirstOrDefault();
+		if (card is null)
+		{
+			SetFeedback(LocalizationService.Text(LocalizationKeys.BattleFeedbackNoCard));
+			return;
+		}
+
+		RequestPlayCard(card);
+	}
+
+	public void PlayCardForSmokeTest(string cardId)
+	{
+		var card = _snapshot?.Hand.FirstOrDefault(item => string.Equals(item.CardId, cardId, StringComparison.Ordinal));
 		if (card is null)
 		{
 			SetFeedback(LocalizationService.Text(LocalizationKeys.BattleFeedbackNoCard));
@@ -886,6 +923,12 @@ public partial class BattleHud : Control
 		_echoEdge = GetRequiredNode<ColorRect>(EchoEdgePath);
 		_pKeyTouchFlashOverlay = GetRequiredNode<TextureRect>(PKeyTouchFlashOverlayPathNode);
 		_playerDamageFlashOverlay = GetRequiredNode<ColorRect>(PlayerDamageFlashOverlayPath);
+		_rewardSelectionOverlay = GetRequiredNode<Control>(RewardSelectionOverlayPath);
+		_rewardWindow = GetRequiredNode<PanelContainer>(RewardWindowPath);
+		_rewardTitleLabel = GetRequiredNode<Label>(RewardTitleLabelPath);
+		_rewardGoldLabel = GetRequiredNode<Label>(RewardGoldLabelPath);
+		_rewardCardRow = GetRequiredNode<HBoxContainer>(RewardCardRowPath);
+		_rewardSkipButton = GetRequiredNode<Button>(RewardSkipButtonPath);
 		var vertical = GetRequiredNode<VBoxContainer>(BattleHudColumnsPath);
 		var deckPreviewOverlayHost = GetRequiredNode<Control>(DeckPreviewOverlayHostPath);
 
@@ -896,6 +939,12 @@ public partial class BattleHud : Control
 			|| _echoEdge is null
 			|| _pKeyTouchFlashOverlay is null
 			|| _playerDamageFlashOverlay is null
+			|| _rewardSelectionOverlay is null
+			|| _rewardWindow is null
+			|| _rewardTitleLabel is null
+			|| _rewardGoldLabel is null
+			|| _rewardCardRow is null
+			|| _rewardSkipButton is null
 			|| vertical is null
 			|| deckPreviewOverlayHost is null)
 		{
@@ -924,6 +973,8 @@ public partial class BattleHud : Control
 		_playerDamageFlashOverlay.MouseFilter = MouseFilterEnum.Ignore;
 		_playerDamageFlashOverlay.Visible = false;
 
+		BindRewardSelectionOverlay();
+
 		vertical.AddThemeConstantOverride("separation", 10);
 
 		if (!BindTopBar() || !BindBattlefield() || !BindBottomBar())
@@ -948,6 +999,28 @@ public partial class BattleHud : Control
 		_deckPreviewOverlay.CloseRequested += RestoreDeckPreviewEntryFocus;
 		deckPreviewOverlayHost.AddChild(_deckPreviewOverlay);
 		return true;
+	}
+
+	private void BindRewardSelectionOverlay()
+	{
+		_rewardSelectionOverlay.Visible = false;
+		_rewardSelectionOverlay.MouseFilter = MouseFilterEnum.Stop;
+		_rewardWindow.AddThemeStyleboxOverride("panel", CreateRewardWindowStyle());
+		_rewardWindow.CustomMinimumSize = new Vector2(760, 430);
+		_rewardTitleLabel.Text = "选择一张卡";
+		_rewardTitleLabel.HorizontalAlignment = HorizontalAlignment.Center;
+		_rewardTitleLabel.VerticalAlignment = VerticalAlignment.Center;
+		_rewardTitleLabel.AddThemeFontSizeOverride("font_size", 24);
+		_rewardTitleLabel.AddThemeColorOverride("font_color", FrostText);
+		_rewardGoldLabel.HorizontalAlignment = HorizontalAlignment.Center;
+		_rewardGoldLabel.VerticalAlignment = VerticalAlignment.Center;
+		_rewardGoldLabel.AddThemeFontSizeOverride("font_size", 15);
+		_rewardGoldLabel.AddThemeColorOverride("font_color", new Color(1f, 0.84f, 0.48f, 0.98f));
+		_rewardCardRow.Alignment = BoxContainer.AlignmentMode.Center;
+		_rewardCardRow.AddThemeConstantOverride("separation", 14);
+		_rewardSkipButton.CustomMinimumSize = new Vector2(180, 36);
+		_rewardSkipButton.FocusMode = FocusModeEnum.All;
+		_rewardSkipButton.AddThemeFontSizeOverride("font_size", 14);
 	}
 
 	private bool BindTopBar()
@@ -985,9 +1058,9 @@ public partial class BattleHud : Control
 		panel.CustomMinimumSize = new Vector2(0, 58);
 		row.AddThemeConstantOverride("separation", 10);
 
-		if (!ConfigureSceneAuthoredTexture(healthIcon, new Vector2(32, 24), TextureRect.StretchModeEnum.KeepAspectCentered)
-			|| !ConfigureSceneAuthoredTexture(shieldIcon, new Vector2(32, 24), TextureRect.StretchModeEnum.KeepAspectCentered)
-			|| !ConfigureSceneAuthoredTexture(heatIcon, new Vector2(32, 24), TextureRect.StretchModeEnum.KeepAspectCentered))
+		if (!ConfigureSceneAuthoredTexture(healthIcon, TopResourceBarIconSize, TextureRect.StretchModeEnum.Scale)
+			|| !ConfigureSceneAuthoredTexture(shieldIcon, TopResourceBarIconSize, TextureRect.StretchModeEnum.Scale)
+			|| !ConfigureSceneAuthoredTexture(heatIcon, TopResourceBarIconSize, TextureRect.StretchModeEnum.Scale))
 		{
 			return false;
 		}
@@ -1107,7 +1180,7 @@ public partial class BattleHud : Control
 			return false;
 		}
 
-		panel.AddThemeStyleboxOverride("panel", CreatePanelStyle());
+		panel.AddThemeStyleboxOverride("panel", CreateTransparentPanelStyle());
 		panel.CustomMinimumSize = new Vector2(0, 150);
 
 		_pileColumn = _actionPointLabel.GetParent<VBoxContainer>();
@@ -1179,13 +1252,16 @@ public partial class BattleHud : Control
 		var summaries = new List<string>();
 		if (snapshot.Finale.Phase == FinalePhase.Boss)
 		{
+			var bossEnemy = snapshot.Enemies.FirstOrDefault(enemy => string.Equals(enemy.Id, EnemyIds.EarthcoreShadow, StringComparison.Ordinal));
+			var bossStatusText = bossEnemy is null ? string.Empty : FormatEnemyStatusEffects(bossEnemy);
 			var bossTexturePath = GetFinaleBossTexturePath(snapshot);
 			AddEnemyPresentation(
 				"FinaleBoss_EarthcoreShadow",
 				bossTexturePath,
 				"Earthcore Shadow",
 				$"HP {snapshot.Finale.BossHealth}/{snapshot.Finale.BossMaxHealth}",
-				$"Abilities {snapshot.Finale.BossAbilities.Count}"
+				$"Abilities {snapshot.Finale.BossAbilities.Count}",
+				bossStatusText
 			);
 			_enemyStatusLabel.Text = LocalizationService.Format(
 				LocalizationKeys.BattleFinaleBoss,
@@ -1199,30 +1275,34 @@ public partial class BattleHud : Control
 		foreach (var enemy in snapshot.Enemies.Take(3))
 		{
 			var enemyName = LocalizeNameKey(enemy.NameKey);
+			var statusText = FormatEnemyStatusEffects(enemy);
 			AddEnemyPresentation(
 				$"Enemy_{enemy.Id}",
 				GetEnemyTexturePath(enemy, snapshot),
 				enemyName,
 				$"HP {enemy.Health}/{enemy.MaxHealth}",
-				LocalizationService.Format(LocalizationKeys.BattleEnemyIntent, FormatIntentId(enemy.IntentId), enemy.IntentDamage)
+				LocalizationService.Format(LocalizationKeys.BattleEnemyIntent, FormatIntentId(enemy.IntentId), enemy.IntentDamage),
+				statusText
 			);
-			summaries.Add($"{enemyName} HP {enemy.Health}/{enemy.MaxHealth} Intent {FormatIntentId(enemy.IntentId)} {enemy.IntentDamage}");
+			var statusSummary = string.IsNullOrWhiteSpace(statusText) ? string.Empty : $" {statusText}";
+			summaries.Add($"{enemyName} HP {enemy.Health}/{enemy.MaxHealth} Intent {FormatIntentId(enemy.IntentId)} {enemy.IntentDamage}{statusSummary}");
 		}
 
 		_enemyStatusLabel.Text = summaries.Count == 0 ? LocalizationService.Text(LocalizationKeys.BattleEnemyNone) : string.Join(" | ", summaries);
 	}
 
-	private void AddEnemyPresentation(string nodeName, string texturePath, string title, string hpText, string intentText)
+	private void AddEnemyPresentation(string nodeName, string texturePath, string title, string hpText, string intentText, string statusText = "")
 	{
 		var panel = InstantiateRequiredScene<PanelContainer>(EnemyPanelScenePath);
 		panel.Name = nodeName;
-		panel.CustomMinimumSize = new Vector2(148, 166);
+		panel.CustomMinimumSize = new Vector2(148, 184);
 		panel.AddThemeStyleboxOverride("panel", CreatePanelStyle());
 
 		var sprite = GetRequiredChild<TextureRect>(panel, "EnemyMargin/EnemyContent/EnemyArt");
 		var nameLabel = GetRequiredChild<Label>(panel, "EnemyMargin/EnemyContent/EnemyName");
 		var hpLabel = GetRequiredChild<Label>(panel, "EnemyMargin/EnemyContent/EnemyHp");
 		var intentLabel = GetRequiredChild<Label>(panel, "EnemyMargin/EnemyContent/EnemyIntent");
+		var statusLabel = GetRequiredChild<Label>(panel, "EnemyMargin/EnemyContent/EnemyStatus");
 
 		sprite.Texture = LoadTexture(texturePath);
 		sprite.ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize;
@@ -1232,6 +1312,9 @@ public partial class BattleHud : Control
 		ConfigureCenteredLabel(nameLabel, title, 15);
 		ConfigureCenteredLabel(hpLabel, hpText, 14);
 		ConfigureCenteredLabel(intentLabel, intentText, 14);
+		ConfigureCenteredLabel(statusLabel, statusText, 13);
+		statusLabel.Visible = !string.IsNullOrWhiteSpace(statusText);
+		statusLabel.AddThemeColorOverride("font_color", EchoBlue);
 
 		_enemyRow.AddChild(panel);
 		_enemyPanels.Add(panel);
@@ -1790,12 +1873,8 @@ public partial class BattleHud : Control
 			return;
 		}
 
-		foreach (var button in _flowActionButtons.Values)
-		{
-			button.QueueFree();
-		}
-
-		_flowActionButtons.Clear();
+		ClearFlowActionButtons();
+		HideRewardSelection();
 		if (_runFlowRuntime is null)
 		{
 			return;
@@ -1822,17 +1901,7 @@ public partial class BattleHud : Control
 
 		if (snapshot.Progression.Reward.IsAvailable && !snapshot.Progression.Reward.IsClaimed)
 		{
-			foreach (var candidate in snapshot.Progression.Reward.Candidates)
-			{
-				var capturedCandidate = candidate;
-				AddRewardCardAction(
-					$"reward_{candidate.CandidateId}",
-					candidate,
-					() => ApplyRuntimeResult(_runFlowRuntime.ClaimCombatReward(capturedCandidate.CandidateId))
-				);
-			}
-
-			AddFlowAction("skip_reward", LocalizationService.Text(LocalizationKeys.BattleFlowSkipReward), () => ApplyRuntimeResult(_runFlowRuntime.SkipCombatReward()));
+			ShowRewardSelection(snapshot);
 			return;
 		}
 
@@ -1975,22 +2044,159 @@ public partial class BattleHud : Control
 		_flowActionButtons.Add(actionId, button);
 	}
 
-	private void AddRewardCardAction(string actionId, RewardCandidateSnapshot candidate, Action action)
+	private void ClearFlowActionButtons()
+	{
+		foreach (var button in _flowActionButtons.Values)
+		{
+			if (button is null || !IsInstanceValid(button))
+			{
+				continue;
+			}
+
+			if (ReferenceEquals(button, _rewardSkipButton))
+			{
+				continue;
+			}
+
+			button.GetParent()?.RemoveChild(button);
+			button.QueueFree();
+		}
+
+		_flowActionButtons.Clear();
+	}
+
+	private void ShowRewardSelection(CombatSnapshot snapshot)
+	{
+		_rewardSelectionOverlay.Visible = true;
+		var rewardLayout = LayoutRewardSelectionWindow();
+		_rewardTitleLabel.Text = "选择一张卡";
+		_rewardGoldLabel.Text = LocalizationService.Format(
+			LocalizationKeys.BattleProgressReward,
+			LocalizationService.Text(LocalizationKeys.BattleProgressRewardAvailable),
+			snapshot.Progression.Reward.Candidates.Count,
+			snapshot.Progression.Reward.GoldAmount
+		);
+
+		foreach (var candidate in snapshot.Progression.Reward.Candidates)
+		{
+			var capturedCandidate = candidate;
+			var actionId = $"reward_{candidate.CandidateId}";
+			var button = CreateRewardCardButton(
+				actionId,
+				candidate,
+				() => ApplyRuntimeResult(_runFlowRuntime.ClaimCombatReward(capturedCandidate.CandidateId)),
+				rewardLayout
+			);
+			_rewardCardRow.AddChild(button);
+			_flowActionButtons.Add(actionId, button);
+		}
+
+		_rewardSkipButton.Text = LocalizationService.Text(LocalizationKeys.BattleFlowSkipReward);
+		_rewardSkipButton.Disabled = _isHudPaused;
+		_rewardSkipButton.Pressed += RequestSkipRewardFromOverlay;
+		_flowActionButtons.Add("skip_reward", _rewardSkipButton);
+	}
+
+	private RewardSelectionLayout LayoutRewardSelectionWindow()
+	{
+		var viewportSize = GetViewportRect().Size;
+		var width = Mathf.Min(760f, Mathf.Max(560f, viewportSize.X - 24f));
+		var height = Mathf.Min(430f, Mathf.Max(320f, viewportSize.Y - 24f));
+		var compact = width < 700f || height < 390f;
+		var separation = compact ? 8 : 14;
+		var cardWidth = Mathf.Max(168f, (width - 76f - separation * 2f) / 3f);
+		var cardHeight = compact ? Mathf.Max(190f, height - 142f) : Mathf.Max(256f, height - 164f);
+
+		_rewardWindow.CustomMinimumSize = new Vector2(width, height);
+		_rewardWindow.OffsetLeft = -width / 2f;
+		_rewardWindow.OffsetTop = -height / 2f;
+		_rewardWindow.OffsetRight = width / 2f;
+		_rewardWindow.OffsetBottom = height / 2f;
+		_rewardCardRow.AddThemeConstantOverride("separation", separation);
+		_rewardTitleLabel.AddThemeFontSizeOverride("font_size", compact ? 20 : 24);
+		_rewardGoldLabel.AddThemeFontSizeOverride("font_size", compact ? 13 : 15);
+
+		return new RewardSelectionLayout(
+			new Vector2(cardWidth, cardHeight),
+			new Vector2(Mathf.Max(120f, cardWidth - 44f), compact ? 48f : 72f),
+			compact ? 14 : 15,
+			compact ? 11 : 12,
+			compact ? 10 : 11,
+			compact ? 10 : 12
+		);
+	}
+
+	private void HideRewardSelection()
+	{
+		if (_rewardSelectionOverlay is not null)
+		{
+			_rewardSelectionOverlay.Visible = false;
+		}
+
+		if (_rewardSkipButton is not null)
+		{
+			_rewardSkipButton.Pressed -= RequestSkipRewardFromOverlay;
+		}
+	}
+
+	private void RequestSkipRewardFromOverlay()
+	{
+		if (_runFlowRuntime is null)
+		{
+			return;
+		}
+
+		ApplyRuntimeResult(_runFlowRuntime.SkipCombatReward());
+	}
+
+	private Button CreateRewardCardButton(string actionId, RewardCandidateSnapshot candidate, Action action, RewardSelectionLayout layout)
 	{
 		var button = new Button
 		{
 			Name = actionId,
-			Text = FormatRewardCardText(candidate),
-			TooltipText = FormatCardTooltip(candidate),
-			CustomMinimumSize = new Vector2(164, 118),
+			TooltipText = string.Empty,
+			CustomMinimumSize = layout.CardSize,
 			FocusMode = FocusModeEnum.All,
 			Disabled = _isHudPaused,
+			SizeFlagsHorizontal = SizeFlags.ExpandFill,
 		};
-		button.AddThemeFontSizeOverride("font_size", 12);
-		button.AddThemeColorOverride("font_color", candidate.Kind == CardKind.Dark ? new Color(1f, 0.72f, 0.72f) : FrostText);
+		button.SetMeta("smoke_text", FormatRewardCardText(candidate));
+		button.AddThemeStyleboxOverride("normal", CreateRewardCardStyle(candidate.Kind, false));
+		button.AddThemeStyleboxOverride("hover", CreateRewardCardStyle(candidate.Kind, true));
+		button.AddThemeStyleboxOverride("pressed", CreateRewardCardStyle(candidate.Kind, true));
 		button.Pressed += action;
-		_flowActionContainer.AddChild(button);
-		_flowActionButtons.Add(actionId, button);
+
+		var margin = CreateMargin(10, 10, 10, 10);
+		margin.MouseFilter = MouseFilterEnum.Ignore;
+		margin.SetAnchorsPreset(LayoutPreset.FullRect);
+		margin.SetOffsetsPreset(LayoutPreset.FullRect);
+
+		var column = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+		column.AddThemeConstantOverride("separation", layout.DescriptionFontSize <= 10 ? 3 : 5);
+		column.AddChild(CreateCenteredLabel(LocalizeNameKey(candidate.NameKey), layout.TitleFontSize));
+		column.AddChild(CreateCenteredLabel(
+			$"{LocalizationService.Format(LocalizationKeys.BattleCardCost, candidate.Cost)} · {FormatTarget(candidate.TargetType)}",
+			layout.MetaFontSize
+		));
+		column.AddChild(new TextureRect
+		{
+			Texture = LoadCardTexture(candidate.CardId),
+			ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+			StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+			CustomMinimumSize = layout.ArtSize,
+			MouseFilter = MouseFilterEnum.Ignore,
+		});
+		column.AddChild(CreateCenteredLabel($"{FormatCardKind(candidate.Kind)} · {FormatArchetypes(candidate.Archetypes)}", layout.TagFontSize));
+
+		var description = CreateCenteredLabel(LocalizeDescriptionKey(candidate.DescriptionKey), layout.DescriptionFontSize);
+		description.SizeFlagsVertical = SizeFlags.ExpandFill;
+		description.ClipText = true;
+		description.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+		column.AddChild(description);
+
+		margin.AddChild(column);
+		button.AddChild(margin);
+		return button;
 	}
 
 	private void RefreshCombatControlVisibility(CombatSnapshot snapshot)
@@ -2806,6 +3012,29 @@ public partial class BattleHud : Control
 		return intentId;
 	}
 
+	private static string FormatEnemyStatusEffects(EnemyCombatSnapshot enemy)
+	{
+		var statuses = new List<string>();
+		if (enemy.FreezeStacks > 0)
+		{
+			statuses.Add(FormatEnemyStatusEffect("Freeze", "冻结", enemy.FreezeStacks));
+		}
+
+		if (enemy.FrozenTurnSkips > 0)
+		{
+			statuses.Add(FormatEnemyStatusEffect("Frozen", "冰冻", enemy.FrozenTurnSkips));
+		}
+
+		return string.Join(" ", statuses);
+	}
+
+	private static string FormatEnemyStatusEffect(string englishName, string chineseName, int count)
+	{
+		var locale = TranslationServer.GetLocale();
+		var label = locale.StartsWith("zh", StringComparison.OrdinalIgnoreCase) ? chineseName : englishName;
+		return $"{label} x{count}";
+	}
+
 	private static string FormatNameKey(string key)
 	{
 		if (string.IsNullOrWhiteSpace(key))
@@ -3178,6 +3407,53 @@ public partial class BattleHud : Control
 		return style;
 	}
 
+	private static StyleBoxEmpty CreateTransparentPanelStyle()
+	{
+		return new StyleBoxEmpty();
+	}
+
+	private static StyleBoxFlat CreateRewardWindowStyle()
+	{
+		var style = new StyleBoxFlat
+		{
+			BgColor = new Color(0.055f, 0.06f, 0.067f, 0.96f),
+			BorderColor = new Color(0.72f, 0.58f, 0.38f, 0.9f),
+			ContentMarginLeft = 12,
+			ContentMarginTop = 12,
+			ContentMarginRight = 12,
+			ContentMarginBottom = 12,
+		};
+		style.SetBorderWidthAll(2);
+		style.SetCornerRadiusAll(6);
+		return style;
+	}
+
+	private static StyleBoxFlat CreateRewardCardStyle(CardKind kind, bool highlighted)
+	{
+		var style = new StyleBoxFlat
+		{
+			BgColor = kind switch
+			{
+				CardKind.Dark => highlighted ? new Color(0.28f, 0.045f, 0.055f, 0.98f) : new Color(0.18f, 0.035f, 0.045f, 0.96f),
+				CardKind.Echo => highlighted ? new Color(0.055f, 0.17f, 0.23f, 0.98f) : new Color(0.045f, 0.12f, 0.17f, 0.96f),
+				_ => highlighted ? new Color(0.14f, 0.16f, 0.18f, 0.98f) : new Color(0.095f, 0.105f, 0.12f, 0.96f),
+			},
+			BorderColor = kind switch
+			{
+				CardKind.Dark => HeartRed,
+				CardKind.Echo => EchoBlue,
+				_ => highlighted ? new Color(0.88f, 0.76f, 0.52f, 1f) : StoneBorder,
+			},
+			ContentMarginLeft = 4,
+			ContentMarginTop = 4,
+			ContentMarginRight = 4,
+			ContentMarginBottom = 4,
+		};
+		style.SetBorderWidthAll(highlighted ? 3 : 2);
+		style.SetCornerRadiusAll(6);
+		return style;
+	}
+
 	private static StyleBoxFlat CreatePKeyStyle(int danger)
 	{
 		var style = new StyleBoxFlat
@@ -3364,5 +3640,14 @@ public partial class BattleHud : Control
 		IReadOnlyDictionary<string, string> PKeyIcons,
 		IReadOnlyDictionary<string, string> Overlays,
 		IReadOnlyDictionary<string, string> Ui
+	);
+
+	private sealed record RewardSelectionLayout(
+		Vector2 CardSize,
+		Vector2 ArtSize,
+		int TitleFontSize,
+		int MetaFontSize,
+		int TagFontSize,
+		int DescriptionFontSize
 	);
 }

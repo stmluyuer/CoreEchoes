@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [node name="EnemyPanel" type="PanelContainer"]
-custom_minimum_size = Vector2(148, 166)
+custom_minimum_size = Vector2(148, 184)
 
 [node name="EnemyMargin" type="MarginContainer" parent="."]
 layout_mode = 2
@@ -36,6 +36,14 @@ vertical_alignment = 1
 autowrap_mode = 3
 
 [node name="EnemyIntent" type="Label" parent="EnemyMargin/EnemyContent"]
+layout_mode = 2
+text = "--"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="EnemyStatus" type="Label" parent="EnemyMargin/EnemyContent"]
+visible = false
 layout_mode = 2
 text = "--"
 horizontal_alignment = 1

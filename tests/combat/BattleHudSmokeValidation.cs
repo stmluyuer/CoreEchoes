@@ -87,6 +87,7 @@ public partial class BattleHudSmokeValidation : Control
         Assert(_hud.WhisperText.Contains("corner"), "HUD should show localized idle whisper.");
 
         var firstDeckCardId = snapshot.Progression.Deck[0].InstanceId;
+        await ResizeViewport(new Vector2I(640, 360));
         _hud.OpenDeckPreviewForSmokeTest();
         Assert(_hud.DeckPreviewOpenForSmokeTest, "Deck preview should open above the battle HUD.");
         Assert(_hud.DeckPreviewCardCountForSmokeTest == snapshot.Progression.Deck.Count, "Deck preview should show every long-term deck instance.");
@@ -99,6 +100,8 @@ public partial class BattleHudSmokeValidation : Control
         Assert(_hud.DeckPreviewPrimarySortForSmokeTest == "Cost", "Repeated sort should keep the same primary field while reversing direction.");
         _hud.OpenFirstDeckPreviewDetailForSmokeTest();
         Assert(_hud.DeckPreviewDetailOpenForSmokeTest, "Deck preview should open a read-only card detail layer.");
+        Assert(_hud.DeckPreviewDetailPanelFitsViewportForSmokeTest, "Deck preview detail panel should fit inside the viewport.");
+        await SaveViewportScreenshot(new Vector2I(640, 360), "battle_hud_deck_detail_640x360.png");
         var firstDetailCardId = _hud.DeckPreviewDetailCardInstanceIdForSmokeTest;
         _hud.ShowNextDeckPreviewDetailForSmokeTest();
         Assert(_hud.DeckPreviewDetailCardInstanceIdForSmokeTest != firstDetailCardId, "Detail layer should navigate to the next visible card.");
@@ -112,6 +115,7 @@ public partial class BattleHudSmokeValidation : Control
         _hud.CloseDeckPreviewForSmokeTest();
         Assert(!_hud.DeckPreviewOpenForSmokeTest, "Deck preview should close without changing combat state.");
         Assert(_hud.SnapshotForSmokeTest.Progression.Deck.Count == snapshot.Progression.Deck.Count, "Deck preview sorting should not mutate the Runtime deck.");
+        await ResizeViewport(new Vector2I(1920, 1080));
         _hud.OpenDrawPilePreviewForSmokeTest();
         Assert(_hud.DeckPreviewOpenForSmokeTest, "Draw pile preview should open from the battle HUD.");
         Assert(_hud.DeckPreviewContextForSmokeTest == "DrawPile", "Draw pile preview should use the draw pile context.");
@@ -182,6 +186,11 @@ public partial class BattleHudSmokeValidation : Control
         Assert(_hud.EnemyStatusText.Contains("HP 18/24"), "Dragging Ice Blade to an enemy should damage the enemy.");
         Assert(_hud.LastAudioRequestIdForSmokeTest == "ice_attack", "Ice attack card should request ice attack SFX.");
 
+        _hud.StartDefaultCombatWithCardForSmokeTest(CardIds.WaterFlow);
+        _hud.PlayCardForSmokeTest(CardIds.WaterFlow);
+        Assert(_hud.EnemyStatusText.Contains("Freeze x1"), $"Playing Water Flow should show freeze status. Actual='{_hud.EnemyStatusText}'");
+        Assert(_hud.LastAudioRequestIdForSmokeTest == "freeze_apply", "Freeze card should request freeze apply SFX.");
+
         _hud.StartDefaultCombatForSmokeTest(12);
         _hud.DragFirstEnemyCardToInvalidAreaForSmokeTest();
         Assert(!_hud.DragPreviewVisibleForSmokeTest, "Invalid drag release should clear the card preview.");
@@ -191,7 +200,7 @@ public partial class BattleHudSmokeValidation : Control
         _hud.StartDefaultCombatWithCardForSmokeTest(CardIds.IceShield);
         _hud.DragCardToBattlefieldForSmokeTest(CardIds.IceShield);
         Assert(!_hud.DragPreviewVisibleForSmokeTest, "Self card drag play should clear the card preview.");
-        Assert(_hud.PlayerStatusText.Contains("Block 8"), "Dragging Ice Shield to the battlefield should grant block.");
+        Assert(_hud.PlayerStatusText.Contains("Block 6"), "Dragging Ice Shield to the battlefield should grant block.");
         Assert(_hud.ActionStatusText.Contains("AP 2/3"), "Dragging Ice Shield to the battlefield should spend AP.");
         Assert(_hud.LastAudioRequestIdForSmokeTest == "ice_shield", "Ice Shield should request shield SFX.");
 
@@ -238,6 +247,9 @@ public partial class BattleHudSmokeValidation : Control
         _hud.CompleteCurrentCombatForRunSmokeTest();
         Assert(_hud.ProgressStatusText.Contains("Reward: Available"), "Reward state should be visible in formal HUD.");
         Assert(_hud.ProgressStatusText.Contains("Gold 30"), "Reward state should show reward gold.");
+        Assert(_hud.RewardSelectionVisibleForSmokeTest, "Reward choices should open in the STS-style centered reward selection overlay.");
+        Assert(_hud.RewardSelectionCardCountForSmokeTest == 3, "Reward selection overlay should show three large card choices.");
+        await SaveViewportScreenshot(new Vector2I(1280, 720), "battle_hud_reward_selection_1280x720.png");
         Assert(_hud.HasFlowActionForSmokeTest("reward_reward_1"), "Reward card 1 should be exposed as a flow action.");
         Assert(_hud.HasFlowActionForSmokeTest("reward_reward_2"), "Reward card 2 should be exposed as a flow action.");
         Assert(_hud.HasFlowActionForSmokeTest("reward_reward_3"), "Reward card 3 should be exposed as a flow action.");
@@ -305,13 +317,7 @@ public partial class BattleHudSmokeValidation : Control
 
     private async System.Threading.Tasks.Task SaveViewportScreenshot(Vector2I size, string fileName)
     {
-        DisplayServer.WindowSetSize(size);
-        SetAnchorsPreset(LayoutPreset.FullRect);
-        SetOffsetsPreset(LayoutPreset.FullRect);
-        _hud.SetAnchorsPreset(LayoutPreset.FullRect);
-        _hud.SetOffsetsPreset(LayoutPreset.FullRect);
-        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        await ResizeViewport(size);
 
         var outputDirectory = ProjectSettings.GlobalizePath("res://screenshots");
         DirAccess.MakeDirRecursiveAbsolute(outputDirectory);
@@ -320,6 +326,17 @@ public partial class BattleHudSmokeValidation : Control
         var result = GetViewport().GetTexture().GetImage().SavePng(outputPath);
         Assert(result == Error.Ok, $"Could not save screenshot: {outputPath}. Error={result}");
         GD.Print($"[BattleHudSmokeValidation] Screenshot saved: {outputPath}");
+    }
+
+    private async System.Threading.Tasks.Task ResizeViewport(Vector2I size)
+    {
+        DisplayServer.WindowSetSize(size);
+        SetAnchorsPreset(LayoutPreset.FullRect);
+        SetOffsetsPreset(LayoutPreset.FullRect);
+        _hud.SetAnchorsPreset(LayoutPreset.FullRect);
+        _hud.SetOffsetsPreset(LayoutPreset.FullRect);
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
     }
 
     private void Assert(bool condition, string message)

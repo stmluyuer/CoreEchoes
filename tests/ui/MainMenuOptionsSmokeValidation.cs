@@ -7,8 +7,26 @@ using Godot;
 public partial class MainMenuOptionsSmokeValidation : Node
 {
     private const string MainMenuScenePath = "res://scenes/main_menu.tscn";
+    private const string ResultFileName = "main_menu_options_smoke_result.txt";
 
     public override async void _Ready()
+    {
+        try
+        {
+            await RunSmoke();
+            WriteResult("PASSED");
+            GD.Print("[MainMenuOptionsSmokeValidation] Passed.");
+            GetTree().Quit();
+        }
+        catch (System.Exception exception)
+        {
+            WriteResult($"FAILED\n{exception}");
+            GD.PushError($"[MainMenuOptionsSmokeValidation] {exception.Message}");
+            GetTree().Quit(1);
+        }
+    }
+
+    private async System.Threading.Tasks.Task RunSmoke()
     {
         var originalSettings = UserSettingsStore.Load();
         var originalWindowMode = DisplayServer.WindowGetMode();
@@ -166,7 +184,6 @@ public partial class MainMenuOptionsSmokeValidation : Node
         DisplayServer.WindowSetFlag(DisplayServer.WindowFlags.Borderless, originalBorderless);
         DisplayServer.WindowSetSize(originalWindowSize);
         mainMenu.QueueFree();
-        GD.Print("[MainMenuOptionsSmokeValidation] Passed.");
     }
 
     private static T Instantiate<T>(string scenePath)
@@ -207,12 +224,18 @@ public partial class MainMenuOptionsSmokeValidation : Node
 
     private static void Assert(bool condition, string message)
     {
-        if (condition)
+        if (!condition)
         {
-            return;
+            throw new System.InvalidOperationException(message);
         }
+    }
 
-        GD.PushError($"[MainMenuOptionsSmokeValidation] {message}");
-        ((SceneTree)Engine.GetMainLoop()).Quit(1);
+    private static void WriteResult(string text)
+    {
+        var outputDirectory = ProjectSettings.GlobalizePath("res://screenshots");
+        DirAccess.MakeDirRecursiveAbsolute(outputDirectory);
+
+        using var file = FileAccess.Open($"{outputDirectory}/{ResultFileName}", FileAccess.ModeFlags.Write);
+        file?.StoreString(text);
     }
 }

@@ -12,7 +12,13 @@ public partial class CombatValidationController : Control
 {
 	private const int DefaultSeed = 12;
 	private const float DragStartThreshold = 8.0f;
-	private static readonly Vector2 CardViewSize = new(148, 184);
+	private const float CompactLayoutWidth = 760.0f;
+	private static readonly Vector2 DefaultCardViewSize = new(148, 184);
+	private static readonly Vector2 CompactCardViewSize = new(112, 144);
+	private static readonly Vector2 DefaultCardArtSize = new(104, 96);
+	private static readonly Vector2 CompactCardArtSize = new(76, 64);
+	private static readonly Vector2 DefaultStatusLabelSize = new(220, 48);
+	private static readonly Vector2 CompactStatusLabelSize = new(156, 42);
 	private const string DefaultThemePath = "res://ui/common/default_theme.tres";
 	private const string BackgroundTexturePath = "res://assets/ui/placeholders/combat/battle_cave_background_placeholder.png";
 	private const string PlayerTexturePath = "res://assets/ui/placeholders/combat/player_explorer_placeholder.png";
@@ -23,6 +29,8 @@ public partial class CombatValidationController : Control
 	private const string WaterFlowCardArtPath = "res://assets/ui/placeholders/combat/card_water_wave_placeholder.png";
 
 	private readonly CombatRuntime _runtime = new();
+	private readonly List<PanelContainer> _actorPanels = new();
+	private readonly List<TextureRect> _actorPortraits = new();
 	private readonly Dictionary<string, string> _cardNames = new()
 	{
 		[CardIds.IceBlade] = "Ice Blade",
@@ -86,6 +94,9 @@ public partial class CombatValidationController : Control
 	private Button _leaveShopButton;
 	private Button _eventRestraintButton;
 	private Control _enemyTargetPanel;
+	private MarginContainer _rootMargin;
+	private VBoxContainer _rootColumn;
+	private HBoxContainer _combatRow;
 	private CombatSnapshot _snapshot;
 	private IRuntimeDebugProvider _debugProvider;
 	private bool _hasPendingDrag;
@@ -514,13 +525,10 @@ public partial class CombatValidationController : Control
 
 		AddBackground();
 
-		var margin = new MarginContainer();
-		FillRect(margin);
-		margin.AddThemeConstantOverride("margin_left", 20);
-		margin.AddThemeConstantOverride("margin_top", 18);
-		margin.AddThemeConstantOverride("margin_right", 20);
-		margin.AddThemeConstantOverride("margin_bottom", 18);
-		AddChild(margin);
+		_rootMargin = new MarginContainer();
+		FillRect(_rootMargin);
+		SetMargins(_rootMargin, 20, 18, 20, 18);
+		AddChild(_rootMargin);
 
 		var scroll = new ScrollContainer
 		{
@@ -529,23 +537,23 @@ public partial class CombatValidationController : Control
 			SizeFlagsHorizontal = SizeFlags.ExpandFill,
 			SizeFlagsVertical = SizeFlags.ExpandFill
 		};
-		margin.AddChild(scroll);
+		_rootMargin.AddChild(scroll);
 
-		var root = new VBoxContainer
+		_rootColumn = new VBoxContainer
 		{
 			SizeFlagsHorizontal = SizeFlags.ExpandFill,
 			SizeFlagsVertical = SizeFlags.ExpandFill
 		};
-		root.AddThemeConstantOverride("separation", 12);
-		scroll.AddChild(root);
+		_rootColumn.AddThemeConstantOverride("separation", 12);
+		scroll.AddChild(_rootColumn);
 
-		BuildHeader(root);
-		BuildHeatPanel(root);
-		BuildTemptationPanel(root);
-		BuildProgressionPanel(root);
-		BuildCombatRows(root);
-		BuildHandPanel(root);
-		BuildFeedback(root);
+		BuildHeader(_rootColumn);
+		BuildHeatPanel(_rootColumn);
+		BuildTemptationPanel(_rootColumn);
+		BuildProgressionPanel(_rootColumn);
+		BuildCombatRows(_rootColumn);
+		BuildHandPanel(_rootColumn);
+		BuildFeedback(_rootColumn);
 
 		Resized += RefreshResponsiveColumns;
 		RefreshResponsiveColumns();
@@ -660,7 +668,7 @@ public partial class CombatValidationController : Control
 		return new Label
 		{
 			AutowrapMode = TextServer.AutowrapMode.WordSmart,
-			CustomMinimumSize = new Vector2(220, 48),
+			CustomMinimumSize = DefaultStatusLabelSize,
 			SizeFlagsHorizontal = SizeFlags.ExpandFill,
 			VerticalAlignment = VerticalAlignment.Center
 		};
@@ -797,14 +805,14 @@ public partial class CombatValidationController : Control
 
 	private void BuildCombatRows(VBoxContainer root)
 	{
-		var combatRow = new HBoxContainer
+		_combatRow = new HBoxContainer
 		{
 			SizeFlagsHorizontal = SizeFlags.ExpandFill
 		};
-		combatRow.AddThemeConstantOverride("separation", 12);
-		root.AddChild(combatRow);
+		_combatRow.AddThemeConstantOverride("separation", 12);
+		root.AddChild(_combatRow);
 
-		combatRow.AddChild(CreateActorPanel(
+		_combatRow.AddChild(CreateActorPanel(
 			"Explorer",
 			PlayerTexturePath,
 			out _playerStatusLabel
@@ -815,7 +823,7 @@ public partial class CombatValidationController : Control
 			out _enemyStatusLabel
 		);
 		_enemyTargetPanel.Name = "EnemyTarget";
-		combatRow.AddChild(_enemyTargetPanel);
+		_combatRow.AddChild(_enemyTargetPanel);
 	}
 
 	private Control CreateActorPanel(string title, string texturePath, out Label statusLabel)
@@ -826,12 +834,10 @@ public partial class CombatValidationController : Control
 			SizeFlagsHorizontal = SizeFlags.ExpandFill,
 			MouseFilter = MouseFilterEnum.Stop
 		};
+		_actorPanels.Add(panel);
 
 		var margin = new MarginContainer();
-		margin.AddThemeConstantOverride("margin_left", 12);
-		margin.AddThemeConstantOverride("margin_top", 10);
-		margin.AddThemeConstantOverride("margin_right", 12);
-		margin.AddThemeConstantOverride("margin_bottom", 10);
+		SetMargins(margin, 12, 10, 12, 10);
 		panel.AddChild(margin);
 
 		var row = new HBoxContainer
@@ -848,6 +854,7 @@ public partial class CombatValidationController : Control
 			StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
 			Texture = ResourceLoader.Load<Texture2D>(texturePath)
 		};
+		_actorPortraits.Add(portrait);
 		row.AddChild(portrait);
 
 		var textColumn = new VBoxContainer
@@ -992,7 +999,7 @@ public partial class CombatValidationController : Control
 		}
 
 		var enemy = snapshot.Enemies[0];
-		return $"HP {enemy.Health}/{enemy.MaxHealth}\nBlock {enemy.Block}\nFreeze {enemy.FreezeStacks}\nIntent {enemy.IntentId} {enemy.IntentDamage}";
+		return $"HP {enemy.Health}/{enemy.MaxHealth}\nBlock {enemy.Block}\nFreeze {enemy.FreezeStacks}\nSkip {enemy.FrozenTurnSkips}\nIntent {enemy.IntentId} {enemy.IntentDamage}";
 	}
 
 	private static string FormatHeatStage(HeatStage stage)
@@ -1188,7 +1195,7 @@ public partial class CombatValidationController : Control
 		var cardName = _cardNames.TryGetValue(card.CardId, out var name) ? name : card.CardId;
 		var button = new Button
 		{
-			CustomMinimumSize = CardViewSize,
+			CustomMinimumSize = CurrentCardViewSize,
 			SizeFlagsHorizontal = SizeFlags.ExpandFill,
 			Disabled = snapshot.Outcome != CombatOutcome.InProgress || snapshot.Phase != CombatPhase.PlayerTurn
 		};
@@ -1220,7 +1227,7 @@ public partial class CombatValidationController : Control
 		var cardArt = new TextureRect
 		{
 			Name = "CardArt",
-			CustomMinimumSize = new Vector2(104, 96),
+			CustomMinimumSize = CurrentCardArtSize,
 			SizeFlagsHorizontal = SizeFlags.ExpandFill,
 			SizeFlagsVertical = SizeFlags.ExpandFill,
 			ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
@@ -1357,8 +1364,8 @@ public partial class CombatValidationController : Control
 		var cardName = _cardNames.TryGetValue(card.CardId, out var name) ? name : card.CardId;
 		var preview = new PanelContainer
 		{
-			CustomMinimumSize = CardViewSize,
-			Size = CardViewSize,
+			CustomMinimumSize = CurrentCardViewSize,
+			Size = CurrentCardViewSize,
 			MouseFilter = MouseFilterEnum.Ignore,
 			Modulate = new Color(1.0f, 1.0f, 1.0f, 0.86f),
 			ZIndex = 100
@@ -1374,7 +1381,7 @@ public partial class CombatValidationController : Control
 			return;
 		}
 
-		_dragPreview.GlobalPosition = pointerPosition - CardViewSize / 2.0f;
+		_dragPreview.GlobalPosition = pointerPosition - CurrentCardViewSize / 2.0f;
 		UpdateEnemyTargetHighlight(IsPointerOverEnemyTarget(pointerPosition));
 	}
 
@@ -1612,21 +1619,124 @@ public partial class CombatValidationController : Control
 		}
 
 		var width = GetViewportRect().Size.X;
-		_handGrid.Columns = width < 760.0f ? 2 : 5;
+		var compact = IsCompactViewport;
+		ApplyResponsiveDensity(compact);
+		_handGrid.Columns = compact
+			? Mathf.Clamp(Mathf.FloorToInt((width - 32.0f) / (CompactCardViewSize.X + 6.0f)), 2, 5)
+			: 5;
 		if (_heatGrid is not null)
 		{
-			_heatGrid.Columns = width < 760.0f ? 1 : 5;
+			_heatGrid.Columns = compact ? 3 : 5;
 		}
 
 		if (_temptationGrid is not null)
 		{
-			_temptationGrid.Columns = width < 760.0f ? 1 : 6;
+			_temptationGrid.Columns = compact ? 3 : 6;
 		}
 
 		if (_progressionGrid is not null)
 		{
-			_progressionGrid.Columns = width < 760.0f ? 1 : 6;
+			_progressionGrid.Columns = compact ? 3 : 6;
 		}
+	}
+
+	private bool IsCompactViewport => GetViewportRect().Size.X < CompactLayoutWidth;
+
+	private Vector2 CurrentCardViewSize => IsCompactViewport ? CompactCardViewSize : DefaultCardViewSize;
+
+	private Vector2 CurrentCardArtSize => IsCompactViewport ? CompactCardArtSize : DefaultCardArtSize;
+
+	private void ApplyResponsiveDensity(bool compact)
+	{
+		if (_rootMargin is not null)
+		{
+			SetMargins(_rootMargin, compact ? 10 : 20, compact ? 8 : 18, compact ? 10 : 20, compact ? 8 : 18);
+		}
+
+		_rootColumn?.AddThemeConstantOverride("separation", compact ? 8 : 12);
+		_combatRow?.AddThemeConstantOverride("separation", compact ? 8 : 12);
+		ApplyGridSeparation(_heatGrid, compact);
+		ApplyGridSeparation(_temptationGrid, compact);
+		ApplyGridSeparation(_progressionGrid, compact);
+		ApplyGridSeparation(_handGrid, compact);
+		ApplyStatusLabelSize(compact ? CompactStatusLabelSize : DefaultStatusLabelSize);
+		ApplyButtonSize(compact ? new Vector2(96, 30) : new Vector2(118, 36));
+		ApplyActorSize(compact);
+		ApplyHandCardSize();
+	}
+
+	private void ApplyStatusLabelSize(Vector2 size)
+	{
+		foreach (var label in new[] { _heatStatusLabel, _heatDangerLabel, _deathStatusLabel, _temptationStatusLabel, _pKeyHintLabel, _progressionStatusLabel, _runStatusLabel, _rewardStatusLabel, _shopStatusLabel, _finaleStatusLabel })
+		{
+			if (label is not null)
+			{
+				label.CustomMinimumSize = size;
+			}
+		}
+	}
+
+	private void ApplyButtonSize(Vector2 size)
+	{
+		foreach (var button in new[] { _confirmPKeyButton, _cancelPKeyButton, _revivePKeyButton, _rejectDeathButton, _beginShopButton, _shopClearHeatButton, _leaveShopButton, _eventRestraintButton, _completeCombatButton, _generateRewardButton, _claimRewardButton, _grantShopGoldButton, _buyShopCardButton, _upgradeDeckCardButton, _removeDeckCardButton, _shopDarkGiftButton, _continueRunButton, _startRunEncounterButton, _completeRunEncounterButton, _eventCarefulButton, _eventTouchButton, _finaleRouteButton, _trialAdvanceButton, _trialPKeyButton })
+		{
+			if (button is not null)
+			{
+				button.CustomMinimumSize = size;
+			}
+		}
+	}
+
+	private void ApplyActorSize(bool compact)
+	{
+		foreach (var panel in _actorPanels)
+		{
+			panel.CustomMinimumSize = compact ? new Vector2(240, 126) : new Vector2(260, 150);
+		}
+
+		foreach (var portrait in _actorPortraits)
+		{
+			portrait.CustomMinimumSize = compact ? new Vector2(72, 72) : new Vector2(96, 96);
+		}
+	}
+
+	private void ApplyHandCardSize()
+	{
+		foreach (var child in _handGrid.GetChildren())
+		{
+			if (child is not Button button)
+			{
+				continue;
+			}
+
+			button.CustomMinimumSize = CurrentCardViewSize;
+			foreach (var descendant in button.FindChildren("CardArt", "TextureRect", true, false))
+			{
+				if (descendant is TextureRect cardArt)
+				{
+					cardArt.CustomMinimumSize = CurrentCardArtSize;
+				}
+			}
+		}
+	}
+
+	private static void ApplyGridSeparation(GridContainer grid, bool compact)
+	{
+		if (grid is null)
+		{
+			return;
+		}
+
+		grid.AddThemeConstantOverride("h_separation", compact ? 6 : 8);
+		grid.AddThemeConstantOverride("v_separation", compact ? 5 : 8);
+	}
+
+	private static void SetMargins(MarginContainer margin, int left, int top, int right, int bottom)
+	{
+		margin.AddThemeConstantOverride("margin_left", left);
+		margin.AddThemeConstantOverride("margin_top", top);
+		margin.AddThemeConstantOverride("margin_right", right);
+		margin.AddThemeConstantOverride("margin_bottom", bottom);
 	}
 
 	private void StartCombatWithCardForSmokeTest(string cardId)

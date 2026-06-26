@@ -191,8 +191,14 @@ custom_minimum_size = Vector2(92, 34)
 layout_mode = 2
 text = "Back"
 
-[node name="DeckPreviewDetailBody" type="Label" parent="DeckPreviewDetailLayer/DeckPreviewDetailPanel/DeckPreviewDetailMargin/DeckPreviewDetailContent"]
+[node name="DeckPreviewDetailBodyScroll" type="ScrollContainer" parent="DeckPreviewDetailLayer/DeckPreviewDetailPanel/DeckPreviewDetailMargin/DeckPreviewDetailContent"]
 layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="DeckPreviewDetailBody" type="Label" parent="DeckPreviewDetailLayer/DeckPreviewDetailPanel/DeckPreviewDetailMargin/DeckPreviewDetailContent/DeckPreviewDetailBodyScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
 size_flags_vertical = 3
 text = "--"
 autowrap_mode = 3

@@ -15,6 +15,8 @@ public partial class DeckPreviewOverlay : Control
 	private const int MaximumColumns = 6;
 	private const int OverlayZIndex = 1000;
 	private const int DetailLayerZIndex = 10;
+	private static readonly Vector2 DetailPanelBaseSize = new(520f, 420f);
+	private const float DetailPanelMargin = 32f;
 
 	private static readonly Color OverlayColor = new(0.015f, 0.02f, 0.028f, 0.94f);
 	private static readonly Color PanelColor = new(0.07f, 0.08f, 0.095f, 0.98f);
@@ -49,7 +51,7 @@ public partial class DeckPreviewOverlay : Control
 	[Export] public NodePath DetailTopRowPath { get; set; } = "DeckPreviewDetailLayer/DeckPreviewDetailPanel/DeckPreviewDetailMargin/DeckPreviewDetailContent/DeckPreviewDetailTopRow";
 	[Export] public NodePath DetailTitleLabelPath { get; set; } = "DeckPreviewDetailLayer/DeckPreviewDetailPanel/DeckPreviewDetailMargin/DeckPreviewDetailContent/DeckPreviewDetailTopRow/DeckPreviewDetailTitle";
 	[Export] public NodePath DetailCloseButtonPath { get; set; } = "DeckPreviewDetailLayer/DeckPreviewDetailPanel/DeckPreviewDetailMargin/DeckPreviewDetailContent/DeckPreviewDetailTopRow/DeckPreviewDetailCloseButton";
-	[Export] public NodePath DetailBodyLabelPath { get; set; } = "DeckPreviewDetailLayer/DeckPreviewDetailPanel/DeckPreviewDetailMargin/DeckPreviewDetailContent/DeckPreviewDetailBody";
+	[Export] public NodePath DetailBodyLabelPath { get; set; } = "DeckPreviewDetailLayer/DeckPreviewDetailPanel/DeckPreviewDetailMargin/DeckPreviewDetailContent/DeckPreviewDetailBodyScroll/DeckPreviewDetailBody";
 	[Export] public NodePath DetailPositionLabelPath { get; set; } = "DeckPreviewDetailLayer/DeckPreviewDetailPanel/DeckPreviewDetailMargin/DeckPreviewDetailContent/DeckPreviewDetailPosition";
 	[Export] public NodePath DetailPreviousButtonPath { get; set; } = "DeckPreviewDetailLayer/DeckPreviewDetailPreviousButton";
 	[Export] public NodePath DetailNextButtonPath { get; set; } = "DeckPreviewDetailLayer/DeckPreviewDetailNextButton";
@@ -93,6 +95,7 @@ public partial class DeckPreviewOverlay : Control
 	private GridContainer _grid;
 	private CheckButton _upgradePreviewToggle;
 	private Control _detailLayer;
+	private PanelContainer _detailPanel;
 	private Label _detailTitleLabel;
 	private Label _detailBodyLabel;
 	private Label _detailPositionLabel;
@@ -123,6 +126,24 @@ public partial class DeckPreviewOverlay : Control
 
 	public bool ShowUpgradePreview => _showUpgradePreview;
 
+	public bool DetailPanelFitsViewportForSmokeTest
+	{
+		get
+		{
+			if (_detailPanel is null || !DetailOpen)
+			{
+				return false;
+			}
+
+			var rect = _detailPanel.GetGlobalRect();
+			var viewport = GetViewportRect();
+			return rect.Position.X >= viewport.Position.X
+				&& rect.Position.Y >= viewport.Position.Y
+				&& rect.End.X <= viewport.End.X
+				&& rect.End.Y <= viewport.End.Y;
+		}
+	}
+
 	public string FirstVisibleCardInstanceId =>
 		_grid?.GetChildCount() > 0
 		&& _grid.GetChild(0).GetMeta("card_instance_id").AsString() is { Length: > 0 } instanceId
@@ -140,6 +161,7 @@ public partial class DeckPreviewOverlay : Control
 		if (what == NotificationResized && _grid is not null)
 		{
 			RefreshColumns();
+			ApplyResponsiveDetailPanel();
 		}
 	}
 
@@ -302,7 +324,7 @@ public partial class DeckPreviewOverlay : Control
 		var topRow = GetRequiredNode<HBoxContainer>(TopRowPath);
 		var sortRow = GetRequiredNode<HFlowContainer>(SortRowPath);
 		var detailDimmer = GetRequiredNode<ColorRect>(DetailDimmerPath);
-		var detailPanel = GetRequiredNode<PanelContainer>(DetailPanelPath);
+		_detailPanel = GetRequiredNode<PanelContainer>(DetailPanelPath);
 		var detailMargin = GetRequiredNode<MarginContainer>(DetailMarginPath);
 		var detailContent = GetRequiredNode<VBoxContainer>(DetailContentPath);
 		var detailTopRow = GetRequiredNode<HBoxContainer>(DetailTopRowPath);
@@ -336,7 +358,7 @@ public partial class DeckPreviewOverlay : Control
 			|| topRow is null
 			|| sortRow is null
 			|| detailDimmer is null
-			|| detailPanel is null
+			|| _detailPanel is null
 			|| detailMargin is null
 			|| detailContent is null
 			|| detailTopRow is null
@@ -378,7 +400,7 @@ public partial class DeckPreviewOverlay : Control
 			topRow,
 			sortRow,
 			detailDimmer,
-			detailPanel,
+			_detailPanel,
 			detailMargin,
 			detailContent,
 			detailTopRow
@@ -477,17 +499,14 @@ public partial class DeckPreviewOverlay : Control
 		detailDimmer.SetOffsetsPreset(LayoutPreset.FullRect);
 		detailDimmer.GuiInput += HandleDetailDimmerGuiInput;
 
-		detailPanel.CustomMinimumSize = new Vector2(520, 420);
+		detailPanel.CustomMinimumSize = DetailPanelBaseSize;
 		detailPanel.MouseFilter = MouseFilterEnum.Stop;
 		detailPanel.AddThemeStyleboxOverride("panel", CreateDetailStyle());
 		detailPanel.AnchorLeft = 0.5f;
 		detailPanel.AnchorTop = 0.5f;
 		detailPanel.AnchorRight = 0.5f;
 		detailPanel.AnchorBottom = 0.5f;
-		detailPanel.OffsetLeft = -260f;
-		detailPanel.OffsetTop = -210f;
-		detailPanel.OffsetRight = 260f;
-		detailPanel.OffsetBottom = 210f;
+		ApplyResponsiveDetailPanel();
 
 		detailMargin.AddThemeConstantOverride("margin_left", 18);
 		detailMargin.AddThemeConstantOverride("margin_top", 16);
@@ -727,6 +746,7 @@ public partial class DeckPreviewOverlay : Control
 		_detailIndex = visibleIndex;
 		_detailLayer.Visible = true;
 		_detailLayer.MoveToFront();
+		ApplyResponsiveDetailPanel();
 		RefreshDetail();
 		_detailCloseButton.CallDeferred(Control.MethodName.GrabFocus);
 	}
@@ -798,6 +818,25 @@ public partial class DeckPreviewOverlay : Control
 	{
 		var availableWidth = Mathf.Max(320f, Size.X - 84f);
 		_grid.Columns = Mathf.Clamp(Mathf.FloorToInt(availableWidth / MinimumCardWidth), 2, MaximumColumns);
+	}
+
+	private void ApplyResponsiveDetailPanel()
+	{
+		if (_detailPanel is null)
+		{
+			return;
+		}
+
+		var viewportSize = GetViewportRect().Size;
+		var panelSize = new Vector2(
+			Mathf.Min(DetailPanelBaseSize.X, Mathf.Max(320f, viewportSize.X - DetailPanelMargin * 2f)),
+			Mathf.Min(DetailPanelBaseSize.Y, Mathf.Max(240f, viewportSize.Y - DetailPanelMargin * 2f))
+		);
+		_detailPanel.CustomMinimumSize = panelSize;
+		_detailPanel.OffsetLeft = -panelSize.X / 2f;
+		_detailPanel.OffsetTop = -panelSize.Y / 2f;
+		_detailPanel.OffsetRight = panelSize.X / 2f;
+		_detailPanel.OffsetBottom = panelSize.Y / 2f;
 	}
 
 	private static string GetSortLabel(DeckPreviewSort sort)
