@@ -46,6 +46,7 @@ public partial class BattleHud : Control
 	private const double PlayerDamageFlashDuration = 0.32;
 	private const float PlayerDamageFlashStartAlpha = 0.42f;
 	private static readonly Color PlayerDamageFlashTint = new(0.95f, 0.02f, 0.04f, 1f);
+	private const string SiYuanFontPath = "res://assets/fonts/SourceHanSansSC-Regular.otf";
 
 	[Export] public NodePath BackgroundTexturePath { get; set; } = "CaveBackground";
 	[Export] public NodePath LowHealthEdgePath { get; set; } = "LowHealthEdge";
@@ -1225,6 +1226,7 @@ public partial class BattleHud : Control
 			return false;
 		}
 
+		var uiFont = GD.Load<Font>(SiYuanFontPath);
 		ConfigureStatusLabel(_playerStatusLabel, LocalizationService.Format(LocalizationKeys.BattleHpStatus, "--", "--"), 120);
 		ConfigureStatusLabel(_shieldLabel, LocalizationService.Format(LocalizationKeys.BattleShieldStatus, "--"), 120);
 		ConfigureStatusLabel(_heatStatusLabel, LocalizationService.Format(LocalizationKeys.BattleHeatStatus, "--", "--"), 120);
@@ -1241,6 +1243,7 @@ public partial class BattleHud : Control
 		_runStatusLabel.AutowrapMode = TextServer.AutowrapMode.Off;
 		_runStatusLabel.AddThemeFontSizeOverride("font_size", 17);
 		_runStatusLabel.AddThemeColorOverride("font_color", new Color(0.92f, 0.88f, 0.8f, 0.9f));
+		if (uiFont != null) _runStatusLabel.AddThemeFontOverride("font", uiFont);
 		_runStatusLabel.Text = LocalizationService.Format(LocalizationKeys.BattleRunStatus, "-", "--");
 
 		_deckPreviewButton.Text = LocalizationService.Text(LocalizationKeys.DeckPreviewOpen);
