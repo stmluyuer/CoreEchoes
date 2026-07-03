@@ -47,15 +47,12 @@ public partial class CombatSceneController : Control
         }
 
         _returnButton = GetNodeOrNull<Button>(ReturnButtonPath);
-        if (_returnButton is null)
+        if (_returnButton is not null)
         {
-            GD.PushError($"[CombatSceneController] Missing ReturnToMenuButton at path: {ReturnButtonPath}");
-            return;
+            _returnButton.Pressed += RequestMainMenu;
+            _returnButton.Text = LocalizationService.Text(LocalizationKeys.GameReturnMainMenu);
+            _returnButton.TooltipText = LocalizationService.Text(LocalizationKeys.GameReturnMainMenu);
         }
-
-        _returnButton.Pressed += RequestMainMenu;
-        _returnButton.Text = LocalizationService.Text(LocalizationKeys.GameReturnMainMenu);
-        _returnButton.TooltipText = LocalizationService.Text(LocalizationKeys.GameReturnMainMenu);
 
         _runFlowRuntime = new RunFlowRuntime();
         _battleHud.AttachRunFlowRuntime(_runFlowRuntime);

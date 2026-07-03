@@ -28,6 +28,7 @@ public partial class BattleHud : Control
 	private static readonly Color HeartRedDim = new(0.24f, 0.035f, 0.045f, 0.92f);
 	private static readonly Color EchoBlue = new(0.25f, 0.66f, 0.92f, 1f);
 	private static readonly Color FrostText = new(0.82f, 0.94f, 1f, 1f);
+	private static readonly Color DamageFloatRed = new(0.95f, 0.18f, 0.18f, 1f);
 	private static readonly Vector2 TopResourceBarIconSize = new(44, 14);
 	private static readonly Vector2 HandCardSize = new(112, 126);
 	private static readonly Vector2 HandFanMinimumSize = new(700, 150);
@@ -45,6 +46,7 @@ public partial class BattleHud : Control
 	private const double PlayerDamageFlashDuration = 0.32;
 	private const float PlayerDamageFlashStartAlpha = 0.42f;
 	private static readonly Color PlayerDamageFlashTint = new(0.95f, 0.02f, 0.04f, 1f);
+	private const string SiYuanFontPath = "res://assets/fonts/SourceHanSansSC-Regular.otf";
 
 	[Export] public NodePath BackgroundTexturePath { get; set; } = "CaveBackground";
 	[Export] public NodePath LowHealthEdgePath { get; set; } = "LowHealthEdge";
@@ -61,18 +63,16 @@ public partial class BattleHud : Control
 	[Export] public NodePath RewardCardRowPath { get; set; } = "RewardSelectionOverlay/RewardWindow/RewardMargin/RewardColumn/RewardCardRow";
 	[Export] public NodePath RewardSkipButtonPath { get; set; } = "RewardSelectionOverlay/RewardWindow/RewardMargin/RewardColumn/RewardSkipButton";
 	[Export] public NodePath DeckPreviewOverlayHostPath { get; set; } = "DeckPreviewOverlayHost";
-	[Export] public NodePath TopResourceBarPath { get; set; } = "BattleHudRoot/BattleHudColumns/TopResourceBar";
-	[Export] public NodePath TopResourceRowPath { get; set; } = "BattleHudRoot/BattleHudColumns/TopResourceBar/Margin/TopResourceRow";
-	[Export] public NodePath HealthBarIconPathNode { get; set; } = "BattleHudRoot/BattleHudColumns/TopResourceBar/Margin/TopResourceRow/HealthBarIcon";
-	[Export] public NodePath PlayerStatusLabelPath { get; set; } = "BattleHudRoot/BattleHudColumns/TopResourceBar/Margin/TopResourceRow/PlayerStatus";
-	[Export] public NodePath ShieldBarIconPathNode { get; set; } = "BattleHudRoot/BattleHudColumns/TopResourceBar/Margin/TopResourceRow/ShieldBarIcon";
-	[Export] public NodePath HeatBarIconPathNode { get; set; } = "BattleHudRoot/BattleHudColumns/TopResourceBar/Margin/TopResourceRow/HeatBarIcon";
-	[Export] public NodePath HeatStatusLabelPath { get; set; } = "BattleHudRoot/BattleHudColumns/TopResourceBar/Margin/TopResourceRow/HeatStatus";
-	[Export] public NodePath HeatBarPath { get; set; } = "BattleHudRoot/BattleHudColumns/TopResourceBar/Margin/TopResourceRow/HeatBar";
-	[Export] public NodePath RunStatusLabelPath { get; set; } = "BattleHudRoot/BattleHudColumns/TopResourceBar/Margin/TopResourceRow/RunStatus";
-	[Export] public NodePath GoldLabelPath { get; set; } = "BattleHudRoot/BattleHudColumns/TopResourceBar/Margin/TopResourceRow/GoldStatus";
-	[Export] public NodePath DeckPreviewButtonPath { get; set; } = "BattleHudRoot/BattleHudColumns/TopResourceBar/Margin/TopResourceRow/DeckPreviewButton";
-	[Export] public NodePath PauseButtonPath { get; set; } = "BattleHudRoot/BattleHudColumns/TopResourceBar/Margin/TopResourceRow/PauseButton";
+	[Export] public NodePath TopResourceBarPath { get; set; } = "StatsPanel";
+	[Export] public NodePath HealthBarIconPathNode { get; set; } = "StatsPanel/StatsMargin/StatsColumn/HpRow/HealthBarIcon";
+	[Export] public NodePath PlayerStatusLabelPath { get; set; } = "StatsPanel/StatsMargin/StatsColumn/HpRow/PlayerStatus";
+	[Export] public NodePath ShieldBarIconPathNode { get; set; } = "StatsPanel/StatsMargin/StatsColumn/ShieldRow/ShieldBarIcon";
+	[Export] public NodePath ShieldStatusLabelPath { get; set; } = "StatsPanel/StatsMargin/StatsColumn/ShieldRow/ShieldStatus";
+	[Export] public NodePath HeatBarIconPathNode { get; set; } = "StatsPanel/StatsMargin/StatsColumn/HeatRow/HeatBarIcon";
+	[Export] public NodePath HeatStatusLabelPath { get; set; } = "StatsPanel/StatsMargin/StatsColumn/HeatRow/HeatStatus";
+	[Export] public NodePath HeatBarPath { get; set; } = "StatsPanel/StatsMargin/StatsColumn/HeatRow/HeatBar";
+	[Export] public NodePath RunStatusLabelPath { get; set; } = "BattleHudRoot/BattleHudColumns/EncounterLabel";
+	[Export] public NodePath DeckPreviewButtonPath { get; set; } = "BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow/PileColumn/DeckPreviewButton";
 	[Export] public NodePath BattlefieldPath { get; set; } = "BattleHudRoot/BattleHudColumns/FirstPersonBattlefield";
 	[Export] public NodePath WhisperLabelPath { get; set; } = "BattleHudRoot/BattleHudColumns/FirstPersonBattlefield/WhisperLabel";
 	[Export] public NodePath EnemyRowPath { get; set; } = "BattleHudRoot/BattleHudColumns/FirstPersonBattlefield/EnemyRow";
@@ -149,12 +149,11 @@ public partial class BattleHud : Control
 	private string _lastAudioRequestId = string.Empty;
 	private string _lastBgmRequestId = string.Empty;
 	private Label _playerStatusLabel;
+	private Label _shieldLabel;
 	private Label _heatStatusLabel;
 	private ProgressBar _heatBar;
 	private Label _runStatusLabel;
-	private Label _goldLabel;
 	private Button _deckPreviewButton;
-	private Button _pauseButton;
 	private Button _drawPilePreviewButton;
 	private Button _discardPilePreviewButton;
 	private Control _lastDeckPreviewEntry;
@@ -174,6 +173,7 @@ public partial class BattleHud : Control
 	private Label _restraintEchoLabel;
 	private Label _whisperLabel;
 	private Label _feedbackLabel;
+	private PanelContainer _progressPanel;
 	private Label _progressStatusLabel;
 	private HFlowContainer _flowActionContainer;
 	private Control _rewardSelectionOverlay;
@@ -683,9 +683,12 @@ public partial class BattleHud : Control
 		}
 
 		_playerStatusLabel.Text = LocalizationService.Format(
-			LocalizationKeys.BattlePlayerStatus,
+			LocalizationKeys.BattleHpStatus,
 			snapshot.Player.Health,
-			snapshot.Player.MaxHealth,
+			snapshot.Player.MaxHealth
+		);
+		_shieldLabel.Text = LocalizationService.Format(
+			LocalizationKeys.BattleShieldStatus,
 			snapshot.Player.Block
 		);
 		_heatStatusLabel.Text = LocalizationService.Format(
@@ -699,14 +702,13 @@ public partial class BattleHud : Control
 			snapshot.Run.CurrentLayer,
 			FormatEncounter(snapshot.Run)
 		);
-		_goldLabel.Text = LocalizationService.Format(LocalizationKeys.BattleGoldStatus, snapshot.Progression.Gold);
 		_actionPointLabel.Text = LocalizationService.Format(
 			LocalizationKeys.BattleActionPointStatus,
 			snapshot.Player.ActionPoints,
 			snapshot.Player.MaxActionPoints
 		);
-		_drawPileLabel.Text = LocalizationService.Format(LocalizationKeys.BattleDrawPileStatus, snapshot.DrawPileCount);
-		_discardPileLabel.Text = LocalizationService.Format(LocalizationKeys.BattleDiscardPileStatus, snapshot.DiscardPileCount);
+		_drawPilePreviewButton.Text = $"{LocalizationService.Text(LocalizationKeys.DeckPreviewContextDraw)} {snapshot.DrawPileCount}";
+		_discardPilePreviewButton.Text = $"{LocalizationService.Text(LocalizationKeys.DeckPreviewContextDiscard)} {snapshot.DiscardPileCount}";
 		_endTurnButton.Disabled = _isHudPaused
 			|| snapshot.Outcome != CombatOutcome.InProgress
 			|| snapshot.Phase != CombatPhase.PlayerTurn;
@@ -737,6 +739,11 @@ public partial class BattleHud : Control
 		if (result.Accepted && result.Events.Any(item => item.Type == CombatEventType.PlayerDamaged))
 		{
 			ShowPlayerDamageFlash();
+		}
+
+		if (result.Accepted)
+		{
+			SpawnCombatFloats(result.Events);
 		}
 
 		PlayFeedbackAudio(result);
@@ -1186,38 +1193,32 @@ public partial class BattleHud : Control
 
 	private bool BindTopBar()
 	{
-		var panel = GetRequiredNode<PanelContainer>(TopResourceBarPath);
-		var row = GetRequiredNode<HBoxContainer>(TopResourceRowPath);
+		var statsPanel = GetRequiredNode<PanelContainer>(TopResourceBarPath);
 		var healthIcon = GetRequiredNode<TextureRect>(HealthBarIconPathNode);
 		var shieldIcon = GetRequiredNode<TextureRect>(ShieldBarIconPathNode);
 		var heatIcon = GetRequiredNode<TextureRect>(HeatBarIconPathNode);
 		_playerStatusLabel = GetRequiredNode<Label>(PlayerStatusLabelPath);
+		_shieldLabel = GetRequiredNode<Label>(ShieldStatusLabelPath);
 		_heatStatusLabel = GetRequiredNode<Label>(HeatStatusLabelPath);
 		_heatBar = GetRequiredNode<ProgressBar>(HeatBarPath);
 		_runStatusLabel = GetRequiredNode<Label>(RunStatusLabelPath);
-		_goldLabel = GetRequiredNode<Label>(GoldLabelPath);
 		_deckPreviewButton = GetRequiredNode<Button>(DeckPreviewButtonPath);
-		_pauseButton = GetRequiredNode<Button>(PauseButtonPath);
 
-		if (panel is null
-			|| row is null
+		if (statsPanel is null
 			|| healthIcon is null
 			|| shieldIcon is null
 			|| heatIcon is null
 			|| _playerStatusLabel is null
+			|| _shieldLabel is null
 			|| _heatStatusLabel is null
 			|| _heatBar is null
 			|| _runStatusLabel is null
-			|| _goldLabel is null
-			|| _deckPreviewButton is null
-			|| _pauseButton is null)
+			|| _deckPreviewButton is null)
 		{
 			return false;
 		}
 
-		panel.AddThemeStyleboxOverride("panel", CreatePanelStyle());
-		panel.CustomMinimumSize = new Vector2(0, 58);
-		row.AddThemeConstantOverride("separation", 10);
+		statsPanel.AddThemeStyleboxOverride("panel", CreateModernPanelStyle());
 
 		if (!ConfigureSceneAuthoredTexture(healthIcon, TopResourceBarIconSize, TextureRect.StretchModeEnum.Scale)
 			|| !ConfigureSceneAuthoredTexture(shieldIcon, TopResourceBarIconSize, TextureRect.StretchModeEnum.Scale)
@@ -1226,26 +1227,29 @@ public partial class BattleHud : Control
 			return false;
 		}
 
-		ConfigureStatusLabel(_playerStatusLabel, LocalizationService.Format(LocalizationKeys.BattlePlayerStatus, "--", "--", "--"), 176);
-		ConfigureStatusLabel(_heatStatusLabel, LocalizationService.Format(LocalizationKeys.BattleHeatStatus, "--", "--"), 126);
-		ConfigureStatusLabel(_runStatusLabel, LocalizationService.Format(LocalizationKeys.BattleRunStatus, "-", "--"), 190);
-		ConfigureStatusLabel(_goldLabel, LocalizationService.Format(LocalizationKeys.BattleGoldStatus, 0), 84);
+		var uiFont = GD.Load<Font>(SiYuanFontPath);
+		ConfigureStatusLabel(_playerStatusLabel, LocalizationService.Format(LocalizationKeys.BattleHpStatus, "--", "--"), 120);
+		ConfigureStatusLabel(_shieldLabel, LocalizationService.Format(LocalizationKeys.BattleShieldStatus, "--"), 120);
+		ConfigureStatusLabel(_heatStatusLabel, LocalizationService.Format(LocalizationKeys.BattleHeatStatus, "--", "--"), 120);
 
 		_heatBar.MinValue = 0;
 		_heatBar.MaxValue = 100;
 		_heatBar.Value = 0;
-		_heatBar.CustomMinimumSize = new Vector2(110, 20);
+		_heatBar.CustomMinimumSize = new Vector2(80, 16);
 		_heatBar.ShowPercentage = false;
 
-		_deckPreviewButton.Text = LocalizationService.Text(LocalizationKeys.DeckPreviewOpen);
-		_deckPreviewButton.CustomMinimumSize = new Vector2(112, 34);
-		_deckPreviewButton.Pressed += OpenDeckPreview;
+		// 遭遇标题：居中纯文字，无边框
+		_runStatusLabel.HorizontalAlignment = HorizontalAlignment.Center;
+		_runStatusLabel.VerticalAlignment = VerticalAlignment.Center;
+		_runStatusLabel.AutowrapMode = TextServer.AutowrapMode.Off;
+		_runStatusLabel.AddThemeFontSizeOverride("font_size", 17);
+		_runStatusLabel.AddThemeColorOverride("font_color", new Color(0.92f, 0.88f, 0.8f, 0.9f));
+		if (uiFont != null) _runStatusLabel.AddThemeFontOverride("font", uiFont);
+		_runStatusLabel.Text = LocalizationService.Format(LocalizationKeys.BattleRunStatus, "-", "--");
 
-		_pauseButton.Text = LocalizationService.Text(LocalizationKeys.BattlePause);
-		_pauseButton.CustomMinimumSize = new Vector2(76, 34);
-		_pauseButton.Disabled = false;
-		_pauseButton.FocusMode = FocusModeEnum.All;
-		_pauseButton.Pressed += ToggleHudPause;
+		_deckPreviewButton.Text = LocalizationService.Text(LocalizationKeys.DeckPreviewOpen);
+		_deckPreviewButton.CustomMinimumSize = new Vector2(104, 30);
+		_deckPreviewButton.Pressed += OpenDeckPreview;
 		return true;
 	}
 
@@ -1256,7 +1260,7 @@ public partial class BattleHud : Control
 		_enemyRow = GetRequiredNode<HBoxContainer>(EnemyRowPath);
 		_enemyStatusLabel = GetRequiredNode<Label>(EnemyStatusLabelPath);
 		_feedbackLabel = GetRequiredNode<Label>(FeedbackLabelPath);
-		var progressPanel = GetRequiredNode<PanelContainer>(ProgressStatusPanelPath);
+		_progressPanel = GetRequiredNode<PanelContainer>(ProgressStatusPanelPath);
 		_progressStatusLabel = GetRequiredNode<Label>(ProgressStatusLabelPath);
 		_flowActionContainer = GetRequiredNode<HFlowContainer>(FlowActionContainerPath);
 
@@ -1265,7 +1269,7 @@ public partial class BattleHud : Control
 			|| _enemyRow is null
 			|| _enemyStatusLabel is null
 			|| _feedbackLabel is null
-			|| progressPanel is null
+			|| _progressPanel is null
 			|| _progressStatusLabel is null
 			|| _flowActionContainer is null)
 		{
@@ -1281,7 +1285,23 @@ public partial class BattleHud : Control
 		_whisperLabel.VerticalAlignment = VerticalAlignment.Center;
 		_whisperLabel.AutowrapMode = TextServer.AutowrapMode.WordSmart;
 		_whisperLabel.AddThemeFontSizeOverride("font_size", 24);
-		_whisperLabel.AddThemeColorOverride("font_color", new Color(1f, 0.78f, 0.78f, 0.95f));
+		_whisperLabel.AddThemeConstantOverride("line_spacing", 6);
+		var whisperBaseFont = GD.Load<Font>(SiYuanFontPath);
+		if (whisperBaseFont != null)
+		{
+			var whisperFontVar = new FontVariation
+			{
+				BaseFont = whisperBaseFont,
+				SpacingGlyph = 6,
+			};
+			_whisperLabel.AddThemeFontOverride("font", whisperFontVar);
+		}
+		_whisperLabel.AddThemeColorOverride("font_color", Colors.White);
+		var shimmerShader = GD.Load<Shader>("res://ui/shaders/text_shimmer_wave.gdshader");
+		if (shimmerShader != null)
+		{
+			_whisperLabel.Material = new ShaderMaterial { Shader = shimmerShader };
+		}
 
 		_enemyRow.Alignment = BoxContainer.AlignmentMode.Center;
 		_enemyRow.AddThemeConstantOverride("separation", 18);
@@ -1297,7 +1317,8 @@ public partial class BattleHud : Control
 		_feedbackLabel.AutowrapMode = TextServer.AutowrapMode.WordSmart;
 		_feedbackLabel.AddThemeColorOverride("font_color", new Color(0.86f, 0.9f, 0.92f, 0.95f));
 
-		progressPanel.AddThemeStyleboxOverride("panel", CreatePanelStyle());
+		_progressPanel.AddThemeStyleboxOverride("panel", CreateModernPanelStyle(6));
+		_progressPanel.Visible = false;
 		_progressStatusLabel.Text = LocalizationService.Text(LocalizationKeys.BattleProgressCombat);
 		_progressStatusLabel.AutowrapMode = TextServer.AutowrapMode.WordSmart;
 		_progressStatusLabel.VerticalAlignment = VerticalAlignment.Center;
@@ -1356,8 +1377,8 @@ public partial class BattleHud : Control
 		actionPointIcon.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
 
 		ConfigureStatusLabel(_actionPointLabel, LocalizationService.Format(LocalizationKeys.BattleActionPointStatus, "-", "-"), 104);
-		ConfigureStatusLabel(_drawPileLabel, LocalizationService.Format(LocalizationKeys.BattleDrawPileStatus, "--"), 104);
-		ConfigureStatusLabel(_discardPileLabel, LocalizationService.Format(LocalizationKeys.BattleDiscardPileStatus, "--"), 104);
+		_drawPileLabel.Visible = false;
+		_discardPileLabel.Visible = false;
 		_drawPilePreviewButton = CreatePilePreviewButton(
 			"DrawPilePreviewButton",
 			LocalizationService.Text(LocalizationKeys.DeckPreviewContextDraw),
@@ -1378,6 +1399,7 @@ public partial class BattleHud : Control
 
 		_actionColumn.CustomMinimumSize = new Vector2(154, 0);
 		_actionColumn.AddThemeConstantOverride("separation", 8);
+		ApplyModernButton(_endTurnButton);
 		_endTurnButton.Text = LocalizationService.Text(LocalizationKeys.BattleEndTurn);
 		_endTurnButton.CustomMinimumSize = new Vector2(132, 42);
 		_endTurnButton.Pressed += RequestEndTurn;
@@ -1458,7 +1480,7 @@ public partial class BattleHud : Control
 		var panel = InstantiateRequiredScene<PanelContainer>(EnemyPanelScenePath);
 		panel.Name = nodeName;
 		panel.CustomMinimumSize = new Vector2(148, 184);
-		panel.AddThemeStyleboxOverride("panel", CreatePanelStyle());
+		panel.AddThemeStyleboxOverride("panel", CreateModernPanelStyle());
 
 		var sprite = GetRequiredChild<TextureRect>(panel, "EnemyMargin/EnemyContent/EnemyArt");
 		var nameLabel = GetRequiredChild<Label>(panel, "EnemyMargin/EnemyContent/EnemyName");
@@ -2399,12 +2421,6 @@ public partial class BattleHud : Control
 	{
 		_isHudPaused = !_isHudPaused;
 		ClearCardDragState();
-		if (_pauseButton is not null)
-		{
-			_pauseButton.Text = _isHudPaused
-				? LocalizationService.Text(LocalizationKeys.PauseResume)
-				: LocalizationService.Text(LocalizationKeys.BattlePause);
-		}
 
 		if (_snapshot is not null)
 		{
@@ -2427,9 +2443,14 @@ public partial class BattleHud : Control
 			Disabled = _isHudPaused,
 		};
 		button.AddThemeFontSizeOverride("font_size", emphasized ? 15 : 13);
+		ApplyModernButton(button);
+		button.PivotOffset = button.CustomMinimumSize / 2f;
+		button.MouseEntered += () => StartInspectHover(button);
+		button.MouseExited += () => StopInspectHover(button);
 		button.Pressed += action;
 		_flowActionContainer.AddChild(button);
 		_flowActionButtons.Add(actionId, button);
+		if (_progressPanel is not null) _progressPanel.Visible = true;
 	}
 
 	private void ClearFlowActionButtons()
@@ -2451,6 +2472,31 @@ public partial class BattleHud : Control
 		}
 
 		_flowActionButtons.Clear();
+		if (_progressPanel is not null) _progressPanel.Visible = false;
+	}
+
+	private void StartInspectHover(Button button)
+	{
+		var tween = CreateTween();
+		tween.SetParallel();
+		tween.TweenProperty(button, "scale", new Vector2(1.06f, 1.06f), 0.15f)
+			.SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Back);
+		tween.TweenProperty(button, "rotation", Mathf.DegToRad(-1.5f), 0.15f)
+			.SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Sine);
+		tween.TweenProperty(button, "modulate", new Color(1.15f, 1.15f, 1.2f, 1f), 0.15f)
+			.SetEase(Tween.EaseType.Out);
+	}
+
+	private void StopInspectHover(Button button)
+	{
+		var tween = CreateTween();
+		tween.SetParallel();
+		tween.TweenProperty(button, "scale", Vector2.One, 0.2f)
+			.SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Sine);
+		tween.TweenProperty(button, "rotation", 0f, 0.2f)
+			.SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Sine);
+		tween.TweenProperty(button, "modulate", Colors.White, 0.2f)
+			.SetEase(Tween.EaseType.Out);
 	}
 
 	private void ShowRewardSelection(CombatSnapshot snapshot)
@@ -2763,13 +2809,13 @@ public partial class BattleHud : Control
 
 	private void ApplyEmptyState()
 	{
-		_playerStatusLabel.Text = LocalizationService.Format(LocalizationKeys.BattlePlayerStatus, "--", "--", "--");
+		_playerStatusLabel.Text = LocalizationService.Format(LocalizationKeys.BattleHpStatus, "--", "--");
+		if (_shieldLabel is not null) _shieldLabel.Text = LocalizationService.Format(LocalizationKeys.BattleShieldStatus, "--");
 		_heatStatusLabel.Text = LocalizationService.Format(LocalizationKeys.BattleHeatStatus, "--", "--");
 		_runStatusLabel.Text = LocalizationService.Format(LocalizationKeys.BattleRunStatus, "-", "--");
-		_goldLabel.Text = LocalizationService.Format(LocalizationKeys.BattleGoldStatus, "--");
 		_actionPointLabel.Text = LocalizationService.Format(LocalizationKeys.BattleActionPointStatus, "-", "-");
-		_drawPileLabel.Text = LocalizationService.Format(LocalizationKeys.BattleDrawPileStatus, "--");
-		_discardPileLabel.Text = LocalizationService.Format(LocalizationKeys.BattleDiscardPileStatus, "--");
+		_drawPilePreviewButton.Text = $"{LocalizationService.Text(LocalizationKeys.DeckPreviewContextDraw)} --";
+		_discardPilePreviewButton.Text = $"{LocalizationService.Text(LocalizationKeys.DeckPreviewContextDiscard)} --";
 		_heartMarkLabel.Visible = false;
 		_restraintEchoLabel.Visible = false;
 		_lowHealthEdge.Visible = false;
@@ -2891,6 +2937,61 @@ public partial class BattleHud : Control
 	private static Color CreatePlayerDamageFlashColor(float alpha)
 	{
 		return new Color(PlayerDamageFlashTint.R, PlayerDamageFlashTint.G, PlayerDamageFlashTint.B, alpha);
+	}
+
+	private void SpawnCombatFloats(IReadOnlyList<CombatEvent> events)
+	{
+		// Enemy damage floats
+		foreach (var evt in events)
+		{
+			if (evt.Type != CombatEventType.DamageDealt || evt.Amount <= 0)
+				continue;
+			var panel = FindEnemyPanel(evt.TargetId);
+			if (panel is null)
+				continue;
+			var panelRect = panel.GetGlobalRect();
+			SpawnFloatingLabel($"-{evt.Amount}", DamageFloatRed, panelRect.GetCenter() + new Vector2(60f, -120f));
+		}
+
+		// Player damage float
+		var totalPlayerDamage = events
+			.Where(e => e.Type == CombatEventType.PlayerDamaged && e.Amount > 0)
+			.Sum(e => e.Amount);
+		if (totalPlayerDamage > 0 && _playerStatusLabel is not null && IsInstanceValid(_playerStatusLabel))
+		{
+			SpawnFloatingLabel($"-{totalPlayerDamage}", DamageFloatRed, _playerStatusLabel.GetGlobalRect().GetCenter());
+		}
+
+		// Heat decrease float
+		var totalHeatDrop = events
+			.Where(e => e.Type == CombatEventType.HeatChanged && e.Amount < 0)
+			.Sum(e => e.Amount);
+		if (totalHeatDrop < 0 && _heatBar is not null && IsInstanceValid(_heatBar))
+		{
+			SpawnFloatingLabel(totalHeatDrop.ToString(), EchoBlue, _heatBar.GetGlobalRect().GetCenter(), fontSize: 18);
+		}
+	}
+
+	private PanelContainer FindEnemyPanel(string enemyId)
+	{
+		// Search _enemyPanels (always fresh after RefreshEnemies) to avoid stale QueueFree'd nodes.
+		var targetName = $"Enemy_{enemyId}";
+		var panel = _enemyPanels.FirstOrDefault(p => p is not null && IsInstanceValid(p) && p.Name == targetName);
+		if (panel is not null)
+			return panel;
+		// Finale boss fallback: boss panel is named differently but is the only entry.
+		return _enemyPanels.Count > 0 && IsInstanceValid(_enemyPanels[0]) ? _enemyPanels[0] : null;
+	}
+
+	private void SpawnFloatingLabel(string text, Color color, Vector2 globalCenter, int fontSize = 22)
+	{
+		var floatingLabel = new FloatingLabel();
+		AddChild(floatingLabel);
+		floatingLabel.Init(text, color, fontSize);
+		// Set GlobalPosition after AddChild so Godot resolves local coords correctly.
+		// Offset by half the label size (80×36) to center the text on the target point.
+		floatingLabel.GlobalPosition = globalCenter - new Vector2(40f, 18f);
+		floatingLabel.StartAnimation();
 	}
 
 	private void AdvanceRunToFinaleEntrance()
@@ -3785,6 +3886,39 @@ public partial class BattleHud : Control
 		return panel;
 	}
 
+	private static StyleBoxFlat CreateModernPanelStyle(int cornerRadius = 8)
+	{
+		var style = new StyleBoxFlat
+		{
+			BgColor = new Color(0.08f, 0.09f, 0.12f, 0.72f),
+			BorderColor = new Color(1f, 1f, 1f, 0.12f),
+		};
+		style.SetBorderWidthAll(1);
+		style.SetCornerRadiusAll(cornerRadius);
+		return style;
+	}
+
+	private static void ApplyModernButton(Button button, int cornerRadius = 6)
+	{
+		button.AddThemeStyleboxOverride("normal", CreateModernButtonStyle(new Color(0.12f, 0.13f, 0.17f, 0.75f), cornerRadius));
+		button.AddThemeStyleboxOverride("hover", CreateModernButtonStyle(new Color(0.18f, 0.20f, 0.26f, 0.82f), cornerRadius));
+		button.AddThemeStyleboxOverride("pressed", CreateModernButtonStyle(new Color(0.06f, 0.07f, 0.10f, 0.85f), cornerRadius));
+		button.AddThemeStyleboxOverride("disabled", CreateModernButtonStyle(new Color(0.10f, 0.10f, 0.13f, 0.5f), cornerRadius));
+		button.AddThemeStyleboxOverride("focus", new StyleBoxEmpty());
+	}
+
+	private static StyleBoxFlat CreateModernButtonStyle(Color bgColor, int cornerRadius)
+	{
+		var style = new StyleBoxFlat
+		{
+			BgColor = bgColor,
+			BorderColor = new Color(1f, 1f, 1f, 0.1f),
+		};
+		style.SetBorderWidthAll(1);
+		style.SetCornerRadiusAll(cornerRadius);
+		return style;
+	}
+
 	private static StyleBoxFlat CreatePanelStyle()
 	{
 		var style = new StyleBoxFlat
@@ -3924,7 +4058,6 @@ public partial class BattleHud : Control
 			CustomMinimumSize = new Vector2(104, 28),
 			FocusMode = FocusModeEnum.All,
 		};
-		button.AddThemeFontSizeOverride("font_size", 12);
 		button.Pressed += pressed;
 		return button;
 	}

@@ -51,6 +51,8 @@ UI_TOAST_READY,UI placeholder ready.,UI 占位已就绪。
 UI_TOAST_PAUSED,Game paused.,游戏已暂停。
 UI_TOAST_RESUMED,Game resumed.,游戏已继续。
 UI_BATTLE_PLAYER_STATUS,HP {0}/{1}  Block {2},生命 {0}/{1}  护盾 {2}
+UI_BATTLE_HP_STATUS,HP {0}/{1},生命 {0}/{1}
+UI_BATTLE_SHIELD_STATUS,Block {0},护盾 {0}
 UI_BATTLE_HEAT_STATUS,Heat {0}/100  {1},热值 {0}/100  {1}
 UI_BATTLE_RUN_STATUS,Layer {0}  {1},第 {0} 层  {1}
 UI_BATTLE_GOLD_STATUS,Gold {0},金币 {0}
