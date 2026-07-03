@@ -173,6 +173,7 @@ public partial class BattleHud : Control
 	private Label _restraintEchoLabel;
 	private Label _whisperLabel;
 	private Label _feedbackLabel;
+	private PanelContainer _progressPanel;
 	private Label _progressStatusLabel;
 	private HFlowContainer _flowActionContainer;
 	private Control _rewardSelectionOverlay;
@@ -1259,7 +1260,7 @@ public partial class BattleHud : Control
 		_enemyRow = GetRequiredNode<HBoxContainer>(EnemyRowPath);
 		_enemyStatusLabel = GetRequiredNode<Label>(EnemyStatusLabelPath);
 		_feedbackLabel = GetRequiredNode<Label>(FeedbackLabelPath);
-		var progressPanel = GetRequiredNode<PanelContainer>(ProgressStatusPanelPath);
+		_progressPanel = GetRequiredNode<PanelContainer>(ProgressStatusPanelPath);
 		_progressStatusLabel = GetRequiredNode<Label>(ProgressStatusLabelPath);
 		_flowActionContainer = GetRequiredNode<HFlowContainer>(FlowActionContainerPath);
 
@@ -1268,7 +1269,7 @@ public partial class BattleHud : Control
 			|| _enemyRow is null
 			|| _enemyStatusLabel is null
 			|| _feedbackLabel is null
-			|| progressPanel is null
+			|| _progressPanel is null
 			|| _progressStatusLabel is null
 			|| _flowActionContainer is null)
 		{
@@ -1316,7 +1317,8 @@ public partial class BattleHud : Control
 		_feedbackLabel.AutowrapMode = TextServer.AutowrapMode.WordSmart;
 		_feedbackLabel.AddThemeColorOverride("font_color", new Color(0.86f, 0.9f, 0.92f, 0.95f));
 
-		progressPanel.AddThemeStyleboxOverride("panel", CreateModernPanelStyle(6));
+		_progressPanel.AddThemeStyleboxOverride("panel", CreateModernPanelStyle(6));
+		_progressPanel.Visible = false;
 		_progressStatusLabel.Text = LocalizationService.Text(LocalizationKeys.BattleProgressCombat);
 		_progressStatusLabel.AutowrapMode = TextServer.AutowrapMode.WordSmart;
 		_progressStatusLabel.VerticalAlignment = VerticalAlignment.Center;
@@ -2441,9 +2443,14 @@ public partial class BattleHud : Control
 			Disabled = _isHudPaused,
 		};
 		button.AddThemeFontSizeOverride("font_size", emphasized ? 15 : 13);
+		ApplyModernButton(button);
+		button.PivotOffset = button.CustomMinimumSize / 2f;
+		button.MouseEntered += () => StartInspectHover(button);
+		button.MouseExited += () => StopInspectHover(button);
 		button.Pressed += action;
 		_flowActionContainer.AddChild(button);
 		_flowActionButtons.Add(actionId, button);
+		if (_progressPanel is not null) _progressPanel.Visible = true;
 	}
 
 	private void ClearFlowActionButtons()
@@ -2465,6 +2472,31 @@ public partial class BattleHud : Control
 		}
 
 		_flowActionButtons.Clear();
+		if (_progressPanel is not null) _progressPanel.Visible = false;
+	}
+
+	private void StartInspectHover(Button button)
+	{
+		var tween = CreateTween();
+		tween.SetParallel();
+		tween.TweenProperty(button, "scale", new Vector2(1.06f, 1.06f), 0.15f)
+			.SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Back);
+		tween.TweenProperty(button, "rotation", Mathf.DegToRad(-1.5f), 0.15f)
+			.SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Sine);
+		tween.TweenProperty(button, "modulate", new Color(1.15f, 1.15f, 1.2f, 1f), 0.15f)
+			.SetEase(Tween.EaseType.Out);
+	}
+
+	private void StopInspectHover(Button button)
+	{
+		var tween = CreateTween();
+		tween.SetParallel();
+		tween.TweenProperty(button, "scale", Vector2.One, 0.2f)
+			.SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Sine);
+		tween.TweenProperty(button, "rotation", 0f, 0.2f)
+			.SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Sine);
+		tween.TweenProperty(button, "modulate", Colors.White, 0.2f)
+			.SetEase(Tween.EaseType.Out);
 	}
 
 	private void ShowRewardSelection(CombatSnapshot snapshot)
