@@ -1284,7 +1284,23 @@ public partial class BattleHud : Control
 		_whisperLabel.VerticalAlignment = VerticalAlignment.Center;
 		_whisperLabel.AutowrapMode = TextServer.AutowrapMode.WordSmart;
 		_whisperLabel.AddThemeFontSizeOverride("font_size", 24);
-		_whisperLabel.AddThemeColorOverride("font_color", new Color(1f, 0.78f, 0.78f, 0.95f));
+		_whisperLabel.AddThemeConstantOverride("line_spacing", 6);
+		var whisperBaseFont = GD.Load<Font>(SiYuanFontPath);
+		if (whisperBaseFont != null)
+		{
+			var whisperFontVar = new FontVariation
+			{
+				BaseFont = whisperBaseFont,
+				SpacingGlyph = 6,
+			};
+			_whisperLabel.AddThemeFontOverride("font", whisperFontVar);
+		}
+		_whisperLabel.AddThemeColorOverride("font_color", Colors.White);
+		var shimmerShader = GD.Load<Shader>("res://ui/shaders/text_shimmer_wave.gdshader");
+		if (shimmerShader != null)
+		{
+			_whisperLabel.Material = new ShaderMaterial { Shader = shimmerShader };
+		}
 
 		_enemyRow.Alignment = BoxContainer.AlignmentMode.Center;
 		_enemyRow.AddThemeConstantOverride("separation", 18);
