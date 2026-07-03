@@ -59,6 +59,8 @@ public static class LocalizationKeys
 
     // 正式战斗 HUD 状态与控件文案。
     public const string BattlePlayerStatus = "UI_BATTLE_PLAYER_STATUS";
+    public const string BattleHpStatus = "UI_BATTLE_HP_STATUS";
+    public const string BattleShieldStatus = "UI_BATTLE_SHIELD_STATUS";
     public const string BattleHeatStatus = "UI_BATTLE_HEAT_STATUS";
     public const string BattleRunStatus = "UI_BATTLE_RUN_STATUS";
     public const string BattleGoldStatus = "UI_BATTLE_GOLD_STATUS";

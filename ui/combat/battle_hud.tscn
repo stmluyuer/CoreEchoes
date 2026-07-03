@@ -113,90 +113,12 @@ theme_override_constants/margin_bottom = 14
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="TopResourceBar" type="PanelContainer" parent="BattleHudRoot/BattleHudColumns" unique_id=1560463789]
-custom_minimum_size = Vector2(0, 58)
+[node name="EncounterLabel" type="Label" parent="BattleHudRoot/BattleHudColumns" unique_id=300001001]
 layout_mode = 2
-
-[node name="Margin" type="MarginContainer" parent="BattleHudRoot/BattleHudColumns/TopResourceBar" unique_id=287388114]
-layout_mode = 2
-theme_override_constants/margin_left = 14
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 14
-theme_override_constants/margin_bottom = 8
-
-[node name="TopResourceRow" type="HBoxContainer" parent="BattleHudRoot/BattleHudColumns/TopResourceBar/Margin" unique_id=444221180]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="HealthBarIcon" type="TextureRect" parent="BattleHudRoot/BattleHudColumns/TopResourceBar/Margin/TopResourceRow" unique_id=1356657420]
-custom_minimum_size = Vector2(44, 14)
-layout_mode = 2
+text = "第 - 层  --"
+horizontal_alignment = 1
+vertical_alignment = 1
 mouse_filter = 2
-texture = ExtResource("2_health_bar")
-expand_mode = 1
-
-[node name="PlayerStatus" type="Label" parent="BattleHudRoot/BattleHudColumns/TopResourceBar/Margin/TopResourceRow" unique_id=1094492089]
-custom_minimum_size = Vector2(176, 0)
-layout_mode = 2
-text = "生命 --/-- 护盾 --"
-vertical_alignment = 1
-clip_text = true
-
-[node name="ShieldBarIcon" type="TextureRect" parent="BattleHudRoot/BattleHudColumns/TopResourceBar/Margin/TopResourceRow" unique_id=2144937190]
-custom_minimum_size = Vector2(44, 14)
-layout_mode = 2
-mouse_filter = 2
-texture = ExtResource("3_shield_bar")
-expand_mode = 1
-
-[node name="HeatBarIcon" type="TextureRect" parent="BattleHudRoot/BattleHudColumns/TopResourceBar/Margin/TopResourceRow" unique_id=1775219718]
-custom_minimum_size = Vector2(44, 14)
-layout_mode = 2
-mouse_filter = 2
-texture = ExtResource("4_heat_bar")
-expand_mode = 1
-
-[node name="HeatStatus" type="Label" parent="BattleHudRoot/BattleHudColumns/TopResourceBar/Margin/TopResourceRow" unique_id=1696390853]
-custom_minimum_size = Vector2(126, 0)
-layout_mode = 2
-text = "热值 --/100 --"
-vertical_alignment = 1
-clip_text = true
-
-[node name="HeatBar" type="ProgressBar" parent="BattleHudRoot/BattleHudColumns/TopResourceBar/Margin/TopResourceRow" unique_id=1462521219]
-custom_minimum_size = Vector2(110, 20)
-layout_mode = 2
-show_percentage = false
-
-[node name="RunStatus" type="Label" parent="BattleHudRoot/BattleHudColumns/TopResourceBar/Margin/TopResourceRow" unique_id=745252974]
-custom_minimum_size = Vector2(190, 0)
-layout_mode = 2
-text = "第 - 层 --"
-vertical_alignment = 1
-clip_text = true
-
-[node name="GoldStatus" type="Label" parent="BattleHudRoot/BattleHudColumns/TopResourceBar/Margin/TopResourceRow" unique_id=1200063526]
-custom_minimum_size = Vector2(84, 0)
-layout_mode = 2
-text = "金币 --"
-vertical_alignment = 1
-clip_text = true
-
-[node name="Spacer" type="Control" parent="BattleHudRoot/BattleHudColumns/TopResourceBar/Margin/TopResourceRow" unique_id=723112622]
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="DeckPreviewButton" type="Button" parent="BattleHudRoot/BattleHudColumns/TopResourceBar/Margin/TopResourceRow" unique_id=1554222274]
-custom_minimum_size = Vector2(112, 34)
-layout_mode = 2
-text = "查看牌组"
-
-[node name="PauseButton" type="Button" parent="BattleHudRoot/BattleHudColumns/TopResourceBar/Margin/TopResourceRow" unique_id=1282187649]
-custom_minimum_size = Vector2(76, 34)
-layout_mode = 2
-focus_mode = 0
-disabled = true
-text = "暂停"
 
 [node name="FirstPersonBattlefield" type="Control" parent="BattleHudRoot/BattleHudColumns" unique_id=1348432204]
 custom_minimum_size = Vector2(0, 132)
@@ -344,6 +266,11 @@ text = "弃牌 --"
 vertical_alignment = 1
 clip_text = true
 
+[node name="DeckPreviewButton" type="Button" parent="BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow/PileColumn" unique_id=300001015]
+custom_minimum_size = Vector2(104, 30)
+layout_mode = 2
+text = "查看牌组"
+
 [node name="HandFan" type="Control" parent="BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow" unique_id=1615030583]
 custom_minimum_size = Vector2(700, 150)
 layout_mode = 2
@@ -385,6 +312,87 @@ visible = false
 layout_mode = 2
 text = "回响 0"
 autowrap_mode = 3
+
+[node name="StatsPanel" type="PanelContainer" parent="." unique_id=300001002]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 14.0
+offset_top = 14.0
+offset_right = 220.0
+offset_bottom = 136.0
+grow_horizontal = 1
+grow_vertical = 1
+
+[node name="StatsMargin" type="MarginContainer" parent="StatsPanel" unique_id=300001003]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="StatsColumn" type="VBoxContainer" parent="StatsPanel/StatsMargin" unique_id=300001004]
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="HpRow" type="HBoxContainer" parent="StatsPanel/StatsMargin/StatsColumn" unique_id=300001005]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="HealthBarIcon" type="TextureRect" parent="StatsPanel/StatsMargin/StatsColumn/HpRow" unique_id=300001006]
+custom_minimum_size = Vector2(44, 14)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("2_health_bar")
+expand_mode = 1
+
+[node name="PlayerStatus" type="Label" parent="StatsPanel/StatsMargin/StatsColumn/HpRow" unique_id=300001007]
+layout_mode = 2
+text = "生命 --/--"
+vertical_alignment = 1
+
+[node name="ShieldRow" type="HBoxContainer" parent="StatsPanel/StatsMargin/StatsColumn" unique_id=300001008]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ShieldBarIcon" type="TextureRect" parent="StatsPanel/StatsMargin/StatsColumn/ShieldRow" unique_id=300001009]
+custom_minimum_size = Vector2(44, 14)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("3_shield_bar")
+expand_mode = 1
+
+[node name="ShieldStatus" type="Label" parent="StatsPanel/StatsMargin/StatsColumn/ShieldRow" unique_id=300001010]
+layout_mode = 2
+text = "护盾 --"
+vertical_alignment = 1
+
+[node name="HeatRow" type="HBoxContainer" parent="StatsPanel/StatsMargin/StatsColumn" unique_id=300001011]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="HeatBarIcon" type="TextureRect" parent="StatsPanel/StatsMargin/StatsColumn/HeatRow" unique_id=300001012]
+custom_minimum_size = Vector2(44, 14)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("4_heat_bar")
+expand_mode = 1
+
+[node name="HeatStatus" type="Label" parent="StatsPanel/StatsMargin/StatsColumn/HeatRow" unique_id=300001013]
+layout_mode = 2
+text = "热值 --/100 --"
+vertical_alignment = 1
+
+[node name="HeatBar" type="ProgressBar" parent="StatsPanel/StatsMargin/StatsColumn/HeatRow" unique_id=300001014]
+custom_minimum_size = Vector2(80, 16)
+layout_mode = 2
+size_flags_vertical = 4
+show_percentage = false
 
 [node name="PlayerDamageFlashOverlay" type="ColorRect" parent="." unique_id=148895169]
 visible = false
