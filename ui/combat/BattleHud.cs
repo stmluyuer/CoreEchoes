@@ -1216,7 +1216,7 @@ public partial class BattleHud : Control
 			return false;
 		}
 
-		statsPanel.AddThemeStyleboxOverride("panel", CreatePanelStyle());
+		statsPanel.AddThemeStyleboxOverride("panel", CreateModernPanelStyle());
 
 		if (!ConfigureSceneAuthoredTexture(healthIcon, TopResourceBarIconSize, TextureRect.StretchModeEnum.Scale)
 			|| !ConfigureSceneAuthoredTexture(shieldIcon, TopResourceBarIconSize, TextureRect.StretchModeEnum.Scale)
@@ -1297,7 +1297,7 @@ public partial class BattleHud : Control
 		_feedbackLabel.AutowrapMode = TextServer.AutowrapMode.WordSmart;
 		_feedbackLabel.AddThemeColorOverride("font_color", new Color(0.86f, 0.9f, 0.92f, 0.95f));
 
-		progressPanel.AddThemeStyleboxOverride("panel", CreatePanelStyle());
+		progressPanel.AddThemeStyleboxOverride("panel", CreateModernPanelStyle(6));
 		_progressStatusLabel.Text = LocalizationService.Text(LocalizationKeys.BattleProgressCombat);
 		_progressStatusLabel.AutowrapMode = TextServer.AutowrapMode.WordSmart;
 		_progressStatusLabel.VerticalAlignment = VerticalAlignment.Center;
@@ -1378,6 +1378,7 @@ public partial class BattleHud : Control
 
 		_actionColumn.CustomMinimumSize = new Vector2(154, 0);
 		_actionColumn.AddThemeConstantOverride("separation", 8);
+		ApplyModernButton(_endTurnButton);
 		_endTurnButton.Text = LocalizationService.Text(LocalizationKeys.BattleEndTurn);
 		_endTurnButton.CustomMinimumSize = new Vector2(132, 42);
 		_endTurnButton.Pressed += RequestEndTurn;
@@ -1458,7 +1459,7 @@ public partial class BattleHud : Control
 		var panel = InstantiateRequiredScene<PanelContainer>(EnemyPanelScenePath);
 		panel.Name = nodeName;
 		panel.CustomMinimumSize = new Vector2(148, 184);
-		panel.AddThemeStyleboxOverride("panel", CreatePanelStyle());
+		panel.AddThemeStyleboxOverride("panel", CreateModernPanelStyle());
 
 		var sprite = GetRequiredChild<TextureRect>(panel, "EnemyMargin/EnemyContent/EnemyArt");
 		var nameLabel = GetRequiredChild<Label>(panel, "EnemyMargin/EnemyContent/EnemyName");
@@ -3832,6 +3833,39 @@ public partial class BattleHud : Control
 		var panel = new PanelContainer { Name = name };
 		panel.AddThemeStyleboxOverride("panel", CreatePanelStyle());
 		return panel;
+	}
+
+	private static StyleBoxFlat CreateModernPanelStyle(int cornerRadius = 8)
+	{
+		var style = new StyleBoxFlat
+		{
+			BgColor = new Color(0.08f, 0.09f, 0.12f, 0.72f),
+			BorderColor = new Color(1f, 1f, 1f, 0.12f),
+		};
+		style.SetBorderWidthAll(1);
+		style.SetCornerRadiusAll(cornerRadius);
+		return style;
+	}
+
+	private static void ApplyModernButton(Button button, int cornerRadius = 6)
+	{
+		button.AddThemeStyleboxOverride("normal", CreateModernButtonStyle(new Color(0.12f, 0.13f, 0.17f, 0.75f), cornerRadius));
+		button.AddThemeStyleboxOverride("hover", CreateModernButtonStyle(new Color(0.18f, 0.20f, 0.26f, 0.82f), cornerRadius));
+		button.AddThemeStyleboxOverride("pressed", CreateModernButtonStyle(new Color(0.06f, 0.07f, 0.10f, 0.85f), cornerRadius));
+		button.AddThemeStyleboxOverride("disabled", CreateModernButtonStyle(new Color(0.10f, 0.10f, 0.13f, 0.5f), cornerRadius));
+		button.AddThemeStyleboxOverride("focus", new StyleBoxEmpty());
+	}
+
+	private static StyleBoxFlat CreateModernButtonStyle(Color bgColor, int cornerRadius)
+	{
+		var style = new StyleBoxFlat
+		{
+			BgColor = bgColor,
+			BorderColor = new Color(1f, 1f, 1f, 0.1f),
+		};
+		style.SetBorderWidthAll(1);
+		style.SetCornerRadiusAll(cornerRadius);
+		return style;
 	}
 
 	private static StyleBoxFlat CreatePanelStyle()
