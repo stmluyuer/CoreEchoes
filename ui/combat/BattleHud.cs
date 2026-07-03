@@ -28,6 +28,7 @@ public partial class BattleHud : Control
 	private static readonly Color HeartRedDim = new(0.24f, 0.035f, 0.045f, 0.92f);
 	private static readonly Color EchoBlue = new(0.25f, 0.66f, 0.92f, 1f);
 	private static readonly Color FrostText = new(0.82f, 0.94f, 1f, 1f);
+	private static readonly Color DamageFloatRed = new(0.95f, 0.18f, 0.18f, 1f);
 	private static readonly Vector2 TopResourceBarIconSize = new(44, 14);
 	private static readonly Vector2 HandCardSize = new(112, 126);
 	private static readonly Vector2 HandFanMinimumSize = new(700, 150);
@@ -737,6 +738,11 @@ public partial class BattleHud : Control
 		if (result.Accepted && result.Events.Any(item => item.Type == CombatEventType.PlayerDamaged))
 		{
 			ShowPlayerDamageFlash();
+		}
+
+		if (result.Accepted)
+		{
+			SpawnCombatFloats(result.Events);
 		}
 
 		PlayFeedbackAudio(result);
@@ -2891,6 +2897,61 @@ public partial class BattleHud : Control
 	private static Color CreatePlayerDamageFlashColor(float alpha)
 	{
 		return new Color(PlayerDamageFlashTint.R, PlayerDamageFlashTint.G, PlayerDamageFlashTint.B, alpha);
+	}
+
+	private void SpawnCombatFloats(IReadOnlyList<CombatEvent> events)
+	{
+		// Enemy damage floats
+		foreach (var evt in events)
+		{
+			if (evt.Type != CombatEventType.DamageDealt || evt.Amount <= 0)
+				continue;
+			var panel = FindEnemyPanel(evt.TargetId);
+			if (panel is null)
+				continue;
+			var panelRect = panel.GetGlobalRect();
+			SpawnFloatingLabel($"-{evt.Amount}", DamageFloatRed, panelRect.GetCenter() + new Vector2(60f, -120f));
+		}
+
+		// Player damage float
+		var totalPlayerDamage = events
+			.Where(e => e.Type == CombatEventType.PlayerDamaged && e.Amount > 0)
+			.Sum(e => e.Amount);
+		if (totalPlayerDamage > 0 && _playerStatusLabel is not null && IsInstanceValid(_playerStatusLabel))
+		{
+			SpawnFloatingLabel($"-{totalPlayerDamage}", DamageFloatRed, _playerStatusLabel.GetGlobalRect().GetCenter());
+		}
+
+		// Heat decrease float
+		var totalHeatDrop = events
+			.Where(e => e.Type == CombatEventType.HeatChanged && e.Amount < 0)
+			.Sum(e => e.Amount);
+		if (totalHeatDrop < 0 && _heatBar is not null && IsInstanceValid(_heatBar))
+		{
+			SpawnFloatingLabel(totalHeatDrop.ToString(), EchoBlue, _heatBar.GetGlobalRect().GetCenter(), fontSize: 18);
+		}
+	}
+
+	private PanelContainer FindEnemyPanel(string enemyId)
+	{
+		// Search _enemyPanels (always fresh after RefreshEnemies) to avoid stale QueueFree'd nodes.
+		var targetName = $"Enemy_{enemyId}";
+		var panel = _enemyPanels.FirstOrDefault(p => p is not null && IsInstanceValid(p) && p.Name == targetName);
+		if (panel is not null)
+			return panel;
+		// Finale boss fallback: boss panel is named differently but is the only entry.
+		return _enemyPanels.Count > 0 && IsInstanceValid(_enemyPanels[0]) ? _enemyPanels[0] : null;
+	}
+
+	private void SpawnFloatingLabel(string text, Color color, Vector2 globalCenter, int fontSize = 22)
+	{
+		var floatingLabel = new FloatingLabel();
+		AddChild(floatingLabel);
+		floatingLabel.Init(text, color, fontSize);
+		// Set GlobalPosition after AddChild so Godot resolves local coords correctly.
+		// Offset by half the label size (80×36) to center the text on the target point.
+		floatingLabel.GlobalPosition = globalCenter - new Vector2(40f, 18f);
+		floatingLabel.StartAnimation();
 	}
 
 	private void AdvanceRunToFinaleEntrance()
