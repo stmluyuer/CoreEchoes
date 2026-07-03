@@ -706,8 +706,8 @@ public partial class BattleHud : Control
 			snapshot.Player.ActionPoints,
 			snapshot.Player.MaxActionPoints
 		);
-		_drawPileLabel.Text = LocalizationService.Format(LocalizationKeys.BattleDrawPileStatus, snapshot.DrawPileCount);
-		_discardPileLabel.Text = LocalizationService.Format(LocalizationKeys.BattleDiscardPileStatus, snapshot.DiscardPileCount);
+		_drawPilePreviewButton.Text = $"{LocalizationService.Text(LocalizationKeys.DeckPreviewContextDraw)} {snapshot.DrawPileCount}";
+		_discardPilePreviewButton.Text = $"{LocalizationService.Text(LocalizationKeys.DeckPreviewContextDiscard)} {snapshot.DiscardPileCount}";
 		_endTurnButton.Disabled = _isHudPaused
 			|| snapshot.Outcome != CombatOutcome.InProgress
 			|| snapshot.Phase != CombatPhase.PlayerTurn;
@@ -1375,8 +1375,8 @@ public partial class BattleHud : Control
 		actionPointIcon.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
 
 		ConfigureStatusLabel(_actionPointLabel, LocalizationService.Format(LocalizationKeys.BattleActionPointStatus, "-", "-"), 104);
-		ConfigureStatusLabel(_drawPileLabel, LocalizationService.Format(LocalizationKeys.BattleDrawPileStatus, "--"), 104);
-		ConfigureStatusLabel(_discardPileLabel, LocalizationService.Format(LocalizationKeys.BattleDiscardPileStatus, "--"), 104);
+		_drawPileLabel.Visible = false;
+		_discardPileLabel.Visible = false;
 		_drawPilePreviewButton = CreatePilePreviewButton(
 			"DrawPilePreviewButton",
 			LocalizationService.Text(LocalizationKeys.DeckPreviewContextDraw),
@@ -2782,8 +2782,8 @@ public partial class BattleHud : Control
 		_heatStatusLabel.Text = LocalizationService.Format(LocalizationKeys.BattleHeatStatus, "--", "--");
 		_runStatusLabel.Text = LocalizationService.Format(LocalizationKeys.BattleRunStatus, "-", "--");
 		_actionPointLabel.Text = LocalizationService.Format(LocalizationKeys.BattleActionPointStatus, "-", "-");
-		_drawPileLabel.Text = LocalizationService.Format(LocalizationKeys.BattleDrawPileStatus, "--");
-		_discardPileLabel.Text = LocalizationService.Format(LocalizationKeys.BattleDiscardPileStatus, "--");
+		_drawPilePreviewButton.Text = $"{LocalizationService.Text(LocalizationKeys.DeckPreviewContextDraw)} --";
+		_discardPilePreviewButton.Text = $"{LocalizationService.Text(LocalizationKeys.DeckPreviewContextDiscard)} --";
 		_heartMarkLabel.Visible = false;
 		_restraintEchoLabel.Visible = false;
 		_lowHealthEdge.Visible = false;
@@ -4026,7 +4026,6 @@ public partial class BattleHud : Control
 			CustomMinimumSize = new Vector2(104, 28),
 			FocusMode = FocusModeEnum.All,
 		};
-		button.AddThemeFontSizeOverride("font_size", 12);
 		button.Pressed += pressed;
 		return button;
 	}
