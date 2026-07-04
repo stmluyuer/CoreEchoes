@@ -5,6 +5,8 @@
 ## 文档列表
 
 - [ART_TASKS.md](./ART_TASKS.md)：美术需求分配，当前按 `美术A / 美术B / 美术C` 占位。
+- [CARD_UI_STYLE_GUIDE.md](./CARD_UI_STYLE_GUIDE.md)：卡牌 UI 视觉结构、卡框分层、绿幕切图和 Godot 落地规范。
+- [ENEMY_ART_STYLE_GUIDE.md](./ENEMY_ART_STYLE_GUIDE.md)：敌人和 Boss 的“地心矿晶硬边风”、生成基准、交付尺寸和验收规范。
 - [AUDIO_TASKS.md](./AUDIO_TASKS.md)：音效和 BGM 需求分配，当前按 `音效A` 占位。
 - [PROGRAM_TASKS.md](./PROGRAM_TASKS.md)：程序需求分配，当前按 `主程序 / 副程序` 占位；副程序不碰核心模块。
 - [LEVEL_PLAN.md](./LEVEL_PLAN.md)：阶段、关卡和内容压缩规划。

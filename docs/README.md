@@ -83,6 +83,8 @@
 - [tasks/logs/](./tasks/logs/)：按年月存放 `game-task-log-manager` 产出的任务日志源文件。
 - [production/README.md](./production/README.md)：制作需求目录说明。
 - [production/ART_TASKS.md](./production/ART_TASKS.md)：美术资源需求和 3 位美术的初始分工。
+- [production/CARD_UI_STYLE_GUIDE.md](./production/CARD_UI_STYLE_GUIDE.md)：卡牌 UI 视觉结构、卡框分层、绿幕切图和 Godot 落地规范。
+- [production/ENEMY_ART_STYLE_GUIDE.md](./production/ENEMY_ART_STYLE_GUIDE.md)：敌人和 Boss 的“地心矿晶硬边风”、AI 生成锚点和无背景交付规范。
 - [production/AUDIO_TASKS.md](./production/AUDIO_TASKS.md)：音效 / BGM 需求和 1 位音效的初始分工。
 - [production/PROGRAM_TASKS.md](./production/PROGRAM_TASKS.md)：程序需求和 2 位程序的初始分工。
 - [production/LEVEL_PLAN.md](./production/LEVEL_PLAN.md)：阶段、关卡、机制和可砍内容规划。
