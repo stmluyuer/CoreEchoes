@@ -1552,29 +1552,15 @@ public partial class BattleHud : Control
 		ConfigureCenteredLabel(statusLabel, statusText, visibleEnemyCount >= 3 ? 10 : 12);
 		statusLabel.Visible = !string.IsNullOrWhiteSpace(statusText);
 		statusLabel.AddThemeColorOverride("font_color", EchoBlue);
+		var infoPlateHeight = statusLabel.Visible ? 94f : 72f;
+		infoPlate.CustomMinimumSize = new Vector2(0, infoPlateHeight);
+		infoPlate.OffsetTop = -(infoPlateHeight + 4f);
 
 		_enemyRow.AddChild(panel);
 		_enemyPanels.Add(panel);
 		_visibleEnemyTexturePaths.Add(texturePath);
 	}
 
-	private void RefreshHand(CombatSnapshot snapshot)
-	{
-		ClearHandCardTweens();
-		_hoveredCardButton = null;
-
-		foreach (var button in _cardButtons)
-		{
-			button.QueueFree();
-		var infoPlateHeight = statusLabel.Visible ? 94f : 72f;
-		infoPlate.CustomMinimumSize = new Vector2(0, infoPlateHeight);
-		infoPlate.OffsetTop = -(infoPlateHeight + 4f);
-		}
-
-		_cardButtons.Clear();
-
-		if (!ShouldShowCombatHand(snapshot))
-		{
 	private static void ConfigureEnemyPanelLayout(PanelContainer panel, TextureRect sprite, int visibleEnemyCount)
 	{
 		panel.CustomMinimumSize = GetEnemyPanelSize(visibleEnemyCount);
@@ -1595,6 +1581,20 @@ public partial class BattleHud : Control
 		_ => new Vector2(170, 140),
 	};
 
+	private void RefreshHand(CombatSnapshot snapshot)
+	{
+		ClearHandCardTweens();
+		_hoveredCardButton = null;
+
+		foreach (var button in _cardButtons)
+		{
+			button.QueueFree();
+		}
+
+		_cardButtons.Clear();
+
+		if (!ShouldShowCombatHand(snapshot))
+		{
 			return;
 		}
 

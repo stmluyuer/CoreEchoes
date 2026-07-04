@@ -196,11 +196,11 @@ public partial class BattleHudSmokeValidation : Control
         Assert(!_hud.DragPreviewVisibleForSmokeTest, "Accepted drag play should clear the card preview.");
         Assert(_hud.ActionStatusText.Contains("AP 2/3"), "Dragging an enemy card to an enemy should refresh action points.");
         Assert(_hud.EnemyStatusText.Contains("HP 18/24"), "Dragging Ice Blade to an enemy should damage the enemy.");
+        Assert(_hud.EnemyHealthBarMatchesSnapshotForSmokeTest, "Enemy health bars should refresh after damage is resolved.");
         Assert(_hud.LastAudioRequestIdForSmokeTest == "ice_attack", "Ice attack card should request ice attack SFX.");
 
         _hud.StartDefaultCombatWithCardForSmokeTest(CardIds.WaterFlow);
         _hud.PlayCardForSmokeTest(CardIds.WaterFlow);
-        Assert(_hud.EnemyHealthBarMatchesSnapshotForSmokeTest, "Enemy health bars should refresh after damage is resolved.");
         Assert(_hud.EnemyStatusText.Contains("Freeze x1"), $"Playing Water Flow should show freeze status. Actual='{_hud.EnemyStatusText}'");
         Assert(_hud.LastAudioRequestIdForSmokeTest == "freeze_apply", "Freeze card should request freeze apply SFX.");
 
