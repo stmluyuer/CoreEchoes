@@ -59,7 +59,8 @@
     "bar_shield": "res://assets/ui/placeholders/generated/ui/bar_shield.png",
     "bar_heat": "res://assets/ui/placeholders/generated/ui/bar_heat.png",
     "icon_action_point": "res://assets/ui/placeholders/generated/ui/icon_action_point.png",
-    "card_frame_normal": "res://assets/ui/placeholders/generated/ui/card_frame_normal.png",
+    "end_turn_frame": "res://assets/ui/combat/end_turn_button_frame.png",
+    "card_frame_normal": "res://assets/ui/cards/ice_defense_card_frame_transparent.png",
     "card_frame_dark": "res://assets/ui/placeholders/generated/ui/card_frame_dark.png",
     "card_frame_echo": "res://assets/ui/placeholders/generated/ui/card_frame_echo_300x420.png"
   }

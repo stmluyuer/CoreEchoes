@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using EarthcoreEchoes.Core.Combat;
 using EarthcoreEchoes.Game.Combat;
 using Godot;
@@ -11,12 +12,14 @@ using Godot;
 /// </summary>
 public partial class DeckPreviewOverlay : Control
 {
-	private const float MinimumCardWidth = 176f;
+	private const float MinimumCardWidth = 128f;
 	private const int MaximumColumns = 6;
 	private const int OverlayZIndex = 1000;
 	private const int DetailLayerZIndex = 10;
 	private static readonly Vector2 DetailPanelBaseSize = new(520f, 420f);
 	private const float DetailPanelMargin = 32f;
+	private static readonly Vector2 PreviewCardSize = new(112f, 168f);
+	private static readonly Vector2 PreviewCardArtSize = new(82f, 74f);
 
 	private static readonly Color OverlayColor = new(0.015f, 0.02f, 0.028f, 0.94f);
 	private static readonly Color PanelColor = new(0.07f, 0.08f, 0.095f, 0.98f);
@@ -82,10 +85,14 @@ public partial class DeckPreviewOverlay : Control
 	private readonly Dictionary<DeckPreviewSort, Button> _sortButtons = new();
 	private IReadOnlyList<DeckCardSnapshot> _deck = Array.Empty<DeckCardSnapshot>();
 	private List<DeckPreviewCard> _visibleCards = [];
+	private Dictionary<string, string> _cardResources = new();
+	private Dictionary<string, string> _uiResources = new();
 	private DeckPreviewContext _context = DeckPreviewContext.Deck;
 	private bool _showUpgradePreview;
 	private bool _isBound;
+	private bool _isCombatArtManifestLoaded;
 	private int _detailIndex = -1;
+	private PackedScene _cardButtonScene;
 	private Button _closeButton;
 	private Label _titleLabel;
 	private Label _summaryLabel;
@@ -150,9 +157,20 @@ public partial class DeckPreviewOverlay : Control
 			? instanceId
 			: string.Empty;
 
+	public Vector2 FirstVisibleCardSizeForSmokeTest =>
+		_grid?.GetChildCount() > 0 && _grid.GetChild(0) is Control card
+			? card.Size
+			: Vector2.Zero;
+
+	public bool VisibleCardsUseCardButtonTemplateForSmokeTest =>
+		_grid?.GetChildCount() > 0
+		&& _grid.GetChildren().OfType<Button>().All(button => button.SceneFilePath == BattleHud.HandCardButtonScenePath);
+
 	public override void _Ready()
 	{
 		_isBound = BindLayout();
+		LoadCardButtonScene();
+		LoadCombatArtManifest();
 		Visible = false;
 	}
 
@@ -705,26 +723,72 @@ public partial class DeckPreviewOverlay : Control
 		var target = FormatTarget(card.TargetType);
 		var tags = FormatArchetypes(card.Archetypes);
 
-		var button = new Button
-		{
-			Name = $"DeckCard_{card.InstanceId}",
-			Text =
-				$"{Localize(card.NameKey)}\n"
-				+ $"{LocalizationService.Format(LocalizationKeys.BattleCardCost, card.Cost)} · {target}\n"
-				+ $"{type} · {state}\n"
-				+ $"{tags}\n\n"
-				+ Localize(card.DescriptionKey),
-			TooltipText = card.InstanceId,
-			CustomMinimumSize = new Vector2(MinimumCardWidth, 220),
-			SizeFlagsHorizontal = SizeFlags.ExpandFill,
-			TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis,
-		};
+		var button = CreatePreviewCardButton();
+		button.Name = $"DeckCard_{card.InstanceId}";
+		button.Text = string.Empty;
+		button.TooltipText =
+			$"{Localize(card.NameKey)}\n"
+			+ $"{LocalizationService.Format(LocalizationKeys.BattleCardCost, card.Cost)} · {target}\n"
+			+ $"{type} · {state}\n"
+			+ $"{tags}\n\n"
+			+ Localize(card.DescriptionKey);
+		button.CustomMinimumSize = PreviewCardSize;
+		button.Size = PreviewCardSize;
+		button.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
+		button.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+		button.MouseDefaultCursorShape = CursorShape.PointingHand;
 		button.SetMeta("card_instance_id", card.InstanceId);
 		button.Pressed += () => OpenDetail(visibleIndex);
-		button.AddThemeFontSizeOverride("font_size", 14);
-		button.AddThemeColorOverride("font_color", FrostText);
-		button.AddThemeStyleboxOverride("normal", CreateCardStyle(card.Kind));
+
+		var frame = GetRequiredChild<TextureRect>(button, "CardFrame");
+		frame.Texture = LoadTexture(GetCardFramePath(card.CardId));
+		frame.ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize;
+		frame.StretchMode = TextureRect.StretchModeEnum.Scale;
+		frame.MouseFilter = MouseFilterEnum.Ignore;
+
+		var contentMargin = GetRequiredChild<MarginContainer>(button, "CardContentMargin");
+		contentMargin.SetAnchorsPreset(LayoutPreset.FullRect);
+		contentMargin.SetOffsetsPreset(LayoutPreset.FullRect);
+		contentMargin.MouseFilter = MouseFilterEnum.Ignore;
+		contentMargin.AddThemeConstantOverride("margin_left", 7);
+		contentMargin.AddThemeConstantOverride("margin_top", 8);
+		contentMargin.AddThemeConstantOverride("margin_right", 7);
+		contentMargin.AddThemeConstantOverride("margin_bottom", 8);
+
+		var column = GetRequiredChild<Control>(button, "CardContentMargin/CardContent");
+		column.MouseFilter = MouseFilterEnum.Ignore;
+
+		var art = GetRequiredChild<TextureRect>(button, "CardContentMargin/CardContent/CardArt");
+		var title = GetRequiredChild<Label>(button, "CardContentMargin/CardContent/CardTitle");
+		var cost = GetRequiredChild<Label>(button, "CardContentMargin/CardContent/CardCost");
+		var effectText = GetRequiredChild<Label>(button, "CardContentMargin/CardContent/CardEffectText");
+
+		art.Texture = LoadCardTexture(card.CardId);
+		art.ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize;
+		art.StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered;
+		art.CustomMinimumSize = PreviewCardArtSize;
+		art.MouseFilter = MouseFilterEnum.Ignore;
+
+		ConfigureCenteredLabel(title, Localize(card.NameKey), 18);
+		ConfigureCenteredLabel(cost, FormatPreviewCardCost(card.Cost), 17);
+		ConfigureCardEffectLabel(effectText, FormatPreviewCardEffectText(card.DescriptionKey), 9);
 		return button;
+	}
+
+	private Button CreatePreviewCardButton()
+	{
+		if (_cardButtonScene is null)
+		{
+			LoadCardButtonScene();
+		}
+
+		if (_cardButtonScene?.Instantiate() is Button button)
+		{
+			return button;
+		}
+
+		GD.PushError($"[DeckPreviewOverlay] Missing card button scene: {BattleHud.HandCardButtonScenePath}");
+		return new Button();
 	}
 
 	private void SetUpgradePreview(bool pressed)
@@ -884,14 +948,14 @@ public partial class DeckPreviewOverlay : Control
 	{
 		return archetype switch
 		{
-			CardArchetype.Attack => "攻击",
-			CardArchetype.Block => "格挡",
-			CardArchetype.Cooling => "降热",
-			CardArchetype.Freeze => "冻结",
-			CardArchetype.Draw => "抽牌",
-			CardArchetype.Economy => "金币",
-			CardArchetype.DarkDebt => "暗债",
-			CardArchetype.RestraintEcho => "克制",
+			CardArchetype.Attack => LocalizationService.Text(LocalizationKeys.BattleCardArchetypeAttack),
+			CardArchetype.Block => LocalizationService.Text(LocalizationKeys.BattleCardArchetypeBlock),
+			CardArchetype.Cooling => LocalizationService.Text(LocalizationKeys.BattleCardArchetypeCooling),
+			CardArchetype.Freeze => LocalizationService.Text(LocalizationKeys.BattleCardArchetypeFreeze),
+			CardArchetype.Draw => LocalizationService.Text(LocalizationKeys.BattleCardArchetypeDraw),
+			CardArchetype.Economy => LocalizationService.Text(LocalizationKeys.BattleCardArchetypeEconomy),
+			CardArchetype.DarkDebt => LocalizationService.Text(LocalizationKeys.BattleCardArchetypeDarkDebt),
+			CardArchetype.RestraintEcho => LocalizationService.Text(LocalizationKeys.BattleCardArchetypeRestraintEcho),
 			_ => archetype.ToString(),
 		};
 	}
@@ -904,6 +968,99 @@ public partial class DeckPreviewOverlay : Control
 			CardTargetType.Self => LocalizationService.Text(LocalizationKeys.BattleTargetSelf),
 			_ => LocalizationService.Text(LocalizationKeys.BattleTargetNone),
 		};
+	}
+
+	private static string FormatPreviewCardCost(int cost)
+	{
+		return cost.ToString();
+	}
+
+	private static string FormatPreviewCardEffectText(string descriptionKey)
+	{
+		var description = Localize(descriptionKey)
+			.Replace("\r", " ", StringComparison.Ordinal)
+			.Replace("\n", " ", StringComparison.Ordinal)
+			.Trim();
+		if (string.IsNullOrWhiteSpace(description) || string.Equals(description, "--", StringComparison.Ordinal))
+		{
+			return "--";
+		}
+
+		var lines = SplitEffectDescription(description);
+		return lines.Count switch
+		{
+			0 => "--",
+			1 => TrimCardEffectLine(lines[0]),
+			_ => string.Join("\n", lines.Take(2).Select(TrimCardEffectLine)),
+		};
+	}
+
+	private static string TrimCardEffectLine(string line)
+	{
+		const double maxDisplayUnits = 12.0;
+		const string ellipsis = "…";
+
+		var trimmed = line.Trim();
+		var units = 0.0;
+		var result = new List<char>();
+		foreach (var character in trimmed)
+		{
+			var nextUnits = units + GetCardEffectDisplayUnits(character);
+			if (nextUnits > maxDisplayUnits)
+			{
+				return string.Concat(result).TrimEnd('，', ',', '。', '.', ' ') + ellipsis;
+			}
+
+			result.Add(character);
+			units = nextUnits;
+		}
+
+		return trimmed;
+	}
+
+	private static double GetCardEffectDisplayUnits(char character)
+	{
+		return character <= 0x007f ? 0.5 : 1.0;
+	}
+
+	private static List<string> SplitEffectDescription(string description)
+	{
+		var heatClauseIndex = description.IndexOf("，热值", StringComparison.Ordinal);
+		if (heatClauseIndex > 0)
+		{
+			return new List<string>
+			{
+				EnsureChinesePeriod(description[..heatClauseIndex]),
+				description[(heatClauseIndex + 1)..],
+			};
+		}
+
+		var normalized = description
+			.Replace("；", "。", StringComparison.Ordinal)
+			.Replace("; ", "。", StringComparison.Ordinal)
+			.Replace(";", "。", StringComparison.Ordinal);
+		var lines = normalized
+			.Split('。', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+			.Select(EnsureChinesePeriod)
+			.Where(line => !string.IsNullOrWhiteSpace(line))
+			.ToList();
+		if (lines.Count <= 1)
+		{
+			return lines;
+		}
+
+		return lines.Take(2).ToList();
+	}
+
+	private static string EnsureChinesePeriod(string text)
+	{
+		var trimmed = text.Trim();
+		return trimmed.EndsWith("。", StringComparison.Ordinal)
+			|| trimmed.EndsWith(".", StringComparison.Ordinal)
+			|| trimmed.EndsWith("!", StringComparison.Ordinal)
+			|| trimmed.EndsWith("?", StringComparison.Ordinal)
+				? trimmed
+				: $"{trimmed}。";
 	}
 
 	private static string FormatKind(CardKind kind)
@@ -937,6 +1094,21 @@ public partial class DeckPreviewOverlay : Control
 		label.AddThemeColorOverride("font_color", FrostText);
 	}
 
+	private static void ConfigureCenteredLabel(Label label, string text, int fontSize)
+	{
+		ConfigureLabel(label, text, fontSize);
+		label.HorizontalAlignment = HorizontalAlignment.Center;
+		label.VerticalAlignment = VerticalAlignment.Center;
+	}
+
+	private static void ConfigureCardEffectLabel(Label label, string text, int fontSize)
+	{
+		ConfigureCenteredLabel(label, text, fontSize);
+		label.AutowrapMode = TextServer.AutowrapMode.Off;
+		label.ClipText = true;
+		label.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+	}
+
 	private static StyleBoxFlat CreatePanelStyle()
 	{
 		var style = new StyleBoxFlat
@@ -956,30 +1128,165 @@ public partial class DeckPreviewOverlay : Control
 		return style;
 	}
 
-	private static StyleBoxFlat CreateCardStyle(CardKind kind)
+	private void LoadCardButtonScene()
 	{
-		var style = new StyleBoxFlat
+		_cardButtonScene = ResourceLoader.Load<PackedScene>(BattleHud.HandCardButtonScenePath);
+		if (_cardButtonScene is null)
 		{
-			BgColor = kind switch
+			GD.PushError($"[DeckPreviewOverlay] Could not load card button scene: {BattleHud.HandCardButtonScenePath}");
+		}
+	}
+
+	private void LoadCombatArtManifest()
+	{
+		_isCombatArtManifestLoaded = false;
+
+		if (!FileAccess.FileExists(BattleHud.CombatArtManifestPath))
+		{
+			GD.PushError($"[DeckPreviewOverlay] Combat art manifest not found: {BattleHud.CombatArtManifestPath}");
+			return;
+		}
+
+		using var file = FileAccess.Open(BattleHud.CombatArtManifestPath, FileAccess.ModeFlags.Read);
+		if (file is null)
+		{
+			GD.PushError($"[DeckPreviewOverlay] Could not open combat art manifest: {BattleHud.CombatArtManifestPath}");
+			return;
+		}
+
+		if (!TryParseCombatArtManifest(file.GetAsText(), out var manifest))
+		{
+			GD.PushError($"[DeckPreviewOverlay] Invalid combat art manifest: {BattleHud.CombatArtManifestPath}");
+			return;
+		}
+
+		_cardResources = new Dictionary<string, string>(manifest.Cards);
+		_uiResources = new Dictionary<string, string>(manifest.Ui);
+		_isCombatArtManifestLoaded = true;
+	}
+
+	private static bool TryParseCombatArtManifest(string json, out CombatArtResourceManifest manifest)
+	{
+		manifest = null;
+
+		if (string.IsNullOrWhiteSpace(json))
+		{
+			return false;
+		}
+
+		try
+		{
+			using var document = JsonDocument.Parse(json);
+			var root = document.RootElement;
+			var cards = ReadManifestCategory(root, "cards");
+			var ui = ReadManifestCategory(root, "ui");
+
+			if (cards.Count == 0 || ui.Count == 0)
 			{
-				CardKind.Dark => new Color(0.24f, 0.035f, 0.05f, 0.98f),
-				CardKind.Echo => new Color(0.045f, 0.18f, 0.27f, 0.98f),
-				_ => new Color(0.12f, 0.14f, 0.17f, 0.98f),
-			},
-			BorderColor = kind switch
+				return false;
+			}
+
+			manifest = new CombatArtResourceManifest(cards, ui);
+			return true;
+		}
+		catch (JsonException exception)
+		{
+			GD.Print($"[DeckPreviewOverlay] Combat art manifest parse error: {exception.Message}");
+			return false;
+		}
+		catch (InvalidOperationException exception)
+		{
+			GD.Print($"[DeckPreviewOverlay] Combat art manifest invalid shape: {exception.Message}");
+			return false;
+		}
+	}
+
+	private static Dictionary<string, string> ReadManifestCategory(JsonElement root, string propertyName)
+	{
+		if (!root.TryGetProperty(propertyName, out var category) || category.ValueKind != JsonValueKind.Object)
+		{
+			throw new InvalidOperationException($"{propertyName} must be a resource map object.");
+		}
+
+		var resources = new Dictionary<string, string>();
+		foreach (var item in category.EnumerateObject())
+		{
+			if (item.Value.ValueKind != JsonValueKind.String)
 			{
-				CardKind.Dark => new Color(0.8f, 0.11f, 0.16f, 0.95f),
-				CardKind.Echo => new Color(0.24f, 0.68f, 0.94f, 0.95f),
-				_ => BorderColor,
-			},
-			ContentMarginLeft = 12,
-			ContentMarginTop = 12,
-			ContentMarginRight = 12,
-			ContentMarginBottom = 12,
-		};
-		style.SetBorderWidthAll(2);
-		style.SetCornerRadiusAll(7);
-		return style;
+				continue;
+			}
+
+			var path = item.Value.GetString();
+			if (!string.IsNullOrWhiteSpace(item.Name) && !string.IsNullOrWhiteSpace(path))
+			{
+				resources[item.Name] = path;
+			}
+		}
+
+		if (resources.Count == 0)
+		{
+			throw new InvalidOperationException($"{propertyName} must contain at least one resource.");
+		}
+
+		return resources;
+	}
+
+	private Texture2D LoadCardTexture(string cardId)
+	{
+		return LoadTexture(GetResource(_cardResources, cardId, "cards"));
+	}
+
+	private string GetCardFramePath(string cardId)
+	{
+		if (IsDarkCardId(cardId))
+		{
+			return GetUiResource("card_frame_dark");
+		}
+
+		return IsEchoCardId(cardId)
+			? GetUiResource("card_frame_echo")
+			: GetUiResource("card_frame_normal");
+	}
+
+	private string GetUiResource(string id)
+	{
+		return GetResource(_uiResources, id, "ui");
+	}
+
+	private string GetResource(IReadOnlyDictionary<string, string> resources, string id, string categoryName)
+	{
+		if (_isCombatArtManifestLoaded
+			&& !string.IsNullOrWhiteSpace(id)
+			&& resources.TryGetValue(id, out var path)
+			&& !string.IsNullOrWhiteSpace(path))
+		{
+			return path;
+		}
+
+		GD.PushError($"[DeckPreviewOverlay] Missing combat art resource mapping: {categoryName}.{id}");
+		return string.Empty;
+	}
+
+	private static Texture2D LoadTexture(string path)
+	{
+		return string.IsNullOrWhiteSpace(path)
+			? null
+			: ResourceLoader.Load<Texture2D>(path);
+	}
+
+	private static bool IsDarkCardId(string cardId)
+	{
+		return cardId is CardIds.HeartClaw
+			or CardIds.BlackBloodReturn
+			or CardIds.BorrowedCold
+			or CardIds.EchoTrade;
+	}
+
+	private static bool IsEchoCardId(string cardId)
+	{
+		return cardId is CardIds.CalmEcho
+			or CardIds.GuardHeart
+			or CardIds.SurfaceMemory;
 	}
 
 	private T GetRequiredNode<T>(NodePath path)
@@ -993,6 +1300,23 @@ public partial class DeckPreviewOverlay : Control
 
 		return node;
 	}
+
+	private static T GetRequiredChild<T>(Node parent, NodePath path)
+		where T : class
+	{
+		var node = parent.GetNodeOrNull<T>(path);
+		if (node is null)
+		{
+			throw new InvalidOperationException($"Missing required child {typeof(T).Name} at path '{path}' under '{parent.GetPath()}'.");
+		}
+
+		return node;
+	}
+
+	private sealed record CombatArtResourceManifest(
+		IReadOnlyDictionary<string, string> Cards,
+		IReadOnlyDictionary<string, string> Ui
+	);
 
 	private enum DeckPreviewSort
 	{

@@ -1,0 +1,95 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://ui/combat/EndTurnControl.cs" id="1_end_turn_control"]
+[ext_resource type="Texture2D" uid="uid://b4oc1gmhxst3b" path="res://assets/ui/combat/end_turn_button_frame.png" id="2_end_turn_frame"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_input"]
+
+[node name="EndTurnControl" type="Control"]
+custom_minimum_size = Vector2(178, 78)
+offset_right = 178.0
+offset_bottom = 78.0
+mouse_filter = 2
+script = ExtResource("1_end_turn_control")
+
+[node name="Visuals" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Glow" type="TextureRect" parent="Visuals"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -10.0
+offset_top = -8.0
+offset_right = 10.0
+offset_bottom = 8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+modulate = Color(0.95, 0.86, 0.48, 0.38)
+texture = ExtResource("2_end_turn_frame")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Frame" type="TextureRect" parent="Visuals"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_end_turn_frame")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="LabelCenter" type="CenterContainer" parent="Visuals"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="Visuals/LabelCenter"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.84, 0.87, 0.81, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.03, 0.025, 0.92)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 20
+text = "结束回合"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="FocusRing" type="Panel" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="InputButton" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_input")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_input")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_input")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_input")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_input")

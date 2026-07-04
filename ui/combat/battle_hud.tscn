@@ -6,6 +6,11 @@
 [ext_resource type="Texture2D" uid="uid://sj6jvu1yy3tv" path="res://assets/ui/placeholders/generated/ui/bar_heat.png" id="4_heat_bar"]
 [ext_resource type="Texture2D" uid="uid://dgg7m6x8822r8" path="res://assets/ui/placeholders/generated/overlays/p_key_touch_flash_overlay.png" id="5_p_key_touch_flash"]
 [ext_resource type="Texture2D" uid="uid://biklqg1ntqaik" path="res://assets/ui/placeholders/generated/ui/icon_action_point.png" id="6_action_point"]
+[ext_resource type="Texture2D" uid="uid://cay8g6wkwnert" path="res://assets/ui/placeholders/generated/backgrounds/background_shallow_mine.png" id="7_shallow_mine"]
+[ext_resource type="PackedScene" path="res://ui/combat/enemy_panel.tscn" id="8_enemy_panel"]
+[ext_resource type="PackedScene" uid="uid://cs8jx5wsnvot" path="res://ui/combat/hand_card_button.tscn" id="9_hand_card"]
+[ext_resource type="Texture2D" uid="uid://buspfwwrw8pd5" path="res://assets/ui/placeholders/generated/icons/p_key_safe.png" id="10_p_key_safe"]
+[ext_resource type="PackedScene" path="res://ui/combat/end_turn_control.tscn" id="11_end_turn_control"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_bottom_action_bar"]
 
@@ -26,6 +31,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+texture = ExtResource("7_shallow_mine")
 expand_mode = 1
 stretch_mode = 6
 
@@ -115,10 +121,9 @@ theme_override_constants/separation = 10
 
 [node name="EncounterLabel" type="Label" parent="BattleHudRoot/BattleHudColumns" unique_id=300001001]
 layout_mode = 2
-text = "第 - 层  --"
+text = "第 1 层  浅层矿洞"
 horizontal_alignment = 1
 vertical_alignment = 1
-mouse_filter = 2
 
 [node name="FirstPersonBattlefield" type="Control" parent="BattleHudRoot/BattleHudColumns" unique_id=1348432204]
 custom_minimum_size = Vector2(0, 132)
@@ -134,6 +139,7 @@ offset_left = -260.0
 offset_top = 8.0
 offset_right = 260.0
 offset_bottom = 58.0
+grow_horizontal = 2
 text = "它沉在角落里。"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -141,7 +147,7 @@ autowrap_mode = 3
 
 [node name="EnemyRow" type="HBoxContainer" parent="BattleHudRoot/BattleHudColumns/FirstPersonBattlefield" unique_id=1855453660]
 layout_mode = 1
-anchors_preset = 15
+anchors_preset = 14
 anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 0.5
@@ -150,11 +156,15 @@ offset_top = -132.0
 offset_right = -12.0
 offset_bottom = 138.0
 grow_horizontal = 2
+grow_vertical = 2
 theme_override_constants/separation = 18
 alignment = 1
 
+[node name="EditorPreviewHeatRockWorm" parent="BattleHudRoot/BattleHudColumns/FirstPersonBattlefield/EnemyRow" unique_id=536960822 instance=ExtResource("8_enemy_panel")]
+custom_minimum_size = Vector2(300, 270)
+layout_mode = 2
+
 [node name="EnemySummary" type="Label" parent="BattleHudRoot/BattleHudColumns/FirstPersonBattlefield" unique_id=1956933990]
-visible = false
 layout_mode = 1
 anchors_preset = 7
 anchor_left = 0.5
@@ -165,6 +175,8 @@ offset_left = -280.0
 offset_top = -52.0
 offset_right = 280.0
 offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 0
 text = "--"
 horizontal_alignment = 1
 autowrap_mode = 3
@@ -178,7 +190,8 @@ offset_left = 4.0
 offset_top = -64.0
 offset_right = 340.0
 offset_bottom = -4.0
-text = "等待行动"
+grow_vertical = 0
+text = "选择一张卡牌，或结束回合"
 vertical_alignment = 2
 autowrap_mode = 3
 
@@ -191,6 +204,7 @@ offset_left = -520.0
 offset_top = 72.0
 offset_right = -4.0
 offset_bottom = 236.0
+grow_horizontal = 0
 
 [node name="Margin" type="MarginContainer" parent="BattleHudRoot/BattleHudColumns/FirstPersonBattlefield/ProgressStatusPanel" unique_id=769860311]
 layout_mode = 2
@@ -230,7 +244,7 @@ theme_override_constants/margin_bottom = 10
 
 [node name="BottomActionRow" type="HBoxContainer" parent="BattleHudRoot/BattleHudColumns/BottomActionBar/Margin" unique_id=2006776488]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 78
 
 [node name="PileColumn" type="VBoxContainer" parent="BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow" unique_id=1268999207]
 custom_minimum_size = Vector2(112, 0)
@@ -249,21 +263,21 @@ stretch_mode = 5
 [node name="ActionPointStatus" type="Label" parent="BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow/PileColumn" unique_id=56729297]
 custom_minimum_size = Vector2(104, 0)
 layout_mode = 2
-text = "行动点 -/-"
+text = "行动点 3/3"
 vertical_alignment = 1
 clip_text = true
 
 [node name="DrawPileStatus" type="Label" parent="BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow/PileColumn" unique_id=1601942861]
 custom_minimum_size = Vector2(104, 0)
 layout_mode = 2
-text = "抽牌 --"
+text = "抽牌 5"
 vertical_alignment = 1
 clip_text = true
 
 [node name="DiscardPileStatus" type="Label" parent="BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow/PileColumn" unique_id=577496581]
 custom_minimum_size = Vector2(104, 0)
 layout_mode = 2
-text = "弃牌 --"
+text = "弃牌 0"
 vertical_alignment = 1
 clip_text = true
 
@@ -273,59 +287,141 @@ layout_mode = 2
 text = "查看牌组"
 
 [node name="HandFan" type="Control" parent="BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow" unique_id=1615030583]
-custom_minimum_size = Vector2(700, 150)
+custom_minimum_size = Vector2(700, 192)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="ActionColumn" type="VBoxContainer" parent="BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow" unique_id=1005245312]
-custom_minimum_size = Vector2(154, 0)
-layout_mode = 2
+[node name="EditorPreviewCard01" parent="BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow/HandFan" unique_id=1839129396 instance=ExtResource("9_hand_card")]
+layout_mode = 0
+offset_left = 54.0
+offset_top = 18.0
+offset_right = 166.0
+offset_bottom = 186.0
+rotation = -0.139626
+pivot_offset = Vector2(56, 84)
+
+[node name="EditorPreviewCard02" parent="BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow/HandFan" unique_id=2071772239 instance=ExtResource("9_hand_card")]
+layout_mode = 0
+offset_left = 164.0
+offset_top = 7.0
+offset_right = 276.0
+offset_bottom = 175.0
+rotation = -0.0698132
+pivot_offset = Vector2(56, 84)
+
+[node name="EditorPreviewCard03" parent="BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow/HandFan" unique_id=203962122 instance=ExtResource("9_hand_card")]
+layout_mode = 0
+offset_left = 274.0
+offset_top = 2.0
+offset_right = 386.0
+offset_bottom = 170.0
+pivot_offset = Vector2(56, 84)
+
+[node name="EditorPreviewCard04" parent="BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow/HandFan" unique_id=768735066 instance=ExtResource("9_hand_card")]
+layout_mode = 0
+offset_left = 384.0
+offset_top = 7.0
+offset_right = 496.0
+offset_bottom = 175.0
+rotation = 0.0698132
+pivot_offset = Vector2(56, 84)
+
+[node name="EditorPreviewCard05" parent="BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow/HandFan" unique_id=1968084678 instance=ExtResource("9_hand_card")]
+layout_mode = 0
+offset_left = 494.0
+offset_top = 18.0
+offset_right = 606.0
+offset_bottom = 186.0
+rotation = 0.139626
+pivot_offset = Vector2(56, 84)
+
+[node name="EndTurnDock" type="Control" parent="." unique_id=300001101]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="EndTurnControl" parent="EndTurnDock" unique_id=300001102 instance=ExtResource("11_end_turn_control")]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -361.0
+offset_top = -193.0
+offset_right = -183.0
+offset_bottom = -115.0
+grow_horizontal = 0
+grow_vertical = 0
+
+[node name="PKeyDock" type="Control" parent="." unique_id=300001103]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="PKeyCluster" type="VBoxContainer" parent="PKeyDock" unique_id=300001104]
+custom_minimum_size = Vector2(162, 116)
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -190.0
+offset_top = -150.0
+offset_right = -28.0
+offset_bottom = -24.0
+grow_horizontal = 0
+grow_vertical = 0
 theme_override_constants/separation = 8
 
-[node name="EndTurnButton" type="Button" parent="BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow/ActionColumn" unique_id=32803736]
-custom_minimum_size = Vector2(132, 42)
-layout_mode = 2
-text = "结束回合"
-
-[node name="PKeyButton" type="Button" parent="BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow/ActionColumn" unique_id=1720804722]
+[node name="PKeyButton" type="Button" parent="PKeyDock/PKeyCluster" unique_id=1720804722]
 custom_minimum_size = Vector2(76, 54)
 layout_mode = 2
+size_flags_horizontal = 4
 tooltip_text = "仅键盘 P"
 focus_mode = 0
 mouse_default_cursor_shape = 2
 text = "P"
+icon = ExtResource("10_p_key_safe")
 expand_icon = true
 
-[node name="PKeyHint" type="Label" parent="BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow/ActionColumn" unique_id=1769545214]
+[node name="PKeyHint" type="Label" parent="PKeyDock/PKeyCluster" unique_id=1769545214]
+visible = false
 layout_mode = 2
 text = "键盘 P"
+horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="HeartMarkStatus" type="Label" parent="BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow/ActionColumn" unique_id=940292848]
+[node name="HeartMarkStatus" type="Label" parent="PKeyDock/PKeyCluster" unique_id=940292848]
 visible = false
 layout_mode = 2
 text = "印记 0"
+horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="RestraintEchoStatus" type="Label" parent="BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow/ActionColumn" unique_id=348356559]
+[node name="RestraintEchoStatus" type="Label" parent="PKeyDock/PKeyCluster" unique_id=348356559]
 visible = false
 layout_mode = 2
 text = "回响 0"
+horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="StatsPanel" type="PanelContainer" parent="." unique_id=300001002]
 layout_mode = 1
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 0.0
-anchor_bottom = 0.0
 offset_left = 14.0
 offset_top = 14.0
 offset_right = 220.0
 offset_bottom = 136.0
-grow_horizontal = 1
-grow_vertical = 1
 
 [node name="StatsMargin" type="MarginContainer" parent="StatsPanel" unique_id=300001003]
 layout_mode = 2
@@ -352,7 +448,7 @@ expand_mode = 1
 
 [node name="PlayerStatus" type="Label" parent="StatsPanel/StatsMargin/StatsColumn/HpRow" unique_id=300001007]
 layout_mode = 2
-text = "生命 --/--"
+text = "生命 60/60"
 vertical_alignment = 1
 
 [node name="ShieldRow" type="HBoxContainer" parent="StatsPanel/StatsMargin/StatsColumn" unique_id=300001008]
@@ -369,7 +465,7 @@ expand_mode = 1
 
 [node name="ShieldStatus" type="Label" parent="StatsPanel/StatsMargin/StatsColumn/ShieldRow" unique_id=300001010]
 layout_mode = 2
-text = "护盾 --"
+text = "护盾 0"
 vertical_alignment = 1
 
 [node name="HeatRow" type="HBoxContainer" parent="StatsPanel/StatsMargin/StatsColumn" unique_id=300001011]
@@ -386,7 +482,7 @@ expand_mode = 1
 
 [node name="HeatStatus" type="Label" parent="StatsPanel/StatsMargin/StatsColumn/HeatRow" unique_id=300001013]
 layout_mode = 2
-text = "热值 --/100 --"
+text = "热值 0/100 安全"
 vertical_alignment = 1
 
 [node name="HeatBar" type="ProgressBar" parent="StatsPanel/StatsMargin/StatsColumn/HeatRow" unique_id=300001014]
@@ -414,7 +510,6 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 0
 
 [node name="RewardBackdrop" type="ColorRect" parent="RewardSelectionOverlay" unique_id=565672074]
 layout_mode = 1
@@ -423,7 +518,6 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 0
 color = Color(0.015, 0.018, 0.022, 0.64)
 
 [node name="RewardWindow" type="PanelContainer" parent="RewardSelectionOverlay" unique_id=509411612]
@@ -481,6 +575,8 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = 2.0
+offset_right = 2.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2

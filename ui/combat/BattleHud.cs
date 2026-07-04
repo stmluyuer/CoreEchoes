@@ -21,6 +21,8 @@ public partial class BattleHud : Control
 	public const string DeckPreviewOverlayScenePath = "res://ui/combat/deck_preview_overlay.tscn";
 	public const string EnemyPanelScenePath = "res://ui/combat/enemy_panel.tscn";
 	public const string HandCardButtonScenePath = "res://ui/combat/hand_card_button.tscn";
+	public const string EndTurnControlScenePath = "res://ui/combat/end_turn_control.tscn";
+	private const string EndTurnFrameResourceId = "end_turn_frame";
 
 	private static readonly Color StonePanel = new(0.09f, 0.095f, 0.105f, 0.88f);
 	private static readonly Color StoneBorder = new(0.45f, 0.48f, 0.52f, 0.82f);
@@ -30,8 +32,8 @@ public partial class BattleHud : Control
 	private static readonly Color FrostText = new(0.82f, 0.94f, 1f, 1f);
 	private static readonly Color DamageFloatRed = new(0.95f, 0.18f, 0.18f, 1f);
 	private static readonly Vector2 TopResourceBarIconSize = new(44, 14);
-	private static readonly Vector2 HandCardSize = new(112, 126);
-	private static readonly Vector2 HandFanMinimumSize = new(700, 150);
+	private static readonly Vector2 HandCardSize = new(112, 168);
+	private static readonly Vector2 HandFanMinimumSize = new(700, 192);
 	private static readonly Vector2 DragPreviewScale = new(1.1f, 1.1f);
 	private static readonly Color DragPreviewNeutralTint = new(1.0f, 1.0f, 1.0f, 0.86f);
 	private static readonly Color DragPreviewPlayableTint = new(1.0f, 0.96f, 0.78f, 0.94f);
@@ -47,6 +49,7 @@ public partial class BattleHud : Control
 	private const float PlayerDamageFlashStartAlpha = 0.42f;
 	private static readonly Color PlayerDamageFlashTint = new(0.95f, 0.02f, 0.04f, 1f);
 	private const string SiYuanFontPath = "res://assets/fonts/SourceHanSansSC-Regular.otf";
+	private const string EditorPreviewNodePrefix = "EditorPreview";
 
 	[Export] public NodePath BackgroundTexturePath { get; set; } = "CaveBackground";
 	[Export] public NodePath LowHealthEdgePath { get; set; } = "LowHealthEdge";
@@ -87,12 +90,12 @@ public partial class BattleHud : Control
 	[Export] public NodePath DrawPileLabelPath { get; set; } = "BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow/PileColumn/DrawPileStatus";
 	[Export] public NodePath DiscardPileLabelPath { get; set; } = "BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow/PileColumn/DiscardPileStatus";
 	[Export] public NodePath HandRowPath { get; set; } = "BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow/HandFan";
-	[Export] public NodePath ActionColumnPath { get; set; } = "BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow/ActionColumn";
-	[Export] public NodePath EndTurnButtonPath { get; set; } = "BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow/ActionColumn/EndTurnButton";
-	[Export] public NodePath PKeyButtonPath { get; set; } = "BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow/ActionColumn/PKeyButton";
-	[Export] public NodePath PKeyHintLabelPath { get; set; } = "BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow/ActionColumn/PKeyHint";
-	[Export] public NodePath HeartMarkLabelPath { get; set; } = "BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow/ActionColumn/HeartMarkStatus";
-	[Export] public NodePath RestraintEchoLabelPath { get; set; } = "BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow/ActionColumn/RestraintEchoStatus";
+	[Export] public NodePath EndTurnControlPath { get; set; } = "EndTurnDock/EndTurnControl";
+	[Export] public NodePath PKeyClusterPath { get; set; } = "PKeyDock/PKeyCluster";
+	[Export] public NodePath PKeyButtonPath { get; set; } = "PKeyDock/PKeyCluster/PKeyButton";
+	[Export] public NodePath PKeyHintLabelPath { get; set; } = "PKeyDock/PKeyCluster/PKeyHint";
+	[Export] public NodePath HeartMarkLabelPath { get; set; } = "PKeyDock/PKeyCluster/HeartMarkStatus";
+	[Export] public NodePath RestraintEchoLabelPath { get; set; } = "PKeyDock/PKeyCluster/RestraintEchoStatus";
 
 	private static readonly IReadOnlyDictionary<string, string> CardDescriptionFallbacks = new Dictionary<string, string>
 	{
@@ -165,8 +168,8 @@ public partial class BattleHud : Control
 	private Label _drawPileLabel;
 	private Label _discardPileLabel;
 	private Control _handRow;
-	private VBoxContainer _actionColumn;
-	private Button _endTurnButton;
+	private EndTurnControl _endTurnControl;
+	private VBoxContainer _pKeyCluster;
 	private Button _pKeyButton;
 	private Label _pKeyHintLabel;
 	private Label _heartMarkLabel;
@@ -217,6 +220,11 @@ public partial class BattleHud : Control
 
 	public override void _ExitTree()
 	{
+		if (_endTurnControl is not null)
+		{
+			_endTurnControl.EndTurnRequested -= RequestEndTurn;
+		}
+
 		ClearCardDragState();
 		UnregisterDebugProvider();
 	}
@@ -249,14 +257,14 @@ public partial class BattleHud : Control
 
 		if (@event.IsActionPressed(InputActions.Cancel))
 		{
-			CancelCardDrag("Drag cancelled.");
+			CancelCardDrag(LocalizationService.Text(LocalizationKeys.BattleDragCancelled));
 			GetViewport().SetInputAsHandled();
 			return;
 		}
 
 		if (@event is InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true })
 		{
-			CancelCardDrag("Drag cancelled.");
+			CancelCardDrag(LocalizationService.Text(LocalizationKeys.BattleDragCancelled));
 			GetViewport().SetInputAsHandled();
 			return;
 		}
@@ -343,6 +351,8 @@ public partial class BattleHud : Control
 
 	public string PlayerStatusText => _playerStatusLabel?.Text ?? string.Empty;
 
+	public string ShieldStatusText => _shieldLabel?.Text ?? string.Empty;
+
 	public string HeatStatusText => _heatStatusLabel?.Text ?? string.Empty;
 
 	public string RunStatusText => _runStatusLabel?.Text ?? string.Empty;
@@ -361,9 +371,6 @@ public partial class BattleHud : Control
 
 	public bool EnemyPanelUsesTemplateForSmokeTest =>
 		_enemyPanels.Any(panel => panel is not null && panel.SceneFilePath == EnemyPanelScenePath);
-
-	public bool HandCardUsesTemplateForSmokeTest =>
-		_cardButtons.Any(button => button is not null && button.SceneFilePath == HandCardButtonScenePath);
 
 	public bool EnemyPanelUsesPortraitLayoutForSmokeTest =>
 		_enemyPanels.Count > 0
@@ -396,11 +403,35 @@ public partial class BattleHud : Control
 		}
 	}
 
+	public bool HandCardUsesTemplateForSmokeTest =>
+		_cardButtons.Any(button => button is not null && button.SceneFilePath == HandCardButtonScenePath);
+
 	public bool HeartMarkVisible => _heartMarkLabel?.Visible == true;
 
 	public bool RestraintEchoVisible => _restraintEchoLabel?.Visible == true;
 
 	public bool PKeyDangerVisible => _pKeyDangerLevel > 0;
+
+	public bool PKeyControlsDetachedFromBottomActionRowForSmokeTest =>
+		_pKeyButton is not null
+		&& IsInstanceValid(_pKeyButton)
+		&& !_pKeyButton.GetPath().ToString().Contains("BottomActionRow", StringComparison.Ordinal);
+
+	public bool PKeyDockParentIsFreeControlForSmokeTest
+	{
+		get
+		{
+			if (_pKeyCluster is null || !IsInstanceValid(_pKeyCluster))
+			{
+				return false;
+			}
+
+			var dock = _pKeyCluster.GetParent();
+			return dock is Control
+				&& dock is not Container
+				&& dock.GetParent() == this;
+		}
+	}
 
 	public bool LowHealthEdgeVisible => _lowHealthEdge?.Visible == true;
 
@@ -416,6 +447,112 @@ public partial class BattleHud : Control
 
 	public bool HandUsesFanLayoutForSmokeTest =>
 		_handRow is not HBoxContainer && string.Equals(_handRow?.Name.ToString(), "HandFan", StringComparison.Ordinal);
+
+	public bool EndTurnControlUsesIndependentSceneForSmokeTest =>
+		_endTurnControl is not null
+		&& IsInstanceValid(_endTurnControl)
+		&& _endTurnControl.SceneFilePath == EndTurnControlScenePath;
+
+	public bool EndTurnControlDetachedFromActionColumnForSmokeTest
+	{
+		get
+		{
+			if (_endTurnControl is null || !IsInstanceValid(_endTurnControl))
+			{
+				return false;
+			}
+
+			var parent = _endTurnControl.GetParent();
+			return parent is not null
+				&& parent is not Container
+				&& string.Equals(parent.Name.ToString(), "EndTurnDock", StringComparison.Ordinal)
+				&& !_endTurnControl.GetPath().ToString().Contains("BottomActionRow", StringComparison.Ordinal);
+		}
+	}
+
+	public bool EndTurnDockParentIsFreeControlForSmokeTest
+	{
+		get
+		{
+			if (_endTurnControl is null || !IsInstanceValid(_endTurnControl))
+			{
+				return false;
+			}
+
+			var dock = _endTurnControl.GetParent();
+			return dock is Control
+				&& dock is not Container
+				&& dock.GetParent() == this;
+		}
+	}
+
+	public bool EndTurnControlInputButtonAvailableForSmokeTest =>
+		_endTurnControl?.InputButtonAvailableForSmokeTest == true;
+
+	public bool EndTurnControlReadyForSmokeTest =>
+		_endTurnControl?.CurrentState == EndTurnControl.PresentationState.Ready
+		&& _endTurnControl.InputEnabledForSmokeTest;
+
+	public bool EndTurnControlDisabledForSmokeTest =>
+		_endTurnControl?.CurrentState == EndTurnControl.PresentationState.Disabled
+		&& _endTurnControl.InputDisabledForSmokeTest;
+
+	public bool EndTurnControlFitsViewportForSmokeTest
+	{
+		get
+		{
+			if (_endTurnControl is null || !IsInstanceValid(_endTurnControl) || !_endTurnControl.Visible)
+			{
+				return false;
+			}
+
+			var rect = _endTurnControl.GetGlobalRect();
+			var viewportSize = GetViewportRect().Size;
+			return rect.Size.X > 0.0f
+				&& rect.Size.Y > 0.0f
+				&& rect.Position.X >= -1.0f
+				&& rect.Position.Y >= -1.0f
+				&& rect.Position.X + rect.Size.X <= viewportSize.X + 1.0f
+				&& rect.Position.Y + rect.Size.Y <= viewportSize.Y + 1.0f;
+		}
+	}
+
+	public bool EndTurnControlDoesNotOverlapPKeyForSmokeTest
+	{
+		get
+		{
+			if (_endTurnControl is null || !IsInstanceValid(_endTurnControl) || !_endTurnControl.Visible)
+			{
+				return false;
+			}
+
+			if (_pKeyButton is null || !IsInstanceValid(_pKeyButton) || !_pKeyButton.Visible)
+			{
+				return true;
+			}
+
+			return !_endTurnControl.GetGlobalRect().Intersects(_pKeyButton.GetGlobalRect());
+		}
+	}
+
+	public bool EndTurnControlDoesNotOverlapHandForSmokeTest
+	{
+		get
+		{
+			if (_endTurnControl is null
+				|| !IsInstanceValid(_endTurnControl)
+				|| !_endTurnControl.Visible
+				|| _cardButtons.Count == 0)
+			{
+				return false;
+			}
+
+			var controlRect = _endTurnControl.GetGlobalRect();
+			return _cardButtons
+				.Where(button => button is not null && IsInstanceValid(button) && button.Visible)
+				.All(button => !controlRect.Intersects(button.GetGlobalRect()));
+		}
+	}
 
 	public int HandFanRotatedCardCountForSmokeTest =>
 		_cardButtons.Count(button => button is not null && IsInstanceValid(button) && Mathf.Abs(button.RotationDegrees) > 0.1f);
@@ -448,6 +585,11 @@ public partial class BattleHud : Control
 		&& _hoveredCardButton.ZIndex >= 100;
 
 	public bool DragPreviewVisibleForSmokeTest => _dragPreview is not null && IsInstanceValid(_dragPreview);
+
+	public bool DragPreviewUsesHandCardTemplateForSmokeTest =>
+		_dragPreview is not null
+		&& IsInstanceValid(_dragPreview)
+		&& _dragPreview.SceneFilePath == HandCardButtonScenePath;
 
 	public bool DragPreviewPlayableForSmokeTest =>
 		_dragPreview is not null
@@ -508,6 +650,12 @@ public partial class BattleHud : Control
 
 	public bool DeckPreviewOverlayUsesSceneForSmokeTest =>
 		_deckPreviewOverlay?.SceneFilePath == DeckPreviewOverlayScenePath;
+
+	public bool DeckPreviewCardsUseHandCardTemplateForSmokeTest =>
+		_deckPreviewOverlay?.VisibleCardsUseCardButtonTemplateForSmokeTest == true;
+
+	public Vector2 DeckPreviewFirstCardSizeForSmokeTest =>
+		_deckPreviewOverlay?.FirstVisibleCardSizeForSmokeTest ?? Vector2.Zero;
 
 	public bool HudPausedForSmokeTest => _isHudPaused;
 
@@ -740,9 +888,7 @@ public partial class BattleHud : Control
 		);
 		_drawPilePreviewButton.Text = $"{LocalizationService.Text(LocalizationKeys.DeckPreviewContextDraw)} {snapshot.DrawPileCount}";
 		_discardPilePreviewButton.Text = $"{LocalizationService.Text(LocalizationKeys.DeckPreviewContextDiscard)} {snapshot.DiscardPileCount}";
-		_endTurnButton.Disabled = _isHudPaused
-			|| snapshot.Outcome != CombatOutcome.InProgress
-			|| snapshot.Phase != CombatPhase.PlayerTurn;
+		RefreshEndTurnControlState(snapshot);
 
 		RefreshEnemies(snapshot);
 		RefreshHand(snapshot);
@@ -1206,7 +1352,7 @@ public partial class BattleHud : Control
 		_rewardSelectionOverlay.MouseFilter = MouseFilterEnum.Stop;
 		_rewardWindow.AddThemeStyleboxOverride("panel", CreateRewardWindowStyle());
 		_rewardWindow.CustomMinimumSize = new Vector2(760, 430);
-		_rewardTitleLabel.Text = "选择一张卡";
+		_rewardTitleLabel.Text = LocalizationService.Text(LocalizationKeys.BattleRewardChooseCard);
 		_rewardTitleLabel.HorizontalAlignment = HorizontalAlignment.Center;
 		_rewardTitleLabel.VerticalAlignment = VerticalAlignment.Center;
 		_rewardTitleLabel.AddThemeFontSizeOverride("font_size", 24);
@@ -1310,6 +1456,7 @@ public partial class BattleHud : Control
 		layer.CustomMinimumSize = new Vector2(0, 132);
 		layer.SizeFlagsVertical = SizeFlags.ExpandFill;
 		_battlefield = layer;
+		ClearEditorPreviewChildren(_enemyRow);
 
 		_whisperLabel.Text = LocalizationService.Text(LocalizationKeys.BattleWhisperIdle);
 		_whisperLabel.HorizontalAlignment = HorizontalAlignment.Center;
@@ -1370,8 +1517,8 @@ public partial class BattleHud : Control
 		_drawPileLabel = GetRequiredNode<Label>(DrawPileLabelPath);
 		_discardPileLabel = GetRequiredNode<Label>(DiscardPileLabelPath);
 		_handRow = GetRequiredNode<Control>(HandRowPath);
-		_actionColumn = GetRequiredNode<VBoxContainer>(ActionColumnPath);
-		_endTurnButton = GetRequiredNode<Button>(EndTurnButtonPath);
+		_endTurnControl = GetRequiredNode<EndTurnControl>(EndTurnControlPath);
+		_pKeyCluster = GetRequiredNode<VBoxContainer>(PKeyClusterPath);
 		_pKeyButton = GetRequiredNode<Button>(PKeyButtonPath);
 		_pKeyHintLabel = GetRequiredNode<Label>(PKeyHintLabelPath);
 		_heartMarkLabel = GetRequiredNode<Label>(HeartMarkLabelPath);
@@ -1383,8 +1530,8 @@ public partial class BattleHud : Control
 			|| _drawPileLabel is null
 			|| _discardPileLabel is null
 			|| _handRow is null
-			|| _actionColumn is null
-			|| _endTurnButton is null
+			|| _endTurnControl is null
+			|| _pKeyCluster is null
 			|| _pKeyButton is null
 			|| _pKeyHintLabel is null
 			|| _heartMarkLabel is null
@@ -1426,15 +1573,16 @@ public partial class BattleHud : Control
 		_handRow.CustomMinimumSize = HandFanMinimumSize;
 		_handRow.SizeFlagsHorizontal = SizeFlags.ExpandFill;
 		_handRow.SizeFlagsVertical = SizeFlags.ExpandFill;
+		ClearEditorPreviewChildren(_handRow);
 		_handRow.Resized += QueueHandFanLayout;
 
-		_actionColumn.CustomMinimumSize = new Vector2(154, 0);
-		_actionColumn.AddThemeConstantOverride("separation", 8);
-		ApplyModernButton(_endTurnButton);
-		_endTurnButton.Text = LocalizationService.Text(LocalizationKeys.BattleEndTurn);
-		_endTurnButton.CustomMinimumSize = new Vector2(132, 42);
-		_endTurnButton.Pressed += RequestEndTurn;
+		_endTurnControl.SetLabel(LocalizationService.Text(LocalizationKeys.BattleEndTurn));
+		_endTurnControl.SetVisualAssets(LoadTexture(GetUiResource(EndTurnFrameResourceId)));
+		_endTurnControl.EndTurnRequested -= RequestEndTurn;
+		_endTurnControl.EndTurnRequested += RequestEndTurn;
 
+		_pKeyCluster.CustomMinimumSize = new Vector2(162, 116);
+		_pKeyCluster.AddThemeConstantOverride("separation", 8);
 		_pKeyButton.Text = "P";
 		_pKeyButton.TooltipText = LocalizationService.Text(LocalizationKeys.BattlePKeyTooltip);
 		_pKeyButton.CustomMinimumSize = new Vector2(76, 54);
@@ -1527,7 +1675,7 @@ public partial class BattleHud : Control
 		var sprite = GetRequiredChild<TextureRect>(panel, "EnemyPresentation/EnemyArt");
 		var infoPlate = GetRequiredChild<PanelContainer>(panel, "EnemyPresentation/InfoPlate");
 		var nameLabel = GetRequiredChild<Label>(panel, "EnemyPresentation/InfoPlate/InfoMargin/InfoColumn/HeaderRow/EnemyName");
-		var intentLabel = GetRequiredChild<Label>(panel, "EnemyPresentation/InfoPlate/InfoMargin/InfoColumn/HeaderRow/IntentPlate/EnemyIntent");
+		var intentLabel = GetRequiredChild<Label>(panel, "EnemyPresentation/IntentPlate/EnemyIntent");
 		var healthBar = GetRequiredChild<ProgressBar>(panel, "EnemyPresentation/InfoPlate/InfoMargin/InfoColumn/HealthStack/EnemyHealthBar");
 		var hpLabel = GetRequiredChild<Label>(panel, "EnemyPresentation/InfoPlate/InfoMargin/InfoColumn/HealthStack/EnemyHp");
 		var statusLabel = GetRequiredChild<Label>(panel, "EnemyPresentation/InfoPlate/InfoMargin/InfoColumn/EnemyStatus");
@@ -1550,9 +1698,9 @@ public partial class BattleHud : Control
 		healthBar.Value = Math.Clamp(health, 0, Math.Max(1, maxHealth));
 		ConfigureCenteredLabel(hpLabel, $"HP {health}/{maxHealth}", visibleEnemyCount >= 3 ? 10 : 12);
 		ConfigureCenteredLabel(statusLabel, statusText, visibleEnemyCount >= 3 ? 10 : 12);
-		statusLabel.Visible = !string.IsNullOrWhiteSpace(statusText);
+		statusLabel.Visible = false;
 		statusLabel.AddThemeColorOverride("font_color", EchoBlue);
-		var infoPlateHeight = statusLabel.Visible ? 94f : 72f;
+		const float infoPlateHeight = 56f;
 		infoPlate.CustomMinimumSize = new Vector2(0, infoPlateHeight);
 		infoPlate.OffsetTop = -(infoPlateHeight + 4f);
 
@@ -1624,42 +1772,7 @@ public partial class BattleHud : Control
 				RequestPlayCard(card);
 			};
 
-			var frame = GetRequiredChild<TextureRect>(button, "CardFrame");
-			frame.SetAnchorsPreset(LayoutPreset.FullRect);
-			frame.SetOffsetsPreset(LayoutPreset.FullRect);
-			frame.Texture = LoadTexture(GetCardFramePath(card.CardId));
-			frame.ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize;
-			frame.StretchMode = TextureRect.StretchModeEnum.Scale;
-			frame.MouseFilter = MouseFilterEnum.Ignore;
-			_usesGeneratedCardFrame = true;
-
-			var contentMargin = GetRequiredChild<MarginContainer>(button, "CardContentMargin");
-			contentMargin.MouseFilter = MouseFilterEnum.Ignore;
-			contentMargin.SetAnchorsPreset(LayoutPreset.FullRect);
-			contentMargin.SetOffsetsPreset(LayoutPreset.FullRect);
-			contentMargin.AddThemeConstantOverride("margin_left", 7);
-			contentMargin.AddThemeConstantOverride("margin_top", 10);
-			contentMargin.AddThemeConstantOverride("margin_right", 7);
-			contentMargin.AddThemeConstantOverride("margin_bottom", 8);
-
-			var column = GetRequiredChild<VBoxContainer>(button, "CardContentMargin/CardContent");
-			column.MouseFilter = MouseFilterEnum.Ignore;
-			column.AddThemeConstantOverride("separation", 3);
-			var art = GetRequiredChild<TextureRect>(button, "CardContentMargin/CardContent/CardArt");
-			var title = GetRequiredChild<Label>(button, "CardContentMargin/CardContent/CardTitle");
-			var cost = GetRequiredChild<Label>(button, "CardContentMargin/CardContent/CardCost");
-			var target = GetRequiredChild<Label>(button, "CardContentMargin/CardContent/CardTarget");
-			var tags = GetRequiredChild<Label>(button, "CardContentMargin/CardContent/CardTags");
-
-			art.Texture = LoadCardTexture(card.CardId);
-			art.ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize;
-			art.StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered;
-			art.CustomMinimumSize = new Vector2(94, 54);
-			art.MouseFilter = MouseFilterEnum.Ignore;
-			ConfigureCenteredLabel(title, LocalizeNameKey(card.NameKey), 13);
-			ConfigureCenteredLabel(cost, LocalizationService.Format(LocalizationKeys.BattleCardCost, card.Cost), 13);
-			ConfigureCenteredLabel(target, FormatTarget(card.TargetType), 12);
-			ConfigureCenteredLabel(tags, FormatArchetypes(card.Archetypes), 10);
+			ConfigureHandCardButton(button, card);
 
 			_handRow.AddChild(button);
 			_cardButtons.Add(button);
@@ -1797,6 +1910,31 @@ public partial class BattleHud : Control
 		);
 	}
 
+	private void ClearHandCardHoverState(bool animate)
+	{
+		if (_hoveredCardButton is null || !IsInstanceValid(_hoveredCardButton))
+		{
+			_hoveredCardButton = null;
+			return;
+		}
+
+		var index = _cardButtons.IndexOf(_hoveredCardButton);
+		if (index >= 0)
+		{
+			var transform = GetHandFanTransform(index, _cardButtons.Count);
+			ApplyHandCardTransform(
+				_hoveredCardButton,
+				transform.Position,
+				transform.Rotation,
+				transform.Scale,
+				transform.ZIndex,
+				animate
+			);
+		}
+
+		_hoveredCardButton = null;
+	}
+
 	private void ApplyHandCardTransform(
 		Button button,
 		Vector2 position,
@@ -1929,18 +2067,18 @@ public partial class BattleHud : Control
 			return;
 		}
 
-		_isDraggingCard = true;
-		_suppressNextCardPress = true;
-		_draggedCard = card;
-		_dragStartPointerPosition = pointerPosition;
+		ClearHandCardHoverState(false);
 		_draggedCardButton = FindCardButton(card);
-		_hoveredCardButton = null;
 		if (_draggedCardButton is not null && IsInstanceValid(_draggedCardButton))
 		{
 			KillHandCardTween(_draggedCardButton);
 			_draggedCardButton.Visible = false;
 		}
 
+		_isDraggingCard = true;
+		_suppressNextCardPress = true;
+		_draggedCard = card;
+		_dragStartPointerPosition = pointerPosition;
 		_dragPreview = CreateCardDragPreview(card);
 		AddChild(_dragPreview);
 		_dragPreview.GlobalPosition = pointerPosition - _dragPreview.Size * DragPreviewScale / 2.0f;
@@ -1948,14 +2086,15 @@ public partial class BattleHud : Control
 		if (IsDraggedCardAffordable())
 		{
 			SetFeedback(card.TargetType == CardTargetType.Enemy
-				? "Drag this card onto an enemy."
-				: "Release this card over the battlefield.");
+				? LocalizationService.Text(LocalizationKeys.BattleDragEnemyRequired)
+				: LocalizationService.Text(LocalizationKeys.BattleDragBattlefieldRequired));
 		}
 	}
 
 	private Control CreateCardDragPreview(CardCombatSnapshot card)
 	{
-		var preview = CreatePanel("CardDragPreview");
+		var preview = InstantiateRequiredScene<Button>(HandCardButtonScenePath);
+		preview.Name = "CardDragPreview";
 		preview.CustomMinimumSize = HandCardSize;
 		preview.Size = HandCardSize;
 		preview.PivotOffset = HandCardSize / 2.0f;
@@ -1963,24 +2102,9 @@ public partial class BattleHud : Control
 		preview.MouseFilter = MouseFilterEnum.Ignore;
 		preview.Modulate = DragPreviewNeutralTint;
 		preview.ZIndex = 100;
-
-		var margin = CreateMargin(7, 8, 7, 8);
-		margin.MouseFilter = MouseFilterEnum.Ignore;
-		var column = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
-		column.AddThemeConstantOverride("separation", 3);
-		column.AddChild(new TextureRect
-		{
-			Texture = LoadCardTexture(card.CardId),
-			ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-			StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-			CustomMinimumSize = new Vector2(94, 48),
-			MouseFilter = MouseFilterEnum.Ignore,
-		});
-		column.AddChild(CreateCenteredLabel(LocalizeNameKey(card.NameKey), 13));
-		column.AddChild(CreateCenteredLabel(LocalizationService.Format(LocalizationKeys.BattleCardCost, card.Cost), 12));
-		column.AddChild(CreateCenteredLabel(FormatTarget(card.TargetType), 11));
-		margin.AddChild(column);
-		preview.AddChild(margin);
+		preview.FocusMode = FocusModeEnum.None;
+		preview.Disabled = true;
+		ConfigureHandCardButton(preview, card);
 		return preview;
 	}
 
@@ -2016,9 +2140,10 @@ public partial class BattleHud : Control
 
 		if (!evaluation.IsValidRelease)
 		{
-			SetFeedback(evaluation.Feedback.StartsWith("Drag cancelled", StringComparison.Ordinal)
+			var cancelledText = LocalizationService.Text(LocalizationKeys.BattleDragCancelled);
+			SetFeedback(string.Equals(evaluation.Feedback, cancelledText, StringComparison.Ordinal)
 				? evaluation.Feedback
-				: $"Drag cancelled: {evaluation.Feedback}");
+				: LocalizationService.Format(LocalizationKeys.BattleDragCancelledWithReason, evaluation.Feedback));
 			PlayUiAudio(AudioManager.UiCancelId);
 			return;
 		}
@@ -2036,13 +2161,13 @@ public partial class BattleHud : Control
 	{
 		if (_draggedCard is null)
 		{
-			return new DragDropEvaluation(false, false, string.Empty, "Drag cancelled.");
+			return new DragDropEvaluation(false, false, string.Empty, LocalizationService.Text(LocalizationKeys.BattleDragCancelled));
 		}
 
 		var isAffordable = IsDraggedCardAffordable();
 		if (!isAffordable)
 		{
-			return new DragDropEvaluation(false, false, string.Empty, "Not enough action points.");
+			return new DragDropEvaluation(false, false, string.Empty, LocalizationService.Text(LocalizationKeys.BattleDragNoActionPoints));
 		}
 
 		if (_draggedCard.TargetType == CardTargetType.Enemy)
@@ -2050,28 +2175,28 @@ public partial class BattleHud : Control
 			if (TryGetEnemyTargetAt(pointerPosition, out var targetId))
 			{
 				var targetFeedback = isAffordable
-					? "Release to play this card on the highlighted enemy."
-					: "Not enough action points.";
+					? LocalizationService.Text(LocalizationKeys.BattleDragReleaseEnemy)
+					: LocalizationService.Text(LocalizationKeys.BattleDragNoActionPoints);
 				return new DragDropEvaluation(true, isAffordable, targetId, targetFeedback);
 			}
 
 			var enemyFeedback = IsPointerOverHandCancelZone(pointerPosition)
-				? "Release here to cancel."
-				: "Drag this card onto an enemy.";
+				? LocalizationService.Text(LocalizationKeys.BattleDragReleaseCancel)
+				: LocalizationService.Text(LocalizationKeys.BattleDragEnemyRequired);
 			return new DragDropEvaluation(false, isAffordable, string.Empty, enemyFeedback);
 		}
 
 		if (IsPointerOverBattlefield(pointerPosition) && !IsPointerOverHandCancelZone(pointerPosition))
 		{
 			var battlefieldFeedback = isAffordable
-				? "Release to play this card."
-				: "Not enough action points.";
+				? LocalizationService.Text(LocalizationKeys.BattleDragReleaseBattlefield)
+				: LocalizationService.Text(LocalizationKeys.BattleDragNoActionPoints);
 			return new DragDropEvaluation(true, isAffordable, string.Empty, battlefieldFeedback);
 		}
 
 		var cancelFeedback = IsPointerOverHandCancelZone(pointerPosition)
-			? "Release here to cancel."
-			: "Release this card over the battlefield.";
+			? LocalizationService.Text(LocalizationKeys.BattleDragReleaseCancel)
+			: LocalizationService.Text(LocalizationKeys.BattleDragBattlefieldRequired);
 		return new DragDropEvaluation(false, isAffordable, string.Empty, cancelFeedback);
 	}
 
@@ -2204,6 +2329,8 @@ public partial class BattleHud : Control
 
 	private void ClearCardDragState()
 	{
+		ClearHandCardHoverState(false);
+
 		if (_draggedCardButton is not null && IsInstanceValid(_draggedCardButton))
 		{
 			_draggedCardButton.Visible = true;
@@ -2233,6 +2360,43 @@ public partial class BattleHud : Control
 		_suppressNextCardPress = true;
 		SetFeedback(feedback);
 		PlayUiAudio(AudioManager.UiCancelId);
+	}
+
+	private void ConfigureHandCardButton(Button button, CardCombatSnapshot card)
+	{
+		var frame = GetRequiredChild<TextureRect>(button, "CardFrame");
+		frame.SetAnchorsPreset(LayoutPreset.FullRect);
+		frame.SetOffsetsPreset(LayoutPreset.FullRect);
+		frame.Texture = LoadTexture(GetCardFramePath(card.CardId));
+		frame.ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize;
+		frame.StretchMode = TextureRect.StretchModeEnum.Scale;
+		frame.MouseFilter = MouseFilterEnum.Ignore;
+		_usesGeneratedCardFrame = true;
+
+		var contentMargin = GetRequiredChild<MarginContainer>(button, "CardContentMargin");
+		contentMargin.MouseFilter = MouseFilterEnum.Ignore;
+		contentMargin.SetAnchorsPreset(LayoutPreset.FullRect);
+		contentMargin.SetOffsetsPreset(LayoutPreset.FullRect);
+		contentMargin.AddThemeConstantOverride("margin_left", 7);
+		contentMargin.AddThemeConstantOverride("margin_top", 8);
+		contentMargin.AddThemeConstantOverride("margin_right", 7);
+		contentMargin.AddThemeConstantOverride("margin_bottom", 8);
+
+		var column = GetRequiredChild<Control>(button, "CardContentMargin/CardContent");
+		column.MouseFilter = MouseFilterEnum.Ignore;
+		var art = GetRequiredChild<TextureRect>(button, "CardContentMargin/CardContent/CardArt");
+		var title = GetRequiredChild<Label>(button, "CardContentMargin/CardContent/CardTitle");
+		var cost = GetRequiredChild<Label>(button, "CardContentMargin/CardContent/CardCost");
+		var effectText = GetRequiredChild<Label>(button, "CardContentMargin/CardContent/CardEffectText");
+
+		art.Texture = LoadCardTexture(card.CardId);
+		art.ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize;
+		art.StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered;
+		art.CustomMinimumSize = new Vector2(82, 74);
+		art.MouseFilter = MouseFilterEnum.Ignore;
+		ConfigureCenteredLabel(title, LocalizeNameKey(card.NameKey), 14);
+		ConfigureCenteredLabel(cost, FormatHandCardCost(card.Cost), 17);
+		ConfigureCardEffectLabel(effectText, FormatHandCardEffectText(card.DescriptionKey), 9);
 	}
 
 	private bool CanRequestCard()
@@ -2579,7 +2743,7 @@ public partial class BattleHud : Control
 	{
 		_rewardSelectionOverlay.Visible = true;
 		var rewardLayout = LayoutRewardSelectionWindow();
-		_rewardTitleLabel.Text = "选择一张卡";
+		_rewardTitleLabel.Text = LocalizationService.Text(LocalizationKeys.BattleRewardChooseCard);
 		_rewardGoldLabel.Text = LocalizationService.Format(
 			LocalizationKeys.BattleProgressReward,
 			LocalizationService.Text(LocalizationKeys.BattleProgressRewardAvailable),
@@ -2730,11 +2894,6 @@ public partial class BattleHud : Control
 			_handRow.Visible = showCombatHand || showPKey;
 		}
 
-		if (_endTurnButton is not null)
-		{
-			_endTurnButton.Visible = showCombatHand;
-		}
-
 		if (_pKeyButton is not null)
 		{
 			_pKeyButton.Visible = showPKey;
@@ -2745,13 +2904,33 @@ public partial class BattleHud : Control
 			_pKeyHintLabel.Visible = showPKey;
 		}
 
-		if (_actionColumn is not null)
+		if (_pKeyCluster is not null)
 		{
-			_actionColumn.Visible = showCombatHand
-				|| showPKey
+			_pKeyCluster.Visible = showPKey
 				|| _heartMarkLabel.Visible
 				|| _restraintEchoLabel.Visible;
 		}
+	}
+
+	private void RefreshEndTurnControlState(CombatSnapshot snapshot)
+	{
+		if (_endTurnControl is null)
+		{
+			return;
+		}
+
+		if (!ShouldShowCombatHand(snapshot))
+		{
+			_endTurnControl.SetPresentationState(EndTurnControl.PresentationState.Hidden);
+			return;
+		}
+
+		var isReady = !_isHudPaused
+			&& snapshot.Outcome == CombatOutcome.InProgress
+			&& snapshot.Phase == CombatPhase.PlayerTurn;
+		_endTurnControl.SetPresentationState(isReady
+			? EndTurnControl.PresentationState.Ready
+			: EndTurnControl.PresentationState.Disabled);
 	}
 
 	private static bool ShouldShowCombatHand(CombatSnapshot snapshot)
@@ -2892,6 +3071,8 @@ public partial class BattleHud : Control
 		_actionPointLabel.Text = LocalizationService.Format(LocalizationKeys.BattleActionPointStatus, "-", "-");
 		_drawPilePreviewButton.Text = $"{LocalizationService.Text(LocalizationKeys.DeckPreviewContextDraw)} --";
 		_discardPilePreviewButton.Text = $"{LocalizationService.Text(LocalizationKeys.DeckPreviewContextDiscard)} --";
+		_endTurnControl?.SetPresentationState(EndTurnControl.PresentationState.Hidden, animate: false);
+		if (_pKeyCluster is not null) _pKeyCluster.Visible = false;
 		_heartMarkLabel.Visible = false;
 		_restraintEchoLabel.Visible = false;
 		_lowHealthEdge.Visible = false;
@@ -3444,6 +3625,99 @@ public partial class BattleHud : Control
 		};
 	}
 
+	private static string FormatHandCardCost(int cost)
+	{
+		return cost.ToString(CultureInfo.InvariantCulture);
+	}
+
+	private static string FormatHandCardEffectText(string descriptionKey)
+	{
+		var description = LocalizeDescriptionKey(descriptionKey)
+			.Replace("\r", " ", StringComparison.Ordinal)
+			.Replace("\n", " ", StringComparison.Ordinal)
+			.Trim();
+		if (string.IsNullOrWhiteSpace(description) || string.Equals(description, "--", StringComparison.Ordinal))
+		{
+			return "--";
+		}
+
+		var lines = SplitEffectDescription(description);
+		return lines.Count switch
+		{
+			0 => "--",
+			1 => TrimCardEffectLine(lines[0]),
+			_ => string.Join("\n", lines.Take(2).Select(TrimCardEffectLine)),
+		};
+	}
+
+	private static string TrimCardEffectLine(string line)
+	{
+		const double maxDisplayUnits = 12.0;
+		const string ellipsis = "…";
+
+		var trimmed = line.Trim();
+		var units = 0.0;
+		var result = new List<char>();
+		foreach (var character in trimmed)
+		{
+			var nextUnits = units + GetCardEffectDisplayUnits(character);
+			if (nextUnits > maxDisplayUnits)
+			{
+				return string.Concat(result).TrimEnd('，', ',', '。', '.', ' ') + ellipsis;
+			}
+
+			result.Add(character);
+			units = nextUnits;
+		}
+
+		return trimmed;
+	}
+
+	private static double GetCardEffectDisplayUnits(char character)
+	{
+		return character <= 0x007f ? 0.5 : 1.0;
+	}
+
+	private static List<string> SplitEffectDescription(string description)
+	{
+		var heatClauseIndex = description.IndexOf("，热值", StringComparison.Ordinal);
+		if (heatClauseIndex > 0)
+		{
+			return new List<string>
+			{
+				EnsureChinesePeriod(description[..heatClauseIndex]),
+				description[(heatClauseIndex + 1)..],
+			};
+		}
+
+		var normalized = description
+			.Replace("；", "。", StringComparison.Ordinal)
+			.Replace("; ", "。", StringComparison.Ordinal)
+			.Replace(";", "。", StringComparison.Ordinal);
+		var lines = normalized
+			.Split('。', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+			.Select(EnsureChinesePeriod)
+			.Where(line => !string.IsNullOrWhiteSpace(line))
+			.ToList();
+		if (lines.Count <= 1)
+		{
+			return lines;
+		}
+
+		return lines.Take(2).ToList();
+	}
+
+	private static string EnsureChinesePeriod(string text)
+	{
+		var trimmed = text.Trim();
+		return trimmed.EndsWith("。", StringComparison.Ordinal)
+			|| trimmed.EndsWith(".", StringComparison.Ordinal)
+			|| trimmed.EndsWith("!", StringComparison.Ordinal)
+			|| trimmed.EndsWith("?", StringComparison.Ordinal)
+				? trimmed
+				: $"{trimmed}。";
+	}
+
 	private static string FormatRewardCardText(RewardCandidateSnapshot candidate)
 	{
 		return FormatCardBody(
@@ -3502,23 +3776,27 @@ public partial class BattleHud : Control
 		var costText = LocalizationService.Format(LocalizationKeys.BattleCardCost, cost);
 		var meta = $"{costText} · {FormatTarget(targetType)} · {FormatCardKind(kind)}";
 		var tags = FormatArchetypes(archetypes);
-		var warning = isImplemented ? string.Empty : "\n未接入战斗效果";
+		var warning = isImplemented
+			? string.Empty
+			: $"\n{LocalizationService.Text(LocalizationKeys.BattleCardTooltipUnimplemented)}";
 
 		if (compact)
 		{
 			return $"{name}\n{meta}\n{tags}\n{description}{warning}";
 		}
 
-		return $"{name}\n{meta}\n流派：{tags}\n效果：{description}{warning}";
+		return $"{name}\n{meta}\n"
+			+ $"{LocalizationService.Text(LocalizationKeys.BattleCardTooltipArchetypes)}: {tags}\n"
+			+ $"{LocalizationService.Text(LocalizationKeys.BattleCardTooltipEffect)}: {description}{warning}";
 	}
 
 	private static string FormatCardKind(CardKind kind)
 	{
 		return kind switch
 		{
-			CardKind.Normal => "普通",
-			CardKind.Dark => "暗红",
-			CardKind.Echo => "克制",
+			CardKind.Normal => LocalizationService.Text(LocalizationKeys.BattleCardKindNormal),
+			CardKind.Dark => LocalizationService.Text(LocalizationKeys.BattleCardKindDark),
+			CardKind.Echo => LocalizationService.Text(LocalizationKeys.BattleCardKindEcho),
 			_ => kind.ToString(),
 		};
 	}
@@ -3537,14 +3815,14 @@ public partial class BattleHud : Control
 	{
 		return archetype switch
 		{
-			CardArchetype.Attack => "攻击",
-			CardArchetype.Block => "格挡",
-			CardArchetype.Cooling => "降热",
-			CardArchetype.Freeze => "冻结",
-			CardArchetype.Draw => "抽牌",
-			CardArchetype.Economy => "金币",
-			CardArchetype.DarkDebt => "暗债",
-			CardArchetype.RestraintEcho => "克制",
+			CardArchetype.Attack => LocalizationService.Text(LocalizationKeys.BattleCardArchetypeAttack),
+			CardArchetype.Block => LocalizationService.Text(LocalizationKeys.BattleCardArchetypeBlock),
+			CardArchetype.Cooling => LocalizationService.Text(LocalizationKeys.BattleCardArchetypeCooling),
+			CardArchetype.Freeze => LocalizationService.Text(LocalizationKeys.BattleCardArchetypeFreeze),
+			CardArchetype.Draw => LocalizationService.Text(LocalizationKeys.BattleCardArchetypeDraw),
+			CardArchetype.Economy => LocalizationService.Text(LocalizationKeys.BattleCardArchetypeEconomy),
+			CardArchetype.DarkDebt => LocalizationService.Text(LocalizationKeys.BattleCardArchetypeDarkDebt),
+			CardArchetype.RestraintEcho => LocalizationService.Text(LocalizationKeys.BattleCardArchetypeRestraintEcho),
 			_ => archetype.ToString(),
 		};
 	}
@@ -3588,21 +3866,20 @@ public partial class BattleHud : Control
 		var statuses = new List<string>();
 		if (enemy.FreezeStacks > 0)
 		{
-			statuses.Add(FormatEnemyStatusEffect("Freeze", "冻结", enemy.FreezeStacks));
+			statuses.Add(FormatEnemyStatusEffect(LocalizationKeys.BattleEnemyStatusFreeze, enemy.FreezeStacks));
 		}
 
 		if (enemy.FrozenTurnSkips > 0)
 		{
-			statuses.Add(FormatEnemyStatusEffect("Frozen", "冰冻", enemy.FrozenTurnSkips));
+			statuses.Add(FormatEnemyStatusEffect(LocalizationKeys.BattleEnemyStatusFrozen, enemy.FrozenTurnSkips));
 		}
 
 		return string.Join(" ", statuses);
 	}
 
-	private static string FormatEnemyStatusEffect(string englishName, string chineseName, int count)
+	private static string FormatEnemyStatusEffect(string labelKey, int count)
 	{
-		var locale = TranslationServer.GetLocale();
-		var label = locale.StartsWith("zh", StringComparison.OrdinalIgnoreCase) ? chineseName : englishName;
+		var label = LocalizationService.Text(labelKey);
 		return $"{label} x{count}";
 	}
 
@@ -3955,6 +4232,21 @@ public partial class BattleHud : Control
 		return ResourceLoader.Load<Texture2D>(path);
 	}
 
+	private static void ClearEditorPreviewChildren(Node container)
+	{
+		foreach (var child in container.GetChildren())
+		{
+			if (child is not Node preview
+				|| !preview.Name.ToString().StartsWith(EditorPreviewNodePrefix, StringComparison.Ordinal))
+			{
+				continue;
+			}
+
+			container.RemoveChild(preview);
+			preview.QueueFree();
+		}
+	}
+
 	private static PanelContainer CreatePanel(string name)
 	{
 		var panel = new PanelContainer { Name = name };
@@ -4183,6 +4475,14 @@ public partial class BattleHud : Control
 		label.MouseFilter = MouseFilterEnum.Ignore;
 		label.AddThemeFontSizeOverride("font_size", fontSize);
 		label.AddThemeColorOverride("font_color", FrostText);
+	}
+
+	private static void ConfigureCardEffectLabel(Label label, string text, int fontSize)
+	{
+		ConfigureCenteredLabel(label, text, fontSize);
+		label.AutowrapMode = TextServer.AutowrapMode.Off;
+		label.ClipText = true;
+		label.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
 	}
 
 	private static Control CreateSpacer()

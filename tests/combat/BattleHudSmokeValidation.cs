@@ -41,6 +41,7 @@ public partial class BattleHudSmokeValidation : Control
             + string.Join("; ", manifestValidation.Issues.Select(issue => $"{issue.Source}: {issue.Message}"))
         );
         Assert(ResourceLoader.Exists(BattleHudScenePath, "PackedScene"), "Battle HUD scene is missing.");
+        Assert(ResourceLoader.Exists(BattleHud.EndTurnControlScenePath, "PackedScene"), "Independent end-turn control scene is missing.");
         Assert(FileAccess.FileExists(BattleHud.CombatArtManifestPath), "Combat art manifest is missing.");
 
         var packedScene = ResourceLoader.Load<PackedScene>(BattleHudScenePath);
@@ -61,7 +62,7 @@ public partial class BattleHudSmokeValidation : Control
         var snapshot = _hud.StartDefaultCombatForSmokeTest(12);
         Assert(snapshot.Outcome == CombatOutcome.InProgress, "Default combat should start.");
         Assert(_hud.PlayerStatusText.Contains("HP 60/60"), $"HUD should show player health. Actual='{_hud.PlayerStatusText}'");
-        Assert(_hud.PlayerStatusText.Contains("Block 0"), $"HUD should show localized player block. Actual='{_hud.PlayerStatusText}'");
+        Assert(_hud.ShieldStatusText.Contains("Block 0"), $"HUD should show localized player block. Actual='{_hud.ShieldStatusText}'");
         Assert(_hud.HeatStatusText.Contains("Heat 0/100"), "HUD should show localized initial heat.");
         Assert(_hud.ActionStatusText.Contains("AP 3/3"), "HUD should show action points.");
         Assert(_hud.EnemyStatusText.Contains("HP 24/24"), "HUD should show enemy health.");
@@ -73,6 +74,11 @@ public partial class BattleHudSmokeValidation : Control
         Assert(_hud.EnemyHealthBarMatchesSnapshotForSmokeTest, "HUD enemy health bars should reflect the Runtime snapshot.");
         Assert(_hud.ThreeEnemyPortraitLayoutFitsNarrowViewportForSmokeTest, "HUD should scale three portrait-style enemies into a 640-wide battlefield.");
         Assert(_hud.HandUsesFanLayoutForSmokeTest, "HUD hand should use a fan layout container.");
+        Assert(_hud.EndTurnControlUsesIndependentSceneForSmokeTest, "End-turn control should be instantiated from its own PackedScene.");
+        Assert(_hud.EndTurnControlDetachedFromActionColumnForSmokeTest, "End-turn control should be docked outside BottomActionRow HBox/VBox layout ownership.");
+        Assert(_hud.EndTurnDockParentIsFreeControlForSmokeTest, "End-turn dock should be a direct child of a free Control root, not a Container-managed node.");
+        Assert(_hud.EndTurnControlInputButtonAvailableForSmokeTest, "End-turn control should expose a native Button hit target.");
+        Assert(_hud.EndTurnControlReadyForSmokeTest, "End-turn control should be ready and clickable during the player's turn.");
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         Assert(_hud.HandFanCardsCenteredForSmokeTest, "HUD hand fan should reflow against the realized HandFan size before player input.");
         Assert(_hud.HandFanRotatedCardCountForSmokeTest >= 2, "HUD hand fan should rotate outer cards.");
@@ -80,6 +86,8 @@ public partial class BattleHudSmokeValidation : Control
         Assert(_hud.HandHoverActiveForSmokeTest, "Hovering a hand card should lift it above the fan and bring it to the front.");
         _hud.BeginFirstCardDragForSmokeTest();
         Assert(_hud.DragPreviewVisibleForSmokeTest, "Pressing a card should immediately start a drag preview.");
+        Assert(_hud.DragPreviewUsesHandCardTemplateForSmokeTest, "Drag preview should reuse the hand card template so dragged state matches the card face.");
+        Assert(!_hud.HandHoverActiveForSmokeTest, "Starting a drag from a hovered hand card should clear the hover state.");
         _hud.CancelCardDragForSmokeTest();
         Assert(!_hud.DragPreviewVisibleForSmokeTest, "Cancelled drag should clear the card preview.");
         _hud.DragFirstEnemyCardOverEnemyForSmokeTest();
@@ -96,13 +104,19 @@ public partial class BattleHudSmokeValidation : Control
         Assert(!_hud.HeartMarkVisible, "HUD should hide heart marks before first touch.");
         Assert(!_hud.RestraintEchoVisible, "HUD should hide restraint echo before it is gained.");
         Assert(_hud.PKeyHintText.Contains("Keyboard P"), "HUD should show localized keyboard P hint.");
+        Assert(_hud.PKeyControlsDetachedFromBottomActionRowForSmokeTest, "P-key controls should be docked outside BottomActionRow HBox/VBox layout ownership.");
+        Assert(_hud.PKeyDockParentIsFreeControlForSmokeTest, "P-key dock should be a direct child of a free Control root, not a Container-managed node.");
         Assert(_hud.WhisperText.Contains("corner"), "HUD should show localized idle whisper.");
 
         var firstDeckCardId = snapshot.Progression.Deck[0].InstanceId;
         await ResizeViewport(new Vector2I(640, 360));
+        Assert(_hud.EndTurnControlFitsViewportForSmokeTest, "End-turn control should remain inside a 640x360 viewport.");
+        Assert(_hud.EndTurnControlDoesNotOverlapPKeyForSmokeTest, "End-turn control should not overlap the P-key controls.");
+        Assert(_hud.EndTurnControlDoesNotOverlapHandForSmokeTest, "End-turn control should stay above the hand fan instead of being hidden by cards.");
         _hud.OpenDeckPreviewForSmokeTest();
         Assert(_hud.DeckPreviewOpenForSmokeTest, "Deck preview should open above the battle HUD.");
         Assert(_hud.DeckPreviewCardCountForSmokeTest == snapshot.Progression.Deck.Count, "Deck preview should show every long-term deck instance.");
+        Assert(_hud.DeckPreviewCardsUseHandCardTemplateForSmokeTest, "Deck preview cards should reuse the hand card PackedScene template.");
         Assert(_hud.DeckPreviewColumnCountForSmokeTest >= 2, "Deck preview should use a responsive multi-column grid.");
         Assert(_hud.DeckPreviewPrimarySortForSmokeTest == "Obtained", "Deck preview should default to obtained order.");
         Assert(_hud.DeckPreviewFirstCardInstanceIdForSmokeTest == firstDeckCardId, "Obtained order should preserve the Runtime deck order.");
@@ -132,6 +146,7 @@ public partial class BattleHudSmokeValidation : Control
         Assert(_hud.DeckPreviewOpenForSmokeTest, "Draw pile preview should open from the battle HUD.");
         Assert(_hud.DeckPreviewContextForSmokeTest == "DrawPile", "Draw pile preview should use the draw pile context.");
         Assert(_hud.DeckPreviewCardCountForSmokeTest == snapshot.DrawPile.Count, "Draw pile preview should show the public draw pile collection.");
+        Assert(_hud.DeckPreviewCardsUseHandCardTemplateForSmokeTest, "Draw pile preview cards should reuse the hand card PackedScene template.");
         Assert(_hud.DeckPreviewPrimarySortForSmokeTest != "Obtained", "Draw pile preview should not expose obtained-order sorting.");
         _hud.OpenFirstDeckPreviewDetailForSmokeTest();
         Assert(_hud.DeckPreviewDetailOpenForSmokeTest, "Draw pile preview should reuse the card detail layer.");
@@ -155,6 +170,7 @@ public partial class BattleHudSmokeValidation : Control
         var pausedSnapshot = _hud.SnapshotForSmokeTest;
         _hud.ToggleHudPauseForSmokeTest();
         Assert(_hud.HudPausedForSmokeTest, "Battle HUD pause should enter a paused UI state.");
+        Assert(_hud.EndTurnControlDisabledForSmokeTest, "End-turn control should be disabled while the Battle HUD is paused.");
         _hud.OpenDeckPreviewForSmokeTest();
         Assert(_hud.DeckPreviewOpenForSmokeTest, "Deck preview should open while the Battle HUD is paused.");
         _hud.CloseDeckPreviewForSmokeTest();
@@ -230,7 +246,7 @@ public partial class BattleHudSmokeValidation : Control
         _hud.StartDefaultCombatWithCardForSmokeTest(CardIds.IceShield);
         _hud.DragCardToBattlefieldForSmokeTest(CardIds.IceShield);
         Assert(!_hud.DragPreviewVisibleForSmokeTest, "Self card drag play should clear the card preview.");
-        Assert(_hud.PlayerStatusText.Contains("Block 6"), "Dragging Ice Shield to the battlefield should grant block.");
+        Assert(_hud.ShieldStatusText.Contains("Block 6"), "Dragging Ice Shield to the battlefield should grant block.");
         Assert(_hud.ActionStatusText.Contains("AP 2/3"), "Dragging Ice Shield to the battlefield should spend AP.");
         Assert(_hud.LastAudioRequestIdForSmokeTest == "ice_shield", "Ice Shield should request shield SFX.");
 
@@ -330,7 +346,7 @@ public partial class BattleHudSmokeValidation : Control
 
         LocalizationService.ApplySettings(UserSettings.Default with { Language = LocalizationService.ChineseLanguage });
         _hud.StartDefaultCombatForSmokeTest(12);
-        Assert(_hud.PlayerStatusText.Contains("护盾 0"), "HUD should still support Chinese block text.");
+        Assert(_hud.ShieldStatusText.Contains("护盾 0"), "HUD should still support Chinese block text.");
         Assert(_hud.HeatStatusText.Contains("热值 0/100"), "HUD should still support Chinese heat text.");
         Assert(_hud.PKeyHintText.Contains("键盘 P"), "HUD should still support Chinese P key hint.");
         Assert(_hud.WhisperText.Contains("角落"), "HUD should still support Chinese whisper.");

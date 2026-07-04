@@ -40,6 +40,7 @@
 | F022 | [卡组预览与卡牌详情](./features/F022-deck-preview-card-details.md) | Done | P1 | O16-E | 已实现只读卡组 / 抽牌堆 / 弃牌堆预览、动态卡牌网格、排序、第二层详情、升级预览、输入阻断、三档截图 smoke 和本地化文案；抽牌堆使用稳定展示顺序，不暴露未来抽牌顺序。 |
 | F023 | [游戏配置与资源映射迁移](./features/F023-gameplay-config-migration.md) | Done | P1 | O18-A | 玩法数据、表现资源映射和校验入口已迁移到 JSON / manifest；已移除已迁移域的代码内硬编码兜底。 |
 | F024 | [场景静态对象节点化](./features/F024-scene-authored-static-objects.md) | Done | P1 | O18-B | Battle HUD 固定结构、DeckPreviewOverlay 固定结构、手牌卡模板和敌人表现卡模板已迁入 `.tscn`；动态内容仍来自 Runtime 快照，工具面板不纳入本轮收口。 |
+| F025 | [独立结束回合交互组件](./features/F025-independent-end-turn-control.md) | Done | P1 | 已实现 | 采用外围响应式布局、右下锚定 Dock 和独立场景组件；保留原生 Button 输入语义，组件只发出意图，Runtime / Core 继续裁定回合。 |
 
 ## 调试与导出辅助
 
