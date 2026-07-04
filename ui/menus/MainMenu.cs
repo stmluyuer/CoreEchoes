@@ -633,7 +633,7 @@ public partial class MainMenu : Control
 		RefreshPlaceholderPanel(_settingsPanel, LocalizationKeys.OptionsSettings);
 		RefreshPlaceholderPanel(_controlsPanel, LocalizationKeys.OptionsControls);
 		RefreshPlaceholderPanel(_displayPanel, LocalizationKeys.OptionsDisplay);
-		RefreshPlaceholderPanel(_creditsPanel, LocalizationKeys.OptionsCredits);
+		RefreshPlaceholderPanel(_creditsPanel, LocalizationKeys.OptionsCredits, LocalizationKeys.OptionsCreditsMembers);
 	}
 
 	private void RefreshLanguageButtons()
@@ -766,7 +766,7 @@ public partial class MainMenu : Control
 		);
 	}
 
-	private void RefreshPlaceholderPanel(Control panel, string titleKey)
+	private void RefreshPlaceholderPanel(Control panel, string titleKey, string bodyKey = LocalizationKeys.OptionsPlaceholder)
 	{
 		var titleLabel = panel.GetNodeOrNull<Label>("Margin/VBox/Header/DragHandle");
 		if (titleLabel is not null)
@@ -777,7 +777,7 @@ public partial class MainMenu : Control
 		var bodyLabel = panel.GetNodeOrNull<Label>("Margin/VBox/Body/PlaceholderLabel");
 		if (bodyLabel is not null)
 		{
-			bodyLabel.Text = LocalizationService.Text(LocalizationKeys.OptionsPlaceholder);
+			bodyLabel.Text = LocalizationService.Text(bodyKey);
 		}
 	}
 

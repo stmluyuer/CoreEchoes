@@ -2,40 +2,94 @@
 
 [ext_resource type="Script" uid="uid://dlbvte6hget51" path="res://ui/menus/MainMenu.cs" id="1_menu"]
 [ext_resource type="Theme" path="res://ui/common/default_theme.tres" id="2_theme"]
-[ext_resource type="Texture2D" uid="uid://dnflawe2f4gsb" path="res://assets/ui/rpg_ui_pack/franuka_rpg_ui_2x.png" id="3_atlas"]
 [ext_resource type="Script" uid="uid://bwfv73eg0c2r" path="res://ui/common/GameButton.cs" id="4_button"]
 [ext_resource type="Script" uid="uid://ohgqf2cjra31" path="res://ui/common/RippleButton.cs" id="5_ripple"]
 [ext_resource type="Texture2D" uid="uid://byiwdy1dn3o27" path="res://assets/ui/placeholders/generated/ui/title_core_echoes.png" id="6_title"]
+[ext_resource type="Texture2D" path="res://assets/ui/placeholders/generated/backgrounds/main_menu_earthcore_no_letter.png" id="7_background"]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_wu84c"]
-atlas = ExtResource("3_atlas")
-region = Rect2(12.866722, 11.248875, 70.68292, 72.37932)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_menu_panel"]
+content_margin_left = 30.0
+content_margin_top = 28.0
+content_margin_right = 30.0
+content_margin_bottom = 28.0
+bg_color = Color(0.0156863, 0.0235294, 0.0313726, 0.74)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.207843, 0.701961, 0.839216, 0.22)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+shadow_color = Color(0, 0, 0, 0.42)
+shadow_size = 24
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_panel"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dialog_panel"]
+content_margin_left = 24.0
+content_margin_top = 22.0
+content_margin_right = 24.0
+content_margin_bottom = 22.0
+bg_color = Color(0.0196078, 0.027451, 0.0392157, 0.88)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.313726, 0.705882, 0.811765, 0.62)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_size = 16
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button_normal"]
 content_margin_left = 20.0
-content_margin_top = 16.0
+content_margin_top = 10.0
 content_margin_right = 20.0
-content_margin_bottom = 16.0
-texture = SubResource("AtlasTexture_wu84c")
-texture_margin_left = 20.0
-texture_margin_top = 20.0
-texture_margin_right = 20.0
-texture_margin_bottom = 20.0
+content_margin_bottom = 10.0
+bg_color = Color(0.054902, 0.0745098, 0.0901961, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.282353, 0.588235, 0.694118, 0.72)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_button"]
-atlas = ExtResource("3_atlas")
-region = Rect2(0.2009697, 321.17053, 95.84604, 32.51413)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button_hover"]
+content_margin_left = 20.0
+content_margin_top = 10.0
+content_margin_right = 20.0
+content_margin_bottom = 10.0
+bg_color = Color(0.0705882, 0.105882, 0.12549, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.529412, 0.886275, 0.968627, 0.92)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_button"]
-content_margin_left = 16.0
-content_margin_top = 8.0
-content_margin_right = 16.0
-content_margin_bottom = 8.0
-texture = SubResource("AtlasTexture_button")
-texture_margin_left = 24.0
-texture_margin_top = 12.0
-texture_margin_right = 24.0
-texture_margin_bottom = 12.0
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button_pressed"]
+content_margin_left = 20.0
+content_margin_top = 10.0
+content_margin_right = 20.0
+content_margin_bottom = 10.0
+bg_color = Color(0.180392, 0.0431373, 0.0392157, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.929412, 0.266667, 0.211765, 0.86)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
 
 [node name="MainMenu" type="Control" unique_id=1940725258]
 layout_mode = 3
@@ -54,37 +108,71 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.08, 0.09, 0.12, 1)
+mouse_filter = 2
+color = Color(0.005, 0.007, 0.01, 1)
 
-[node name="CenterPanel" type="PanelContainer" parent="." unique_id=1747565351]
+[node name="BackgroundArt" type="TextureRect" parent="." unique_id=2026070501]
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -190.0
-offset_top = -195.0
-offset_right = 190.0
-offset_bottom = 195.0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxTexture_panel")
+mouse_filter = 2
+texture = ExtResource("7_background")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="BackgroundShade" type="ColorRect" parent="." unique_id=2026070502]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.005, 0.007, 0.011, 0.2)
+
+[node name="MenuBackplate" type="ColorRect" parent="." unique_id=2026070503]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 0.39
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.006, 0.011, 0.018, 0.34)
+
+[node name="CenterPanel" type="PanelContainer" parent="." unique_id=1747565351]
+custom_minimum_size = Vector2(400, 470)
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.055
+anchor_top = 0.18
+anchor_right = 0.335
+anchor_bottom = 0.82
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_menu_panel")
 
 [node name="Margin" type="MarginContainer" parent="CenterPanel" unique_id=1524347326]
 layout_mode = 2
-theme_override_constants/margin_left = 28
-theme_override_constants/margin_top = 24
-theme_override_constants/margin_right = 28
-theme_override_constants/margin_bottom = 24
+theme_override_constants/margin_left = 34
+theme_override_constants/margin_top = 34
+theme_override_constants/margin_right = 34
+theme_override_constants/margin_bottom = 34
 
 [node name="VBox" type="VBoxContainer" parent="CenterPanel/Margin" unique_id=1779014199]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 16
 alignment = 1
 
 [node name="TitleArt" type="TextureRect" parent="CenterPanel/Margin/VBox" unique_id=1949212896]
-custom_minimum_size = Vector2(320, 76)
+custom_minimum_size = Vector2(330, 86)
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
@@ -101,41 +189,42 @@ horizontal_alignment = 1
 
 [node name="SubtitleLabel" type="Label" parent="CenterPanel/Margin/VBox" unique_id=391340280]
 layout_mode = 2
-text = "不要按 P"
+theme_override_colors/font_color = Color(0.72, 0.88, 0.92, 0.86)
+text = "无论发生什么，不要回应它。"
 horizontal_alignment = 1
 
 [node name="StartButton" type="Button" parent="CenterPanel/Margin/VBox" unique_id=979513747]
-custom_minimum_size = Vector2(200, 42)
+custom_minimum_size = Vector2(260, 50)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_styles/normal = SubResource("StyleBoxTexture_button")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
-theme_override_styles/hover = SubResource("StyleBoxTexture_button")
+theme_override_styles/normal = SubResource("StyleBoxFlat_button_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_button_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_button_hover")
 text = "开始"
 script = ExtResource("5_ripple")
-RippleColorOverride = Color(0.99607843, 0.8392157, 0.22745098, 1)
+RippleColorOverride = Color(0.529412, 0.886275, 0.968627, 1)
 
 [node name="OptionsButton" type="Button" parent="CenterPanel/Margin/VBox" unique_id=369109501]
-custom_minimum_size = Vector2(200, 42)
+custom_minimum_size = Vector2(260, 50)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_styles/normal = SubResource("StyleBoxTexture_button")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
-theme_override_styles/hover = SubResource("StyleBoxTexture_button")
+theme_override_styles/normal = SubResource("StyleBoxFlat_button_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_button_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_button_hover")
 text = "选项"
 script = ExtResource("5_ripple")
-RippleColorOverride = Color(0.99607843, 0.8392157, 0.22745098, 1)
+RippleColorOverride = Color(0.529412, 0.886275, 0.968627, 1)
 
 [node name="QuitButton" type="Button" parent="CenterPanel/Margin/VBox" unique_id=2115966689]
-custom_minimum_size = Vector2(200, 42)
+custom_minimum_size = Vector2(260, 50)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_styles/normal = SubResource("StyleBoxTexture_button")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
-theme_override_styles/hover = SubResource("StyleBoxTexture_button")
+theme_override_styles/normal = SubResource("StyleBoxFlat_button_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_button_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_button_hover")
 text = "退出游戏"
 script = ExtResource("5_ripple")
-RippleColorOverride = Color(0.99607843, 0.8392157, 0.22745098, 1)
+RippleColorOverride = Color(0.929412, 0.266667, 0.211765, 1)
 
 [node name="HintLabel" type="Label" parent="CenterPanel/Margin/VBox" unique_id=1990408931]
 visible = false
@@ -159,6 +248,7 @@ offset_right = 180.0
 offset_bottom = 215.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_dialog_panel")
 
 [node name="Margin" type="MarginContainer" parent="OptionsPanel" unique_id=1031844346]
 layout_mode = 2
@@ -187,9 +277,9 @@ horizontal_alignment = 1
 [node name="CloseButton" type="Button" parent="OptionsPanel/Margin/VBox/Header" unique_id=868211658]
 custom_minimum_size = Vector2(54, 48)
 layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxTexture_button")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
-theme_override_styles/hover = SubResource("StyleBoxTexture_button")
+theme_override_styles/normal = SubResource("StyleBoxFlat_button_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_button_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_button_hover")
 text = "×"
 script = ExtResource("4_button")
 
@@ -208,9 +298,9 @@ alignment = 1
 custom_minimum_size = Vector2(220, 44)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_styles/normal = SubResource("StyleBoxTexture_button")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
-theme_override_styles/hover = SubResource("StyleBoxTexture_button")
+theme_override_styles/normal = SubResource("StyleBoxFlat_button_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_button_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_button_hover")
 text = "设置"
 script = ExtResource("4_button")
 
@@ -218,9 +308,9 @@ script = ExtResource("4_button")
 custom_minimum_size = Vector2(220, 44)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_styles/normal = SubResource("StyleBoxTexture_button")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
-theme_override_styles/hover = SubResource("StyleBoxTexture_button")
+theme_override_styles/normal = SubResource("StyleBoxFlat_button_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_button_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_button_hover")
 text = "控制"
 script = ExtResource("4_button")
 
@@ -228,9 +318,9 @@ script = ExtResource("4_button")
 custom_minimum_size = Vector2(220, 44)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_styles/normal = SubResource("StyleBoxTexture_button")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
-theme_override_styles/hover = SubResource("StyleBoxTexture_button")
+theme_override_styles/normal = SubResource("StyleBoxFlat_button_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_button_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_button_hover")
 text = "显示"
 script = ExtResource("4_button")
 
@@ -238,9 +328,9 @@ script = ExtResource("4_button")
 custom_minimum_size = Vector2(220, 44)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_styles/normal = SubResource("StyleBoxTexture_button")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
-theme_override_styles/hover = SubResource("StyleBoxTexture_button")
+theme_override_styles/normal = SubResource("StyleBoxFlat_button_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_button_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_button_hover")
 text = "语言"
 script = ExtResource("4_button")
 
@@ -248,9 +338,9 @@ script = ExtResource("4_button")
 custom_minimum_size = Vector2(220, 44)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_styles/normal = SubResource("StyleBoxTexture_button")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
-theme_override_styles/hover = SubResource("StyleBoxTexture_button")
+theme_override_styles/normal = SubResource("StyleBoxFlat_button_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_button_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_button_hover")
 text = "开发人员名单"
 script = ExtResource("4_button")
 
@@ -286,9 +376,9 @@ alignment = 1
 custom_minimum_size = Vector2(260, 44)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_styles/normal = SubResource("StyleBoxTexture_button")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
-theme_override_styles/hover = SubResource("StyleBoxTexture_button")
+theme_override_styles/normal = SubResource("StyleBoxFlat_button_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_button_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_button_hover")
 text = "自动"
 script = ExtResource("4_button")
 
@@ -296,9 +386,9 @@ script = ExtResource("4_button")
 custom_minimum_size = Vector2(260, 44)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_styles/normal = SubResource("StyleBoxTexture_button")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
-theme_override_styles/hover = SubResource("StyleBoxTexture_button")
+theme_override_styles/normal = SubResource("StyleBoxFlat_button_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_button_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_button_hover")
 text = "简体中文"
 script = ExtResource("4_button")
 
@@ -306,9 +396,9 @@ script = ExtResource("4_button")
 custom_minimum_size = Vector2(260, 44)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_styles/normal = SubResource("StyleBoxTexture_button")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
-theme_override_styles/hover = SubResource("StyleBoxTexture_button")
+theme_override_styles/normal = SubResource("StyleBoxFlat_button_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_button_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_button_hover")
 text = "英语"
 script = ExtResource("4_button")
 
@@ -384,7 +474,7 @@ offset_right = 300.0
 offset_bottom = 130.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxTexture_panel")
+theme_override_styles/panel = SubResource("StyleBoxFlat_dialog_panel")
 
 [node name="Margin" type="MarginContainer" parent="SettingsPanel" unique_id=1716353374]
 layout_mode = 2
@@ -412,9 +502,9 @@ horizontal_alignment = 1
 [node name="CloseButton" type="Button" parent="SettingsPanel/Margin/VBox/Header" unique_id=1658567048]
 custom_minimum_size = Vector2(54, 48)
 layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxTexture_button")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
-theme_override_styles/hover = SubResource("StyleBoxTexture_button")
+theme_override_styles/normal = SubResource("StyleBoxFlat_button_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_button_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_button_hover")
 text = "×"
 script = ExtResource("4_button")
 
@@ -543,7 +633,7 @@ offset_right = 420.0
 offset_bottom = 195.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxTexture_panel")
+theme_override_styles/panel = SubResource("StyleBoxFlat_dialog_panel")
 
 [node name="Margin" type="MarginContainer" parent="LanguagePanel" unique_id=1054419222]
 layout_mode = 2
@@ -571,9 +661,9 @@ horizontal_alignment = 1
 [node name="CloseButton" type="Button" parent="LanguagePanel/Margin/VBox/Header" unique_id=341278007]
 custom_minimum_size = Vector2(54, 48)
 layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxTexture_button")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
-theme_override_styles/hover = SubResource("StyleBoxTexture_button")
+theme_override_styles/normal = SubResource("StyleBoxFlat_button_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_button_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_button_hover")
 text = "×"
 script = ExtResource("4_button")
 
@@ -592,9 +682,9 @@ alignment = 1
 custom_minimum_size = Vector2(260, 44)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_styles/normal = SubResource("StyleBoxTexture_button")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
-theme_override_styles/hover = SubResource("StyleBoxTexture_button")
+theme_override_styles/normal = SubResource("StyleBoxFlat_button_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_button_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_button_hover")
 text = "自动"
 script = ExtResource("4_button")
 
@@ -602,9 +692,9 @@ script = ExtResource("4_button")
 custom_minimum_size = Vector2(260, 44)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_styles/normal = SubResource("StyleBoxTexture_button")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
-theme_override_styles/hover = SubResource("StyleBoxTexture_button")
+theme_override_styles/normal = SubResource("StyleBoxFlat_button_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_button_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_button_hover")
 text = "简体中文"
 script = ExtResource("4_button")
 
@@ -612,9 +702,9 @@ script = ExtResource("4_button")
 custom_minimum_size = Vector2(260, 44)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_styles/normal = SubResource("StyleBoxTexture_button")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
-theme_override_styles/hover = SubResource("StyleBoxTexture_button")
+theme_override_styles/normal = SubResource("StyleBoxFlat_button_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_button_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_button_hover")
 text = "英语"
 script = ExtResource("4_button")
 
@@ -633,7 +723,7 @@ offset_right = 300.0
 offset_bottom = 130.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxTexture_panel")
+theme_override_styles/panel = SubResource("StyleBoxFlat_dialog_panel")
 
 [node name="Margin" type="MarginContainer" parent="ControlsPanel" unique_id=1185069096]
 layout_mode = 2
@@ -661,9 +751,9 @@ horizontal_alignment = 1
 [node name="CloseButton" type="Button" parent="ControlsPanel/Margin/VBox/Header" unique_id=121514036]
 custom_minimum_size = Vector2(54, 48)
 layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxTexture_button")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
-theme_override_styles/hover = SubResource("StyleBoxTexture_button")
+theme_override_styles/normal = SubResource("StyleBoxFlat_button_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_button_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_button_hover")
 text = "×"
 script = ExtResource("4_button")
 
@@ -692,7 +782,7 @@ offset_right = 380.0
 offset_bottom = 215.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxTexture_panel")
+theme_override_styles/panel = SubResource("StyleBoxFlat_dialog_panel")
 
 [node name="Margin" type="MarginContainer" parent="DisplayPanel" unique_id=326778899]
 layout_mode = 2
@@ -720,9 +810,9 @@ horizontal_alignment = 1
 [node name="CloseButton" type="Button" parent="DisplayPanel/Margin/VBox/Header" unique_id=716591126]
 custom_minimum_size = Vector2(54, 48)
 layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxTexture_button")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
-theme_override_styles/hover = SubResource("StyleBoxTexture_button")
+theme_override_styles/normal = SubResource("StyleBoxFlat_button_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_button_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_button_hover")
 text = "×"
 script = ExtResource("4_button")
 
@@ -749,27 +839,27 @@ columns = 2
 [node name="WindowedModeButton" type="Button" parent="DisplayPanel/Margin/VBox/Body/DisplayRows/WindowModeRows" unique_id=1013509391]
 custom_minimum_size = Vector2(230, 44)
 layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxTexture_button")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
-theme_override_styles/hover = SubResource("StyleBoxTexture_button")
+theme_override_styles/normal = SubResource("StyleBoxFlat_button_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_button_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_button_hover")
 text = "窗口"
 script = ExtResource("4_button")
 
 [node name="FullscreenModeButton" type="Button" parent="DisplayPanel/Margin/VBox/Body/DisplayRows/WindowModeRows" unique_id=1292515091]
 custom_minimum_size = Vector2(230, 44)
 layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxTexture_button")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
-theme_override_styles/hover = SubResource("StyleBoxTexture_button")
+theme_override_styles/normal = SubResource("StyleBoxFlat_button_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_button_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_button_hover")
 text = "全屏"
 script = ExtResource("4_button")
 
 [node name="BorderlessFullscreenModeButton" type="Button" parent="DisplayPanel/Margin/VBox/Body/DisplayRows/WindowModeRows" unique_id=669624510]
 custom_minimum_size = Vector2(230, 44)
 layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxTexture_button")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
-theme_override_styles/hover = SubResource("StyleBoxTexture_button")
+theme_override_styles/normal = SubResource("StyleBoxFlat_button_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_button_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_button_hover")
 text = "无边框"
 script = ExtResource("4_button")
 
@@ -786,27 +876,27 @@ columns = 2
 [node name="Resolution1920x1080Button" type="Button" parent="DisplayPanel/Margin/VBox/Body/DisplayRows/ResolutionRows" unique_id=1059208422]
 custom_minimum_size = Vector2(230, 44)
 layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxTexture_button")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
-theme_override_styles/hover = SubResource("StyleBoxTexture_button")
+theme_override_styles/normal = SubResource("StyleBoxFlat_button_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_button_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_button_hover")
 text = "1920x1080"
 script = ExtResource("4_button")
 
 [node name="Resolution1280x720Button" type="Button" parent="DisplayPanel/Margin/VBox/Body/DisplayRows/ResolutionRows" unique_id=537747657]
 custom_minimum_size = Vector2(230, 44)
 layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxTexture_button")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
-theme_override_styles/hover = SubResource("StyleBoxTexture_button")
+theme_override_styles/normal = SubResource("StyleBoxFlat_button_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_button_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_button_hover")
 text = "1280x720"
 script = ExtResource("4_button")
 
 [node name="CurrentResolutionButton" type="Button" parent="DisplayPanel/Margin/VBox/Body/DisplayRows/ResolutionRows" unique_id=1409788707]
 custom_minimum_size = Vector2(230, 44)
 layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxTexture_button")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
-theme_override_styles/hover = SubResource("StyleBoxTexture_button")
+theme_override_styles/normal = SubResource("StyleBoxFlat_button_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_button_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_button_hover")
 text = "当前窗口"
 script = ExtResource("4_button")
 
@@ -830,7 +920,7 @@ offset_right = 300.0
 offset_bottom = 130.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxTexture_panel")
+theme_override_styles/panel = SubResource("StyleBoxFlat_dialog_panel")
 
 [node name="Margin" type="MarginContainer" parent="CreditsPanel" unique_id=1756569066]
 layout_mode = 2
@@ -858,9 +948,9 @@ horizontal_alignment = 1
 [node name="CloseButton" type="Button" parent="CreditsPanel/Margin/VBox/Header" unique_id=45216869]
 custom_minimum_size = Vector2(54, 48)
 layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxTexture_button")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
-theme_override_styles/hover = SubResource("StyleBoxTexture_button")
+theme_override_styles/normal = SubResource("StyleBoxFlat_button_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_button_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_button_hover")
 text = "×"
 script = ExtResource("4_button")
 
@@ -871,5 +961,10 @@ alignment = 1
 
 [node name="PlaceholderLabel" type="Label" parent="CreditsPanel/Margin/VBox/Body" unique_id=2006525271]
 layout_mode = 2
-text = "后续补充。"
+text = "戮煜
+Jerry
+毛毛
+鼠鼠
+盾返
+鱼鱼"
 horizontal_alignment = 1

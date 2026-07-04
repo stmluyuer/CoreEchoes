@@ -54,6 +54,7 @@ public partial class MainMenuOptionsSmokeValidation : Node
         var controlsPanel = GetRequired<Control>(mainMenu, "ControlsPanel");
         var displayPanel = GetRequired<Control>(mainMenu, "DisplayPanel");
         var creditsPanel = GetRequired<Control>(mainMenu, "CreditsPanel");
+        var creditsMembersLabel = GetRequired<Label>(mainMenu, "CreditsPanel/Margin/VBox/Body/PlaceholderLabel");
         var windowedModeButton = GetRequired<Button>(
             mainMenu,
             "DisplayPanel/Margin/VBox/Body/DisplayRows/WindowModeRows/WindowedModeButton"
@@ -157,7 +158,11 @@ public partial class MainMenuOptionsSmokeValidation : Node
         );
 
         creditsButton.EmitSignal(Button.SignalName.Pressed);
-        Assert(creditsPanel.Visible, "Credits button should open a separate credits placeholder panel.");
+        Assert(creditsPanel.Visible, "Credits button should open a separate credits panel.");
+        Assert(
+            creditsMembersLabel.Text == "戮煜\nJerry\n毛毛\n鼠鼠\n盾返\n鱼鱼",
+            "Credits panel should list developers in the confirmed order."
+        );
 
         chineseButton.EmitSignal(Button.SignalName.Pressed);
         Assert(TranslationServer.GetLocale() == LocalizationService.ChineseLanguage, "Chinese button should apply zh_CN locale.");
