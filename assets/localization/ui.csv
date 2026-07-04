@@ -80,6 +80,31 @@ UI_BATTLE_FEEDBACK_NO_SNAPSHOT,No snapshot available.,没有可用快照。
 UI_BATTLE_FEEDBACK_PKEY_UNAVAILABLE,You cannot press P here. Choose the current flow action first.,这里不能直接按 P；请先选择当前流程按钮。
 UI_BATTLE_FEEDBACK_SHOP_GIFT_CHOICES,It offers three choices. The cost will be remembered.,它给了你三个选择。代价会被记住。
 UI_BATTLE_FEEDBACK_PKEY_MOUSE,The mouse cannot reach it. Press keyboard P.,鼠标碰不到它。请按键盘 P。
+UI_BATTLE_DRAG_CANCELLED,Drag cancelled.,已取消拖拽。
+UI_BATTLE_DRAG_CANCELLED_WITH_REASON,Drag cancelled: {0},已取消拖拽：{0}
+UI_BATTLE_DRAG_NO_ACTION_POINTS,Not enough action points.,行动点不足。
+UI_BATTLE_DRAG_ENEMY_REQUIRED,Drag this card onto an enemy.,将这张牌拖到敌人身上。
+UI_BATTLE_DRAG_BATTLEFIELD_REQUIRED,Release this card over the battlefield.,将这张牌释放到战场区域。
+UI_BATTLE_DRAG_RELEASE_ENEMY,Release to play this card on the highlighted enemy.,释放即可对高亮敌人打出这张牌。
+UI_BATTLE_DRAG_RELEASE_BATTLEFIELD,Release to play this card.,释放即可打出这张牌。
+UI_BATTLE_DRAG_RELEASE_CANCEL,Release here to cancel.,在这里释放可取消。
+UI_BATTLE_REWARD_CHOOSE_CARD,Choose a Card,选择一张卡
+UI_BATTLE_CARD_TOOLTIP_ARCHETYPES,Archetypes,流派
+UI_BATTLE_CARD_TOOLTIP_EFFECT,Effect,效果
+UI_BATTLE_CARD_TOOLTIP_UNIMPLEMENTED,Combat effect not implemented,未接入战斗效果
+UI_BATTLE_CARD_KIND_NORMAL,Normal,普通
+UI_BATTLE_CARD_KIND_DARK,Dark,暗红
+UI_BATTLE_CARD_KIND_ECHO,Echo,克制
+UI_BATTLE_CARD_ARCHETYPE_ATTACK,Attack,攻击
+UI_BATTLE_CARD_ARCHETYPE_BLOCK,Block,格挡
+UI_BATTLE_CARD_ARCHETYPE_COOLING,Cooling,降热
+UI_BATTLE_CARD_ARCHETYPE_FREEZE,Freeze,冻结
+UI_BATTLE_CARD_ARCHETYPE_DRAW,Draw,抽牌
+UI_BATTLE_CARD_ARCHETYPE_ECONOMY,Economy,金币
+UI_BATTLE_CARD_ARCHETYPE_DARK_DEBT,Dark Debt,暗债
+UI_BATTLE_CARD_ARCHETYPE_RESTRAINT_ECHO,Restraint Echo,克制
+UI_BATTLE_ENEMY_STATUS_FREEZE,Freeze,冻结
+UI_BATTLE_ENEMY_STATUS_FROZEN,Frozen,冰冻
 UI_BATTLE_PROGRESS_COMBAT,Flow: In combat,流程：战斗中
 UI_BATTLE_PROGRESS_WAITING,Flow: Waiting for combat,流程：等待战斗
 UI_BATTLE_PROGRESS_FLOW,Flow: {0},流程：{0}

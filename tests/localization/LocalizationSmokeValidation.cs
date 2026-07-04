@@ -29,6 +29,10 @@ public partial class LocalizationSmokeValidation : Node
             "Battle heat status should translate and format in Chinese."
         );
         Assert(LocalizationService.Text(LocalizationKeys.BattleWhisperIdle) == "它沉在角落里。", "Battle whisper should translate to Chinese.");
+        Assert(LocalizationService.Text(LocalizationKeys.BattleDragNoActionPoints) == "行动点不足。", "Drag feedback should translate to Chinese.");
+        Assert(LocalizationService.Text(LocalizationKeys.BattleRewardChooseCard) == "选择一张卡", "Reward title should translate to Chinese.");
+        Assert(LocalizationService.Text(LocalizationKeys.BattleCardArchetypeAttack) == "攻击", "Card archetype should translate to Chinese.");
+        Assert(LocalizationService.Text(LocalizationKeys.BattleEnemyStatusFrozen) == "冰冻", "Enemy status should translate to Chinese.");
         Assert(LocalizationService.Text("card.ice_blade.name") == "冰刃", "Card name should translate to Chinese.");
         Assert(LocalizationService.Text("enemy.heat_rock_worm.name") == "热岩虫", "Enemy name should translate to Chinese.");
         Assert(LocalizationService.Text("run.event.cracked_supply_chest") == "裂开的补给箱", "Run event name should translate to Chinese.");
@@ -52,6 +56,10 @@ public partial class LocalizationSmokeValidation : Node
             "Battle heat status should translate and format in English."
         );
         Assert(LocalizationService.Text(LocalizationKeys.BattleWhisperIdle) == "It waits in the corner.", "Battle whisper should translate to English.");
+        Assert(LocalizationService.Text(LocalizationKeys.BattleDragNoActionPoints) == "Not enough action points.", "Drag feedback should translate to English.");
+        Assert(LocalizationService.Text(LocalizationKeys.BattleRewardChooseCard) == "Choose a Card", "Reward title should translate to English.");
+        Assert(LocalizationService.Text(LocalizationKeys.BattleCardArchetypeAttack) == "Attack", "Card archetype should translate to English.");
+        Assert(LocalizationService.Text(LocalizationKeys.BattleEnemyStatusFrozen) == "Frozen", "Enemy status should translate to English.");
         Assert(LocalizationService.Text("card.ice_blade.name") == "Ice Blade", "Card name should translate to English.");
         Assert(LocalizationService.Text("enemy.heat_rock_worm.name") == "Heat Rock Worm", "Enemy name should translate to English.");
         Assert(LocalizationService.Text("run.event.cracked_supply_chest") == "Cracked Supply Chest", "Run event name should translate to English.");
