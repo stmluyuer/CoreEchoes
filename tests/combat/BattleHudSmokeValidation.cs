@@ -69,6 +69,9 @@ public partial class BattleHudSmokeValidation : Control
         Assert(_hud.HandCardCount > 0, "HUD should create hand cards.");
         Assert(_hud.HandCardUsesTemplateForSmokeTest, "HUD hand cards should be instantiated from their PackedScene template.");
         Assert(_hud.EnemyPanelUsesTemplateForSmokeTest, "HUD enemy panels should be instantiated from their PackedScene template.");
+        Assert(_hud.EnemyPanelUsesPortraitLayoutForSmokeTest, "HUD enemies should use a large portrait with a floating information plate.");
+        Assert(_hud.EnemyHealthBarMatchesSnapshotForSmokeTest, "HUD enemy health bars should reflect the Runtime snapshot.");
+        Assert(_hud.ThreeEnemyPortraitLayoutFitsNarrowViewportForSmokeTest, "HUD should scale three portrait-style enemies into a 640-wide battlefield.");
         Assert(_hud.HandUsesFanLayoutForSmokeTest, "HUD hand should use a fan layout container.");
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         Assert(_hud.HandFanCardsCenteredForSmokeTest, "HUD hand fan should reflow against the realized HandFan size before player input.");
@@ -197,6 +200,7 @@ public partial class BattleHudSmokeValidation : Control
 
         _hud.StartDefaultCombatWithCardForSmokeTest(CardIds.WaterFlow);
         _hud.PlayCardForSmokeTest(CardIds.WaterFlow);
+        Assert(_hud.EnemyHealthBarMatchesSnapshotForSmokeTest, "Enemy health bars should refresh after damage is resolved.");
         Assert(_hud.EnemyStatusText.Contains("Freeze x1"), $"Playing Water Flow should show freeze status. Actual='{_hud.EnemyStatusText}'");
         Assert(_hud.LastAudioRequestIdForSmokeTest == "freeze_apply", "Freeze card should request freeze apply SFX.");
 

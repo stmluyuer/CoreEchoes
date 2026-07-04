@@ -1,51 +1,190 @@
 [gd_scene format=3]
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_enemy_root"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_info_plate"]
+bg_color = Color(0.025, 0.03, 0.04, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.34, 0.38, 0.43, 0.9)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+shadow_color = Color(0, 0, 0, 0.72)
+shadow_size = 8
+shadow_offset = Vector2(0, 4)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_intent"]
+bg_color = Color(0.3, 0.045, 0.035, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.92, 0.38, 0.2, 0.9)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_health_background"]
+bg_color = Color(0.08, 0.07, 0.075, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.03, 0.03, 0.035, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_health_fill"]
+bg_color = Color(0.72, 0.055, 0.065, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.98, 0.25, 0.18, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
 [node name="EnemyPanel" type="PanelContainer"]
-custom_minimum_size = Vector2(148, 184)
+custom_minimum_size = Vector2(360, 300)
+mouse_default_cursor_shape = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_enemy_root")
 
-[node name="EnemyMargin" type="MarginContainer" parent="."]
+[node name="EnemyPresentation" type="Control" parent="."]
 layout_mode = 2
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 8
+mouse_filter = 2
 
-[node name="EnemyContent" type="VBoxContainer" parent="EnemyMargin"]
-layout_mode = 2
-theme_override_constants/separation = 4
-
-[node name="EnemyArt" type="TextureRect" parent="EnemyMargin/EnemyContent"]
-custom_minimum_size = Vector2(96, 72)
-layout_mode = 2
+[node name="EnemyArt" type="TextureRect" parent="EnemyPresentation"]
+custom_minimum_size = Vector2(330, 210)
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 8.0
+offset_top = 0.0
+offset_right = -8.0
+offset_bottom = 220.0
+grow_horizontal = 2
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="EnemyName" type="Label" parent="EnemyMargin/EnemyContent"]
+[node name="InfoPlate" type="PanelContainer" parent="EnemyPresentation"]
+custom_minimum_size = Vector2(0, 94)
+layout_mode = 1
+anchors_preset = 12
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = -98.0
+offset_right = -6.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_info_plate")
+
+[node name="InfoMargin" type="MarginContainer" parent="EnemyPresentation/InfoPlate"]
 layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 7
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 7
+
+[node name="InfoColumn" type="VBoxContainer" parent="EnemyPresentation/InfoPlate/InfoMargin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="HeaderRow" type="HBoxContainer" parent="EnemyPresentation/InfoPlate/InfoMargin/InfoColumn"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="EnemyName" type="Label" parent="EnemyPresentation/InfoPlate/InfoMargin/InfoColumn/HeaderRow"]
+custom_minimum_size = Vector2(0, 25)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.94, 0.95, 0.98, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 16
+text = "--"
+vertical_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="IntentPlate" type="PanelContainer" parent="EnemyPresentation/InfoPlate/InfoMargin/InfoColumn/HeaderRow"]
+custom_minimum_size = Vector2(82, 25)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_intent")
+
+[node name="EnemyIntent" type="Label" parent="EnemyPresentation/InfoPlate/InfoMargin/InfoColumn/HeaderRow/IntentPlate"]
+custom_minimum_size = Vector2(82, 25)
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.87, 0.76, 1)
+theme_override_font_sizes/font_size = 12
 text = "--"
 horizontal_alignment = 1
 vertical_alignment = 1
-autowrap_mode = 3
+clip_text = true
+text_overrun_behavior = 3
 
-[node name="EnemyHp" type="Label" parent="EnemyMargin/EnemyContent"]
+[node name="HealthStack" type="Control" parent="EnemyPresentation/InfoPlate/InfoMargin/InfoColumn"]
+custom_minimum_size = Vector2(0, 23)
 layout_mode = 2
+mouse_filter = 2
+
+[node name="EnemyHealthBar" type="ProgressBar" parent="EnemyPresentation/InfoPlate/InfoMargin/InfoColumn/HealthStack"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_health_background")
+theme_override_styles/fill = SubResource("StyleBoxFlat_health_fill")
+value = 100.0
+show_percentage = false
+
+[node name="EnemyHp" type="Label" parent="EnemyPresentation/InfoPlate/InfoMargin/InfoColumn/HealthStack"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.93, 0.91, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 12
 text = "HP --/--"
 horizontal_alignment = 1
 vertical_alignment = 1
-autowrap_mode = 3
 
-[node name="EnemyIntent" type="Label" parent="EnemyMargin/EnemyContent"]
-layout_mode = 2
-text = "--"
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
-
-[node name="EnemyStatus" type="Label" parent="EnemyMargin/EnemyContent"]
+[node name="EnemyStatus" type="Label" parent="EnemyPresentation/InfoPlate/InfoMargin/InfoColumn"]
 visible = false
+custom_minimum_size = Vector2(0, 17)
 layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.58, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 12
 text = "--"
 horizontal_alignment = 1
 vertical_alignment = 1
-autowrap_mode = 3
+text_overrun_behavior = 3

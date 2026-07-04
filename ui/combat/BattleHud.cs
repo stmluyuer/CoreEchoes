@@ -365,6 +365,37 @@ public partial class BattleHud : Control
 	public bool HandCardUsesTemplateForSmokeTest =>
 		_cardButtons.Any(button => button is not null && button.SceneFilePath == HandCardButtonScenePath);
 
+	public bool EnemyPanelUsesPortraitLayoutForSmokeTest =>
+		_enemyPanels.Count > 0
+		&& _enemyPanels.All(panel =>
+			panel is not null
+			&& panel.GetNodeOrNull<TextureRect>("EnemyPresentation/EnemyArt") is { CustomMinimumSize.Y: >= 140f }
+			&& panel.GetNodeOrNull<PanelContainer>("EnemyPresentation/InfoPlate") is not null
+			&& panel.GetNodeOrNull<ProgressBar>("EnemyPresentation/InfoPlate/InfoMargin/InfoColumn/HealthStack/EnemyHealthBar") is not null);
+
+	public bool EnemyHealthBarMatchesSnapshotForSmokeTest =>
+		_snapshot is not null
+		&& _enemyPanels.Count == _snapshot.Enemies.Count
+		&& _enemyPanels.Select((panel, index) => new
+		{
+			Bar = panel?.GetNodeOrNull<ProgressBar>("EnemyPresentation/InfoPlate/InfoMargin/InfoColumn/HealthStack/EnemyHealthBar"),
+			Enemy = _snapshot.Enemies[index],
+		}).All(item => item.Bar is not null
+			&& Mathf.IsEqualApprox((float)item.Bar.MaxValue, item.Enemy.MaxHealth)
+			&& Mathf.IsEqualApprox((float)item.Bar.Value, item.Enemy.Health));
+
+	public bool ThreeEnemyPortraitLayoutFitsNarrowViewportForSmokeTest
+	{
+		get
+		{
+			var panelSize = GetEnemyPanelSize(3);
+			const float rowWidth = 640f - 24f;
+			const float totalSeparation = 18f * 2f;
+			return panelSize.X * 3f + totalSeparation <= rowWidth
+				&& GetEnemyArtSize(3).Y >= 140f;
+		}
+	}
+
 	public bool HeartMarkVisible => _heartMarkLabel?.Visible == true;
 
 	public bool RestraintEchoVisible => _restraintEchoLabel?.Visible == true;
@@ -1443,9 +1474,11 @@ public partial class BattleHud : Control
 				"FinaleBoss_EarthcoreShadow",
 				bossTexturePath,
 				"Earthcore Shadow",
-				$"HP {snapshot.Finale.BossHealth}/{snapshot.Finale.BossMaxHealth}",
+				snapshot.Finale.BossHealth,
+				snapshot.Finale.BossMaxHealth,
 				$"Abilities {snapshot.Finale.BossAbilities.Count}",
-				bossStatusText
+				bossStatusText,
+				1
 			);
 			_enemyStatusLabel.Text = LocalizationService.Format(
 				LocalizationKeys.BattleFinaleBoss,
@@ -1456,7 +1489,8 @@ public partial class BattleHud : Control
 			return;
 		}
 
-		foreach (var enemy in snapshot.Enemies.Take(3))
+		var visibleEnemies = snapshot.Enemies.Take(3).ToArray();
+		foreach (var enemy in visibleEnemies)
 		{
 			var enemyName = LocalizeNameKey(enemy.NameKey);
 			var statusText = FormatEnemyStatusEffects(enemy);
@@ -1464,9 +1498,11 @@ public partial class BattleHud : Control
 				$"Enemy_{enemy.Id}",
 				GetEnemyTexturePath(enemy, snapshot),
 				enemyName,
-				$"HP {enemy.Health}/{enemy.MaxHealth}",
-				LocalizationService.Format(LocalizationKeys.BattleEnemyIntent, FormatIntentId(enemy.IntentId), enemy.IntentDamage),
-				statusText
+				enemy.Health,
+				enemy.MaxHealth,
+				$"{FormatIntentId(enemy.IntentId)} {enemy.IntentDamage}",
+				statusText,
+				visibleEnemies.Length
 			);
 			var statusSummary = string.IsNullOrWhiteSpace(statusText) ? string.Empty : $" {statusText}";
 			summaries.Add($"{enemyName} HP {enemy.Health}/{enemy.MaxHealth} Intent {FormatIntentId(enemy.IntentId)} {enemy.IntentDamage}{statusSummary}");
@@ -1475,28 +1511,45 @@ public partial class BattleHud : Control
 		_enemyStatusLabel.Text = summaries.Count == 0 ? LocalizationService.Text(LocalizationKeys.BattleEnemyNone) : string.Join(" | ", summaries);
 	}
 
-	private void AddEnemyPresentation(string nodeName, string texturePath, string title, string hpText, string intentText, string statusText = "")
+	private void AddEnemyPresentation(
+		string nodeName,
+		string texturePath,
+		string title,
+		int health,
+		int maxHealth,
+		string intentText,
+		string statusText = "",
+		int visibleEnemyCount = 1)
 	{
 		var panel = InstantiateRequiredScene<PanelContainer>(EnemyPanelScenePath);
 		panel.Name = nodeName;
-		panel.CustomMinimumSize = new Vector2(148, 184);
-		panel.AddThemeStyleboxOverride("panel", CreateModernPanelStyle());
 
-		var sprite = GetRequiredChild<TextureRect>(panel, "EnemyMargin/EnemyContent/EnemyArt");
-		var nameLabel = GetRequiredChild<Label>(panel, "EnemyMargin/EnemyContent/EnemyName");
-		var hpLabel = GetRequiredChild<Label>(panel, "EnemyMargin/EnemyContent/EnemyHp");
-		var intentLabel = GetRequiredChild<Label>(panel, "EnemyMargin/EnemyContent/EnemyIntent");
-		var statusLabel = GetRequiredChild<Label>(panel, "EnemyMargin/EnemyContent/EnemyStatus");
+		var sprite = GetRequiredChild<TextureRect>(panel, "EnemyPresentation/EnemyArt");
+		var infoPlate = GetRequiredChild<PanelContainer>(panel, "EnemyPresentation/InfoPlate");
+		var nameLabel = GetRequiredChild<Label>(panel, "EnemyPresentation/InfoPlate/InfoMargin/InfoColumn/HeaderRow/EnemyName");
+		var intentLabel = GetRequiredChild<Label>(panel, "EnemyPresentation/InfoPlate/InfoMargin/InfoColumn/HeaderRow/IntentPlate/EnemyIntent");
+		var healthBar = GetRequiredChild<ProgressBar>(panel, "EnemyPresentation/InfoPlate/InfoMargin/InfoColumn/HealthStack/EnemyHealthBar");
+		var hpLabel = GetRequiredChild<Label>(panel, "EnemyPresentation/InfoPlate/InfoMargin/InfoColumn/HealthStack/EnemyHp");
+		var statusLabel = GetRequiredChild<Label>(panel, "EnemyPresentation/InfoPlate/InfoMargin/InfoColumn/EnemyStatus");
+		ConfigureEnemyPanelLayout(panel, sprite, visibleEnemyCount);
 
 		sprite.Texture = LoadTexture(texturePath);
 		sprite.ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize;
 		sprite.StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered;
-		sprite.CustomMinimumSize = new Vector2(96, 72);
 
-		ConfigureCenteredLabel(nameLabel, title, 15);
-		ConfigureCenteredLabel(hpLabel, hpText, 14);
-		ConfigureCenteredLabel(intentLabel, intentText, 14);
-		ConfigureCenteredLabel(statusLabel, statusText, 13);
+		ConfigureCenteredLabel(nameLabel, title, visibleEnemyCount >= 3 ? 13 : 16);
+		nameLabel.HorizontalAlignment = HorizontalAlignment.Left;
+		nameLabel.AutowrapMode = TextServer.AutowrapMode.Off;
+		nameLabel.ClipText = true;
+		nameLabel.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+		ConfigureCenteredLabel(intentLabel, intentText, visibleEnemyCount >= 3 ? 10 : 12);
+		intentLabel.AutowrapMode = TextServer.AutowrapMode.Off;
+		intentLabel.ClipText = true;
+		healthBar.MinValue = 0;
+		healthBar.MaxValue = Math.Max(1, maxHealth);
+		healthBar.Value = Math.Clamp(health, 0, Math.Max(1, maxHealth));
+		ConfigureCenteredLabel(hpLabel, $"HP {health}/{maxHealth}", visibleEnemyCount >= 3 ? 10 : 12);
+		ConfigureCenteredLabel(statusLabel, statusText, visibleEnemyCount >= 3 ? 10 : 12);
 		statusLabel.Visible = !string.IsNullOrWhiteSpace(statusText);
 		statusLabel.AddThemeColorOverride("font_color", EchoBlue);
 
@@ -1513,12 +1566,35 @@ public partial class BattleHud : Control
 		foreach (var button in _cardButtons)
 		{
 			button.QueueFree();
+		var infoPlateHeight = statusLabel.Visible ? 94f : 72f;
+		infoPlate.CustomMinimumSize = new Vector2(0, infoPlateHeight);
+		infoPlate.OffsetTop = -(infoPlateHeight + 4f);
 		}
 
 		_cardButtons.Clear();
 
 		if (!ShouldShowCombatHand(snapshot))
 		{
+	private static void ConfigureEnemyPanelLayout(PanelContainer panel, TextureRect sprite, int visibleEnemyCount)
+	{
+		panel.CustomMinimumSize = GetEnemyPanelSize(visibleEnemyCount);
+		sprite.CustomMinimumSize = GetEnemyArtSize(visibleEnemyCount);
+	}
+
+	private static Vector2 GetEnemyPanelSize(int visibleEnemyCount) => visibleEnemyCount switch
+	{
+		1 => new Vector2(360, 300),
+		2 => new Vector2(255, 250),
+		_ => new Vector2(190, 220),
+	};
+
+	private static Vector2 GetEnemyArtSize(int visibleEnemyCount) => visibleEnemyCount switch
+	{
+		1 => new Vector2(330, 210),
+		2 => new Vector2(225, 160),
+		_ => new Vector2(170, 140),
+	};
+
 			return;
 		}
 
