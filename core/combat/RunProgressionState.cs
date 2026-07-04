@@ -3,9 +3,9 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.IO;
 using System.Linq;
 using System.Text.Json;
+using EarthcoreEchoes.Core.Config;
 
 namespace EarthcoreEchoes.Core.Combat;
 
@@ -32,8 +32,7 @@ public static class RunProgressionRules
 
     private static RunProgressionRuleData LoadRuleData()
     {
-        var path = ResolveDataPath();
-        using var document = JsonDocument.Parse(File.ReadAllText(path));
+        using var document = JsonDocument.Parse(GameplayDataFile.ReadAllText(ProgressionDataPath));
         var root = document.RootElement;
         if (!TryReadNonNegativeInt(root, "initialGold", out var initialGold)
             || !TryReadPositiveInt(root, "normalCombatGoldReward", out var normalCombatGoldReward)
@@ -58,28 +57,6 @@ public static class RunProgressionRules
             echoUnlockRestraintEcho,
             IsDataFileLoaded: true
         );
-    }
-
-    private static string ResolveDataPath()
-    {
-        if (File.Exists(ProgressionDataPath))
-        {
-            return ProgressionDataPath;
-        }
-
-        var baseDirectoryPath = Path.Combine(AppContext.BaseDirectory, ProgressionDataPath);
-        if (File.Exists(baseDirectoryPath))
-        {
-            return baseDirectoryPath;
-        }
-
-        var currentDirectoryPath = Path.Combine(Environment.CurrentDirectory, ProgressionDataPath);
-        if (File.Exists(currentDirectoryPath))
-        {
-            return currentDirectoryPath;
-        }
-
-        throw new FileNotFoundException($"Required progression data file is missing: {ProgressionDataPath}", ProgressionDataPath);
     }
 
     private static bool TryReadPositiveInt(JsonElement item, string propertyName, out int value)

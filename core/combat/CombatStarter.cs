@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Text.Json;
+using EarthcoreEchoes.Core.Config;
 
 namespace EarthcoreEchoes.Core.Combat;
 
@@ -102,8 +102,7 @@ public static class CombatStarter
 
     private static PlayerCombatDefaults LoadPlayerDefaults()
     {
-        var path = ResolveDataPath(PlayerDataPath);
-        using var document = JsonDocument.Parse(File.ReadAllText(path));
+        using var document = JsonDocument.Parse(GameplayDataFile.ReadAllText(PlayerDataPath));
         var root = document.RootElement;
         if (!TryReadPositiveInt(root, "maxHealth", out var maxHealth)
             || !TryReadPositiveInt(root, "baseActionPoints", out var actionPoints)
@@ -117,8 +116,7 @@ public static class CombatStarter
 
     private static EnemyCatalogData LoadEnemyCatalog()
     {
-        var path = ResolveDataPath(EnemyDataPath);
-        using var document = JsonDocument.Parse(File.ReadAllText(path));
+        using var document = JsonDocument.Parse(GameplayDataFile.ReadAllText(EnemyDataPath));
         var root = document.RootElement;
         if (!root.TryGetProperty("enemies", out var array) || array.ValueKind != JsonValueKind.Array)
         {
@@ -142,28 +140,6 @@ public static class CombatStarter
         }
 
         return new EnemyCatalogData(definitions, IsDataFileLoaded: true);
-    }
-
-    private static string ResolveDataPath(string path)
-    {
-        if (File.Exists(path))
-        {
-            return path;
-        }
-
-        var baseDirectoryPath = Path.Combine(AppContext.BaseDirectory, path);
-        if (File.Exists(baseDirectoryPath))
-        {
-            return baseDirectoryPath;
-        }
-
-        var currentDirectoryPath = Path.Combine(Environment.CurrentDirectory, path);
-        if (File.Exists(currentDirectoryPath))
-        {
-            return currentDirectoryPath;
-        }
-
-        throw new FileNotFoundException($"Required gameplay data file is missing: {path}", path);
     }
 
     private static bool TryReadEnemyDefinition(JsonElement item, out EnemyCombatDefinition definition)

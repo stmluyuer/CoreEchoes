@@ -3,9 +3,9 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.IO;
 using System.Linq;
 using System.Text.Json;
+using EarthcoreEchoes.Core.Config;
 
 namespace EarthcoreEchoes.Core.Combat;
 
@@ -131,8 +131,7 @@ public sealed class RunState
 
     private static RunScriptData LoadDefaultRunScript()
     {
-        var path = ResolveRunScriptPath();
-        using var document = JsonDocument.Parse(File.ReadAllText(path));
+        using var document = JsonDocument.Parse(GameplayDataFile.ReadAllText(RunScriptDataPath));
         var root = document.RootElement;
         if (!root.TryGetProperty("encounters", out var encountersElement)
             || encountersElement.ValueKind != JsonValueKind.Array)
@@ -157,28 +156,6 @@ public sealed class RunState
         }
 
         return new RunScriptData(Array.AsReadOnly(encounters.OrderBy(item => item.Layer).ToArray()), IsDataFileLoaded: true);
-    }
-
-    private static string ResolveRunScriptPath()
-    {
-        if (File.Exists(RunScriptDataPath))
-        {
-            return RunScriptDataPath;
-        }
-
-        var baseDirectoryPath = Path.Combine(AppContext.BaseDirectory, RunScriptDataPath);
-        if (File.Exists(baseDirectoryPath))
-        {
-            return baseDirectoryPath;
-        }
-
-        var currentDirectoryPath = Path.Combine(Environment.CurrentDirectory, RunScriptDataPath);
-        if (File.Exists(currentDirectoryPath))
-        {
-            return currentDirectoryPath;
-        }
-
-        throw new FileNotFoundException($"Required run script data file is missing: {RunScriptDataPath}", RunScriptDataPath);
     }
 
     private static bool TryReadEncounter(JsonElement item, out RunEncounterDefinition encounter)

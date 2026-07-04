@@ -44,6 +44,7 @@ progressionTests.GainGoldAddsGoldChangedEvent();
 progressionTests.CombatRewardRequiresVictory();
 progressionTests.CombatRewardGeneratesGoldAndThreeCandidates();
 progressionTests.CombatRewardExcludesInitialDeckCards();
+progressionTests.SteadyDescentIsRetiredFromObtainableCardPools();
 progressionTests.ClaimRewardAddsCandidateToDeckAndPreventsRepeatClaim();
 progressionTests.CombatRewardCannotBeGeneratedTwiceForSameVictory();
 progressionTests.InvalidRewardChoiceKeepsDeckUnchanged();
@@ -113,7 +114,8 @@ finaleTests.BossGenerationUsesHeartMarkStrengths();
 finaleTests.BossGenerationReadsDeathRevivalAndDarkCards();
 finaleTests.BossRebirthRestoresHalfHealthOnce();
 finaleTests.BorrowedColdRecoveryClearsBossFreeze();
-finaleTests.TrialAdvancesThroughNormalCombatTurnsAndReachesTrueEnding();
+finaleTests.TrialUsesEscalatingHeatScheduleAndReachesTrueEnding();
+finaleTests.TrialEscalatingHeatCanTriggerHeatDeathWithoutCooling();
 finaleTests.TouchingItDuringTrialDecidesIncompleteTruthEnding();
 
 var runtimeTests = new CombatRuntimeTests();
@@ -137,6 +139,10 @@ var runFlowRuntimeTests = new RunFlowRuntimeTests();
 runFlowRuntimeTests.UntouchedRunCanReachTrueEndingThroughNineLayerFlow();
 runFlowRuntimeTests.TouchedRunCanDefeatBossAndReachIncompleteTruthEnding();
 runFlowRuntimeTests.StartingNewRunResetsPreviousRunState();
+runFlowRuntimeTests.RewardResolutionAutomaticallyContinuesToNextLayer();
+runFlowRuntimeTests.EventResolutionAutomaticallyContinuesToNextLayer();
+runFlowRuntimeTests.ShopLeaveAutomaticallyContinuesToNextLayer();
+runFlowRuntimeTests.ShopPurchaseAutomaticallyLeavesAndContinuesToNextLayer();
 
 var debugTests = new CombatDebugTests();
 debugTests.DebugCloneIsIndependentFromOriginalState();
@@ -1298,6 +1304,18 @@ internal sealed class RunProgressionTests
         );
     }
 
+    public void SteadyDescentIsRetiredFromObtainableCardPools()
+    {
+        // Given 稳步下潜仍保留卡牌定义和战斗效果实现
+        var definition = CardCatalog.Get(CardIds.SteadyDescent);
+
+        // Then 普通成长入口不再从奖励或商店卡池给出这张牌
+        AssertEqual(CardIds.SteadyDescent, definition.Id, "Steady Descent definition should remain available.");
+        AssertTrue(!CardCatalog.NormalCardIds.Contains(CardIds.SteadyDescent), "Normal card pool should not include Steady Descent.");
+        AssertTrue(!CardCatalog.RewardNormalCardIds.Contains(CardIds.SteadyDescent), "Reward card pool should not include Steady Descent.");
+        AssertTrue(!CardCatalog.ShopNormalCardIds.Contains(CardIds.SteadyDescent), "Shop card pool should not include Steady Descent.");
+    }
+
     public void ClaimRewardAddsCandidateToDeckAndPreventsRepeatClaim()
     {
         // Given 已生成奖励候选
@@ -2207,25 +2225,56 @@ internal sealed class FinaleTests
         AssertTrue(result.Events.Any(item => item.Type == CombatEventType.FinaleBossAbilityResolved && item.TargetId == "ClearFreeze"), "Missing boss clear freeze event.");
     }
 
-    public void TrialAdvancesThroughNormalCombatTurnsAndReachesTrueEnding()
+    public void TrialUsesEscalatingHeatScheduleAndReachesTrueEnding()
+    {
+        // Given 玩家进入真结局试炼
+        var state = CreateFinaleEntranceState();
+        var enter = CombatResolver.EnterFinale(state);
+        AssertTrue(enter.Accepted, $"Expected trial finale, got {enter.RejectionReason}.");
+        var expectedHeatIncreases = new[] { 10, 15, 20, 30, 50 };
+
+        // When 玩家用降热维持生存并正常结束 5 个试炼回合
+        for (var index = 0; index < expectedHeatIncreases.Length; index++)
+        {
+            var advance = CombatResolver.EndPlayerTurn(state);
+            AssertTrue(advance.Accepted, $"Expected normal trial turn {index + 1}, got {advance.RejectionReason}.");
+            AssertEqual(expectedHeatIncreases[index], state.Heat, $"Trial heat after cooled round {index + 1}");
+
+            if (index < expectedHeatIncreases.Length - 1)
+            {
+                var cooling = CombatResolver.ChangeHeat(state, -state.Heat, "test_trial_cooling");
+                AssertTrue(cooling.Accepted, $"Expected trial cooling after round {index + 1}, got {cooling.RejectionReason}.");
+            }
+        }
+
+        // Then Core 进入真结局
+        AssertEqual(50, state.Heat, "Trial heat after five cooled rounds");
+        AssertEqual(FinalePhase.Ending, state.Finale.Phase, "Trial ending phase");
+        AssertEqual(FinaleEndingType.TrueEnding, state.Finale.Ending, "Trial true ending");
+        AssertEqual(CombatOutcome.Victory, state.Outcome, "Trial true ending outcome");
+    }
+
+    public void TrialEscalatingHeatCanTriggerHeatDeathWithoutCooling()
     {
         // Given 玩家进入真结局试炼
         var state = CreateFinaleEntranceState();
         var enter = CombatResolver.EnterFinale(state);
         AssertTrue(enter.Accepted, $"Expected trial finale, got {enter.RejectionReason}.");
 
-        // When 正常结束 5 个玩家回合
-        for (var index = 0; index < 5; index++)
+        // When 玩家不做任何降热并连续结束回合
+        for (var index = 0; index < FinaleTrialState.RequiredCompletedRounds; index++)
         {
             var advance = CombatResolver.EndPlayerTurn(state);
-            AssertTrue(advance.Accepted, $"Expected normal trial turn {index + 1}, got {advance.RejectionReason}.");
+            AssertTrue(advance.Accepted, $"Expected uncool trial turn {index + 1}, got {advance.RejectionReason}.");
         }
 
-        // Then Core 进入真结局
-        AssertEqual(60, state.Heat, "Trial heat after five rounds");
-        AssertEqual(FinalePhase.Ending, state.Finale.Phase, "Trial ending phase");
-        AssertEqual(FinaleEndingType.TrueEnding, state.Finale.Ending, "Trial true ending");
-        AssertEqual(CombatOutcome.Victory, state.Outcome, "Trial true ending outcome");
+        // Then 第 5 个试炼升温会把热值推到 100 并进入热值死亡，而不是直接判定真结局
+        AssertEqual(100, state.Heat, "Trial heat death heat");
+        AssertEqual(4, state.Finale.Trial.CompletedRounds, "Trial completed rounds before heat death");
+        AssertEqual(CombatOutcome.Defeat, state.Outcome, "Trial heat death outcome");
+        AssertEqual(CombatDeathReason.HeatReachedMaximum, state.DeathReason, "Trial heat death reason");
+        AssertEqual(FinalePhase.Trial, state.Finale.Phase, "Trial heat death should stay in trial until death choice resolves");
+        AssertEqual(FinaleEndingType.None, state.Finale.Ending, "Trial heat death should not decide ending immediately");
     }
 
     public void TouchingItDuringTrialDecidesIncompleteTruthEnding()
@@ -2571,12 +2620,20 @@ internal sealed class CombatRuntimeTests
         AssertEqual(1, enter.Snapshot.Finale.TrialCurrentRound, "Runtime trial current round");
         AssertEqual(FinaleEndingType.None, enter.Snapshot.Finale.Ending, "Runtime trial initial ending");
 
-        // When 推进 5 个试炼回合
+        // When Runtime 转发 5 个试炼回合，且玩家每回合后成功压回低热
         CombatRuntimeResult advance = enter;
-        for (var index = 0; index < 5; index++)
+        var expectedHeatIncreases = new[] { 10, 15, 20, 30, 50 };
+        for (var index = 0; index < expectedHeatIncreases.Length; index++)
         {
             advance = runtime.AdvanceTrialRound();
             AssertTrue(advance.Accepted, $"Expected runtime trial advance {index + 1}, got {advance.RejectionReason}.");
+            AssertEqual(expectedHeatIncreases[index], advance.Snapshot.Heat, $"Runtime trial heat after cooled round {index + 1}");
+
+            if (index < expectedHeatIncreases.Length - 1)
+            {
+                var cooling = runtime.DebugSetHeat(0);
+                AssertTrue(cooling.Accepted, $"Expected runtime trial cooling {index + 1}, got {cooling.RejectionReason}.");
+            }
         }
 
         // Then Runtime 快照显示真结局
@@ -2659,6 +2716,11 @@ internal sealed class RunFlowRuntimeTests
         {
             var advance = runtime.AdvanceTrialRound();
             AssertTrue(advance.Accepted, $"Expected trial round {round + 1}, got {advance.RejectionReason}.");
+            if (round < FinaleTrialState.RequiredCompletedRounds - 1)
+            {
+                var cooling = runtime.DebugSetHeat(0);
+                AssertTrue(cooling.Accepted, $"Expected trial cooling {round + 1}, got {cooling.RejectionReason}.");
+            }
         }
 
         // Then Core 决定真结局，且流程确实抵达第 9 层
@@ -2709,6 +2771,87 @@ internal sealed class RunFlowRuntimeTests
         AssertEqual(FinaleEndingType.None, snapshot.Finale.Ending, "New run ending");
     }
 
+    public void RewardResolutionAutomaticallyContinuesToNextLayer()
+    {
+        // Given 第一层战斗已经胜利并生成奖励
+        var runtime = new RunFlowRuntime();
+        runtime.StartNewRun(seed: 16);
+        var victory = runtime.CompleteCombatForValidation();
+        AssertTrue(victory.Accepted, $"Expected combat completion, got {victory.RejectionReason}.");
+        var rewardLayer = runtime.GetSnapshot().Run.CurrentLayer;
+
+        // When 玩家跳过奖励
+        var skip = runtime.SkipCombatReward();
+
+        // Then 奖励节点完成后直接进入下一层，不再停在继续下潜按钮前
+        AssertTrue(skip.Accepted, $"Expected reward skip, got {skip.RejectionReason}.");
+        AssertEqual(rewardLayer + 1, skip.Snapshot.Run.CurrentLayer, "Reward skip auto-continued layer");
+        AssertTrue(!skip.Snapshot.Progression.Reward.IsAvailable || skip.Snapshot.Progression.Reward.IsClaimed, "Reward should not stay unresolved after auto-continue.");
+    }
+
+    public void EventResolutionAutomaticallyContinuesToNextLayer()
+    {
+        // Given 流程已经到达事件层
+        var runtime = new RunFlowRuntime();
+        runtime.StartNewRun(seed: 16);
+        AdvanceToNextEvent(runtime);
+        var eventSnapshot = runtime.GetSnapshot();
+        var option = eventSnapshot.Run.EventId switch
+        {
+            RunEventId.CrackedSupplyChest => RunEventOptionId.CarefulOpen,
+            RunEventId.TrappedExplorer => RunEventOptionId.Leave,
+            RunEventId.SilentAltar => RunEventOptionId.IgnoreAltar,
+            _ => throw new InvalidOperationException("Unknown run event."),
+        };
+
+        // When 玩家选择事件选项
+        var result = runtime.SelectRunEventOption(option);
+
+        // Then 事件完成后直接进入下一层
+        AssertTrue(result.Accepted, $"Expected event resolution, got {result.RejectionReason}.");
+        AssertEqual(eventSnapshot.Run.CurrentLayer + 1, result.Snapshot.Run.CurrentLayer, "Event resolution auto-continued layer");
+    }
+
+    public void ShopLeaveAutomaticallyContinuesToNextLayer()
+    {
+        // Given 流程已经到达商店层
+        var runtime = new RunFlowRuntime();
+        runtime.StartNewRun(seed: 16);
+        AdvanceToNextShop(runtime);
+        var shopLayer = runtime.GetSnapshot().Run.CurrentLayer;
+
+        // When 玩家不购买并离开商店
+        var leave = runtime.LeaveShop();
+
+        // Then 商店关闭后直接进入下一层
+        AssertTrue(leave.Accepted, $"Expected shop leave, got {leave.RejectionReason}.");
+        AssertEqual(shopLayer + 1, leave.Snapshot.Run.CurrentLayer, "Shop leave auto-continued layer");
+        AssertTrue(!leave.Snapshot.Progression.Shop.IsActive, "Shop should be closed after auto-continue.");
+    }
+
+    public void ShopPurchaseAutomaticallyLeavesAndContinuesToNextLayer()
+    {
+        // Given 流程已经到达商店层且金币足够购买
+        var runtime = new RunFlowRuntime();
+        runtime.StartNewRun(seed: 16);
+        AdvanceToNextShop(runtime);
+        var gold = runtime.DebugSetGold(200);
+        AssertTrue(gold.Accepted, $"Expected debug gold, got {gold.RejectionReason}.");
+        var shopSnapshot = runtime.GetSnapshot();
+        var shopLayer = shopSnapshot.Run.CurrentLayer;
+        var deckCount = shopSnapshot.Progression.Deck.Count;
+        var item = shopSnapshot.Progression.Shop.Items.First(item => !item.IsPurchased);
+
+        // When 玩家购买一张商店卡
+        var purchase = runtime.PurchaseShopCard(item.ItemId);
+
+        // Then 购买成功后直接离开商店并下潜
+        AssertTrue(purchase.Accepted, $"Expected shop purchase, got {purchase.RejectionReason}.");
+        AssertEqual(shopLayer + 1, purchase.Snapshot.Run.CurrentLayer, "Shop purchase auto-continued layer");
+        AssertTrue(!purchase.Snapshot.Progression.Shop.IsActive, "Shop should be closed after purchase auto-continue.");
+        AssertEqual(deckCount + 1, purchase.Snapshot.Progression.Deck.Count, "Deck count after shop purchase auto-continue");
+    }
+
     private static void AdvanceRunToFinale(RunFlowRuntime runtime)
     {
         while (runtime.GetSnapshot().Run.CurrentLayer < 9)
@@ -2740,8 +2883,12 @@ internal sealed class RunFlowRuntimeTests
                     throw new InvalidOperationException($"Unexpected encounter before finale: {snapshot.Run.EncounterType}.");
             }
 
-            var next = runtime.ContinueToNextEncounter(seed: 16 + snapshot.Run.CurrentLayer);
-            AssertTrue(next.Accepted, $"Expected continue after layer {snapshot.Run.CurrentLayer}, got {next.RejectionReason}.");
+            if (runtime.GetSnapshot().Run.CurrentLayer == snapshot.Run.CurrentLayer)
+            {
+                var next = runtime.ContinueToNextEncounter(seed: 16 + snapshot.Run.CurrentLayer);
+                AssertTrue(next.Accepted, $"Expected continue after layer {snapshot.Run.CurrentLayer}, got {next.RejectionReason}.");
+            }
+
             var nextSnapshot = runtime.GetSnapshot();
             if (nextSnapshot.Run.EncounterType is RunEncounterType.Event or RunEncounterType.Shop or RunEncounterType.FinaleEntrance)
             {
@@ -2749,6 +2896,63 @@ internal sealed class RunFlowRuntimeTests
                 AssertEqual(0, nextSnapshot.Hand.Count, $"Non-combat layer {nextSnapshot.Run.CurrentLayer} hand count");
             }
         }
+    }
+
+    private static void AdvanceToNextShop(RunFlowRuntime runtime)
+    {
+        for (var guard = 0; guard < 20; guard++)
+        {
+            var snapshot = runtime.GetSnapshot();
+            switch (snapshot.Run.EncounterType)
+            {
+                case RunEncounterType.Shop:
+                    return;
+                case RunEncounterType.NormalCombat:
+                case RunEncounterType.EliteCombat:
+                    AssertTrue(runtime.CompleteCombatForValidation().Accepted, $"Expected combat completion on layer {snapshot.Run.CurrentLayer}.");
+                    AssertTrue(runtime.SkipCombatReward().Accepted, $"Expected reward skip on layer {snapshot.Run.CurrentLayer}.");
+                    break;
+                case RunEncounterType.Event:
+                    var option = snapshot.Run.EventId switch
+                    {
+                        RunEventId.CrackedSupplyChest => RunEventOptionId.CarefulOpen,
+                        RunEventId.TrappedExplorer => RunEventOptionId.Leave,
+                        RunEventId.SilentAltar => RunEventOptionId.IgnoreAltar,
+                        _ => throw new InvalidOperationException("Unknown run event."),
+                    };
+                    AssertTrue(runtime.SelectRunEventOption(option).Accepted, $"Expected event resolution on layer {snapshot.Run.CurrentLayer}.");
+                    break;
+                default:
+                    throw new InvalidOperationException($"Unexpected encounter before shop: {snapshot.Run.EncounterType}.");
+            }
+        }
+
+        throw new InvalidOperationException("Could not reach a shop encounter.");
+    }
+
+    private static void AdvanceToNextEvent(RunFlowRuntime runtime)
+    {
+        for (var guard = 0; guard < 20; guard++)
+        {
+            var snapshot = runtime.GetSnapshot();
+            switch (snapshot.Run.EncounterType)
+            {
+                case RunEncounterType.Event:
+                    return;
+                case RunEncounterType.NormalCombat:
+                case RunEncounterType.EliteCombat:
+                    AssertTrue(runtime.CompleteCombatForValidation().Accepted, $"Expected combat completion on layer {snapshot.Run.CurrentLayer}.");
+                    AssertTrue(runtime.SkipCombatReward().Accepted, $"Expected reward skip on layer {snapshot.Run.CurrentLayer}.");
+                    break;
+                case RunEncounterType.Shop:
+                    AssertTrue(runtime.LeaveShop().Accepted, $"Expected shop leave on layer {snapshot.Run.CurrentLayer}.");
+                    break;
+                default:
+                    throw new InvalidOperationException($"Unexpected encounter before event: {snapshot.Run.EncounterType}.");
+            }
+        }
+
+        throw new InvalidOperationException("Could not reach an event encounter.");
     }
 }
 

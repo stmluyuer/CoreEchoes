@@ -1,0 +1,90 @@
+{
+  "id": "2026-07-05-f017-trial-heat-schedule",
+  "date": "2026-07-05",
+  "status": "completed",
+  "source": "AI / Codex",
+  "request": "将最终真结局试炼热值节奏改为第 1 回合 +10、第 2 回合 +15、第 3 回合 +20、第 4 回合 +30、第 5 回合 +50。",
+  "scope": {
+    "summary": "调整 F017 真结局试炼回合开始热值表，补充 Core / Runtime 测试覆盖递增热值和不降热时的热值死亡，并同步玩法文档。",
+    "related_feature": "F017 终局 Boss、真结局试炼与结局",
+    "related_milestone": "O14 / F017 调参热修",
+    "affected_layers": {
+      "core_rules": true,
+      "runtime": true,
+      "input": false,
+      "scene": false,
+      "ui_presentation": false,
+      "assets_config": false,
+      "tools_docs": true
+    }
+  },
+  "changes": [
+    {
+      "path": "core/combat/CombatResolver.cs",
+      "summary": "将试炼回合开始热值从固定 +12 改为按 CurrentRound 读取 10、15、20、30、50 的递增表。"
+    },
+    {
+      "path": "tests/core/Program.cs",
+      "summary": "更新 F017 Core、CombatRuntime 和 RunFlowRuntime 试炼测试，覆盖递增热值、玩家降热后真结局和不降热时第 5 回合热值死亡。"
+    },
+    {
+      "path": "docs/01_GAME_DESIGN.md",
+      "summary": "同步真结局试炼每回合开始热值规则。"
+    },
+    {
+      "path": "docs/features/F017-boss-trial-endings.md",
+      "summary": "同步 F017 功能文档中的试炼热值节奏。"
+    }
+  ],
+  "authority_boundary": {
+    "risk": "high",
+    "notes": "本次改变热值和结局试炼生存压力，仍由 Core 的 CombatResolver 裁定；Runtime 只转发试炼推进并展示快照，UI / 场景未参与规则判断。"
+  },
+  "validation": {
+    "commands": [
+      {
+        "command": "dotnet run --project tests\\core\\CoreEchoes.CoreTests.csproj",
+        "result": "blocked",
+        "notes": "先按 Red-Green 流程确认旧实现因 Trial heat after cooled round 1: expected 10, got 12 失败；实现和相关测试更新后，新试炼断言推进到后续既有调试流程失败：DebugRunCommandsReachRewardNextLayerAndFinale 中 DebugEnterFinale 返回 RunEncounterNotCompleted。该失败位于任务开始前已有修改的 RunFlowRuntime 调试流程范围。"
+      },
+      {
+        "command": "dotnet build CoreEchoes.csproj",
+        "result": "blocked",
+        "notes": "构建被任务开始前已有 HUD 编译错误阻塞：ui/combat/BattleHud.cs(262,3) 当前上下文中不存在名称 ResetPlayerDamageShake。"
+      }
+    ],
+    "manual_checks": [
+      "复查 CombatResolver 中试炼热值表只影响 FinalePhase.Trial 的回合开始热值，未改变普通回合热值、Boss 规则或 UI 裁定边界。",
+      "复查 F017 与 01_GAME_DESIGN 中旧 +12 说明已替换为 10/15/20/30/50。"
+    ],
+    "not_run_reason": ""
+  },
+  "generated_artifacts": {
+    "refreshed": false,
+    "notes": "docs/tasks/README.md 说明当前尚未建立可复跑的自动生成工具，不维护 ai-change-log.json 或 AI_CHANGELOG.html。"
+  },
+  "commit_decision": {
+    "decision": "hold",
+    "reason": "工作区在任务开始前已有大量未提交改动和无关构建 / 调试流程失败；本轮未被要求提交。",
+    "included_files": [
+      "core/combat/CombatResolver.cs",
+      "tests/core/Program.cs",
+      "docs/01_GAME_DESIGN.md",
+      "docs/features/F017-boss-trial-endings.md",
+      "docs/tasks/logs/2026/07/2026-07-05-f017-trial-heat-schedule.json"
+    ],
+    "excluded_files": [
+      "任务开始前已存在的其他未提交文件与未跟踪资源"
+    ],
+    "commit_message": "调整真结局试炼热值节奏",
+    "committed": false
+  },
+  "risks": [
+    "第 5 回合 +50 会让不主动降热的试炼路线在第 5 次升温时触发热值死亡，这是新数值表的直接压力结果。",
+    "当前完整 Core 测试和项目构建无法在已有无关失败存在时给出全绿结论。"
+  ],
+  "followups": [
+    "修复 RunFlowRuntime.DebugEnterFinale 的 RunEncounterNotCompleted 调试流程失败后，重跑 tests/core/CoreEchoes.CoreTests.csproj。",
+    "修复 BattleHud.cs 中 ResetPlayerDamageShake 缺失后，重跑 dotnet build CoreEchoes.csproj。"
+  ]
+}

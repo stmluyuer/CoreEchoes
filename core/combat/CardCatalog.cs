@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.IO;
 using System.Linq;
 using System.Text.Json;
+using EarthcoreEchoes.Core.Config;
 
 namespace EarthcoreEchoes.Core.Combat;
 
@@ -231,11 +231,9 @@ public static class CardCatalog
 
 	private static CardCatalogData LoadCatalogData()
 	{
-		var path = ResolveRequiredDataPath(CardDataPath);
-
 		try
 		{
-			using var document = JsonDocument.Parse(File.ReadAllText(path));
+			using var document = JsonDocument.Parse(GameplayDataFile.ReadAllText(CardDataPath));
 			var root = document.RootElement;
 			var normal = ReadStringList(root, "normalCardIds");
 			var initial = ReadStringList(root, "initialCardIds");
@@ -271,10 +269,6 @@ public static class CardCatalog
 				IsDataFileLoaded: true
 			);
 		}
-		catch (IOException)
-		{
-			throw;
-		}
 		catch (JsonException)
 		{
 			throw;
@@ -283,28 +277,6 @@ public static class CardCatalog
 		{
 			throw;
 		}
-	}
-
-	private static string ResolveRequiredDataPath(string relativePath)
-	{
-		if (File.Exists(relativePath))
-		{
-			return relativePath;
-		}
-
-		var baseDirectoryPath = Path.Combine(AppContext.BaseDirectory, relativePath);
-		if (File.Exists(baseDirectoryPath))
-		{
-			return baseDirectoryPath;
-		}
-
-		var currentDirectoryPath = Path.Combine(Environment.CurrentDirectory, relativePath);
-		if (File.Exists(currentDirectoryPath))
-		{
-			return currentDirectoryPath;
-		}
-
-		throw new FileNotFoundException($"Required card catalog data file is missing: {relativePath}", relativePath);
 	}
 
 	private static IReadOnlyList<string> ReadStringList(JsonElement root, string propertyName)

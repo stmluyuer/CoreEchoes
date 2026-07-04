@@ -26,6 +26,7 @@ public static class CombatResolver
     private const string FinaleSourceId = "finale";
     private const string FinaleTrialSourceId = "finale_trial";
     private const string FinaleBossSourceId = "earthcore_shadow";
+    private static readonly int[] FinaleTrialTurnStartHeatIncreases = { 10, 15, 20, 30, 50 };
 
     /// <summary>
     /// 尝试打出一张手牌。
@@ -1655,7 +1656,8 @@ public static class CombatResolver
             return;
         }
 
-        ChangeHeat(state, amount: 12, FinaleTrialSourceId, events);
+        var roundIndex = Math.Clamp(state.Finale.Trial.CurrentRound - 1, 0, FinaleTrialTurnStartHeatIncreases.Length - 1);
+        ChangeHeat(state, FinaleTrialTurnStartHeatIncreases[roundIndex], FinaleTrialSourceId, events);
     }
 
     private static void CompleteFinaleTrialRound(CombatState state, List<CombatEvent> events)

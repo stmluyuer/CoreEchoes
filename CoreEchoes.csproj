@@ -10,4 +10,10 @@
     <Compile Remove=".godot\**\*.cs" />
     <Compile Remove="tests\core\**\*.cs" />
   </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="assets\data\gameplay\*.json">
+      <LogicalName>EarthcoreEchoes.GameplayData.assets.data.gameplay.%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
 </Project>

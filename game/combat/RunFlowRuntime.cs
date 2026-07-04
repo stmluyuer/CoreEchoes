@@ -79,22 +79,29 @@ public sealed class RunFlowRuntime
 
     public CombatRuntimeResult ClaimCombatReward(string candidateId)
     {
-        return _combatRuntime.ClaimCombatReward(candidateId);
+        return ContinueAfterNodeCompletion(_combatRuntime.ClaimCombatReward(candidateId));
     }
 
     public CombatRuntimeResult SkipCombatReward()
     {
-        return _combatRuntime.SkipCombatReward();
+        return ContinueAfterNodeCompletion(_combatRuntime.SkipCombatReward());
     }
 
     public CombatRuntimeResult SelectRunEventOption(RunEventOptionId optionId, string deckCardInstanceId = "")
     {
-        return _combatRuntime.SelectRunEventOption(optionId, deckCardInstanceId);
+        return ContinueAfterNodeCompletion(_combatRuntime.SelectRunEventOption(optionId, deckCardInstanceId));
     }
 
     public CombatRuntimeResult PurchaseShopCard(string itemId)
     {
-        return _combatRuntime.PurchaseShopCard(itemId);
+        var purchase = _combatRuntime.PurchaseShopCard(itemId);
+        if (!purchase.Accepted)
+        {
+            return purchase;
+        }
+
+        var leave = _combatRuntime.LeaveShop();
+        return ContinueAfterNodeCompletion(Merge(purchase, leave));
     }
 
     public CombatRuntimeResult UpgradeDeckCardInShop(string deckCardInstanceId)
@@ -109,12 +116,19 @@ public sealed class RunFlowRuntime
 
     public CombatRuntimeResult TouchPKeyInShop(ShopPKeyGift gift)
     {
-        return _combatRuntime.TouchPKeyInShop(gift);
+        var touch = _combatRuntime.TouchPKeyInShop(gift);
+        if (!touch.Accepted)
+        {
+            return touch;
+        }
+
+        var leave = _combatRuntime.LeaveShop();
+        return ContinueAfterNodeCompletion(Merge(touch, leave));
     }
 
     public CombatRuntimeResult LeaveShop()
     {
-        return _combatRuntime.LeaveShop();
+        return ContinueAfterNodeCompletion(_combatRuntime.LeaveShop());
     }
 
     public CombatRuntimeResult EnterFinale()
@@ -196,6 +210,11 @@ public sealed class RunFlowRuntime
         {
             var complete = CompleteEncounterForDebug(snapshot);
             if (!complete.Accepted)
+            {
+                return complete;
+            }
+
+            if (complete.Snapshot.Run.CurrentLayer != snapshot.Run.CurrentLayer || complete.Snapshot.IsDeathPending)
             {
                 return complete;
             }
@@ -317,6 +336,17 @@ public sealed class RunFlowRuntime
 
         var reward = _combatRuntime.GenerateCombatReward(seed: result.Snapshot.Run.CurrentLayer);
         return Merge(result, reward);
+    }
+
+    private CombatRuntimeResult ContinueAfterNodeCompletion(CombatRuntimeResult result)
+    {
+        if (!result.Accepted || result.Snapshot.IsDeathPending)
+        {
+            return result;
+        }
+
+        var seed = 16 + result.Snapshot.Run.CurrentLayer;
+        return Merge(result, ContinueToNextEncounter(seed));
     }
 
     private CombatRuntimeResult CompleteEncounterForDebug(CombatSnapshot snapshot)

@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.IO;
 using System.Linq;
 using System.Text.Json;
+using EarthcoreEchoes.Core.Config;
 
 namespace EarthcoreEchoes.Core.Combat;
 
@@ -175,8 +175,7 @@ public static class CombatHeatRules
 
     private static CombatHeatRuleData LoadRuleData()
     {
-        var path = ResolveDataPath();
-        using var document = JsonDocument.Parse(File.ReadAllText(path));
+        using var document = JsonDocument.Parse(GameplayDataFile.ReadAllText(HeatDataPath));
         var root = document.RootElement;
         if (!TryReadNonNegativeInt(root, "minHeat", out var minHeat)
             || !TryReadPositiveInt(root, "maxHeat", out var maxHeat)
@@ -213,28 +212,6 @@ public static class CombatHeatRules
             maxTurnStartHeatIncrease,
             IsDataFileLoaded: true
         );
-    }
-
-    private static string ResolveDataPath()
-    {
-        if (File.Exists(HeatDataPath))
-        {
-            return HeatDataPath;
-        }
-
-        var baseDirectoryPath = Path.Combine(AppContext.BaseDirectory, HeatDataPath);
-        if (File.Exists(baseDirectoryPath))
-        {
-            return baseDirectoryPath;
-        }
-
-        var currentDirectoryPath = Path.Combine(Environment.CurrentDirectory, HeatDataPath);
-        if (File.Exists(currentDirectoryPath))
-        {
-            return currentDirectoryPath;
-        }
-
-        throw new FileNotFoundException($"Required heat data file is missing: {HeatDataPath}", HeatDataPath);
     }
 
     private static bool TryReadPositiveInt(JsonElement item, string propertyName, out int value)
