@@ -1109,7 +1109,7 @@ public partial class RuntimeConsole : CanvasLayer
 
     private static bool ShouldEnableConsole()
     {
-        if (OS.HasFeature("editor") || OS.IsDebugBuild())
+        if (IsDevelopmentBuild())
         {
             return true;
         }
@@ -1119,7 +1119,12 @@ public partial class RuntimeConsole : CanvasLayer
 
     private static bool ShouldAllowMutatingCommands()
     {
-        return OS.HasFeature("editor") || OS.IsDebugBuild();
+        return IsDevelopmentBuild();
+    }
+
+    private static bool IsDevelopmentBuild()
+    {
+        return OS.HasFeature("editor") || OS.HasFeature("debug");
     }
 
     private void RefreshResponsiveLayout()
