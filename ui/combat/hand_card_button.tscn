@@ -40,6 +40,19 @@ theme_override_styles/hover = SubResource("StyleBoxEmpty_button")
 theme_override_styles/disabled = SubResource("StyleBoxEmpty_button")
 theme_override_styles/focus = SubResource("StyleBoxFlat_focus")
 
+[node name="CardSelectionGlow" type="TextureRect" parent="." unique_id=2089101130]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("1_card_frame")
+expand_mode = 1
+stretch_mode = 6
+
 [node name="CardFrame" type="TextureRect" parent="." unique_id=1615852355]
 layout_mode = 1
 anchors_preset = 15

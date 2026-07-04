@@ -22,7 +22,7 @@ public partial class EndTurnControl : Control
 	private static readonly Vector2 HiddenVisualOffset = new(28f, 40f);
 	private static readonly Vector2 ReadyVisualOffset = Vector2.Zero;
 	private const float ReadyScale = 1.0f;
-	private const float HoverScale = 1.045f;
+	private const float HoverScale = ReadyScale;
 	private const float PressedScale = 0.965f;
 	private const double StateTweenDuration = 0.14;
 	private const double ButtonTweenDuration = 0.08;

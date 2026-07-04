@@ -1,16 +1,17 @@
 keys,en,zh_CN
 UI_MAIN_TITLE,CoreEchoes,地心回响
-UI_MAIN_SUBTITLE,Main Menu,主菜单
-UI_MAIN_START,Start,开始
+UI_MAIN_SUBTITLE,"Whatever happens, do not answer it.",无论发生什么，不要回应它。
+UI_MAIN_START,Begin Descent,开始下潜
 UI_MAIN_OPTIONS,Options,选项
 UI_MAIN_QUIT,Quit Game,退出游戏
-UI_MAIN_HINT,Start requests the game scene.,开始会请求进入游戏场景。
+UI_MAIN_HINT,The descent begins from here.,从这里继续下潜。
 UI_OPTIONS_TITLE,Options,选项
 UI_OPTIONS_CLOSE,Close,关闭
 UI_OPTIONS_SETTINGS,Settings,设置
 UI_OPTIONS_CONTROLS,Controls,控制
 UI_OPTIONS_DISPLAY,Display,显示
 UI_OPTIONS_CREDITS,Credits,开发人员名单
+UI_OPTIONS_CREDITS_MEMBERS,戮煜\nJerry\n毛毛\n鼠鼠\n盾返\n鱼鱼,戮煜\nJerry\n毛毛\n鼠鼠\n盾返\n鱼鱼
 UI_OPTIONS_PLACEHOLDER,Coming later.,后续补充。
 UI_SETTINGS_LANGUAGE_TITLE,Language,语言
 UI_LANGUAGE_AUTO,Auto,自动
@@ -53,7 +54,7 @@ UI_TOAST_RESUMED,Game resumed.,游戏已继续。
 UI_BATTLE_PLAYER_STATUS,HP {0}/{1}  Block {2},生命 {0}/{1}  护盾 {2}
 UI_BATTLE_HP_STATUS,HP {0}/{1},生命 {0}/{1}
 UI_BATTLE_SHIELD_STATUS,Block {0},护盾 {0}
-UI_BATTLE_HEAT_STATUS,Heat {0}/100  {1},热值 {0}/100  {1}
+UI_BATTLE_HEAT_STATUS,Heat {0}/100,热值 {0}/100
 UI_BATTLE_RUN_STATUS,Layer {0}  {1},第 {0} 层  {1}
 UI_BATTLE_GOLD_STATUS,Gold {0},金币 {0}
 UI_BATTLE_AP_STATUS,AP {0}/{1},行动点 {0}/{1}
@@ -111,7 +112,9 @@ UI_BATTLE_PROGRESS_FLOW,Flow: {0},流程：{0}
 UI_BATTLE_PROGRESS_REWARD,Reward: {0} {1} cards / Gold {2},奖励：{0} {1} 张 / 金币 {2}
 UI_BATTLE_PROGRESS_REWARD_AVAILABLE,Available,可选
 UI_BATTLE_PROGRESS_REWARD_CLAIMED,Claimed,已领取
-UI_BATTLE_PROGRESS_SHOP,Shop: Open Cards {0}/{1} {2} {3},商店：开放 卡牌 {0}/{1} {2} {3}
+UI_BATTLE_PROGRESS_SHOP,Miner's Lamp Shop,矿灯商铺
+UI_BATTLE_PROGRESS_SHOP_TITLE,Miner's Lamp Shop,矿灯商铺
+UI_BATTLE_PROGRESS_SHOP_HINT,Choose one card for your deck, or leave empty-handed.,选择一张卡加入牌组，或空手离开。
 UI_BATTLE_PROGRESS_SHOP_UPGRADE_AVAILABLE,Upgrade ready,可升级
 UI_BATTLE_PROGRESS_SHOP_UPGRADE_USED,Upgrade used,升级已用
 UI_BATTLE_PROGRESS_SHOP_REMOVE_AVAILABLE,Remove ready,可删除
@@ -130,13 +133,27 @@ UI_BATTLE_EVENT_DIG,Try Digging,尝试挖掘
 UI_BATTLE_EVENT_LEAVE,Leave,离开
 UI_BATTLE_EVENT_IGNORE_ALTAR,Ignore Altar,无视祭坛
 UI_BATTLE_EVENT_OFFER_CARD,Offer a Card,献上一张卡
+UI_BATTLE_EVENT_DESC_CRACKED_SUPPLY_CHEST,A cracked supply chest leans open under a skin of frost. Something inside knocks once against the wood.,一只裂开的补给箱覆着薄霜半敞着，里面有什么轻轻撞了一下木板。
+UI_BATTLE_EVENT_DESC_TRAPPED_EXPLORER,A buried explorer answers from behind the rubble. Their lamp is fading. The heart below is already listening.,一名被埋住的探险者在碎石后回应你。他的灯快灭了，地心已经在听。
+UI_BATTLE_EVENT_DESC_SILENT_ALTAR,The altar has no inscription. Only a cold groove waits in the stone, shaped like a card laid face down.,祭坛没有铭文。冰冷石面上只留着一道凹槽，像在等一张背面朝上的牌。
+UI_BATTLE_EVENT_DETAIL_CAREFUL_OPEN,Gain 20 gold. Heat +10.,获得 20 金币，热值 +10。
+UI_BATTLE_EVENT_DETAIL_COOL_WITH_ICE,Requires an ice card. Gain 25 gold. Heat -5.,需要冰系卡。获得 25 金币，热值 -5。
+UI_BATTLE_EVENT_DETAIL_TOUCH_IT_CHEST,Gain 60 gold and 1 Heart Mark.,获得 60 金币和 1 层地心印记。
+UI_BATTLE_EVENT_DETAIL_DIG,Lose 8 HP. Gain 1 Restraint Echo.,失去 8 生命，获得 1 点克制回响。
+UI_BATTLE_EVENT_DETAIL_LEAVE,Leave without changing your resources.,离开，不改变资源。
+UI_BATTLE_EVENT_DETAIL_TOUCH_IT_EXPLORER,Add a dark card and gain 1 Heart Mark.,加入一张暗黑卡，获得 1 层地心印记。
+UI_BATTLE_EVENT_DETAIL_IGNORE_ALTAR,Gain 1 Restraint Echo.,获得 1 点克制回响。
+UI_BATTLE_EVENT_DETAIL_OFFER_CARD,Remove {0}. Heat -10.,移除 {0}，热值 -10。
+UI_BATTLE_EVENT_DETAIL_TOUCH_IT_ALTAR,Add an upgraded dark card and gain 2 Heart Marks.,加入一张升级暗黑卡，获得 2 层地心印记。
 UI_BATTLE_SHOP_BUY_CARD,Buy {0} {1}G,购买 {0} {1}G
 UI_BATTLE_SHOP_UPGRADE_FIRST,Upgrade First Card 50G,升级首张牌 50G
 UI_BATTLE_SHOP_REMOVE_FIRST,Remove First Card 40G,删除首张牌 40G
 UI_BATTLE_SHOP_GIFT_DARK_CARD,Gift: Dark Card,馈赠：暗黑卡
 UI_BATTLE_SHOP_GIFT_HEAL,Gift: Heal,馈赠：回复生命
 UI_BATTLE_SHOP_GIFT_CLEAR_HEAT,Gift: Clear Heat,馈赠：清空热值
-UI_BATTLE_SHOP_LEAVE,Leave Shop,离开商店
+UI_BATTLE_SHOP_LEAVE,Skip Purchase,不购买，继续下潜
+UI_BATTLE_SHOP_SKIP_PURCHASE,Skip Purchase,不购买，继续下潜
+UI_BATTLE_SHOP_INSUFFICIENT_GOLD,Need more gold,金币不足
 UI_BATTLE_HEAT_STAGE_LOW,Low,低温
 UI_BATTLE_HEAT_STAGE_MEDIUM,Rising,升温
 UI_BATTLE_HEAT_STAGE_HIGH,High Heat,高热
@@ -231,19 +248,20 @@ card.guard_heart.desc,Gain 10 Block. If Heart Marks are 0 gain 15 instead.,获�
 card.surface_memory.desc,Lower Heat by 12 and heal 5. If you never touched it double both.,热值 -12 并回复 5；若从未触碰它，二者翻倍。
 card.lingering_cold_echo.desc,Deal damage equal to Heat actually lowered this combat.,造成等同本场战斗已实际降低热值的伤害。
 card.stillness_echo.desc,Freeze an enemy for its next action. Exhaust.,冻结一个敌人的下一次行动。消耗。
-enemy.heat_rock_worm.name,Heat Rock Worm,热岩虫
-enemy.cave_bat.name,Cave Bat,矿洞蝠
-enemy.stone_golem.name,Stone Golem,裂石傀儡
-enemy.ash_priest.name,Ash Priest,灰烬祭司
-enemy.black_ice_guard.name,Black Ice Guard,黑冰守卫
+enemy.heat_rock_worm.name,Lava Vein Crawler,熔脉潜蠕
+enemy.cave_bat.name,Rift Wing Shade,裂隙翼影
+enemy.stone_golem.name,Basalt Ward,玄岩守像
+enemy.ash_priest.name,Ember Caller,余烬唤火者
+enemy.black_ice_guard.name,Black Crystal Guard,黑晶禁卫
 enemy.earthcore_shadow.name,Earthcore Shadow,地心之影
-enemy.echo_trial.name,Heart Echo Trial,地心回响试炼
-run.encounter.heat_rock_worm,Heat Rock Worm,热岩虫
-run.encounter.cave_bat,Cave Bat,矿洞蝠
+enemy.echo_trial.name,Earthcore Shadow,地心之影
+run.encounter.heat_rock_worm,Lava Vein Crawler,熔脉潜蠕
+run.encounter.cave_bat,Rift Wing Shade,裂隙翼影
 run.event.cracked_supply_chest,Cracked Supply Chest,裂开的补给箱
-run.encounter.stone_golem,Stone Golem,裂石傀儡
+run.encounter.stone_golem,Basalt Ward,玄岩守像
 run.encounter.shop,Shop,商店
 run.event.trapped_explorer,Trapped Explorer,被困的探险者
-run.encounter.black_ice_guard,Black Ice Guard,黑冰守卫
+run.event.silent_altar,Silent Altar,沉默祭坛
+run.encounter.black_ice_guard,Black Crystal Guard,黑晶禁卫
 run.encounter.heart_core_shop,Heart-Core Shop,地心商店
 run.encounter.finale,Finale Entrance,终局入口

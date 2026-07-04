@@ -19,6 +19,7 @@ public static class LocalizationKeys
     public const string OptionsControls = "UI_OPTIONS_CONTROLS";
     public const string OptionsDisplay = "UI_OPTIONS_DISPLAY";
     public const string OptionsCredits = "UI_OPTIONS_CREDITS";
+    public const string OptionsCreditsMembers = "UI_OPTIONS_CREDITS_MEMBERS";
     public const string OptionsPlaceholder = "UI_OPTIONS_PLACEHOLDER";
     public const string SettingsLanguageTitle = "UI_SETTINGS_LANGUAGE_TITLE";
     public const string LanguageAuto = "UI_LANGUAGE_AUTO";
@@ -120,6 +121,8 @@ public static class LocalizationKeys
     public const string BattleProgressRewardAvailable = "UI_BATTLE_PROGRESS_REWARD_AVAILABLE";
     public const string BattleProgressRewardClaimed = "UI_BATTLE_PROGRESS_REWARD_CLAIMED";
     public const string BattleProgressShop = "UI_BATTLE_PROGRESS_SHOP";
+    public const string BattleProgressShopTitle = "UI_BATTLE_PROGRESS_SHOP_TITLE";
+    public const string BattleProgressShopHint = "UI_BATTLE_PROGRESS_SHOP_HINT";
     public const string BattleProgressShopUpgradeAvailable = "UI_BATTLE_PROGRESS_SHOP_UPGRADE_AVAILABLE";
     public const string BattleProgressShopUpgradeUsed = "UI_BATTLE_PROGRESS_SHOP_UPGRADE_USED";
     public const string BattleProgressShopRemoveAvailable = "UI_BATTLE_PROGRESS_SHOP_REMOVE_AVAILABLE";
@@ -138,6 +141,18 @@ public static class LocalizationKeys
     public const string BattleEventLeave = "UI_BATTLE_EVENT_LEAVE";
     public const string BattleEventIgnoreAltar = "UI_BATTLE_EVENT_IGNORE_ALTAR";
     public const string BattleEventOfferCard = "UI_BATTLE_EVENT_OFFER_CARD";
+    public const string BattleEventCrackedSupplyChestDescription = "UI_BATTLE_EVENT_DESC_CRACKED_SUPPLY_CHEST";
+    public const string BattleEventTrappedExplorerDescription = "UI_BATTLE_EVENT_DESC_TRAPPED_EXPLORER";
+    public const string BattleEventSilentAltarDescription = "UI_BATTLE_EVENT_DESC_SILENT_ALTAR";
+    public const string BattleEventCarefulOpenDetail = "UI_BATTLE_EVENT_DETAIL_CAREFUL_OPEN";
+    public const string BattleEventCoolWithIceDetail = "UI_BATTLE_EVENT_DETAIL_COOL_WITH_ICE";
+    public const string BattleEventTouchItChestDetail = "UI_BATTLE_EVENT_DETAIL_TOUCH_IT_CHEST";
+    public const string BattleEventDigDetail = "UI_BATTLE_EVENT_DETAIL_DIG";
+    public const string BattleEventLeaveDetail = "UI_BATTLE_EVENT_DETAIL_LEAVE";
+    public const string BattleEventTouchItExplorerDetail = "UI_BATTLE_EVENT_DETAIL_TOUCH_IT_EXPLORER";
+    public const string BattleEventIgnoreAltarDetail = "UI_BATTLE_EVENT_DETAIL_IGNORE_ALTAR";
+    public const string BattleEventOfferCardDetail = "UI_BATTLE_EVENT_DETAIL_OFFER_CARD";
+    public const string BattleEventTouchItAltarDetail = "UI_BATTLE_EVENT_DETAIL_TOUCH_IT_ALTAR";
     public const string BattleShopBuyCard = "UI_BATTLE_SHOP_BUY_CARD";
     public const string BattleShopUpgradeFirst = "UI_BATTLE_SHOP_UPGRADE_FIRST";
     public const string BattleShopRemoveFirst = "UI_BATTLE_SHOP_REMOVE_FIRST";
@@ -145,6 +160,8 @@ public static class LocalizationKeys
     public const string BattleShopGiftHeal = "UI_BATTLE_SHOP_GIFT_HEAL";
     public const string BattleShopGiftClearHeat = "UI_BATTLE_SHOP_GIFT_CLEAR_HEAT";
     public const string BattleShopLeave = "UI_BATTLE_SHOP_LEAVE";
+    public const string BattleShopSkipPurchase = "UI_BATTLE_SHOP_SKIP_PURCHASE";
+    public const string BattleShopInsufficientGold = "UI_BATTLE_SHOP_INSUFFICIENT_GOLD";
     public const string BattleHeatStageLow = "UI_BATTLE_HEAT_STAGE_LOW";
     public const string BattleHeatStageMedium = "UI_BATTLE_HEAT_STAGE_MEDIUM";
     public const string BattleHeatStageHigh = "UI_BATTLE_HEAT_STAGE_HIGH";

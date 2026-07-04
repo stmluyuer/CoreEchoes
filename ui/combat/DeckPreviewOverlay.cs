@@ -716,22 +716,9 @@ public partial class DeckPreviewOverlay : Control
 
 	private Button CreateCardButton(DeckCardSnapshot card, int visibleIndex)
 	{
-		var state = card.IsUpgraded
-			? LocalizationService.Text(LocalizationKeys.DeckPreviewStateUpgraded)
-			: LocalizationService.Text(LocalizationKeys.DeckPreviewStateBase);
-		var type = FormatKind(card.Kind);
-		var target = FormatTarget(card.TargetType);
-		var tags = FormatArchetypes(card.Archetypes);
-
 		var button = CreatePreviewCardButton();
 		button.Name = $"DeckCard_{card.InstanceId}";
 		button.Text = string.Empty;
-		button.TooltipText =
-			$"{Localize(card.NameKey)}\n"
-			+ $"{LocalizationService.Format(LocalizationKeys.BattleCardCost, card.Cost)} · {target}\n"
-			+ $"{type} · {state}\n"
-			+ $"{tags}\n\n"
-			+ Localize(card.DescriptionKey);
 		button.CustomMinimumSize = PreviewCardSize;
 		button.Size = PreviewCardSize;
 		button.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
@@ -768,6 +755,8 @@ public partial class DeckPreviewOverlay : Control
 		art.StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered;
 		art.CustomMinimumSize = PreviewCardArtSize;
 		art.MouseFilter = MouseFilterEnum.Ignore;
+		art.SetMeta("card_id", card.CardId);
+		CardVisualEffects.ApplyCardArtMaterial(art, card.CardId, nameof(DeckPreviewOverlay));
 
 		ConfigureCenteredLabel(title, Localize(card.NameKey), 18);
 		ConfigureCenteredLabel(cost, FormatPreviewCardCost(card.Cost), 17);

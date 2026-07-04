@@ -15,7 +15,7 @@ public partial class LocalizationSmokeValidation : Node
         var zhSettings = UserSettings.Default with { Language = "zh_CN" };
         var zhLocale = LocalizationService.ApplySettings(zhSettings);
         Assert(zhLocale == "zh_CN", "zh_CN setting should apply zh_CN locale.");
-        Assert(LocalizationService.Text(LocalizationKeys.MainMenuStart) == "开始", "Start button should translate to Chinese.");
+        Assert(LocalizationService.Text(LocalizationKeys.MainMenuStart) == "开始下潜", "Start button should translate to Chinese.");
         Assert(LocalizationService.Text(LocalizationKeys.OptionsTitle) == "选项", "Options title should translate to Chinese.");
         Assert(LocalizationService.Text(LocalizationKeys.LanguageChinese) == "简体中文", "Chinese language choice should translate to Chinese.");
         Assert(LocalizationService.Text(LocalizationKeys.LanguageEnglish) == "英语", "English language choice should translate to Chinese.");
@@ -25,7 +25,7 @@ public partial class LocalizationSmokeValidation : Node
             "Borderless fullscreen mode should translate to Chinese."
         );
         Assert(
-            LocalizationService.Format(LocalizationKeys.BattleHeatStatus, 72, LocalizationService.Text(LocalizationKeys.BattleHeatStageHigh)) == "热值 72/100  高热",
+            LocalizationService.Format(LocalizationKeys.BattleHeatStatus, 72, LocalizationService.Text(LocalizationKeys.BattleHeatStageHigh)) == "热值 72/100",
             "Battle heat status should translate and format in Chinese."
         );
         Assert(LocalizationService.Text(LocalizationKeys.BattleWhisperIdle) == "它沉在角落里。", "Battle whisper should translate to Chinese.");
@@ -34,13 +34,14 @@ public partial class LocalizationSmokeValidation : Node
         Assert(LocalizationService.Text(LocalizationKeys.BattleCardArchetypeAttack) == "攻击", "Card archetype should translate to Chinese.");
         Assert(LocalizationService.Text(LocalizationKeys.BattleEnemyStatusFrozen) == "冰冻", "Enemy status should translate to Chinese.");
         Assert(LocalizationService.Text("card.ice_blade.name") == "冰刃", "Card name should translate to Chinese.");
-        Assert(LocalizationService.Text("enemy.heat_rock_worm.name") == "热岩虫", "Enemy name should translate to Chinese.");
+        Assert(LocalizationService.Text("enemy.heat_rock_worm.name") == "熔脉潜蠕", "Enemy name should translate to Chinese.");
+        Assert(LocalizationService.Text("enemy.earthcore_shadow.name") == "地心之影", "Boss enemy name should translate to Chinese.");
         Assert(LocalizationService.Text("run.event.cracked_supply_chest") == "裂开的补给箱", "Run event name should translate to Chinese.");
 
         var enSettings = UserSettings.Default with { Language = "en" };
         var enLocale = LocalizationService.ApplySettings(enSettings);
         Assert(enLocale == "en", "en setting should apply en locale.");
-        Assert(LocalizationService.Text(LocalizationKeys.MainMenuStart) == "Start", "Start button should translate to English.");
+        Assert(LocalizationService.Text(LocalizationKeys.MainMenuStart) == "Begin Descent", "Start button should translate to English.");
         Assert(LocalizationService.Text(LocalizationKeys.OptionsTitle) == "Options", "Options title should translate to English.");
         Assert(
             LocalizationService.Text(LocalizationKeys.LanguageChinese) == "Simplified Chinese",
@@ -52,7 +53,7 @@ public partial class LocalizationSmokeValidation : Node
             "Borderless fullscreen mode should translate to English."
         );
         Assert(
-            LocalizationService.Format(LocalizationKeys.BattleHeatStatus, 72, LocalizationService.Text(LocalizationKeys.BattleHeatStageHigh)) == "Heat 72/100  High Heat",
+            LocalizationService.Format(LocalizationKeys.BattleHeatStatus, 72, LocalizationService.Text(LocalizationKeys.BattleHeatStageHigh)) == "Heat 72/100",
             "Battle heat status should translate and format in English."
         );
         Assert(LocalizationService.Text(LocalizationKeys.BattleWhisperIdle) == "It waits in the corner.", "Battle whisper should translate to English.");
@@ -61,7 +62,8 @@ public partial class LocalizationSmokeValidation : Node
         Assert(LocalizationService.Text(LocalizationKeys.BattleCardArchetypeAttack) == "Attack", "Card archetype should translate to English.");
         Assert(LocalizationService.Text(LocalizationKeys.BattleEnemyStatusFrozen) == "Frozen", "Enemy status should translate to English.");
         Assert(LocalizationService.Text("card.ice_blade.name") == "Ice Blade", "Card name should translate to English.");
-        Assert(LocalizationService.Text("enemy.heat_rock_worm.name") == "Heat Rock Worm", "Enemy name should translate to English.");
+        Assert(LocalizationService.Text("enemy.heat_rock_worm.name") == "Lava Vein Crawler", "Enemy name should translate to English.");
+        Assert(LocalizationService.Text("enemy.earthcore_shadow.name") == "Earthcore Shadow", "Boss enemy name should translate to English.");
         Assert(LocalizationService.Text("run.event.cracked_supply_chest") == "Cracked Supply Chest", "Run event name should translate to English.");
 
         var nextFromEnglish = LocalizationService.GetNextExplicitLanguage(enSettings);

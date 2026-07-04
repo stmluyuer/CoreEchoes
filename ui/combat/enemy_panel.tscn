@@ -1,42 +1,31 @@
 [gd_scene format=3 uid="uid://dhwy7fbu64tee"]
 
 [ext_resource type="Texture2D" uid="uid://b27k1ch3aar7c" path="res://assets/ui/placeholders/generated/enemies/enemy_heat_rock_worm_v2_256.png" id="1_heat_rock_worm"]
+[ext_resource type="Texture2D" uid="uid://dv4qakg7txr5p" path="res://assets/ui/placeholders/generated/ui/intent_attack.png" id="2_intent_attack"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_enemy_root"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_intent"]
-bg_color = Color(0.3, 0.045, 0.035, 0.94)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.92, 0.38, 0.2, 0.9)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_info_plate"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_health_background"]
-bg_color = Color(0.08, 0.07, 0.075, 1)
+bg_color = Color(0.075, 0.055, 0.055, 0.95)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.03, 0.03, 0.035, 1)
+border_color = Color(0.16, 0.055, 0.05, 0.95)
 corner_radius_top_left = 5
 corner_radius_top_right = 5
 corner_radius_bottom_right = 5
 corner_radius_bottom_left = 5
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_health_fill"]
-bg_color = Color(0.72, 0.055, 0.065, 1)
+bg_color = Color(0.88, 0.18, 0.13, 1)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.98, 0.25, 0.18, 1)
+border_color = Color(1, 0.38, 0.25, 0.92)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
@@ -52,24 +41,49 @@ layout_mode = 2
 mouse_filter = 2
 
 [node name="IntentPlate" type="PanelContainer" parent="EnemyPresentation" unique_id=1145844831]
-custom_minimum_size = Vector2(82, 25)
+custom_minimum_size = Vector2(96, 30)
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -41.0
-offset_right = 41.0
-offset_bottom = 25.0
+offset_left = -48.0
+offset_right = 48.0
+offset_bottom = 30.0
 grow_horizontal = 2
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_intent")
+theme_override_styles/panel = SubResource("StyleBoxEmpty_enemy_root")
 
-[node name="EnemyIntent" type="Label" parent="EnemyPresentation/IntentPlate" unique_id=1313649556]
-custom_minimum_size = Vector2(82, 25)
+[node name="IntentMargin" type="MarginContainer" parent="EnemyPresentation/IntentPlate" unique_id=1874305152]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_top = 2
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 2
+
+[node name="IntentRow" type="HBoxContainer" parent="EnemyPresentation/IntentPlate/IntentMargin" unique_id=1392680138]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="IntentIcon" type="TextureRect" parent="EnemyPresentation/IntentPlate/IntentMargin/IntentRow" unique_id=2095744094]
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("2_intent_attack")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="EnemyIntent" type="Label" parent="EnemyPresentation/IntentPlate/IntentMargin/IntentRow" unique_id=1313649556]
+custom_minimum_size = Vector2(28, 24)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.87, 0.76, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.95)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
 theme_override_font_sizes/font_size = 12
-text = "攻击 6"
+text = "6"
 horizontal_alignment = 1
 vertical_alignment = 1
 clip_text = true
@@ -81,9 +95,9 @@ layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
 offset_left = 8.0
-offset_top = 30.0
+offset_top = 34.0
 offset_right = -8.0
-offset_bottom = 220.0
+offset_bottom = 198.0
 grow_horizontal = 2
 mouse_filter = 2
 texture = ExtResource("1_heat_rock_worm")
@@ -91,16 +105,16 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="InfoPlate" type="PanelContainer" parent="EnemyPresentation" unique_id=312744211]
-custom_minimum_size = Vector2(0, 56)
+custom_minimum_size = Vector2(0, 80)
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 6.0
-offset_top = -108.0
+offset_top = -88.0
 offset_right = -6.0
-offset_bottom = -47.0
+offset_bottom = -8.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
@@ -109,38 +123,47 @@ theme_override_styles/panel = SubResource("StyleBoxEmpty_info_plate")
 [node name="InfoMargin" type="MarginContainer" parent="EnemyPresentation/InfoPlate" unique_id=515390396]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 10
-theme_override_constants/margin_top = 5
-theme_override_constants/margin_right = 10
-theme_override_constants/margin_bottom = 5
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 0
 
-[node name="InfoColumn" type="VBoxContainer" parent="EnemyPresentation/InfoPlate/InfoMargin" unique_id=105898298]
+[node name="InfoColumn" type="Control" parent="EnemyPresentation/InfoPlate/InfoMargin" unique_id=105898298]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 3
 
-[node name="HeaderRow" type="HBoxContainer" parent="EnemyPresentation/InfoPlate/InfoMargin/InfoColumn" unique_id=1262295001]
-layout_mode = 2
+[node name="HeaderRow" type="PanelContainer" parent="EnemyPresentation/InfoPlate/InfoMargin/InfoColumn" unique_id=1262295001]
+custom_minimum_size = Vector2(170, 40)
+layout_mode = 0
+offset_left = 89.0
+offset_top = 2.0
+offset_right = 259.0
+offset_bottom = 42.0
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_styles/panel = SubResource("StyleBoxEmpty_info_plate")
 
 [node name="EnemyName" type="Label" parent="EnemyPresentation/InfoPlate/InfoMargin/InfoColumn/HeaderRow" unique_id=1654878455]
-custom_minimum_size = Vector2(0, 25)
+custom_minimum_size = Vector2(170, 40)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.94, 0.95, 0.98, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
 theme_override_constants/shadow_offset_x = 1
 theme_override_constants/shadow_offset_y = 1
-theme_override_font_sizes/font_size = 16
-text = "热岩虫"
+theme_override_font_sizes/font_size = 18
+text = "熔脉潜蠕"
+horizontal_alignment = 1
 vertical_alignment = 1
 clip_text = true
 text_overrun_behavior = 3
 
 [node name="HealthStack" type="Control" parent="EnemyPresentation/InfoPlate/InfoMargin/InfoColumn" unique_id=442758978]
-custom_minimum_size = Vector2(0, 23)
-layout_mode = 2
+custom_minimum_size = Vector2(204, 28)
+layout_mode = 0
+offset_left = 72.0
+offset_top = 50.0
+offset_right = 276.0
+offset_bottom = 78.0
 mouse_filter = 2
 
 [node name="EnemyHealthBar" type="ProgressBar" parent="EnemyPresentation/InfoPlate/InfoMargin/InfoColumn/HealthStack" unique_id=557946757]
@@ -148,6 +171,10 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
@@ -162,13 +189,17 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_colors/font_color = Color(1, 0.93, 0.91, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 theme_override_constants/shadow_offset_x = 1
 theme_override_constants/shadow_offset_y = 1
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 11
 text = "HP 24/24"
 horizontal_alignment = 1
 vertical_alignment = 1

@@ -88,6 +88,7 @@ public partial class RunFlowSmokeValidation : Control
                     _hud.CompleteCurrentCombatForRunSmokeTest();
                     Assert(_hud.HasFlowActionForSmokeTest("skip_reward"), $"Reward action missing on layer {snapshot.Run.CurrentLayer}.");
                     _hud.PressFlowActionForSmokeTest("skip_reward");
+                    Assert(_hud.SnapshotForSmokeTest.Run.CurrentLayer == snapshot.Run.CurrentLayer + 1, $"Reward should auto-continue after layer {snapshot.Run.CurrentLayer}.");
                     break;
                 case RunEncounterType.Event:
                     var action = snapshot.Run.EventId switch
@@ -97,6 +98,10 @@ public partial class RunFlowSmokeValidation : Control
                         RunEventId.SilentAltar => "event_ignore",
                         _ => throw new InvalidOperationException("Unknown event in default run."),
                     };
+                    Assert(_hud.EventPageVisibleForSmokeTest, $"Event page should be visible on layer {snapshot.Run.CurrentLayer}.");
+                    Assert(_hud.EventPageUsesExistingArtForSmokeTest, "Event page should use the project's existing event art.");
+                    Assert(_hud.EventOptionsUseVerticalLayoutForSmokeTest, "Event options should use a vertical STS-style layout.");
+                    Assert(_hud.EventOptionButtonCountForSmokeTest >= 2, "Event page should expose multiple event options.");
                     Assert(_hud.HasFlowActionForSmokeTest(action), $"Event action missing on layer {snapshot.Run.CurrentLayer}.");
                     if (saveShopScreenshots && !eventScreenshotSaved)
                     {
@@ -106,10 +111,14 @@ public partial class RunFlowSmokeValidation : Control
                         eventScreenshotSaved = true;
                     }
                     _hud.PressFlowActionForSmokeTest(action);
+                    Assert(_hud.SnapshotForSmokeTest.Run.CurrentLayer == snapshot.Run.CurrentLayer + 1, $"Event should auto-continue after layer {snapshot.Run.CurrentLayer}.");
                     break;
                 case RunEncounterType.Shop:
                     Assert(_hud.HasFlowActionForSmokeTest("leave_shop"), $"Shop leave missing on layer {snapshot.Run.CurrentLayer}.");
                     Assert(_hud.FlowActionCountForSmokeTest >= 4, "Shop should expose stock and leave actions.");
+                    Assert(_hud.ShopCardsUseHandCardTemplateForSmokeTest, $"Shop stock should use card buttons on layer {snapshot.Run.CurrentLayer}.");
+                    Assert(!_hud.HasFlowActionForSmokeTest("shop_upgrade"), $"Shop upgrade action should be hidden on layer {snapshot.Run.CurrentLayer}.");
+                    Assert(!_hud.HasFlowActionForSmokeTest("shop_remove"), $"Shop remove action should be hidden on layer {snapshot.Run.CurrentLayer}.");
                     if (saveShopScreenshots && !shopScreenshotSaved)
                     {
                         await SaveViewportScreenshot(new Vector2I(1920, 1080), "run_flow_shop_1920x1080.png");
@@ -118,13 +127,17 @@ public partial class RunFlowSmokeValidation : Control
                         shopScreenshotSaved = true;
                     }
                     _hud.PressFlowActionForSmokeTest("leave_shop");
+                    Assert(_hud.SnapshotForSmokeTest.Run.CurrentLayer == snapshot.Run.CurrentLayer + 1, $"Shop leave should auto-continue after layer {snapshot.Run.CurrentLayer}.");
                     break;
                 default:
                     throw new InvalidOperationException($"Unexpected encounter before finale: {snapshot.Run.EncounterType}.");
             }
 
-            Assert(_hud.HasFlowActionForSmokeTest("continue_run"), $"Continue action missing after layer {snapshot.Run.CurrentLayer}.");
-            _hud.PressFlowActionForSmokeTest("continue_run");
+            if (_hud.SnapshotForSmokeTest.Run.CurrentLayer == snapshot.Run.CurrentLayer)
+            {
+                Assert(_hud.HasFlowActionForSmokeTest("continue_run"), $"Continue action missing after layer {snapshot.Run.CurrentLayer}.");
+                _hud.PressFlowActionForSmokeTest("continue_run");
+            }
         }
     }
 

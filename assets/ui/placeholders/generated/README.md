@@ -18,6 +18,7 @@
 - `backgrounds/background_earthcore.png`：地心核心背景，用于 Boss / 真结局试炼氛围。
 - `backgrounds/background_death_choice.png`：死亡 / 触碰它界面背景。
 - `backgrounds/background_shallow_mine.png`：浅层矿洞背景，用于 1-3 层战斗 / 下潜氛围。
+- `backgrounds/main_menu_earthcore_no_letter.png`：主菜单背景，用冷蓝矿洞和暗红地心裂隙表现“克制 / 诱惑”，不包含字母、键帽或可读文字。
 
 ### 事件与结局
 

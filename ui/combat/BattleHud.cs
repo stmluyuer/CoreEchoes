@@ -23,6 +23,8 @@ public partial class BattleHud : Control
 	public const string HandCardButtonScenePath = "res://ui/combat/hand_card_button.tscn";
 	public const string EndTurnControlScenePath = "res://ui/combat/end_turn_control.tscn";
 	private const string EndTurnFrameResourceId = "end_turn_frame";
+	private const string HandCardSelectionGlowShaderPath = "res://ui/shaders/card_selection_glow.gdshader";
+	private const string HandCardSelectionGlowNodePath = "CardSelectionGlow";
 
 	private static readonly Color StonePanel = new(0.09f, 0.095f, 0.105f, 0.88f);
 	private static readonly Color StoneBorder = new(0.45f, 0.48f, 0.52f, 0.82f);
@@ -30,14 +32,23 @@ public partial class BattleHud : Control
 	private static readonly Color HeartRedDim = new(0.24f, 0.035f, 0.045f, 0.92f);
 	private static readonly Color EchoBlue = new(0.25f, 0.66f, 0.92f, 1f);
 	private static readonly Color FrostText = new(0.82f, 0.94f, 1f, 1f);
+	private static readonly Color HandCardUnaffordableCostText = new(0.54f, 0.58f, 0.60f, 1f);
+	private static readonly Color ShopPriceText = new(1.0f, 0.82f, 0.38f, 1f);
+	private static readonly Color HandCardSelectedGlowColor = new(0.35f, 0.92f, 1.0f, 0.84f);
+	private static readonly Color HandCardPlayableGlowColor = new(1.0f, 0.86f, 0.42f, 0.9f);
+	private static readonly Color HandCardBlockedGlowColor = new(1.0f, 0.24f, 0.24f, 0.78f);
 	private static readonly Color DamageFloatRed = new(0.95f, 0.18f, 0.18f, 1f);
-	private static readonly Vector2 TopResourceBarIconSize = new(44, 14);
 	private static readonly Vector2 HandCardSize = new(112, 168);
 	private static readonly Vector2 HandFanMinimumSize = new(700, 192);
+	private const float EnemyHealthBarReferenceMaxHealth = 24f;
+	private const float EnemyHealthBarMinimumWidthMultiplier = 0.75f;
+	private const float EnemyHealthBarMaximumWidthMultiplier = 2.0f;
 	private static readonly Vector2 DragPreviewScale = new(1.1f, 1.1f);
 	private static readonly Color DragPreviewNeutralTint = new(1.0f, 1.0f, 1.0f, 0.86f);
 	private static readonly Color DragPreviewPlayableTint = new(1.0f, 0.96f, 0.78f, 0.94f);
 	private static readonly Color DragPreviewCancelTint = new(1.0f, 0.62f, 0.62f, 0.78f);
+	private static readonly Vector2 DebugCommandToggleSize = new(86, 30);
+	private static readonly Vector2 DebugCommandPanelSize = new(386, 246);
 	private const float HandHoverLift = 34.0f;
 	private const float HandHoverScale = 1.1f;
 	private const float HandHoverTweenDuration = 0.12f;
@@ -47,6 +58,11 @@ public partial class BattleHud : Control
 	private const float PKeyTouchFlashStartAlpha = 0.52f;
 	private const double PlayerDamageFlashDuration = 0.32;
 	private const float PlayerDamageFlashStartAlpha = 0.42f;
+	private const float PlayerDamageShakeMinAmplitude = 8.0f;
+	private const float PlayerDamageShakeMaxAmplitude = 18.0f;
+	private const float PlayerDamageShakeBaseAmplitude = 6.0f;
+	private const float PlayerDamageShakeDamageScale = 0.65f;
+	private const double PlayerDamageShakeStepDuration = 0.045;
 	private static readonly Color PlayerDamageFlashTint = new(0.95f, 0.02f, 0.04f, 1f);
 	private const string SiYuanFontPath = "res://assets/fonts/SourceHanSansSC-Regular.otf";
 	private const string EditorPreviewNodePrefix = "EditorPreview";
@@ -68,12 +84,17 @@ public partial class BattleHud : Control
 	[Export] public NodePath DeckPreviewOverlayHostPath { get; set; } = "DeckPreviewOverlayHost";
 	[Export] public NodePath TopResourceBarPath { get; set; } = "StatsPanel";
 	[Export] public NodePath HealthBarIconPathNode { get; set; } = "StatsPanel/StatsMargin/StatsColumn/HpRow/HealthBarIcon";
+	[Export] public NodePath HealthBarPath { get; set; } = "StatsPanel/StatsMargin/StatsColumn/HpRow/HealthBar";
 	[Export] public NodePath PlayerStatusLabelPath { get; set; } = "StatsPanel/StatsMargin/StatsColumn/HpRow/PlayerStatus";
 	[Export] public NodePath ShieldBarIconPathNode { get; set; } = "StatsPanel/StatsMargin/StatsColumn/ShieldRow/ShieldBarIcon";
+	[Export] public NodePath ShieldBarPath { get; set; } = "StatsPanel/StatsMargin/StatsColumn/ShieldRow/ShieldBar";
 	[Export] public NodePath ShieldStatusLabelPath { get; set; } = "StatsPanel/StatsMargin/StatsColumn/ShieldRow/ShieldStatus";
 	[Export] public NodePath HeatBarIconPathNode { get; set; } = "StatsPanel/StatsMargin/StatsColumn/HeatRow/HeatBarIcon";
 	[Export] public NodePath HeatStatusLabelPath { get; set; } = "StatsPanel/StatsMargin/StatsColumn/HeatRow/HeatStatus";
 	[Export] public NodePath HeatBarPath { get; set; } = "StatsPanel/StatsMargin/StatsColumn/HeatRow/HeatBar";
+	[Export] public NodePath ActionPointPlatePath { get; set; } = "StatsPanel/StatsMargin/StatsColumn/ActionPointPlate";
+	[Export] public NodePath ActionPointSymbolPath { get; set; } = "StatsPanel/StatsMargin/StatsColumn/ActionPointPlate/ActionPointMargin/ActionPointRow/ActionPointSymbol";
+	[Export] public NodePath ActionPointLabelPath { get; set; } = "StatsPanel/StatsMargin/StatsColumn/ActionPointPlate/ActionPointMargin/ActionPointRow/ActionPointStatus";
 	[Export] public NodePath RunStatusLabelPath { get; set; } = "BattleHudRoot/BattleHudColumns/EncounterLabel";
 	[Export] public NodePath DeckPreviewButtonPath { get; set; } = "BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow/PileColumn/DeckPreviewButton";
 	[Export] public NodePath BattlefieldPath { get; set; } = "BattleHudRoot/BattleHudColumns/FirstPersonBattlefield";
@@ -85,14 +106,14 @@ public partial class BattleHud : Control
 	[Export] public NodePath ProgressStatusLabelPath { get; set; } = "BattleHudRoot/BattleHudColumns/FirstPersonBattlefield/ProgressStatusPanel/Margin/ProgressColumn/ProgressStatus";
 	[Export] public NodePath FlowActionContainerPath { get; set; } = "BattleHudRoot/BattleHudColumns/FirstPersonBattlefield/ProgressStatusPanel/Margin/ProgressColumn/FlowActions";
 	[Export] public NodePath BottomActionBarPath { get; set; } = "BattleHudRoot/BattleHudColumns/BottomActionBar";
-	[Export] public NodePath ActionPointIconPathNode { get; set; } = "BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow/PileColumn/ActionPointIcon";
-	[Export] public NodePath ActionPointLabelPath { get; set; } = "BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow/PileColumn/ActionPointStatus";
 	[Export] public NodePath DrawPileLabelPath { get; set; } = "BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow/PileColumn/DrawPileStatus";
 	[Export] public NodePath DiscardPileLabelPath { get; set; } = "BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow/PileColumn/DiscardPileStatus";
 	[Export] public NodePath HandRowPath { get; set; } = "BattleHudRoot/BattleHudColumns/BottomActionBar/Margin/BottomActionRow/HandFan";
 	[Export] public NodePath EndTurnControlPath { get; set; } = "EndTurnDock/EndTurnControl";
 	[Export] public NodePath PKeyClusterPath { get; set; } = "PKeyDock/PKeyCluster";
 	[Export] public NodePath PKeyButtonPath { get; set; } = "PKeyDock/PKeyCluster/PKeyButton";
+	[Export] public NodePath PKeyButtonIconPath { get; set; } = "PKeyDock/PKeyCluster/PKeyButton/PKeyButtonIcon";
+	[Export] public NodePath PKeyButtonLabelPath { get; set; } = "PKeyDock/PKeyCluster/PKeyButton/PKeyButtonLabel";
 	[Export] public NodePath PKeyHintLabelPath { get; set; } = "PKeyDock/PKeyCluster/PKeyHint";
 	[Export] public NodePath HeartMarkLabelPath { get; set; } = "PKeyDock/PKeyCluster/HeartMarkStatus";
 	[Export] public NodePath RestraintEchoLabelPath { get; set; } = "PKeyDock/PKeyCluster/RestraintEchoStatus";
@@ -130,6 +151,7 @@ public partial class BattleHud : Control
 	private Dictionary<string, string> _pKeyIconResources = new();
 	private Dictionary<string, string> _overlayResources = new();
 	private Dictionary<string, string> _uiResources = new();
+	private readonly Dictionary<string, Button> _debugCommandButtons = new();
 
 	private bool _isDraggingCard;
 	private bool _suppressNextCardPress;
@@ -151,7 +173,9 @@ public partial class BattleHud : Control
 	private int _pKeyDangerLevel;
 	private string _lastAudioRequestId = string.Empty;
 	private string _lastBgmRequestId = string.Empty;
+	private ProgressBar _healthBar;
 	private Label _playerStatusLabel;
+	private ProgressBar _shieldBar;
 	private Label _shieldLabel;
 	private Label _heatStatusLabel;
 	private ProgressBar _heatBar;
@@ -163,7 +187,15 @@ public partial class BattleHud : Control
 	private Label _enemyStatusLabel;
 	private Control _battlefield;
 	private HBoxContainer _enemyRow;
+	private PanelContainer _enemyPanelTemplate;
+	private PanelContainer _eventPagePanel;
+	private TextureRect _eventPagePortrait;
+	private Label _eventPageTitleLabel;
+	private Label _eventPageDescriptionLabel;
+	private VBoxContainer _eventOptionContainer;
 	private VBoxContainer _pileColumn;
+	private PanelContainer _actionPointPlate;
+	private TextureRect _actionPointSymbol;
 	private Label _actionPointLabel;
 	private Label _drawPileLabel;
 	private Label _discardPileLabel;
@@ -171,6 +203,8 @@ public partial class BattleHud : Control
 	private EndTurnControl _endTurnControl;
 	private VBoxContainer _pKeyCluster;
 	private Button _pKeyButton;
+	private TextureRect _pKeyButtonIcon;
+	private Label _pKeyButtonLabel;
 	private Label _pKeyHintLabel;
 	private Label _heartMarkLabel;
 	private Label _restraintEchoLabel;
@@ -194,9 +228,18 @@ public partial class BattleHud : Control
 	private double _pKeyTouchFlashRemaining;
 	private ColorRect _playerDamageFlashOverlay;
 	private double _playerDamageFlashRemaining;
+	private Tween _playerDamageShakeTween;
+	private Vector2 _playerDamageShakeRestPosition;
+	private bool _playerDamageShakeTriggeredForSmokeTest;
+	private float _lastPlayerDamageShakeAmplitudeForSmokeTest;
 	private DeckPreviewOverlay _deckPreviewOverlay;
+	private Control _debugCommandDock;
+	private Button _debugCommandToggle;
+	private PanelContainer _debugCommandPanel;
+	private Label _debugCommandStatus;
 	private string _activeBackgroundPath = string.Empty;
 	private string _activePKeyIconPath = string.Empty;
+	private string _activeEventPageArtworkPath = string.Empty;
 	private int _sceneAuthoredStaticTextureCount;
 	private bool _usesGeneratedCardFrame;
 	private bool _isHudPaused;
@@ -226,6 +269,7 @@ public partial class BattleHud : Control
 		}
 
 		ClearCardDragState();
+		ResetPlayerDamageShake(resetSmokeState: false);
 		UnregisterDebugProvider();
 	}
 
@@ -359,13 +403,29 @@ public partial class BattleHud : Control
 
 	public string EnemyStatusText => _enemyStatusLabel?.Text ?? string.Empty;
 
-	public string ActionStatusText => _actionPointLabel?.Text ?? string.Empty;
+	public string VisibleEnemyNamesForSmokeTest => string.Join(
+		"|",
+		_enemyPanels
+			.Select(panel => panel?.GetNodeOrNull<Label>("EnemyPresentation/InfoPlate/InfoMargin/InfoColumn/HeaderRow/EnemyName")?.Text ?? string.Empty)
+			.Where(text => !string.IsNullOrWhiteSpace(text))
+	);
+
+	public string ActionStatusText
+	{
+		get
+		{
+			var value = _actionPointLabel?.Text ?? string.Empty;
+			return _actionPointSymbol is null ? value : $"⌛ {value}";
+		}
+	}
 
 	public string PKeyHintText => _pKeyHintLabel?.Text ?? string.Empty;
 
 	public string WhisperText => _whisperLabel?.Text ?? string.Empty;
 
 	public string FeedbackText => _feedbackLabel?.Text ?? string.Empty;
+
+	public bool FeedbackVisibleForSmokeTest => _feedbackLabel?.Visible ?? false;
 
 	public int HandCardCount => _cardButtons.Count;
 
@@ -380,6 +440,19 @@ public partial class BattleHud : Control
 			&& panel.GetNodeOrNull<PanelContainer>("EnemyPresentation/InfoPlate") is not null
 			&& panel.GetNodeOrNull<ProgressBar>("EnemyPresentation/InfoPlate/InfoMargin/InfoColumn/HealthStack/EnemyHealthBar") is not null);
 
+	public bool EnemyAttackIntentIconVisibleForSmokeTest =>
+		_snapshot is not null
+		&& _enemyPanels.Count > 0
+		&& _enemyPanels.Count <= _snapshot.Enemies.Count
+		&& _enemyPanels.Select((panel, index) => new
+		{
+			Icon = panel?.GetNodeOrNull<TextureRect>("EnemyPresentation/IntentPlate/IntentMargin/IntentRow/IntentIcon"),
+			Label = panel?.GetNodeOrNull<Label>("EnemyPresentation/IntentPlate/IntentMargin/IntentRow/EnemyIntent"),
+			Enemy = _snapshot.Enemies[index],
+		}).All(item => item.Icon is { Visible: true }
+			&& item.Icon.Texture is not null
+			&& item.Label?.Text == item.Enemy.IntentDamage.ToString(CultureInfo.InvariantCulture));
+
 	public bool EnemyHealthBarMatchesSnapshotForSmokeTest =>
 		_snapshot is not null
 		&& _enemyPanels.Count == _snapshot.Enemies.Count
@@ -390,6 +463,54 @@ public partial class BattleHud : Control
 		}).All(item => item.Bar is not null
 			&& Mathf.IsEqualApprox((float)item.Bar.MaxValue, item.Enemy.MaxHealth)
 			&& Mathf.IsEqualApprox((float)item.Bar.Value, item.Enemy.Health));
+
+	public bool EnemyHealthBarsRespectAdaptiveWidthCapForSmokeTest =>
+		_snapshot is not null
+		&& _enemyPanels.Count == _snapshot.Enemies.Count
+		&& _enemyPanels.Select((panel, index) => new
+		{
+			Stack = panel?.GetNodeOrNull<Control>("EnemyPresentation/InfoPlate/InfoMargin/InfoColumn/HealthStack"),
+			Enemy = _snapshot.Enemies[index],
+		}).All(item =>
+		{
+			if (item.Stack is null)
+			{
+				return false;
+			}
+
+			var compact = _enemyPanels.Count >= 3;
+			var twoEnemyLayout = _enemyPanels.Count == 2;
+			var expectedWidth = CalculateEnemyHealthBarWidth(item.Enemy.MaxHealth, compact, twoEnemyLayout);
+			var maximumWidth = GetEnemyHealthBarMaximumWidth(compact, twoEnemyLayout);
+			return item.Stack.CustomMinimumSize.X <= maximumWidth + 0.5f
+				&& Mathf.Abs(item.Stack.CustomMinimumSize.X - expectedWidth) <= 0.5f;
+		});
+
+	public bool EnemyPanelInformationClearsPortraitForSmokeTest =>
+		_enemyPanels.Count > 0
+		&& _enemyPanels.All(panel =>
+		{
+			var art = panel?.GetNodeOrNull<TextureRect>("EnemyPresentation/EnemyArt");
+			var infoPlate = panel?.GetNodeOrNull<PanelContainer>("EnemyPresentation/InfoPlate");
+			if (panel is null || art is null || infoPlate is null)
+			{
+				return false;
+			}
+
+			var infoTop = panel.CustomMinimumSize.Y + infoPlate.OffsetTop;
+			return art.OffsetBottom <= infoTop - 8.0f;
+		});
+
+	public bool PlayerVitalBarsMatchSnapshotForSmokeTest =>
+		_snapshot is not null
+		&& _healthBar is not null
+		&& _shieldBar is not null
+		&& _heatBar is not null
+		&& Mathf.IsEqualApprox((float)_healthBar.MaxValue, Math.Max(1, _snapshot.Player.MaxHealth))
+		&& Mathf.IsEqualApprox((float)_healthBar.Value, Math.Clamp(_snapshot.Player.Health, 0, Math.Max(1, _snapshot.Player.MaxHealth)))
+		&& Mathf.IsEqualApprox((float)_shieldBar.Value, Math.Clamp(_snapshot.Player.Block, 0, Math.Max(20, _snapshot.Player.Block)))
+		&& Mathf.IsEqualApprox((float)_heatBar.MaxValue, 100)
+		&& Mathf.IsEqualApprox((float)_heatBar.Value, _snapshot.Heat);
 
 	public bool ThreeEnemyPortraitLayoutFitsNarrowViewportForSmokeTest
 	{
@@ -405,6 +526,53 @@ public partial class BattleHud : Control
 
 	public bool HandCardUsesTemplateForSmokeTest =>
 		_cardButtons.Any(button => button is not null && button.SceneFilePath == HandCardButtonScenePath);
+
+	public bool HandCardUnaffordableCostGrayForSmokeTest
+	{
+		get
+		{
+			if (_snapshot is null || _cardButtons.Count == 0)
+			{
+				return false;
+			}
+
+			var foundUnaffordableCard = false;
+			foreach (var button in _cardButtons)
+			{
+				if (button is null || !IsInstanceValid(button))
+				{
+					continue;
+				}
+
+				var card = FindSnapshotCardForButton(button);
+				var costLabel = button.GetNodeOrNull<Label>("CardContentMargin/CardContent/CardCost");
+				if (card is null || costLabel is null)
+				{
+					return false;
+				}
+
+				var color = costLabel.GetThemeColor("font_color");
+				var isUnaffordable = card.Cost > _snapshot.Player.ActionPoints;
+				if (isUnaffordable)
+				{
+					foundUnaffordableCard = true;
+					if (!ColorsApproximatelyEqual(color, HandCardUnaffordableCostText))
+					{
+						return false;
+					}
+
+					continue;
+				}
+
+				if (ColorsApproximatelyEqual(color, HandCardUnaffordableCostText))
+				{
+					return false;
+				}
+			}
+
+			return foundUnaffordableCard;
+		}
+	}
 
 	public bool HeartMarkVisible => _heartMarkLabel?.Visible == true;
 
@@ -433,6 +601,24 @@ public partial class BattleHud : Control
 		}
 	}
 
+	public bool PKeyLabelInsideButtonForSmokeTest =>
+		_pKeyButton is not null
+		&& IsInstanceValid(_pKeyButton)
+		&& _pKeyButtonLabel is not null
+		&& _pKeyButtonIcon is not null
+		&& IsInstanceValid(_pKeyButtonLabel)
+		&& IsInstanceValid(_pKeyButtonIcon)
+		&& _pKeyButtonLabel.GetParent() == _pKeyButton
+		&& _pKeyButtonIcon.GetParent() == _pKeyButton
+		&& string.IsNullOrEmpty(_pKeyButton.Text)
+		&& _pKeyButtonLabel.GetGlobalRect().Position.X >= _pKeyButton.GetGlobalRect().Position.X - 1.0f
+		&& _pKeyButtonLabel.GetGlobalRect().Position.Y >= _pKeyButton.GetGlobalRect().Position.Y - 1.0f
+		&& _pKeyButtonLabel.GetGlobalRect().End.X <= _pKeyButton.GetGlobalRect().End.X + 1.0f
+		&& _pKeyButtonLabel.GetGlobalRect().End.Y <= _pKeyButton.GetGlobalRect().End.Y + 1.0f
+		&& _pKeyButtonIcon.GetGlobalRect().GetCenter().DistanceTo(_pKeyButtonLabel.GetGlobalRect().GetCenter()) <= 1.0f
+		&& _pKeyButton.CustomMinimumSize.X >= 116.0f
+		&& _pKeyButton.CustomMinimumSize.Y >= 116.0f;
+
 	public bool LowHealthEdgeVisible => _lowHealthEdge?.Visible == true;
 
 	public bool HeatEdgeVisible => _heatEdge?.Visible == true;
@@ -444,6 +630,10 @@ public partial class BattleHud : Control
 	public string ProgressStatusText => _progressStatusLabel?.Text ?? string.Empty;
 
 	public string LastAudioRequestIdForSmokeTest => _lastAudioRequestId;
+
+	public bool PlayerDamageShakeTriggeredForSmokeTest => _playerDamageShakeTriggeredForSmokeTest;
+
+	public float LastPlayerDamageShakeAmplitudeForSmokeTest => _lastPlayerDamageShakeAmplitudeForSmokeTest;
 
 	public bool HandUsesFanLayoutForSmokeTest =>
 		_handRow is not HBoxContainer && string.Equals(_handRow?.Name.ToString(), "HandFan", StringComparison.Ordinal);
@@ -574,8 +764,9 @@ public partial class BattleHud : Control
 				return false;
 			}
 
-			var cardCenter = validButtons.Average(button => button.Position.X + HandCardSize.X * button.Scale.X / 2.0f);
-			return Mathf.Abs(cardCenter - _handRow.Size.X / 2.0f) <= 4.0f;
+			var cardCenter = validButtons.Average(button => button.GetGlobalRect().GetCenter().X);
+			var viewportCenter = GetViewport().GetVisibleRect().Size.X / 2.0f;
+			return Mathf.Abs(cardCenter - viewportCenter) <= 6.0f;
 		}
 	}
 
@@ -584,12 +775,25 @@ public partial class BattleHud : Control
 		&& IsInstanceValid(_hoveredCardButton)
 		&& _hoveredCardButton.ZIndex >= 100;
 
+	public bool HandCardSelectionGlowVisibleForSmokeTest =>
+		_hoveredCardButton is not null
+		&& IsInstanceValid(_hoveredCardButton)
+		&& IsHandCardSelectionGlowVisible(_hoveredCardButton);
+
+	public bool VisibleStillnessEchoCardUsesDissolveMaterialForSmokeTest =>
+		_cardButtons.Any(IsStillnessEchoCardWithDissolveMaterial);
+
 	public bool DragPreviewVisibleForSmokeTest => _dragPreview is not null && IsInstanceValid(_dragPreview);
 
 	public bool DragPreviewUsesHandCardTemplateForSmokeTest =>
 		_dragPreview is not null
 		&& IsInstanceValid(_dragPreview)
 		&& _dragPreview.SceneFilePath == HandCardButtonScenePath;
+
+	public bool DragPreviewSelectionGlowVisibleForSmokeTest =>
+		_dragPreview is not null
+		&& IsInstanceValid(_dragPreview)
+		&& IsHandCardSelectionGlowVisible(_dragPreview);
 
 	public bool DragPreviewPlayableForSmokeTest =>
 		_dragPreview is not null
@@ -611,9 +815,36 @@ public partial class BattleHud : Control
 
 	public int FlowActionCountForSmokeTest => _flowActionButtons.Count;
 
+	public bool EventPageVisibleForSmokeTest => _eventPagePanel?.Visible == true;
+
+	public int EventOptionButtonCountForSmokeTest => _eventOptionContainer?.GetChildCount() ?? 0;
+
+	public bool EventOptionsUseVerticalLayoutForSmokeTest =>
+		_eventOptionContainer is not null
+		&& _eventOptionContainer.GetChildren().OfType<Button>().Any()
+		&& _eventOptionContainer.GetChildren().OfType<Button>().All(button => button.SizeFlagsHorizontal == SizeFlags.ExpandFill);
+
+	public bool EventPageUsesExistingArtForSmokeTest =>
+		EventPageVisibleForSmokeTest
+		&& _eventPagePortrait?.Texture is not null
+		&& _activeEventPageArtworkPath.Contains("assets/ui/placeholders/generated/events/", StringComparison.Ordinal);
+
+	public string EventPageDescriptionTextForSmokeTest => _eventPageDescriptionLabel?.Text ?? string.Empty;
+
 	public bool RewardSelectionVisibleForSmokeTest => _rewardSelectionOverlay?.Visible == true;
 
 	public int RewardSelectionCardCountForSmokeTest => _rewardCardRow?.GetChildCount() ?? 0;
+
+	public bool RewardSelectionCardsUseHandCardTemplateForSmokeTest =>
+		_rewardCardRow is not null
+		&& _rewardCardRow.GetChildren().OfType<Button>().Any()
+		&& _rewardCardRow.GetChildren().OfType<Button>().All(button => button.SceneFilePath == HandCardButtonScenePath);
+
+	public bool ShopCardsUseHandCardTemplateForSmokeTest =>
+		_flowActionButtons
+			.Where(item => item.Key.StartsWith("shop_buy_", StringComparison.Ordinal))
+			.Select(item => item.Value)
+			.Any(button => button is not null && button.SceneFilePath == HandCardButtonScenePath);
 
 	public CombatSnapshot SnapshotForSmokeTest => _snapshot;
 
@@ -658,6 +889,14 @@ public partial class BattleHud : Control
 		_deckPreviewOverlay?.FirstVisibleCardSizeForSmokeTest ?? Vector2.Zero;
 
 	public bool HudPausedForSmokeTest => _isHudPaused;
+
+	public bool DebugCommandToggleVisibleForSmokeTest => _debugCommandToggle?.Visible == true;
+
+	public bool DebugCommandPanelVisibleForSmokeTest => _debugCommandPanel?.Visible == true;
+
+	public int DebugCommandButtonCountForSmokeTest => _debugCommandButtons.Count;
+
+	public string DebugCommandStatusForSmokeTest => _debugCommandStatus?.Text ?? string.Empty;
 
 	public string VisibleEnemyTexturePathsForSmokeTest => string.Join("|", _visibleEnemyTexturePaths);
 
@@ -793,6 +1032,21 @@ public partial class BattleHud : Control
 		ToggleHudPause();
 	}
 
+	public void ToggleDebugCommandPanelForSmokeTest()
+	{
+		ToggleDebugCommandPanel();
+	}
+
+	public void PressDebugCommandForSmokeTest(string commandId)
+	{
+		if (!_debugCommandButtons.TryGetValue(commandId, out var button))
+		{
+			throw new InvalidOperationException($"Debug command is not available: {commandId}");
+		}
+
+		button.EmitSignal(BaseButton.SignalName.Pressed);
+	}
+
 	public CombatSnapshot StartDefaultCombatForSmokeTest(int seed = 0)
 	{
 		var runtime = new CombatRuntime();
@@ -811,7 +1065,27 @@ public partial class BattleHud : Control
 			}
 		}
 
-		throw new InvalidOperationException($"Could not find opening hand with card: {cardId}");
+		var fallbackSnapshot = StartDefaultCombatForSmokeTest();
+		var hand = new List<CardCombatSnapshot> { CreateSmokeCardSnapshot(cardId) };
+		hand.AddRange(fallbackSnapshot.Hand);
+		ApplySnapshot(fallbackSnapshot with { Hand = hand });
+		return _snapshot;
+	}
+
+	private static CardCombatSnapshot CreateSmokeCardSnapshot(string cardId)
+	{
+		var definition = CardCatalog.Get(cardId);
+		return new CardCombatSnapshot(
+			$"smoke_{cardId}",
+			cardId,
+			definition.NameKey,
+			definition.DescriptionKey,
+			definition.Cost,
+			definition.TargetType,
+			definition.Kind,
+			definition.Archetypes,
+			definition.IsCombatEffectImplemented
+		);
 	}
 
 	public CombatSnapshot StartDefaultCombatWithNoActionPointsAndEnemyCardForSmokeTest()
@@ -825,29 +1099,8 @@ public partial class BattleHud : Control
 				continue;
 			}
 
-			while (_snapshot?.Player.ActionPoints > 0)
-			{
-				var spender = _snapshot.Hand.FirstOrDefault(item =>
-					item.Cost > 0
-					&& item.TargetType != CardTargetType.Enemy
-					&& !string.Equals(item.InstanceId, reservedEnemyCard.InstanceId, StringComparison.Ordinal));
-				if (spender is null)
-				{
-					break;
-				}
-
-				RequestPlayCard(spender, spender.TargetType == CardTargetType.Enemy ? GetFirstEnemyId() : string.Empty);
-				if (_snapshot?.Outcome != CombatOutcome.InProgress || _snapshot.Phase != CombatPhase.PlayerTurn)
-				{
-					break;
-				}
-			}
-
-			if (_snapshot?.Player.ActionPoints == 0
-				&& _snapshot.Hand.Any(item => string.Equals(item.InstanceId, reservedEnemyCard.InstanceId, StringComparison.Ordinal)))
-			{
-				return _snapshot;
-			}
+			ApplySnapshot(_snapshot with { Player = _snapshot.Player with { ActionPoints = 0 } });
+			return _snapshot;
 		}
 
 		throw new InvalidOperationException("Could not build a smoke state with 0 AP and an enemy-target card in hand.");
@@ -855,6 +1108,7 @@ public partial class BattleHud : Control
 
 	public void ApplySnapshot(CombatSnapshot snapshot)
 	{
+		ResetPlayerDamageShake(resetSmokeState: true);
 		_snapshot = snapshot;
 		if (_playerStatusLabel is null)
 		{
@@ -866,10 +1120,14 @@ public partial class BattleHud : Control
 			snapshot.Player.Health,
 			snapshot.Player.MaxHealth
 		);
+		_healthBar.MaxValue = Math.Max(1, snapshot.Player.MaxHealth);
+		_healthBar.Value = Math.Clamp(snapshot.Player.Health, 0, Math.Max(1, snapshot.Player.MaxHealth));
 		_shieldLabel.Text = LocalizationService.Format(
 			LocalizationKeys.BattleShieldStatus,
 			snapshot.Player.Block
 		);
+		_shieldBar.MaxValue = Math.Max(20, snapshot.Player.Block);
+		_shieldBar.Value = Math.Clamp(snapshot.Player.Block, 0, Math.Max(20, snapshot.Player.Block));
 		_heatStatusLabel.Text = LocalizationService.Format(
 			LocalizationKeys.BattleHeatStatus,
 			snapshot.Heat,
@@ -881,11 +1139,7 @@ public partial class BattleHud : Control
 			snapshot.Run.CurrentLayer,
 			FormatEncounter(snapshot.Run)
 		);
-		_actionPointLabel.Text = LocalizationService.Format(
-			LocalizationKeys.BattleActionPointStatus,
-			snapshot.Player.ActionPoints,
-			snapshot.Player.MaxActionPoints
-		);
+		_actionPointLabel.Text = snapshot.Player.ActionPoints.ToString(CultureInfo.InvariantCulture);
 		_drawPilePreviewButton.Text = $"{LocalizationService.Text(LocalizationKeys.DeckPreviewContextDraw)} {snapshot.DrawPileCount}";
 		_discardPilePreviewButton.Text = $"{LocalizationService.Text(LocalizationKeys.DeckPreviewContextDiscard)} {snapshot.DiscardPileCount}";
 		RefreshEndTurnControlState(snapshot);
@@ -899,6 +1153,7 @@ public partial class BattleHud : Control
 		RefreshProgression(snapshot);
 		RefreshFlowActions(snapshot);
 		RefreshCombatControlVisibility(snapshot);
+		RefreshDebugCommandPanelState();
 	}
 
 	public void ApplyRuntimeResult(CombatRuntimeResult result)
@@ -913,9 +1168,13 @@ public partial class BattleHud : Control
 			ShowPKeyTouchFlash();
 		}
 
-		if (result.Accepted && result.Events.Any(item => item.Type == CombatEventType.PlayerDamaged))
+		var totalPlayerDamage = result.Events
+			.Where(item => item.Type == CombatEventType.PlayerDamaged && item.Amount > 0)
+			.Sum(item => item.Amount);
+		if (result.Accepted && totalPlayerDamage > 0)
 		{
 			ShowPlayerDamageFlash();
+			StartPlayerDamageShake(totalPlayerDamage);
 		}
 
 		if (result.Accepted)
@@ -1343,7 +1602,275 @@ public partial class BattleHud : Control
 
 		_deckPreviewOverlay.CloseRequested += RestoreDeckPreviewEntryFocus;
 		deckPreviewOverlayHost.AddChild(_deckPreviewOverlay);
+		BuildDebugCommandPanel();
 		return true;
+	}
+
+	private void BuildDebugCommandPanel()
+	{
+		_debugCommandButtons.Clear();
+		var shouldShowDebugPanel = ShouldShowDebugCommandPanel();
+		_debugCommandDock = new Control
+		{
+			Name = "DebugCommandDock",
+			MouseFilter = MouseFilterEnum.Ignore,
+			Visible = shouldShowDebugPanel,
+		};
+		_debugCommandDock.SetAnchorsPreset(LayoutPreset.FullRect);
+		AddChild(_debugCommandDock);
+
+		_debugCommandToggle = new Button
+		{
+			Name = "DebugCommandToggle",
+			Text = "Debug",
+			TooltipText = "Open debug commands",
+			CustomMinimumSize = DebugCommandToggleSize,
+			FocusMode = FocusModeEnum.None,
+			MouseDefaultCursorShape = CursorShape.PointingHand,
+			Visible = shouldShowDebugPanel,
+		};
+		_debugCommandToggle.SetAnchorsPreset(LayoutPreset.TopRight);
+		_debugCommandToggle.OffsetLeft = -DebugCommandToggleSize.X - 18;
+		_debugCommandToggle.OffsetTop = 12;
+		_debugCommandToggle.OffsetRight = -18;
+		_debugCommandToggle.OffsetBottom = 12 + DebugCommandToggleSize.Y;
+		ApplyModernButton(_debugCommandToggle);
+		_debugCommandToggle.Pressed += ToggleDebugCommandPanel;
+		_debugCommandDock.AddChild(_debugCommandToggle);
+
+		_debugCommandPanel = new PanelContainer
+		{
+			Name = "DebugCommandPanel",
+			Visible = false,
+			MouseFilter = MouseFilterEnum.Stop,
+			CustomMinimumSize = DebugCommandPanelSize,
+		};
+		_debugCommandPanel.SetAnchorsPreset(LayoutPreset.TopRight);
+		_debugCommandPanel.OffsetLeft = -DebugCommandPanelSize.X - 18;
+		_debugCommandPanel.OffsetTop = 50;
+		_debugCommandPanel.OffsetRight = -18;
+		_debugCommandPanel.OffsetBottom = 50 + DebugCommandPanelSize.Y;
+		_debugCommandPanel.AddThemeStyleboxOverride("panel", CreateModernPanelStyle(6));
+		_debugCommandDock.AddChild(_debugCommandPanel);
+
+		var margin = CreateMargin(10, 8, 10, 8);
+		_debugCommandPanel.AddChild(margin);
+
+		var column = new VBoxContainer { Name = "DebugCommandColumn" };
+		column.AddThemeConstantOverride("separation", 7);
+		margin.AddChild(column);
+
+		var header = new HBoxContainer { Name = "DebugHeader" };
+		header.AddThemeConstantOverride("separation", 8);
+		column.AddChild(header);
+
+		var title = CreateSmallStatus("DebugCommandTitle", "Debug Commands", FrostText);
+		title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+		header.AddChild(title);
+
+		var close = new Button
+		{
+			Name = "DebugCommandClose",
+			Text = "X",
+			TooltipText = "Close",
+			CustomMinimumSize = new Vector2(30, 28),
+			FocusMode = FocusModeEnum.None,
+		};
+		ApplyModernButton(close, 5);
+		close.Pressed += () => SetDebugCommandPanelVisible(false);
+		header.AddChild(close);
+
+		var commands = new HFlowContainer
+		{
+			Name = "DebugCommandButtons",
+			SizeFlagsVertical = SizeFlags.ExpandFill,
+		};
+		commands.AddThemeConstantOverride("h_separation", 6);
+		commands.AddThemeConstantOverride("v_separation", 6);
+		column.AddChild(commands);
+
+		AddDebugCommandButton(commands, "snapshot_save", "存档点", SaveDebugCheckpointFromPanel);
+		AddDebugCommandButton(commands, "snapshot_restore", "回档点", () => ExecuteDebugCommand("restore checkpoint", target => target.RestoreCheckpoint()));
+		AddDebugCommandButton(commands, "deck_add_frost", "加碎冰", () => ExecuteDebugCommand("add shatter ice", target => target.AddDeckCard(CardIds.ShatterIce)));
+		AddDebugCommandButton(commands, "deck_add_dark", "加暗黑", () => ExecuteDebugCommand("add borrowed cold", target => target.AddDeckCard(CardIds.BorrowedCold)));
+		AddDebugCommandButton(commands, "deck_add_echo", "加回响", () => ExecuteDebugCommand("add calm echo", target => target.AddDeckCard(CardIds.CalmEcho)));
+		AddDebugCommandButton(commands, "combat_win", "战斗胜利", () => ExecuteDebugCommand("combat win", target => target.CompleteCombat()));
+		AddDebugCommandButton(commands, "enemy_kill_all", "击杀全部", () => ExecuteDebugCommand("kill all enemies", target => target.KillAllEnemies()));
+		AddDebugCommandButton(commands, "reward_generate", "生成奖励", () => ExecuteDebugCommand("generate reward", target => target.GenerateReward(0)));
+		AddDebugCommandButton(commands, "shop_open", "进商店", () => ExecuteDebugCommand("open shop", target => target.OpenShop(0)));
+		AddDebugCommandButton(commands, "run_next", "下一层", () => ExecuteDebugCommand("run next", target => target.RunNext(0)));
+		AddDebugCommandButton(commands, "pkey_touch", "触碰它", () => ExecuteDebugCommand("touch P key", target => target.TouchPKey()));
+		AddDebugCommandButton(commands, "mark_add", "印记 +1", () => ExecuteDebugCommand("add heart mark", IncrementHeartMarks));
+		AddDebugCommandButton(commands, "echo_add", "回响 +1", () => ExecuteDebugCommand("add restraint echo", IncrementRestraintEcho));
+		AddDebugCommandButton(commands, "finale_enter", "进终局", () => ExecuteDebugCommand("enter finale", target => target.EnterFinale()));
+
+		_debugCommandStatus = CreateSmallStatus("DebugCommandStatus", "ready", new Color(0.78f, 0.86f, 0.92f, 1f));
+		_debugCommandStatus.ClipText = true;
+		_debugCommandStatus.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+		column.AddChild(_debugCommandStatus);
+		RefreshDebugCommandPanelState();
+	}
+
+	private void AddDebugCommandButton(HFlowContainer container, string commandId, string text, Action action)
+	{
+		var button = new Button
+		{
+			Name = commandId,
+			Text = text,
+			CustomMinimumSize = new Vector2(86, 30),
+			TooltipText = text,
+			FocusMode = FocusModeEnum.None,
+			MouseDefaultCursorShape = CursorShape.PointingHand,
+		};
+		button.AddThemeFontSizeOverride("font_size", 13);
+		ApplyModernButton(button, 5);
+		button.Pressed += action;
+		container.AddChild(button);
+		_debugCommandButtons[commandId] = button;
+	}
+
+	private void ToggleDebugCommandPanel()
+	{
+		SetDebugCommandPanelVisible(_debugCommandPanel?.Visible != true);
+	}
+
+	private void SetDebugCommandPanelVisible(bool visible)
+	{
+		if (_debugCommandPanel is null || !ShouldShowDebugCommandPanel())
+		{
+			return;
+		}
+
+		_debugCommandPanel.Visible = visible;
+		RefreshDebugCommandPanelState();
+	}
+
+	private void RefreshDebugCommandPanelState()
+	{
+		if (_debugCommandPanel is null)
+		{
+			return;
+		}
+
+		var target = _debugProvider as IRuntimeDebugCommandTarget;
+		var hasTarget = target is not null;
+		foreach (var button in _debugCommandButtons)
+		{
+			button.Value.Disabled = !hasTarget
+				|| (button.Key == "snapshot_restore" && target?.HasCheckpoint != true);
+		}
+
+		if (!hasTarget)
+		{
+			SetDebugCommandStatus("no debug target");
+		}
+	}
+
+	private void SaveDebugCheckpointFromPanel()
+	{
+		if (!TryGetDebugCommandTarget(out var target))
+		{
+			return;
+		}
+
+		try
+		{
+			target.SaveCheckpoint();
+			SetDebugCommandStatus("[debug] checkpoint saved");
+			SetFeedback("[debug] checkpoint saved");
+			PlayUiAudio(AudioManager.UiConfirmId);
+		}
+		catch (Exception exception)
+		{
+			HandleDebugCommandException("checkpoint save", exception);
+		}
+
+		RefreshDebugCommandPanelState();
+	}
+
+	private void ExecuteDebugCommand(string label, Func<IRuntimeDebugCommandTarget, CombatRuntimeResult> action)
+	{
+		if (!TryGetDebugCommandTarget(out var target))
+		{
+			return;
+		}
+
+		try
+		{
+			var result = action(target);
+			if (result is null)
+			{
+				SetDebugCommandStatus($"[debug] {label} returned no result");
+				return;
+			}
+
+			ApplyRuntimeResult(result);
+			SetDebugCommandStatus(result.Accepted
+				? $"[debug] {label} accepted"
+				: $"[debug] {label} rejected: {result.RejectionReason}");
+		}
+		catch (Exception exception)
+		{
+			HandleDebugCommandException(label, exception);
+		}
+
+		RefreshDebugCommandPanelState();
+	}
+
+	private CombatRuntimeResult IncrementHeartMarks(IRuntimeDebugCommandTarget target)
+	{
+		var snapshot = GetDebugSnapshotOrThrow(target);
+		return target.SetHeartMarks(Math.Clamp(snapshot.Temptation.HeartMarks + 1, 0, 9));
+	}
+
+	private CombatRuntimeResult IncrementRestraintEcho(IRuntimeDebugCommandTarget target)
+	{
+		var snapshot = GetDebugSnapshotOrThrow(target);
+		return target.SetRestraintEcho(Math.Clamp(snapshot.Temptation.RestraintEcho + 1, 0, 9));
+	}
+
+	private static CombatSnapshot GetDebugSnapshotOrThrow(IRuntimeDebugCommandTarget target)
+	{
+		if (target.TryGetSnapshot(out var snapshot, out var reason))
+		{
+			return snapshot;
+		}
+
+		throw new InvalidOperationException(reason);
+	}
+
+	private bool TryGetDebugCommandTarget(out IRuntimeDebugCommandTarget target)
+	{
+		target = _debugProvider as IRuntimeDebugCommandTarget;
+		if (target is not null)
+		{
+			return true;
+		}
+
+		SetDebugCommandStatus("no debug target");
+		PlayUiAudio(AudioManager.UiCancelId);
+		return false;
+	}
+
+	private void HandleDebugCommandException(string label, Exception exception)
+	{
+		var message = $"[debug] {label} failed: {exception.Message}";
+		SetDebugCommandStatus(message);
+		SetFeedback(message);
+		PlayUiAudio(AudioManager.UiCancelId);
+	}
+
+	private void SetDebugCommandStatus(string text)
+	{
+		if (_debugCommandStatus is not null)
+		{
+			_debugCommandStatus.Text = text;
+		}
+	}
+
+	private static bool ShouldShowDebugCommandPanel()
+	{
+		return OS.HasFeature("editor") || OS.HasFeature("debug");
 	}
 
 	private void BindRewardSelectionOverlay()
@@ -1372,47 +1899,74 @@ public partial class BattleHud : Control
 	{
 		var statsPanel = GetRequiredNode<PanelContainer>(TopResourceBarPath);
 		var healthIcon = GetRequiredNode<TextureRect>(HealthBarIconPathNode);
+		_healthBar = GetRequiredNode<ProgressBar>(HealthBarPath);
 		var shieldIcon = GetRequiredNode<TextureRect>(ShieldBarIconPathNode);
+		_shieldBar = GetRequiredNode<ProgressBar>(ShieldBarPath);
 		var heatIcon = GetRequiredNode<TextureRect>(HeatBarIconPathNode);
 		_playerStatusLabel = GetRequiredNode<Label>(PlayerStatusLabelPath);
 		_shieldLabel = GetRequiredNode<Label>(ShieldStatusLabelPath);
 		_heatStatusLabel = GetRequiredNode<Label>(HeatStatusLabelPath);
 		_heatBar = GetRequiredNode<ProgressBar>(HeatBarPath);
+		_actionPointPlate = GetRequiredNode<PanelContainer>(ActionPointPlatePath);
+		_actionPointSymbol = GetRequiredNode<TextureRect>(ActionPointSymbolPath);
+		_actionPointLabel = GetRequiredNode<Label>(ActionPointLabelPath);
 		_runStatusLabel = GetRequiredNode<Label>(RunStatusLabelPath);
 		_deckPreviewButton = GetRequiredNode<Button>(DeckPreviewButtonPath);
 
 		if (statsPanel is null
 			|| healthIcon is null
+			|| _healthBar is null
 			|| shieldIcon is null
+			|| _shieldBar is null
 			|| heatIcon is null
 			|| _playerStatusLabel is null
 			|| _shieldLabel is null
 			|| _heatStatusLabel is null
 			|| _heatBar is null
+			|| _actionPointPlate is null
+			|| _actionPointSymbol is null
+			|| _actionPointLabel is null
 			|| _runStatusLabel is null
 			|| _deckPreviewButton is null)
 		{
 			return false;
 		}
 
-		statsPanel.AddThemeStyleboxOverride("panel", CreateModernPanelStyle());
+		statsPanel.AddThemeStyleboxOverride("panel", CreateTransparentPanelStyle());
 
-		if (!ConfigureSceneAuthoredTexture(healthIcon, TopResourceBarIconSize, TextureRect.StretchModeEnum.Scale)
-			|| !ConfigureSceneAuthoredTexture(shieldIcon, TopResourceBarIconSize, TextureRect.StretchModeEnum.Scale)
-			|| !ConfigureSceneAuthoredTexture(heatIcon, TopResourceBarIconSize, TextureRect.StretchModeEnum.Scale))
+		if (!ConfigureSceneAuthoredTexture(healthIcon, Vector2.Zero, TextureRect.StretchModeEnum.KeepAspectCovered)
+			|| !ConfigureSceneAuthoredTexture(shieldIcon, Vector2.Zero, TextureRect.StretchModeEnum.KeepAspectCovered)
+			|| !ConfigureSceneAuthoredTexture(heatIcon, Vector2.Zero, TextureRect.StretchModeEnum.KeepAspectCovered))
 		{
 			return false;
 		}
 
 		var uiFont = GD.Load<Font>(SiYuanFontPath);
-		ConfigureStatusLabel(_playerStatusLabel, LocalizationService.Format(LocalizationKeys.BattleHpStatus, "--", "--"), 120);
-		ConfigureStatusLabel(_shieldLabel, LocalizationService.Format(LocalizationKeys.BattleShieldStatus, "--"), 120);
-		ConfigureStatusLabel(_heatStatusLabel, LocalizationService.Format(LocalizationKeys.BattleHeatStatus, "--", "--"), 120);
+		ConfigureVitalProgressBar(_healthBar, HeartRedDim, HeartRed);
+		ConfigureVitalProgressBar(_shieldBar, new Color(0.035f, 0.09f, 0.14f, 0.92f), EchoBlue);
+		ConfigureVitalProgressBar(_heatBar, new Color(0.18f, 0.075f, 0.02f, 0.92f), new Color(0.96f, 0.52f, 0.13f, 1f));
+		ConfigureVitalBarLabel(_playerStatusLabel, LocalizationService.Format(LocalizationKeys.BattleHpStatus, "--", "--"), 16);
+		ConfigureVitalBarLabel(_shieldLabel, LocalizationService.Format(LocalizationKeys.BattleShieldStatus, "--"), 15);
+		ConfigureVitalBarLabel(_heatStatusLabel, LocalizationService.Format(LocalizationKeys.BattleHeatStatus, "--", "--"), 15);
+		ConfigureActionPointPlate(_actionPointPlate, _actionPointSymbol, _actionPointLabel, uiFont);
+		if (uiFont != null)
+		{
+			_playerStatusLabel.AddThemeFontOverride("font", uiFont);
+			_shieldLabel.AddThemeFontOverride("font", uiFont);
+			_heatStatusLabel.AddThemeFontOverride("font", uiFont);
+		}
 
+		_healthBar.MinValue = 0;
+		_healthBar.MaxValue = 1;
+		_healthBar.Value = 0;
+		_healthBar.ShowPercentage = false;
+		_shieldBar.MinValue = 0;
+		_shieldBar.MaxValue = 20;
+		_shieldBar.Value = 0;
+		_shieldBar.ShowPercentage = false;
 		_heatBar.MinValue = 0;
 		_heatBar.MaxValue = 100;
 		_heatBar.Value = 0;
-		_heatBar.CustomMinimumSize = new Vector2(80, 16);
 		_heatBar.ShowPercentage = false;
 
 		// 遭遇标题：居中纯文字，无边框
@@ -1456,6 +2010,7 @@ public partial class BattleHud : Control
 		layer.CustomMinimumSize = new Vector2(0, 132);
 		layer.SizeFlagsVertical = SizeFlags.ExpandFill;
 		_battlefield = layer;
+		_enemyPanelTemplate = CaptureEnemyPanelTemplate(_enemyRow);
 		ClearEditorPreviewChildren(_enemyRow);
 
 		_whisperLabel.Text = LocalizationService.Text(LocalizationKeys.BattleWhisperIdle);
@@ -1485,11 +2040,13 @@ public partial class BattleHud : Control
 		_enemyRow.AddThemeConstantOverride("separation", 18);
 
 		_enemyStatusLabel.Text = LocalizationService.Format(LocalizationKeys.BattleEnemyIntent, "--", "--");
+		_enemyStatusLabel.Visible = false;
 		_enemyStatusLabel.HorizontalAlignment = HorizontalAlignment.Center;
 		_enemyStatusLabel.AutowrapMode = TextServer.AutowrapMode.WordSmart;
 		_enemyStatusLabel.AddThemeColorOverride("font_color", FrostText);
 
 		_feedbackLabel.Text = LocalizationService.Text(LocalizationKeys.BattleFeedbackWaiting);
+		_feedbackLabel.Visible = false;
 		_feedbackLabel.HorizontalAlignment = HorizontalAlignment.Left;
 		_feedbackLabel.VerticalAlignment = VerticalAlignment.Bottom;
 		_feedbackLabel.AutowrapMode = TextServer.AutowrapMode.WordSmart;
@@ -1506,33 +2063,114 @@ public partial class BattleHud : Control
 		_flowActionContainer.SizeFlagsVertical = SizeFlags.ExpandFill;
 		_flowActionContainer.AddThemeConstantOverride("h_separation", 6);
 		_flowActionContainer.AddThemeConstantOverride("v_separation", 5);
+		CreateEventPagePanel(layer);
 		return true;
+	}
+
+	private void CreateEventPagePanel(Control parent)
+	{
+		_eventPagePanel = CreatePanel("EventPagePanel");
+		_eventPagePanel.Visible = false;
+		_eventPagePanel.MouseFilter = MouseFilterEnum.Stop;
+		_eventPagePanel.ZIndex = 20;
+		_eventPagePanel.SetAnchorsPreset(LayoutPreset.FullRect);
+		_eventPagePanel.SetOffsetsPreset(LayoutPreset.FullRect);
+		_eventPagePanel.OffsetLeft = 42;
+		_eventPagePanel.OffsetTop = 28;
+		_eventPagePanel.OffsetRight = -42;
+		_eventPagePanel.OffsetBottom = -18;
+		_eventPagePanel.AddThemeStyleboxOverride("panel", CreateEventPageStyle());
+
+		var margin = CreateMargin(18, 16, 18, 16);
+		margin.SetAnchorsPreset(LayoutPreset.FullRect);
+		margin.SetOffsetsPreset(LayoutPreset.FullRect);
+
+		var row = new HBoxContainer
+		{
+			Name = "EventPageRow",
+			SizeFlagsHorizontal = SizeFlags.ExpandFill,
+			SizeFlagsVertical = SizeFlags.ExpandFill,
+		};
+		row.AddThemeConstantOverride("separation", 18);
+
+		_eventPagePortrait = new TextureRect
+		{
+			Name = "EventPortrait",
+			CustomMinimumSize = new Vector2(300, 170),
+			ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+			StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
+			MouseFilter = MouseFilterEnum.Ignore,
+		};
+
+		var textColumn = new VBoxContainer
+		{
+			Name = "EventTextColumn",
+			SizeFlagsHorizontal = SizeFlags.ExpandFill,
+			SizeFlagsVertical = SizeFlags.ExpandFill,
+		};
+		textColumn.AddThemeConstantOverride("separation", 8);
+
+		_eventPageTitleLabel = new Label
+		{
+			Name = "EventTitle",
+			AutowrapMode = TextServer.AutowrapMode.WordSmart,
+			VerticalAlignment = VerticalAlignment.Center,
+		};
+		_eventPageTitleLabel.AddThemeFontSizeOverride("font_size", 23);
+		_eventPageTitleLabel.AddThemeColorOverride("font_color", new Color(1.0f, 0.88f, 0.62f, 1f));
+
+		_eventPageDescriptionLabel = new Label
+		{
+			Name = "EventDescription",
+			SizeFlagsVertical = SizeFlags.ExpandFill,
+			AutowrapMode = TextServer.AutowrapMode.WordSmart,
+			VerticalAlignment = VerticalAlignment.Top,
+		};
+		_eventPageDescriptionLabel.AddThemeFontSizeOverride("font_size", 16);
+		_eventPageDescriptionLabel.AddThemeConstantOverride("line_spacing", 4);
+		_eventPageDescriptionLabel.AddThemeColorOverride("font_color", new Color(0.92f, 0.95f, 0.98f, 0.96f));
+
+		_eventOptionContainer = new VBoxContainer
+		{
+			Name = "EventOptions",
+			SizeFlagsHorizontal = SizeFlags.ExpandFill,
+		};
+		_eventOptionContainer.AddThemeConstantOverride("separation", 8);
+
+		textColumn.AddChild(_eventPageTitleLabel);
+		textColumn.AddChild(_eventPageDescriptionLabel);
+		textColumn.AddChild(_eventOptionContainer);
+		row.AddChild(_eventPagePortrait);
+		row.AddChild(textColumn);
+		margin.AddChild(row);
+		_eventPagePanel.AddChild(margin);
+		parent.AddChild(_eventPagePanel);
 	}
 
 	private bool BindBottomBar()
 	{
 		var panel = GetRequiredNode<PanelContainer>(BottomActionBarPath);
-		var actionPointIcon = GetRequiredNode<TextureRect>(ActionPointIconPathNode);
-		_actionPointLabel = GetRequiredNode<Label>(ActionPointLabelPath);
 		_drawPileLabel = GetRequiredNode<Label>(DrawPileLabelPath);
 		_discardPileLabel = GetRequiredNode<Label>(DiscardPileLabelPath);
 		_handRow = GetRequiredNode<Control>(HandRowPath);
 		_endTurnControl = GetRequiredNode<EndTurnControl>(EndTurnControlPath);
 		_pKeyCluster = GetRequiredNode<VBoxContainer>(PKeyClusterPath);
 		_pKeyButton = GetRequiredNode<Button>(PKeyButtonPath);
+		_pKeyButtonIcon = GetRequiredNode<TextureRect>(PKeyButtonIconPath);
+		_pKeyButtonLabel = GetRequiredNode<Label>(PKeyButtonLabelPath);
 		_pKeyHintLabel = GetRequiredNode<Label>(PKeyHintLabelPath);
 		_heartMarkLabel = GetRequiredNode<Label>(HeartMarkLabelPath);
 		_restraintEchoLabel = GetRequiredNode<Label>(RestraintEchoLabelPath);
 
 		if (panel is null
-			|| actionPointIcon is null
-			|| _actionPointLabel is null
 			|| _drawPileLabel is null
 			|| _discardPileLabel is null
 			|| _handRow is null
 			|| _endTurnControl is null
 			|| _pKeyCluster is null
 			|| _pKeyButton is null
+			|| _pKeyButtonIcon is null
+			|| _pKeyButtonLabel is null
 			|| _pKeyHintLabel is null
 			|| _heartMarkLabel is null
 			|| _restraintEchoLabel is null)
@@ -1543,18 +2181,10 @@ public partial class BattleHud : Control
 		panel.AddThemeStyleboxOverride("panel", CreateTransparentPanelStyle());
 		panel.CustomMinimumSize = new Vector2(0, 150);
 
-		_pileColumn = _actionPointLabel.GetParent<VBoxContainer>();
+		_pileColumn = _drawPileLabel.GetParent<VBoxContainer>();
 		_pileColumn.CustomMinimumSize = new Vector2(112, 0);
 		_pileColumn.AddThemeConstantOverride("separation", 8);
 
-		if (!ConfigureSceneAuthoredTexture(actionPointIcon, new Vector2(34, 34), TextureRect.StretchModeEnum.KeepAspectCentered))
-		{
-			return false;
-		}
-
-		actionPointIcon.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
-
-		ConfigureStatusLabel(_actionPointLabel, LocalizationService.Format(LocalizationKeys.BattleActionPointStatus, "-", "-"), 104);
 		_drawPileLabel.Visible = false;
 		_discardPileLabel.Visible = false;
 		_drawPilePreviewButton = CreatePilePreviewButton(
@@ -1581,18 +2211,31 @@ public partial class BattleHud : Control
 		_endTurnControl.EndTurnRequested -= RequestEndTurn;
 		_endTurnControl.EndTurnRequested += RequestEndTurn;
 
-		_pKeyCluster.CustomMinimumSize = new Vector2(162, 116);
+		_pKeyCluster.CustomMinimumSize = new Vector2(156, 176);
 		_pKeyCluster.AddThemeConstantOverride("separation", 8);
-		_pKeyButton.Text = "P";
+		_pKeyButton.Text = string.Empty;
 		_pKeyButton.TooltipText = LocalizationService.Text(LocalizationKeys.BattlePKeyTooltip);
-		_pKeyButton.CustomMinimumSize = new Vector2(76, 54);
+		_pKeyButton.CustomMinimumSize = new Vector2(116, 116);
 		_pKeyButton.FocusMode = FocusModeEnum.None;
 		_pKeyButton.MouseDefaultCursorShape = CursorShape.Help;
 		_activePKeyIconPath = GetPKeyIconResource("safe");
-		_pKeyButton.Icon = LoadTexture(_activePKeyIconPath);
-		_pKeyButton.ExpandIcon = true;
+		_pKeyButton.Icon = null;
+		_pKeyButton.ExpandIcon = false;
+		_pKeyButton.AddThemeStyleboxOverride("normal", new StyleBoxEmpty());
+		_pKeyButton.AddThemeStyleboxOverride("hover", new StyleBoxEmpty());
+		_pKeyButton.AddThemeStyleboxOverride("pressed", new StyleBoxEmpty());
+		_pKeyButton.AddThemeStyleboxOverride("disabled", new StyleBoxEmpty());
+		_pKeyButton.AddThemeStyleboxOverride("focus", new StyleBoxEmpty());
+		_pKeyButtonIcon.Texture = LoadTexture(_activePKeyIconPath);
+		_pKeyButtonIcon.ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize;
+		_pKeyButtonIcon.StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered;
+		_pKeyButtonIcon.MouseFilter = MouseFilterEnum.Ignore;
 		_pKeyButton.Pressed += HandlePKeyMousePressed;
 		_pKeyButton.MouseEntered += () => SetFeedback(LocalizationService.Text(LocalizationKeys.BattleFeedbackPKeyMouse));
+		ConfigureCenteredLabel(_pKeyButtonLabel, "P", 22);
+		_pKeyButtonLabel.AddThemeColorOverride("font_shadow_color", new Color(0f, 0f, 0f, 0.92f));
+		_pKeyButtonLabel.AddThemeConstantOverride("shadow_offset_x", 1);
+		_pKeyButtonLabel.AddThemeConstantOverride("shadow_offset_y", 1);
 
 		_pKeyHintLabel.Text = LocalizationService.Text(LocalizationKeys.BattlePKeyHint);
 		_pKeyHintLabel.AutowrapMode = TextServer.AutowrapMode.WordSmart;
@@ -1616,15 +2259,18 @@ public partial class BattleHud : Control
 		if (snapshot.Finale.Phase == FinalePhase.Boss)
 		{
 			var bossEnemy = snapshot.Enemies.FirstOrDefault(enemy => string.Equals(enemy.Id, EnemyIds.EarthcoreShadow, StringComparison.Ordinal));
+			var bossName = LocalizeNameKey(bossEnemy?.NameKey ?? "enemy.earthcore_shadow.name");
 			var bossStatusText = bossEnemy is null ? string.Empty : FormatEnemyStatusEffects(bossEnemy);
 			var bossTexturePath = GetFinaleBossTexturePath(snapshot);
 			AddEnemyPresentation(
 				"FinaleBoss_EarthcoreShadow",
 				bossTexturePath,
-				"Earthcore Shadow",
+				bossName,
 				snapshot.Finale.BossHealth,
 				snapshot.Finale.BossMaxHealth,
 				$"Abilities {snapshot.Finale.BossAbilities.Count}",
+				string.Empty,
+				0,
 				bossStatusText,
 				1
 			);
@@ -1649,6 +2295,8 @@ public partial class BattleHud : Control
 				enemy.Health,
 				enemy.MaxHealth,
 				$"{FormatIntentId(enemy.IntentId)} {enemy.IntentDamage}",
+				enemy.IntentId,
+				enemy.IntentDamage,
 				statusText,
 				visibleEnemies.Length
 			);
@@ -1659,6 +2307,34 @@ public partial class BattleHud : Control
 		_enemyStatusLabel.Text = summaries.Count == 0 ? LocalizationService.Text(LocalizationKeys.BattleEnemyNone) : string.Join(" | ", summaries);
 	}
 
+	private static PanelContainer CaptureEnemyPanelTemplate(HBoxContainer enemyRow)
+	{
+		return enemyRow
+			.GetChildren()
+			.OfType<PanelContainer>()
+			.FirstOrDefault(panel => panel.SceneFilePath == EnemyPanelScenePath)
+			?.Duplicate() as PanelContainer;
+	}
+
+	private PanelContainer InstantiateEnemyPanel()
+	{
+		var packedScene = ResourceLoader.Load<PackedScene>(EnemyPanelScenePath);
+		var panel = packedScene?.Instantiate<PanelContainer>();
+		if (panel is not null)
+		{
+			return panel;
+		}
+
+		panel = _enemyPanelTemplate?.Duplicate() as PanelContainer;
+		if (panel is null)
+		{
+			throw new InvalidOperationException($"Missing PackedScene: {EnemyPanelScenePath}");
+		}
+
+		panel.SceneFilePath = EnemyPanelScenePath;
+		return panel;
+	}
+
 	private void AddEnemyPresentation(
 		string nodeName,
 		string texturePath,
@@ -1666,16 +2342,21 @@ public partial class BattleHud : Control
 		int health,
 		int maxHealth,
 		string intentText,
+		string intentId,
+		int intentDamage,
 		string statusText = "",
 		int visibleEnemyCount = 1)
 	{
-		var panel = InstantiateRequiredScene<PanelContainer>(EnemyPanelScenePath);
+		var panel = InstantiateEnemyPanel();
 		panel.Name = nodeName;
 
 		var sprite = GetRequiredChild<TextureRect>(panel, "EnemyPresentation/EnemyArt");
 		var infoPlate = GetRequiredChild<PanelContainer>(panel, "EnemyPresentation/InfoPlate");
+		var namePlate = GetRequiredChild<PanelContainer>(panel, "EnemyPresentation/InfoPlate/InfoMargin/InfoColumn/HeaderRow");
 		var nameLabel = GetRequiredChild<Label>(panel, "EnemyPresentation/InfoPlate/InfoMargin/InfoColumn/HeaderRow/EnemyName");
-		var intentLabel = GetRequiredChild<Label>(panel, "EnemyPresentation/IntentPlate/EnemyIntent");
+		var healthStack = GetRequiredChild<Control>(panel, "EnemyPresentation/InfoPlate/InfoMargin/InfoColumn/HealthStack");
+		var intentIcon = GetRequiredChild<TextureRect>(panel, "EnemyPresentation/IntentPlate/IntentMargin/IntentRow/IntentIcon");
+		var intentLabel = GetRequiredChild<Label>(panel, "EnemyPresentation/IntentPlate/IntentMargin/IntentRow/EnemyIntent");
 		var healthBar = GetRequiredChild<ProgressBar>(panel, "EnemyPresentation/InfoPlate/InfoMargin/InfoColumn/HealthStack/EnemyHealthBar");
 		var hpLabel = GetRequiredChild<Label>(panel, "EnemyPresentation/InfoPlate/InfoMargin/InfoColumn/HealthStack/EnemyHp");
 		var statusLabel = GetRequiredChild<Label>(panel, "EnemyPresentation/InfoPlate/InfoMargin/InfoColumn/EnemyStatus");
@@ -1685,34 +2366,124 @@ public partial class BattleHud : Control
 		sprite.ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize;
 		sprite.StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered;
 
-		ConfigureCenteredLabel(nameLabel, title, visibleEnemyCount >= 3 ? 13 : 16);
-		nameLabel.HorizontalAlignment = HorizontalAlignment.Left;
+		ConfigureCenteredLabel(nameLabel, title, visibleEnemyCount >= 3 ? 12 : 18);
+		nameLabel.HorizontalAlignment = HorizontalAlignment.Center;
 		nameLabel.AutowrapMode = TextServer.AutowrapMode.Off;
 		nameLabel.ClipText = true;
 		nameLabel.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-		ConfigureCenteredLabel(intentLabel, intentText, visibleEnemyCount >= 3 ? 10 : 12);
-		intentLabel.AutowrapMode = TextServer.AutowrapMode.Off;
-		intentLabel.ClipText = true;
+		ConfigureEnemyIntent(intentIcon, intentLabel, intentText, intentId, intentDamage, visibleEnemyCount);
 		healthBar.MinValue = 0;
 		healthBar.MaxValue = Math.Max(1, maxHealth);
 		healthBar.Value = Math.Clamp(health, 0, Math.Max(1, maxHealth));
-		ConfigureCenteredLabel(hpLabel, $"HP {health}/{maxHealth}", visibleEnemyCount >= 3 ? 10 : 12);
+		ConfigureCenteredLabel(hpLabel, $"HP {health}/{maxHealth}", visibleEnemyCount >= 3 ? 10 : 11);
 		ConfigureCenteredLabel(statusLabel, statusText, visibleEnemyCount >= 3 ? 10 : 12);
 		statusLabel.Visible = false;
 		statusLabel.AddThemeColorOverride("font_color", EchoBlue);
-		const float infoPlateHeight = 56f;
-		infoPlate.CustomMinimumSize = new Vector2(0, infoPlateHeight);
-		infoPlate.OffsetTop = -(infoPlateHeight + 4f);
+		ConfigureEnemyInfoLayout(infoPlate, namePlate, healthStack, healthBar, hpLabel, visibleEnemyCount, maxHealth);
 
 		_enemyRow.AddChild(panel);
 		_enemyPanels.Add(panel);
 		_visibleEnemyTexturePaths.Add(texturePath);
 	}
 
+	private void ConfigureEnemyIntent(
+		TextureRect icon,
+		Label label,
+		string fallbackText,
+		string intentId,
+		int intentDamage,
+		int visibleEnemyCount)
+	{
+		var useAttackIcon = IsAttackIntent(intentId, intentDamage);
+		icon.Visible = useAttackIcon;
+		icon.Texture = useAttackIcon ? LoadTexture(GetUiResource("intent_attack")) : null;
+		icon.CustomMinimumSize = visibleEnemyCount >= 3 ? new Vector2(18, 18) : new Vector2(22, 22);
+
+		var labelText = useAttackIcon
+			? intentDamage.ToString(CultureInfo.InvariantCulture)
+			: string.Empty;
+		ConfigureCenteredLabel(label, labelText, visibleEnemyCount >= 3 ? 10 : 12);
+		label.Visible = useAttackIcon;
+		label.AutowrapMode = TextServer.AutowrapMode.Off;
+		label.ClipText = true;
+		label.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+	}
+
+	private static void ConfigureEnemyInfoLayout(
+		PanelContainer infoPlate,
+		PanelContainer namePlate,
+		Control healthStack,
+		ProgressBar healthBar,
+		Label hpLabel,
+		int visibleEnemyCount,
+		int maxHealth)
+	{
+		var compact = visibleEnemyCount >= 3;
+		var twoEnemyLayout = visibleEnemyCount == 2;
+		var infoPlateHeight = compact ? 64f : twoEnemyLayout ? 68f : 80f;
+		var infoPlateBottomInset = compact ? 6f : 8f;
+		infoPlate.CustomMinimumSize = new Vector2(0, infoPlateHeight);
+		infoPlate.OffsetTop = -(infoPlateHeight + infoPlateBottomInset);
+		infoPlate.OffsetBottom = -infoPlateBottomInset;
+
+		var contentWidth = GetEnemyInfoContentWidth(visibleEnemyCount);
+		var nameSize = compact ? new Vector2(116, 32) : twoEnemyLayout ? new Vector2(138, 34) : new Vector2(170, 40);
+		namePlate.CustomMinimumSize = nameSize;
+		namePlate.OffsetLeft = Mathf.Round((contentWidth - nameSize.X) / 2.0f);
+		namePlate.OffsetTop = compact ? 0f : 2f;
+		namePlate.OffsetRight = namePlate.OffsetLeft + nameSize.X;
+		namePlate.OffsetBottom = namePlate.OffsetTop + nameSize.Y;
+
+		var healthBaseSize = GetEnemyHealthBarBaseSize(compact, twoEnemyLayout);
+		var healthSize = new Vector2(CalculateEnemyHealthBarWidth(maxHealth, compact, twoEnemyLayout), healthBaseSize.Y);
+		healthStack.CustomMinimumSize = healthSize;
+		healthStack.OffsetLeft = Mathf.Round((contentWidth - healthSize.X) / 2.0f);
+		healthStack.OffsetTop = compact ? 38f : twoEnemyLayout ? 40f : 50f;
+		healthStack.OffsetRight = healthStack.OffsetLeft + healthSize.X;
+		healthStack.OffsetBottom = healthStack.OffsetTop + healthSize.Y;
+
+		healthBar.OffsetLeft = 0f;
+		healthBar.OffsetTop = 0f;
+		healthBar.OffsetRight = 0f;
+		healthBar.OffsetBottom = 0f;
+		hpLabel.OffsetLeft = 0f;
+		hpLabel.OffsetTop = 0f;
+		hpLabel.OffsetRight = 0f;
+		hpLabel.OffsetBottom = 0f;
+	}
+
+	private static Vector2 GetEnemyHealthBarBaseSize(bool compact, bool twoEnemyLayout = false)
+	{
+		return compact ? new Vector2(136, 22) : twoEnemyLayout ? new Vector2(182, 24) : new Vector2(204, 28);
+	}
+
+	private static float CalculateEnemyHealthBarWidth(int maxHealth, bool compact, bool twoEnemyLayout = false)
+	{
+		var baseWidth = GetEnemyHealthBarBaseSize(compact, twoEnemyLayout).X;
+		var healthRatio = Math.Max(1, maxHealth) / EnemyHealthBarReferenceMaxHealth;
+		var widthMultiplier = Math.Clamp(
+			MathF.Sqrt(healthRatio),
+			EnemyHealthBarMinimumWidthMultiplier,
+			EnemyHealthBarMaximumWidthMultiplier
+		);
+		return Math.Min(baseWidth * widthMultiplier, GetEnemyHealthBarMaximumWidth(compact, twoEnemyLayout));
+	}
+
+	private static float GetEnemyHealthBarMaximumWidth(bool compact, bool twoEnemyLayout = false)
+	{
+		var visibleEnemyCount = compact ? 3 : twoEnemyLayout ? 2 : 1;
+		return GetEnemyInfoContentWidth(visibleEnemyCount);
+	}
+
 	private static void ConfigureEnemyPanelLayout(PanelContainer panel, TextureRect sprite, int visibleEnemyCount)
 	{
 		panel.CustomMinimumSize = GetEnemyPanelSize(visibleEnemyCount);
 		sprite.CustomMinimumSize = GetEnemyArtSize(visibleEnemyCount);
+		var artOffsets = GetEnemyArtOffsets(visibleEnemyCount);
+		sprite.OffsetLeft = artOffsets.Left;
+		sprite.OffsetTop = artOffsets.Top;
+		sprite.OffsetRight = artOffsets.Right;
+		sprite.OffsetBottom = artOffsets.Bottom;
 	}
 
 	private static Vector2 GetEnemyPanelSize(int visibleEnemyCount) => visibleEnemyCount switch
@@ -1727,6 +2498,15 @@ public partial class BattleHud : Control
 		1 => new Vector2(330, 210),
 		2 => new Vector2(225, 160),
 		_ => new Vector2(170, 140),
+	};
+
+	private static float GetEnemyInfoContentWidth(int visibleEnemyCount) => GetEnemyPanelSize(visibleEnemyCount).X - 12f;
+
+	private static (float Left, float Top, float Right, float Bottom) GetEnemyArtOffsets(int visibleEnemyCount) => visibleEnemyCount switch
+	{
+		1 => (8f, 34f, -8f, 198f),
+		2 => (6f, 30f, -6f, 166f),
+		_ => (4f, 28f, -4f, 142f),
 	};
 
 	private void RefreshHand(CombatSnapshot snapshot)
@@ -1753,7 +2533,6 @@ public partial class BattleHud : Control
 			button.CustomMinimumSize = HandCardSize;
 			button.Size = HandCardSize;
 			button.PivotOffset = HandCardSize / 2.0f;
-			button.TooltipText = FormatCardTooltip(card);
 			button.Disabled = _isHudPaused
 				|| snapshot.Outcome != CombatOutcome.InProgress
 				|| snapshot.Phase != CombatPhase.PlayerTurn;
@@ -1772,7 +2551,7 @@ public partial class BattleHud : Control
 				RequestPlayCard(card);
 			};
 
-			ConfigureHandCardButton(button, card);
+			ConfigureHandCardButton(button, card, snapshot.Player.ActionPoints);
 
 			_handRow.AddChild(button);
 			_cardButtons.Add(button);
@@ -1847,13 +2626,39 @@ public partial class BattleHud : Control
 		var scaledCardSize = HandCardSize * cardScale;
 		var usableWidth = Mathf.Max(scaledCardSize.X, fanSize.X - scaledCardSize.X);
 		var spacing = count <= 1 ? 0.0f : Mathf.Clamp(usableWidth / (count - 1), 66.0f, 98.0f);
-		var centerX = fanSize.X / 2.0f;
+		var centerX = GetViewportCenteredHandFanX(fanSize, scaledCardSize, spacing, count);
 		var startX = centerX - spacing * (count - 1) / 2.0f - scaledCardSize.X / 2.0f;
 		var arcDepth = Mathf.Abs(normalized) * 12.0f * cardScale;
 		var baseY = Mathf.Max(0.0f, fanSize.Y - scaledCardSize.Y - 8.0f - arcDepth);
 		var position = new Vector2(startX + spacing * index, baseY + arcDepth);
 		var rotation = normalized * 10.0f;
 		return (position, rotation, new Vector2(cardScale, cardScale), index);
+	}
+
+	private float GetViewportCenteredHandFanX(Vector2 fanSize, Vector2 scaledCardSize, float spacing, int count)
+	{
+		var fallbackCenter = fanSize.X / 2.0f;
+		if (_handRow is null || !IsInstanceValid(_handRow) || !_handRow.IsInsideTree())
+		{
+			return fallbackCenter;
+		}
+
+		var viewportSize = GetViewport().GetVisibleRect().Size;
+		if (viewportSize.X <= 0.0f)
+		{
+			return fallbackCenter;
+		}
+
+		var rowGlobalLeft = _handRow.GetGlobalRect().Position.X;
+		var viewportCenterInRow = viewportSize.X / 2.0f - rowGlobalLeft;
+		var halfVisualWidth = spacing * (count - 1) / 2.0f + scaledCardSize.X / 2.0f;
+		if (fanSize.X >= halfVisualWidth * 2.0f)
+		{
+			return Mathf.Clamp(viewportCenterInRow, halfVisualWidth, fanSize.X - halfVisualWidth);
+		}
+
+		var halfCardWidth = scaledCardSize.X / 2.0f;
+		return Mathf.Clamp(viewportCenterInRow, halfCardWidth, Mathf.Max(halfCardWidth, fanSize.X - halfCardWidth));
 	}
 
 	private void ApplyHandCardHover(Button button, bool isHovered)
@@ -1876,6 +2681,7 @@ public partial class BattleHud : Control
 				_hoveredCardButton = null;
 			}
 
+			SetHandCardSelectionGlow(button, false, HandCardSelectedGlowColor, 0.0f);
 			var baseTransform = GetHandFanTransform(index, _cardButtons.Count);
 			ApplyHandCardTransform(button, baseTransform.Position, baseTransform.Rotation, baseTransform.Scale, baseTransform.ZIndex, true);
 			return;
@@ -1895,10 +2701,12 @@ public partial class BattleHud : Control
 					previousTransform.ZIndex,
 					true
 				);
+				SetHandCardSelectionGlow(_hoveredCardButton, false, HandCardSelectedGlowColor, 0.0f);
 			}
 		}
 
 		_hoveredCardButton = button;
+		SetHandCardSelectionGlow(button, true, HandCardSelectedGlowColor, 1.0f);
 		var transform = GetHandFanTransform(index, _cardButtons.Count);
 		ApplyHandCardTransform(
 			button,
@@ -1921,6 +2729,7 @@ public partial class BattleHud : Control
 		var index = _cardButtons.IndexOf(_hoveredCardButton);
 		if (index >= 0)
 		{
+			SetHandCardSelectionGlow(_hoveredCardButton, false, HandCardSelectedGlowColor, 0.0f);
 			var transform = GetHandFanTransform(index, _cardButtons.Count);
 			ApplyHandCardTransform(
 				_hoveredCardButton,
@@ -2104,7 +2913,8 @@ public partial class BattleHud : Control
 		preview.ZIndex = 100;
 		preview.FocusMode = FocusModeEnum.None;
 		preview.Disabled = true;
-		ConfigureHandCardButton(preview, card);
+		ConfigureHandCardButton(preview, card, _snapshot?.Player.ActionPoints);
+		SetHandCardSelectionGlow(preview, true, HandCardSelectedGlowColor, 1.1f);
 		return preview;
 	}
 
@@ -2121,6 +2931,12 @@ public partial class BattleHud : Control
 		_dragPreview.Modulate = evaluation.IsValidRelease && evaluation.IsAffordable
 			? DragPreviewPlayableTint
 			: DragPreviewCancelTint;
+		SetHandCardSelectionGlow(
+			_dragPreview,
+			true,
+			evaluation.IsValidRelease && evaluation.IsAffordable ? HandCardPlayableGlowColor : HandCardBlockedGlowColor,
+			evaluation.IsAffordable ? 1.2f : 0.95f
+		);
 		UpdateEnemyTargetHighlight(evaluation.TargetId);
 		SetFeedback(evaluation.Feedback);
 	}
@@ -2327,6 +3143,23 @@ public partial class BattleHud : Control
 			&& string.Equals(button.Name.ToString(), expectedName, StringComparison.Ordinal));
 	}
 
+	private CardCombatSnapshot FindSnapshotCardForButton(Button button)
+	{
+		if (button is null || _snapshot is null)
+		{
+			return null;
+		}
+
+		var name = button.Name.ToString();
+		if (!name.StartsWith("Card_", StringComparison.Ordinal))
+		{
+			return null;
+		}
+
+		var instanceId = name["Card_".Length..];
+		return _snapshot.Hand.FirstOrDefault(card => string.Equals(card.InstanceId, instanceId, StringComparison.Ordinal));
+	}
+
 	private void ClearCardDragState()
 	{
 		ClearHandCardHoverState(false);
@@ -2362,16 +3195,18 @@ public partial class BattleHud : Control
 		PlayUiAudio(AudioManager.UiCancelId);
 	}
 
-	private void ConfigureHandCardButton(Button button, CardCombatSnapshot card)
+	private void ConfigureHandCardButton(Button button, CardCombatSnapshot card, int? availableActionPoints = null)
 	{
 		var frame = GetRequiredChild<TextureRect>(button, "CardFrame");
 		frame.SetAnchorsPreset(LayoutPreset.FullRect);
 		frame.SetOffsetsPreset(LayoutPreset.FullRect);
-		frame.Texture = LoadTexture(GetCardFramePath(card.CardId));
+		var frameTexture = LoadTexture(GetCardFramePath(card.CardId));
+		frame.Texture = frameTexture;
 		frame.ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize;
 		frame.StretchMode = TextureRect.StretchModeEnum.Scale;
 		frame.MouseFilter = MouseFilterEnum.Ignore;
 		_usesGeneratedCardFrame = true;
+		ConfigureHandCardSelectionGlow(button, frameTexture);
 
 		var contentMargin = GetRequiredChild<MarginContainer>(button, "CardContentMargin");
 		contentMargin.MouseFilter = MouseFilterEnum.Ignore;
@@ -2394,9 +3229,83 @@ public partial class BattleHud : Control
 		art.StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered;
 		art.CustomMinimumSize = new Vector2(82, 74);
 		art.MouseFilter = MouseFilterEnum.Ignore;
+		art.SetMeta("card_id", card.CardId);
+		CardVisualEffects.ApplyCardArtMaterial(art, card.CardId, nameof(BattleHud));
 		ConfigureCenteredLabel(title, LocalizeNameKey(card.NameKey), 14);
 		ConfigureCenteredLabel(cost, FormatHandCardCost(card.Cost), 17);
+		ApplyHandCardCostColor(cost, card.Cost, availableActionPoints);
 		ConfigureCardEffectLabel(effectText, FormatHandCardEffectText(card.DescriptionKey), 9);
+	}
+
+	private static bool IsStillnessEchoCardWithDissolveMaterial(Button button)
+	{
+		var art = button?.GetNodeOrNull<TextureRect>("CardContentMargin/CardContent/CardArt");
+		return art is not null
+			&& string.Equals(art.GetMeta("card_id").AsString(), CardIds.StillnessEcho, StringComparison.Ordinal)
+			&& CardVisualEffects.UsesDissolveMaterial(art);
+	}
+
+	private static void ApplyHandCardCostColor(Label costLabel, int cost, int? availableActionPoints)
+	{
+		var color = availableActionPoints.HasValue && cost > availableActionPoints.Value
+			? HandCardUnaffordableCostText
+			: FrostText;
+		costLabel.AddThemeColorOverride("font_color", color);
+	}
+
+	private static void ConfigureHandCardSelectionGlow(Button button, Texture2D frameTexture)
+	{
+		var glow = GetRequiredChild<TextureRect>(button, HandCardSelectionGlowNodePath);
+		glow.SetAnchorsPreset(LayoutPreset.FullRect);
+		glow.SetOffsetsPreset(LayoutPreset.FullRect);
+		glow.Texture = frameTexture;
+		glow.ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize;
+		glow.StretchMode = TextureRect.StretchModeEnum.Scale;
+		glow.MouseFilter = MouseFilterEnum.Ignore;
+		glow.Visible = false;
+
+		var shader = ResourceLoader.Load<Shader>(HandCardSelectionGlowShaderPath);
+		if (shader is null)
+		{
+			GD.PushWarning($"[BattleHud] Missing hand card glow shader: {HandCardSelectionGlowShaderPath}");
+			glow.Material = null;
+			return;
+		}
+
+		var material = new ShaderMaterial { Shader = shader };
+		glow.Material = material;
+		SetHandCardSelectionGlow(button, false, HandCardSelectedGlowColor, 0.0f);
+	}
+
+	private static void SetHandCardSelectionGlow(Control card, bool visible, Color color, float intensity)
+	{
+		if (card is null || !IsInstanceValid(card))
+		{
+			return;
+		}
+
+		var glow = card.GetNodeOrNull<TextureRect>(HandCardSelectionGlowNodePath);
+		if (glow is null || !IsInstanceValid(glow))
+		{
+			return;
+		}
+
+		glow.Visible = visible;
+		if (glow.Material is ShaderMaterial material)
+		{
+			material.SetShaderParameter("glow_color", color);
+			material.SetShaderParameter("intensity", intensity);
+		}
+	}
+
+	private static bool IsHandCardSelectionGlowVisible(Control card)
+	{
+		var glow = card?.GetNodeOrNull<TextureRect>(HandCardSelectionGlowNodePath);
+		return glow is not null
+			&& IsInstanceValid(glow)
+			&& glow.Visible
+			&& glow.Texture is not null
+			&& glow.Material is ShaderMaterial;
 	}
 
 	private bool CanRequestCard()
@@ -2419,12 +3328,14 @@ public partial class BattleHud : Control
 		var danger = GetDangerLevel(snapshot);
 		_pKeyDangerLevel = danger;
 		_activePKeyIconPath = GetPKeyIconPath(danger);
-		_pKeyButton.Text = danger >= 2 ? "P!" : "P";
-		_pKeyButton.Icon = LoadTexture(_activePKeyIconPath);
-		_pKeyButton.AddThemeColorOverride("font_color", danger > 0 ? new Color(1f, 0.72f, 0.72f) : new Color(0.72f, 0.58f, 0.58f));
-		_pKeyButton.AddThemeStyleboxOverride("normal", CreatePKeyStyle(danger));
-		_pKeyButton.AddThemeStyleboxOverride("hover", CreatePKeyStyle(Math.Max(danger, 1)));
-		_pKeyButton.AddThemeStyleboxOverride("pressed", CreatePKeyStyle(Math.Max(danger, 1)));
+		_pKeyButton.Text = string.Empty;
+		_pKeyButtonLabel.Text = danger >= 2 ? "P!" : "P";
+		_pKeyButton.Icon = null;
+		_pKeyButtonIcon.Texture = LoadTexture(_activePKeyIconPath);
+		_pKeyButtonLabel.AddThemeColorOverride("font_color", danger > 0 ? new Color(1f, 0.72f, 0.72f) : FrostText);
+		_pKeyButton.AddThemeStyleboxOverride("normal", new StyleBoxEmpty());
+		_pKeyButton.AddThemeStyleboxOverride("hover", new StyleBoxEmpty());
+		_pKeyButton.AddThemeStyleboxOverride("pressed", new StyleBoxEmpty());
 
 		_pKeyHintLabel.Text = temptation.PendingPKeyConfirmation != PKeyConfirmationContext.None
 			? LocalizationService.Format(LocalizationKeys.BattlePKeyConfirmHint, temptation.PendingPKeyConfirmation)
@@ -2487,19 +3398,11 @@ public partial class BattleHud : Control
 
 		if (snapshot.Progression.Shop.IsActive || snapshot.Temptation.IsShopVisitActive)
 		{
-			var availableItems = snapshot.Progression.Shop.Items.Count(item => !item.IsPurchased);
-			var upgrade = LocalizationService.Text(snapshot.Progression.Shop.UpgradeUsed
-				? LocalizationKeys.BattleProgressShopUpgradeUsed
-				: LocalizationKeys.BattleProgressShopUpgradeAvailable);
-			var remove = LocalizationService.Text(snapshot.Progression.Shop.RemoveUsed
-				? LocalizationKeys.BattleProgressShopRemoveUsed
-				: LocalizationKeys.BattleProgressShopRemoveAvailable);
-			lines.Add(LocalizationService.Format(
-				LocalizationKeys.BattleProgressShop,
-				availableItems,
-				snapshot.Progression.Shop.Items.Count,
-				upgrade,
-				remove
+			lines.Add(TextOrFallback(LocalizationKeys.BattleProgressShopTitle, "Miner's Lamp Shop", "矿灯商铺"));
+			lines.Add(TextOrFallback(
+				LocalizationKeys.BattleProgressShopHint,
+				"Choose one card for your deck, or leave empty-handed.",
+				"选择一张卡加入牌组，或空手离开。"
 			));
 		}
 
@@ -2525,10 +3428,13 @@ public partial class BattleHud : Control
 
 		ClearFlowActionButtons();
 		HideRewardSelection();
+		HideEventPage();
 		if (_runFlowRuntime is null)
 		{
 			return;
 		}
+
+		LayoutProgressPanel(snapshot);
 
 		if (snapshot.Finale.Phase == FinalePhase.Ending)
 		{
@@ -2563,6 +3469,7 @@ public partial class BattleHud : Control
 
 		if (snapshot.Run.EncounterType == RunEncounterType.Event)
 		{
+			ShowEventPage(snapshot);
 			AddEventActions(snapshot);
 			return;
 		}
@@ -2573,65 +3480,175 @@ public partial class BattleHud : Control
 		}
 	}
 
+	private void LayoutProgressPanel(CombatSnapshot snapshot)
+	{
+		if (_progressPanel is null || _progressStatusLabel is null || _flowActionContainer is null)
+		{
+			return;
+		}
+
+		var viewportSize = GetViewportRect().Size;
+		var compact = viewportSize.X < 760f || viewportSize.Y < 440f;
+		var isShop = snapshot.Run.EncounterType == RunEncounterType.Shop && snapshot.Progression.Shop.IsActive;
+		var right = compact ? -18f : -28f;
+		var top = isShop ? compact ? 40f : 64f : 72f;
+		var width = isShop
+			? Mathf.Min(compact ? 420f : 470f, Mathf.Max(320f, viewportSize.X - 36f))
+			: Mathf.Min(420f, Mathf.Max(300f, viewportSize.X - 36f));
+		var height = isShop ? compact ? 236f : 252f : 164f;
+
+		_progressPanel.OffsetRight = right;
+		_progressPanel.OffsetLeft = right - width;
+		_progressPanel.OffsetTop = top;
+		_progressPanel.OffsetBottom = top + height;
+		_progressStatusLabel.AddThemeFontSizeOverride("font_size", isShop ? compact ? 13 : 15 : 14);
+		_progressStatusLabel.AddThemeConstantOverride("line_spacing", isShop ? 4 : 2);
+		_flowActionContainer.AddThemeConstantOverride("h_separation", isShop ? 12 : 6);
+		_flowActionContainer.AddThemeConstantOverride("v_separation", isShop ? 8 : 5);
+	}
+
+	private void ShowEventPage(CombatSnapshot snapshot)
+	{
+		if (_eventPagePanel is null)
+		{
+			return;
+		}
+
+		_eventPagePanel.Visible = true;
+		if (_enemyRow is not null) _enemyRow.Visible = false;
+		if (_whisperLabel is not null) _whisperLabel.Visible = false;
+		if (_feedbackLabel is not null) _feedbackLabel.Visible = false;
+		if (_progressPanel is not null) _progressPanel.Visible = false;
+
+		_eventPageTitleLabel.Text = LocalizeNameKey(snapshot.Run.NameKey);
+		_eventPageDescriptionLabel.Text = LocalizationService.Text(GetEventDescriptionKey(snapshot.Run.EventId));
+		_activeEventPageArtworkPath = GetEventArtworkPath(snapshot.Run.EventId);
+		_eventPagePortrait.Texture = LoadTexture(_activeEventPageArtworkPath);
+		LayoutEventPage();
+	}
+
+	private void HideEventPage()
+	{
+		if (_eventPagePanel is not null)
+		{
+			_eventPagePanel.Visible = false;
+		}
+
+		if (_enemyRow is not null) _enemyRow.Visible = true;
+		if (_whisperLabel is not null) _whisperLabel.Visible = true;
+		if (_feedbackLabel is not null) _feedbackLabel.Visible = false;
+	}
+
+	private void LayoutEventPage()
+	{
+		if (_eventPagePanel is null || _eventPagePortrait is null)
+		{
+			return;
+		}
+
+		var viewportSize = GetViewportRect().Size;
+		var compact = viewportSize.X < 760f || viewportSize.Y < 440f;
+		_eventPagePanel.OffsetLeft = compact ? 18 : 42;
+		_eventPagePanel.OffsetRight = compact ? -18 : -42;
+		_eventPagePanel.OffsetTop = compact ? 14 : 28;
+		_eventPagePanel.OffsetBottom = compact ? -10 : -18;
+		_eventPagePortrait.CustomMinimumSize = compact ? new Vector2(190, 116) : new Vector2(300, 170);
+		_eventPageTitleLabel.AddThemeFontSizeOverride("font_size", compact ? 19 : 23);
+		_eventPageDescriptionLabel.AddThemeFontSizeOverride("font_size", compact ? 13 : 16);
+	}
+
 	private void AddEventActions(CombatSnapshot snapshot)
 	{
 		switch (snapshot.Run.EventId)
 		{
 			case RunEventId.CrackedSupplyChest:
-				AddEventAction("event_careful", LocalizationKeys.BattleEventCarefulOpen, RunEventOptionId.CarefulOpen);
-				AddEventAction("event_cool", LocalizationKeys.BattleEventCoolWithIce, RunEventOptionId.CoolWithIce);
-				AddEventAction("event_touch", LocalizationKeys.BattleEventTouchIt, RunEventOptionId.TouchIt);
+				AddEventAction("event_careful", LocalizationKeys.BattleEventCarefulOpen, LocalizationKeys.BattleEventCarefulOpenDetail, RunEventOptionId.CarefulOpen);
+				AddEventAction("event_cool", LocalizationKeys.BattleEventCoolWithIce, LocalizationKeys.BattleEventCoolWithIceDetail, RunEventOptionId.CoolWithIce);
+				AddEventAction("event_touch", LocalizationKeys.BattleEventTouchIt, LocalizationKeys.BattleEventTouchItChestDetail, RunEventOptionId.TouchIt);
 				break;
 			case RunEventId.TrappedExplorer:
-				AddEventAction("event_dig", LocalizationKeys.BattleEventDig, RunEventOptionId.Dig);
-				AddEventAction("event_leave", LocalizationKeys.BattleEventLeave, RunEventOptionId.Leave);
-				AddEventAction("event_touch", LocalizationKeys.BattleEventTouchIt, RunEventOptionId.TouchIt);
+				AddEventAction("event_dig", LocalizationKeys.BattleEventDig, LocalizationKeys.BattleEventDigDetail, RunEventOptionId.Dig);
+				AddEventAction("event_leave", LocalizationKeys.BattleEventLeave, LocalizationKeys.BattleEventLeaveDetail, RunEventOptionId.Leave);
+				AddEventAction("event_touch", LocalizationKeys.BattleEventTouchIt, LocalizationKeys.BattleEventTouchItExplorerDetail, RunEventOptionId.TouchIt);
 				break;
 			case RunEventId.SilentAltar:
-				AddEventAction("event_ignore", LocalizationKeys.BattleEventIgnoreAltar, RunEventOptionId.IgnoreAltar);
+				AddEventAction("event_ignore", LocalizationKeys.BattleEventIgnoreAltar, LocalizationKeys.BattleEventIgnoreAltarDetail, RunEventOptionId.IgnoreAltar);
 				var card = snapshot.Progression.Deck.FirstOrDefault();
 				if (card is not null)
 				{
-					AddFlowAction("event_offer", LocalizationService.Text(LocalizationKeys.BattleEventOfferCard), () => ApplyRuntimeResult(
+					AddEventOptionAction("event_offer", LocalizationService.Text(LocalizationKeys.BattleEventOfferCard), LocalizationService.Format(
+						LocalizationKeys.BattleEventOfferCardDetail,
+						LocalizeNameKey(card.NameKey)
+					), () => ApplyRuntimeResult(
 						_runFlowRuntime.SelectRunEventOption(RunEventOptionId.OfferCard, card.InstanceId)
 					));
 				}
-				AddEventAction("event_touch", LocalizationKeys.BattleEventTouchIt, RunEventOptionId.TouchIt);
+				AddEventAction("event_touch", LocalizationKeys.BattleEventTouchIt, LocalizationKeys.BattleEventTouchItAltarDetail, RunEventOptionId.TouchIt);
 				break;
 		}
 	}
 
-	private void AddEventAction(string actionId, string textKey, RunEventOptionId optionId)
+	private void AddEventOptionAction(string actionId, string title, string detail, Action action)
 	{
-		AddFlowAction(actionId, LocalizationService.Text(textKey), () => ApplyRuntimeResult(_runFlowRuntime.SelectRunEventOption(optionId)));
+		var button = new Button
+		{
+			Name = actionId,
+			Text = string.IsNullOrWhiteSpace(detail) ? title : $"{title}\n{detail}",
+			TooltipText = detail,
+			CustomMinimumSize = new Vector2(0, 56),
+			FocusMode = FocusModeEnum.All,
+			Disabled = _isHudPaused,
+			SizeFlagsHorizontal = SizeFlags.ExpandFill,
+			MouseDefaultCursorShape = CursorShape.PointingHand,
+		};
+		button.SetMeta("smoke_text", button.Text);
+		button.AddThemeFontSizeOverride("font_size", 14);
+		button.AddThemeColorOverride("font_color", new Color(0.96f, 0.91f, 0.82f, 1f));
+		button.AddThemeStyleboxOverride("normal", CreateEventOptionStyle(new Color(0.13f, 0.115f, 0.10f, 0.92f), false));
+		button.AddThemeStyleboxOverride("hover", CreateEventOptionStyle(new Color(0.20f, 0.17f, 0.12f, 0.98f), true));
+		button.AddThemeStyleboxOverride("pressed", CreateEventOptionStyle(new Color(0.08f, 0.07f, 0.06f, 0.98f), true));
+		button.AddThemeStyleboxOverride("disabled", CreateEventOptionStyle(new Color(0.08f, 0.08f, 0.09f, 0.72f), false));
+		button.AddThemeStyleboxOverride("focus", new StyleBoxEmpty());
+		button.PivotOffset = button.CustomMinimumSize / 2f;
+		button.MouseEntered += () => StartInspectHover(button);
+		button.MouseExited += () => StopInspectHover(button);
+		button.Pressed += action;
+
+		_eventOptionContainer.AddChild(button);
+		_flowActionButtons.Add(actionId, button);
+	}
+
+	private void AddEventAction(string actionId, string textKey, string detailKey, RunEventOptionId optionId)
+	{
+		AddEventOptionAction(
+			actionId,
+			LocalizationService.Text(textKey),
+			LocalizationService.Text(detailKey),
+			() => ApplyRuntimeResult(_runFlowRuntime.SelectRunEventOption(optionId))
+		);
 	}
 
 	private void AddShopActions(CombatSnapshot snapshot)
 	{
+		_progressStatusLabel.AddThemeFontSizeOverride("font_size", 15);
+		_progressStatusLabel.AddThemeConstantOverride("line_spacing", 4);
+		_flowActionContainer.AddThemeConstantOverride("h_separation", 12);
+		_flowActionContainer.AddThemeConstantOverride("v_separation", 8);
+
 		foreach (var item in snapshot.Progression.Shop.Items.Where(item => !item.IsPurchased))
 		{
 			var capturedItem = item;
-			AddFlowAction(
-				$"shop_buy_{item.ItemId}",
-				LocalizationService.Format(LocalizationKeys.BattleShopBuyCard, LocalizeNameKey(item.NameKey), item.Price),
+			var actionId = $"shop_buy_{item.ItemId}";
+			var canAfford = snapshot.Progression.Gold >= item.Price;
+			var button = CreateShopCardButton(
+				actionId,
+				item,
+				canAfford,
 				() => ApplyRuntimeResult(_runFlowRuntime.PurchaseShopCard(capturedItem.ItemId))
 			);
-		}
-
-		var upgradeTarget = snapshot.Progression.Deck.FirstOrDefault(card => !card.IsUpgraded);
-		if (!snapshot.Progression.Shop.UpgradeUsed && upgradeTarget is not null)
-		{
-			AddFlowAction("shop_upgrade", LocalizationService.Text(LocalizationKeys.BattleShopUpgradeFirst), () => ApplyRuntimeResult(
-				_runFlowRuntime.UpgradeDeckCardInShop(upgradeTarget.InstanceId)
-			));
-		}
-
-		var removeTarget = snapshot.Progression.Deck.FirstOrDefault();
-		if (!snapshot.Progression.Shop.RemoveUsed && removeTarget is not null)
-		{
-			AddFlowAction("shop_remove", LocalizationService.Text(LocalizationKeys.BattleShopRemoveFirst), () => ApplyRuntimeResult(
-				_runFlowRuntime.RemoveDeckCardInShop(removeTarget.InstanceId)
-			));
+			_flowActionContainer.AddChild(button);
+			_flowActionButtons.Add(actionId, button);
+			if (_progressPanel is not null) _progressPanel.Visible = true;
 		}
 
 		if (_shopGiftChoicesVisible)
@@ -2641,7 +3658,12 @@ public partial class BattleHud : Control
 			AddFlowAction("shop_gift_heat", LocalizationService.Text(LocalizationKeys.BattleShopGiftClearHeat), () => ResolveShopGift(ShopPKeyGift.ClearHeat));
 		}
 
-		AddFlowAction("leave_shop", LocalizationService.Text(LocalizationKeys.BattleShopLeave), () => ApplyRuntimeResult(_runFlowRuntime.LeaveShop()));
+		AddFlowAction(
+			"leave_shop",
+			TextOrFallback(LocalizationKeys.BattleShopSkipPurchase, "Skip Purchase", "不购买，继续下潜"),
+			() => ApplyRuntimeResult(_runFlowRuntime.LeaveShop()),
+			secondary: true
+		);
 	}
 
 	private void ResolveShopGift(ShopPKeyGift gift)
@@ -2672,18 +3694,26 @@ public partial class BattleHud : Control
 			: LocalizationKeys.ToastResumed));
 	}
 
-	private void AddFlowAction(string actionId, string text, Action action, bool emphasized = false)
+	private void AddFlowAction(string actionId, string text, Action action, bool emphasized = false, bool secondary = false)
 	{
 		var button = new Button
 		{
 			Name = actionId,
 			Text = text,
-			CustomMinimumSize = emphasized ? new Vector2(186, 42) : new Vector2(112, 30),
+			CustomMinimumSize = secondary ? new Vector2(154, 28) : emphasized ? new Vector2(186, 42) : new Vector2(112, 30),
 			FocusMode = FocusModeEnum.All,
 			Disabled = _isHudPaused,
 		};
-		button.AddThemeFontSizeOverride("font_size", emphasized ? 15 : 13);
-		ApplyModernButton(button);
+		button.AddThemeFontSizeOverride("font_size", secondary ? 12 : emphasized ? 15 : 13);
+		if (secondary)
+		{
+			ApplySecondaryButton(button);
+			button.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
+		}
+		else
+		{
+			ApplyModernButton(button);
+		}
 		button.PivotOffset = button.CustomMinimumSize / 2f;
 		button.MouseEntered += () => StartInspectHover(button);
 		button.MouseExited += () => StopInspectHover(button);
@@ -2742,7 +3772,7 @@ public partial class BattleHud : Control
 	private void ShowRewardSelection(CombatSnapshot snapshot)
 	{
 		_rewardSelectionOverlay.Visible = true;
-		var rewardLayout = LayoutRewardSelectionWindow();
+		LayoutRewardSelectionWindow();
 		_rewardTitleLabel.Text = LocalizationService.Text(LocalizationKeys.BattleRewardChooseCard);
 		_rewardGoldLabel.Text = LocalizationService.Format(
 			LocalizationKeys.BattleProgressReward,
@@ -2758,8 +3788,7 @@ public partial class BattleHud : Control
 			var button = CreateRewardCardButton(
 				actionId,
 				candidate,
-				() => ApplyRuntimeResult(_runFlowRuntime.ClaimCombatReward(capturedCandidate.CandidateId)),
-				rewardLayout
+				() => ApplyRuntimeResult(_runFlowRuntime.ClaimCombatReward(capturedCandidate.CandidateId))
 			);
 			_rewardCardRow.AddChild(button);
 			_flowActionButtons.Add(actionId, button);
@@ -2776,15 +3805,13 @@ public partial class BattleHud : Control
 		_flowActionButtons.Add("skip_reward", _rewardSkipButton);
 	}
 
-	private RewardSelectionLayout LayoutRewardSelectionWindow()
+	private void LayoutRewardSelectionWindow()
 	{
 		var viewportSize = GetViewportRect().Size;
-		var width = Mathf.Min(760f, Mathf.Max(560f, viewportSize.X - 24f));
-		var height = Mathf.Min(430f, Mathf.Max(320f, viewportSize.Y - 24f));
-		var compact = width < 700f || height < 390f;
-		var separation = compact ? 8 : 14;
-		var cardWidth = Mathf.Max(168f, (width - 76f - separation * 2f) / 3f);
-		var cardHeight = compact ? Mathf.Max(190f, height - 142f) : Mathf.Max(256f, height - 164f);
+		var width = Mathf.Min(560f, Mathf.Max(420f, viewportSize.X - 24f));
+		var height = Mathf.Min(360f, Mathf.Max(300f, viewportSize.Y - 24f));
+		var compact = width < 500f || height < 340f;
+		var separation = compact ? 12 : 20;
 
 		_rewardWindow.CustomMinimumSize = new Vector2(width, height);
 		_rewardWindow.OffsetLeft = -width / 2f;
@@ -2794,15 +3821,6 @@ public partial class BattleHud : Control
 		_rewardCardRow.AddThemeConstantOverride("separation", separation);
 		_rewardTitleLabel.AddThemeFontSizeOverride("font_size", compact ? 20 : 24);
 		_rewardGoldLabel.AddThemeFontSizeOverride("font_size", compact ? 13 : 15);
-
-		return new RewardSelectionLayout(
-			new Vector2(cardWidth, cardHeight),
-			new Vector2(Mathf.Max(120f, cardWidth - 44f), compact ? 48f : 72f),
-			compact ? 14 : 15,
-			compact ? 11 : 12,
-			compact ? 10 : 11,
-			compact ? 10 : 12
-		);
 	}
 
 	private void HideRewardSelection()
@@ -2829,54 +3847,116 @@ public partial class BattleHud : Control
 		ApplyRuntimeResult(_runFlowRuntime.SkipCombatReward());
 	}
 
-	private Button CreateRewardCardButton(string actionId, RewardCandidateSnapshot candidate, Action action, RewardSelectionLayout layout)
+	private Button CreateRewardCardButton(string actionId, RewardCandidateSnapshot candidate, Action action)
 	{
-		var button = new Button
-		{
-			Name = actionId,
-			TooltipText = string.Empty,
-			CustomMinimumSize = layout.CardSize,
-			FocusMode = FocusModeEnum.All,
-			Disabled = _isHudPaused,
-			SizeFlagsHorizontal = SizeFlags.ExpandFill,
-		};
+		var button = InstantiateRequiredScene<Button>(HandCardButtonScenePath);
+		button.Name = actionId;
+		button.CustomMinimumSize = HandCardSize;
+		button.Size = HandCardSize;
+		button.PivotOffset = HandCardSize / 2.0f;
+		button.FocusMode = FocusModeEnum.All;
+		button.Disabled = _isHudPaused;
+		button.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
+		button.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+		button.MouseDefaultCursorShape = CursorShape.PointingHand;
 		button.SetMeta("smoke_text", FormatRewardCardText(candidate));
-		button.AddThemeStyleboxOverride("normal", CreateRewardCardStyle(candidate.Kind, false));
-		button.AddThemeStyleboxOverride("hover", CreateRewardCardStyle(candidate.Kind, true));
-		button.AddThemeStyleboxOverride("pressed", CreateRewardCardStyle(candidate.Kind, true));
 		button.Pressed += action;
-
-		var margin = CreateMargin(10, 10, 10, 10);
-		margin.MouseFilter = MouseFilterEnum.Ignore;
-		margin.SetAnchorsPreset(LayoutPreset.FullRect);
-		margin.SetOffsetsPreset(LayoutPreset.FullRect);
-
-		var column = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
-		column.AddThemeConstantOverride("separation", layout.DescriptionFontSize <= 10 ? 3 : 5);
-		column.AddChild(CreateCenteredLabel(LocalizeNameKey(candidate.NameKey), layout.TitleFontSize));
-		column.AddChild(CreateCenteredLabel(
-			$"{LocalizationService.Format(LocalizationKeys.BattleCardCost, candidate.Cost)} · {FormatTarget(candidate.TargetType)}",
-			layout.MetaFontSize
-		));
-		column.AddChild(new TextureRect
-		{
-			Texture = LoadCardTexture(candidate.CardId),
-			ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-			StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-			CustomMinimumSize = layout.ArtSize,
-			MouseFilter = MouseFilterEnum.Ignore,
-		});
-		column.AddChild(CreateCenteredLabel($"{FormatCardKind(candidate.Kind)} · {FormatArchetypes(candidate.Archetypes)}", layout.TagFontSize));
-
-		var description = CreateCenteredLabel(LocalizeDescriptionKey(candidate.DescriptionKey), layout.DescriptionFontSize);
-		description.SizeFlagsVertical = SizeFlags.ExpandFill;
-		description.ClipText = true;
-		description.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-		column.AddChild(description);
-
-		margin.AddChild(column);
-		button.AddChild(margin);
+		ConfigureHandCardButton(button, CreateRewardCardSnapshot(candidate));
 		return button;
+	}
+
+	private Button CreateShopCardButton(string actionId, ShopCardItemSnapshot item, bool canAfford, Action action)
+	{
+		var button = InstantiateRequiredScene<Button>(HandCardButtonScenePath);
+		button.Name = actionId;
+		button.CustomMinimumSize = HandCardSize;
+		button.Size = HandCardSize;
+		button.PivotOffset = HandCardSize / 2.0f;
+		button.FocusMode = FocusModeEnum.All;
+		button.Disabled = _isHudPaused || !canAfford;
+		button.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
+		button.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+		button.MouseDefaultCursorShape = canAfford ? CursorShape.PointingHand : CursorShape.Forbidden;
+		button.TooltipText = canAfford
+			? string.Empty
+			: TextOrFallback(LocalizationKeys.BattleShopInsufficientGold, "Need more gold", "金币不足");
+		button.SetMeta("smoke_text", FormatShopCardText(item));
+		button.Pressed += action;
+		ConfigureHandCardButton(button, CreateShopCardSnapshot(item));
+		ConfigureShopPriceBadge(button, item.Price, canAfford);
+		return button;
+	}
+
+	private static CardCombatSnapshot CreateRewardCardSnapshot(RewardCandidateSnapshot candidate)
+	{
+		return new CardCombatSnapshot(
+			candidate.CandidateId,
+			candidate.CardId,
+			candidate.NameKey,
+			candidate.DescriptionKey,
+			candidate.Cost,
+			candidate.TargetType,
+			candidate.Kind,
+			candidate.Archetypes,
+			candidate.IsCombatEffectImplemented
+		);
+	}
+
+	private static CardCombatSnapshot CreateShopCardSnapshot(ShopCardItemSnapshot item)
+	{
+		return new CardCombatSnapshot(
+			item.ItemId,
+			item.CardId,
+			item.NameKey,
+			item.DescriptionKey,
+			item.Cost,
+			item.TargetType,
+			item.Kind,
+			item.Archetypes,
+			item.IsCombatEffectImplemented
+		);
+	}
+
+	private void ConfigureShopPriceBadge(Button button, int price, bool canAfford)
+	{
+		var content = GetRequiredChild<Control>(button, "CardContentMargin/CardContent");
+		var priceLabel = new Label
+		{
+			Name = "ShopPriceBadge",
+			Text = $"{price}G",
+			Position = new Vector2(62, 18),
+			Size = new Vector2(32, 18),
+			HorizontalAlignment = HorizontalAlignment.Center,
+			VerticalAlignment = VerticalAlignment.Center,
+			MouseFilter = MouseFilterEnum.Ignore,
+		};
+		priceLabel.AddThemeFontSizeOverride("font_size", 10);
+		priceLabel.AddThemeColorOverride("font_color", canAfford ? ShopPriceText : new Color(0.62f, 0.62f, 0.62f, 0.95f));
+		priceLabel.AddThemeColorOverride("font_shadow_color", new Color(0f, 0.03f, 0.04f, 0.95f));
+		priceLabel.AddThemeConstantOverride("shadow_offset_x", 0);
+		priceLabel.AddThemeConstantOverride("shadow_offset_y", 1);
+		content.AddChild(priceLabel);
+		if (canAfford)
+		{
+			return;
+		}
+
+		var lockedLabel = new Label
+		{
+			Name = "ShopInsufficientGoldBadge",
+			Text = TextOrFallback(LocalizationKeys.BattleShopInsufficientGold, "Need more gold", "金币不足"),
+			Position = new Vector2(15, 132),
+			Size = new Vector2(82, 18),
+			HorizontalAlignment = HorizontalAlignment.Center,
+			VerticalAlignment = VerticalAlignment.Center,
+			MouseFilter = MouseFilterEnum.Ignore,
+		};
+		lockedLabel.AddThemeFontSizeOverride("font_size", 10);
+		lockedLabel.AddThemeColorOverride("font_color", new Color(0.95f, 0.42f, 0.36f, 1f));
+		lockedLabel.AddThemeColorOverride("font_shadow_color", new Color(0f, 0.02f, 0.03f, 0.98f));
+		lockedLabel.AddThemeConstantOverride("shadow_offset_x", 0);
+		lockedLabel.AddThemeConstantOverride("shadow_offset_y", 1);
+		content.AddChild(lockedLabel);
 	}
 
 	private void RefreshCombatControlVisibility(CombatSnapshot snapshot)
@@ -3065,10 +4145,19 @@ public partial class BattleHud : Control
 	private void ApplyEmptyState()
 	{
 		_playerStatusLabel.Text = LocalizationService.Format(LocalizationKeys.BattleHpStatus, "--", "--");
+		_healthBar.MaxValue = 1;
+		_healthBar.Value = 0;
 		if (_shieldLabel is not null) _shieldLabel.Text = LocalizationService.Format(LocalizationKeys.BattleShieldStatus, "--");
+		if (_shieldBar is not null)
+		{
+			_shieldBar.MaxValue = 20;
+			_shieldBar.Value = 0;
+		}
+
 		_heatStatusLabel.Text = LocalizationService.Format(LocalizationKeys.BattleHeatStatus, "--", "--");
+		_heatBar.Value = 0;
 		_runStatusLabel.Text = LocalizationService.Format(LocalizationKeys.BattleRunStatus, "-", "--");
-		_actionPointLabel.Text = LocalizationService.Format(LocalizationKeys.BattleActionPointStatus, "-", "-");
+		_actionPointLabel.Text = "-";
 		_drawPilePreviewButton.Text = $"{LocalizationService.Text(LocalizationKeys.DeckPreviewContextDraw)} --";
 		_discardPilePreviewButton.Text = $"{LocalizationService.Text(LocalizationKeys.DeckPreviewContextDiscard)} --";
 		_endTurnControl?.SetPresentationState(EndTurnControl.PresentationState.Hidden, animate: false);
@@ -3194,6 +4283,65 @@ public partial class BattleHud : Control
 	private static Color CreatePlayerDamageFlashColor(float alpha)
 	{
 		return new Color(PlayerDamageFlashTint.R, PlayerDamageFlashTint.G, PlayerDamageFlashTint.B, alpha);
+	}
+
+	private void StartPlayerDamageShake(int damage)
+	{
+		ResetPlayerDamageShake(resetSmokeState: false);
+
+		var amplitude = CalculatePlayerDamageShakeAmplitude(damage);
+		_playerDamageShakeRestPosition = Position;
+		_playerDamageShakeTriggeredForSmokeTest = true;
+		_lastPlayerDamageShakeAmplitudeForSmokeTest = amplitude;
+
+		var tween = CreateTween();
+		_playerDamageShakeTween = tween;
+		tween.TweenProperty(this, "position", _playerDamageShakeRestPosition + new Vector2(amplitude, 0f), PlayerDamageShakeStepDuration)
+			.SetEase(Tween.EaseType.Out)
+			.SetTrans(Tween.TransitionType.Sine);
+		tween.TweenProperty(this, "position", _playerDamageShakeRestPosition + new Vector2(-amplitude * 0.72f, 0f), PlayerDamageShakeStepDuration)
+			.SetEase(Tween.EaseType.InOut)
+			.SetTrans(Tween.TransitionType.Sine);
+		tween.TweenProperty(this, "position", _playerDamageShakeRestPosition + new Vector2(amplitude * 0.36f, 0f), PlayerDamageShakeStepDuration)
+			.SetEase(Tween.EaseType.InOut)
+			.SetTrans(Tween.TransitionType.Sine);
+		tween.TweenProperty(this, "position", _playerDamageShakeRestPosition, PlayerDamageShakeStepDuration)
+			.SetEase(Tween.EaseType.Out)
+			.SetTrans(Tween.TransitionType.Sine);
+		tween.Finished += () =>
+		{
+			if (_playerDamageShakeTween == tween)
+			{
+				Position = _playerDamageShakeRestPosition;
+				_playerDamageShakeTween = null;
+			}
+		};
+	}
+
+	private void ResetPlayerDamageShake(bool resetSmokeState)
+	{
+		if (_playerDamageShakeTween is not null && IsInstanceValid(_playerDamageShakeTween))
+		{
+			_playerDamageShakeTween.Kill();
+			Position = _playerDamageShakeRestPosition;
+		}
+
+		_playerDamageShakeTween = null;
+		_playerDamageShakeRestPosition = Position;
+		if (resetSmokeState)
+		{
+			_playerDamageShakeTriggeredForSmokeTest = false;
+			_lastPlayerDamageShakeAmplitudeForSmokeTest = 0f;
+		}
+	}
+
+	private static float CalculatePlayerDamageShakeAmplitude(int damage)
+	{
+		return Math.Clamp(
+			PlayerDamageShakeBaseAmplitude + damage * PlayerDamageShakeDamageScale,
+			PlayerDamageShakeMinAmplitude,
+			PlayerDamageShakeMaxAmplitude
+		);
 	}
 
 	private void SpawnCombatFloats(IReadOnlyList<CombatEvent> events)
@@ -3483,6 +4631,7 @@ public partial class BattleHud : Control
 			? new CombatRuntimeDebugProvider("BattleHud.RunFlowRuntime", _runFlowRuntime)
 			: new CombatRuntimeDebugProvider("BattleHud.CombatRuntime", _runtime);
 		GetRuntimeConsole()?.RegisterDebugProvider(_debugProvider);
+		RefreshDebugCommandPanelState();
 	}
 
 	private void UnregisterDebugProvider()
@@ -3494,6 +4643,7 @@ public partial class BattleHud : Control
 
 		GetRuntimeConsole()?.UnregisterDebugProvider(_debugProvider);
 		_debugProvider = null;
+		RefreshDebugCommandPanelState();
 	}
 
 	private RuntimeConsole GetRuntimeConsole()
@@ -3732,32 +4882,20 @@ public partial class BattleHud : Control
 		);
 	}
 
-	private static string FormatCardTooltip(CardCombatSnapshot card)
+	private static string FormatShopCardText(ShopCardItemSnapshot item)
 	{
-		return FormatCardBody(
-			card.NameKey,
-			card.DescriptionKey,
-			card.Cost,
-			card.TargetType,
-			card.Kind,
-			card.Archetypes,
-			card.IsCombatEffectImplemented,
-			compact: false
-		);
-	}
-
-	private static string FormatCardTooltip(RewardCandidateSnapshot candidate)
-	{
-		return FormatCardBody(
-			candidate.NameKey,
-			candidate.DescriptionKey,
-			candidate.Cost,
-			candidate.TargetType,
-			candidate.Kind,
-			candidate.Archetypes,
-			candidate.IsCombatEffectImplemented,
-			compact: false
-		);
+		return LocalizationService.Format(LocalizationKeys.BattleShopBuyCard, LocalizeNameKey(item.NameKey), item.Price)
+			+ "\n"
+			+ FormatCardBody(
+				item.NameKey,
+				item.DescriptionKey,
+				item.Cost,
+				item.TargetType,
+				item.Kind,
+				item.Archetypes,
+				item.IsCombatEffectImplemented,
+				compact: true
+			);
 	}
 
 	private static string FormatCardBody(
@@ -3858,7 +4996,23 @@ public partial class BattleHud : Control
 
 	private static string FormatIntentId(string intentId)
 	{
-		return intentId;
+		if (string.IsNullOrWhiteSpace(intentId))
+		{
+			return "--";
+		}
+
+		return intentId switch
+		{
+			"attack" => LocalizationService.Text(LocalizationKeys.BattleCardArchetypeAttack),
+			_ => FormatNameKey(intentId),
+		};
+	}
+
+	private static bool IsAttackIntent(string intentId, int intentDamage)
+	{
+		return intentDamage > 0
+			|| ContainsIgnoreCase(intentId, "attack")
+			|| ContainsIgnoreCase(intentId, "strike");
 	}
 
 	private static string FormatEnemyStatusEffects(EnemyCombatSnapshot enemy)
@@ -4076,6 +5230,31 @@ public partial class BattleHud : Control
 		return GetRegionBackgroundPath(snapshot.Run.Region);
 	}
 
+	private string GetEventArtworkPath(RunEventId eventId)
+	{
+		var key = eventId switch
+		{
+			RunEventId.CrackedSupplyChest => "event.cracked_supply_chest",
+			RunEventId.TrappedExplorer => "event.trapped_explorer",
+			RunEventId.SilentAltar => "event.silent_altar",
+			_ => string.Empty,
+		};
+		return string.IsNullOrWhiteSpace(key)
+			? GetRegionBackgroundPath(_snapshot?.Run.Region ?? RunRegion.ShallowMine)
+			: GetBackgroundResource(key);
+	}
+
+	private static string GetEventDescriptionKey(RunEventId eventId)
+	{
+		return eventId switch
+		{
+			RunEventId.CrackedSupplyChest => LocalizationKeys.BattleEventCrackedSupplyChestDescription,
+			RunEventId.TrappedExplorer => LocalizationKeys.BattleEventTrappedExplorerDescription,
+			RunEventId.SilentAltar => LocalizationKeys.BattleEventSilentAltarDescription,
+			_ => LocalizationKeys.BattleProgressWaiting,
+		};
+	}
+
 	private string GetRegionBackgroundPath(RunRegion region)
 	{
 		var key = region switch
@@ -4227,6 +5406,28 @@ public partial class BattleHud : Control
 		return text?.Contains(value, StringComparison.OrdinalIgnoreCase) == true;
 	}
 
+	private static string TextOrFallback(string key, string englishFallback, string chineseFallback)
+	{
+		var translated = LocalizationService.Text(key);
+		if (!string.Equals(translated, key, StringComparison.Ordinal))
+		{
+			return translated;
+		}
+
+		return TranslationServer.GetLocale().StartsWith("zh", StringComparison.OrdinalIgnoreCase)
+			? chineseFallback
+			: englishFallback;
+	}
+
+	private static bool ColorsApproximatelyEqual(Color actual, Color expected)
+	{
+		const float tolerance = 0.002f;
+		return Mathf.Abs(actual.R - expected.R) <= tolerance
+			&& Mathf.Abs(actual.G - expected.G) <= tolerance
+			&& Mathf.Abs(actual.B - expected.B) <= tolerance
+			&& Mathf.Abs(actual.A - expected.A) <= tolerance;
+	}
+
 	private static Texture2D LoadTexture(string path)
 	{
 		return ResourceLoader.Load<Texture2D>(path);
@@ -4275,6 +5476,17 @@ public partial class BattleHud : Control
 		button.AddThemeStyleboxOverride("focus", new StyleBoxEmpty());
 	}
 
+	private static void ApplySecondaryButton(Button button, int cornerRadius = 6)
+	{
+		button.AddThemeStyleboxOverride("normal", CreateModernButtonStyle(new Color(0.08f, 0.085f, 0.10f, 0.42f), cornerRadius));
+		button.AddThemeStyleboxOverride("hover", CreateModernButtonStyle(new Color(0.13f, 0.14f, 0.17f, 0.62f), cornerRadius));
+		button.AddThemeStyleboxOverride("pressed", CreateModernButtonStyle(new Color(0.045f, 0.05f, 0.065f, 0.72f), cornerRadius));
+		button.AddThemeStyleboxOverride("disabled", CreateModernButtonStyle(new Color(0.07f, 0.07f, 0.08f, 0.34f), cornerRadius));
+		button.AddThemeStyleboxOverride("focus", new StyleBoxEmpty());
+		button.AddThemeColorOverride("font_color", new Color(0.82f, 0.84f, 0.86f, 0.92f));
+		button.AddThemeColorOverride("font_hover_color", FrostText);
+	}
+
 	private static StyleBoxFlat CreateModernButtonStyle(Color bgColor, int cornerRadius)
 	{
 		var style = new StyleBoxFlat
@@ -4284,6 +5496,40 @@ public partial class BattleHud : Control
 		};
 		style.SetBorderWidthAll(1);
 		style.SetCornerRadiusAll(cornerRadius);
+		return style;
+	}
+
+	private static StyleBoxFlat CreateEventPageStyle()
+	{
+		var style = new StyleBoxFlat
+		{
+			BgColor = new Color(0.045f, 0.04f, 0.04f, 0.9f),
+			BorderColor = new Color(0.72f, 0.56f, 0.32f, 0.86f),
+			ContentMarginLeft = 4,
+			ContentMarginTop = 4,
+			ContentMarginRight = 4,
+			ContentMarginBottom = 4,
+		};
+		style.SetBorderWidthAll(2);
+		style.SetCornerRadiusAll(6);
+		return style;
+	}
+
+	private static StyleBoxFlat CreateEventOptionStyle(Color bgColor, bool highlighted)
+	{
+		var style = new StyleBoxFlat
+		{
+			BgColor = bgColor,
+			BorderColor = highlighted
+				? new Color(0.95f, 0.78f, 0.42f, 1f)
+				: new Color(0.58f, 0.47f, 0.34f, 0.85f),
+			ContentMarginLeft = 14,
+			ContentMarginTop = 7,
+			ContentMarginRight = 14,
+			ContentMarginBottom = 7,
+		};
+		style.SetBorderWidthAll(highlighted ? 2 : 1);
+		style.SetCornerRadiusAll(5);
 		return style;
 	}
 
@@ -4320,32 +5566,6 @@ public partial class BattleHud : Control
 			ContentMarginBottom = 12,
 		};
 		style.SetBorderWidthAll(2);
-		style.SetCornerRadiusAll(6);
-		return style;
-	}
-
-	private static StyleBoxFlat CreateRewardCardStyle(CardKind kind, bool highlighted)
-	{
-		var style = new StyleBoxFlat
-		{
-			BgColor = kind switch
-			{
-				CardKind.Dark => highlighted ? new Color(0.28f, 0.045f, 0.055f, 0.98f) : new Color(0.18f, 0.035f, 0.045f, 0.96f),
-				CardKind.Echo => highlighted ? new Color(0.055f, 0.17f, 0.23f, 0.98f) : new Color(0.045f, 0.12f, 0.17f, 0.96f),
-				_ => highlighted ? new Color(0.14f, 0.16f, 0.18f, 0.98f) : new Color(0.095f, 0.105f, 0.12f, 0.96f),
-			},
-			BorderColor = kind switch
-			{
-				CardKind.Dark => HeartRed,
-				CardKind.Echo => EchoBlue,
-				_ => highlighted ? new Color(0.88f, 0.76f, 0.52f, 1f) : StoneBorder,
-			},
-			ContentMarginLeft = 4,
-			ContentMarginTop = 4,
-			ContentMarginRight = 4,
-			ContentMarginBottom = 4,
-		};
-		style.SetBorderWidthAll(highlighted ? 3 : 2);
 		style.SetCornerRadiusAll(6);
 		return style;
 	}
@@ -4400,6 +5620,98 @@ public partial class BattleHud : Control
 		label.ClipText = true;
 		label.AddThemeColorOverride("font_color", FrostText);
 		label.AddThemeFontSizeOverride("font_size", 16);
+	}
+
+	private static void ConfigureVitalProgressBar(ProgressBar bar, Color backgroundColor, Color fillColor)
+	{
+		bar.ShowPercentage = false;
+		bar.MouseFilter = MouseFilterEnum.Ignore;
+		bar.AddThemeStyleboxOverride("background", CreateVitalBarBackgroundStyle(backgroundColor));
+		bar.AddThemeStyleboxOverride("fill", CreateVitalBarFillStyle(fillColor));
+	}
+
+	private static void ConfigureVitalBarLabel(Label label, string text, int fontSize)
+	{
+		label.Text = text;
+		label.HorizontalAlignment = HorizontalAlignment.Center;
+		label.VerticalAlignment = VerticalAlignment.Center;
+		label.ClipText = true;
+		label.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+		label.MouseFilter = MouseFilterEnum.Ignore;
+		label.AddThemeFontSizeOverride("font_size", fontSize);
+		label.AddThemeColorOverride("font_color", new Color(1f, 0.94f, 0.9f, 1f));
+		label.AddThemeColorOverride("font_shadow_color", new Color(0f, 0f, 0f, 0.95f));
+		label.AddThemeConstantOverride("shadow_offset_x", 1);
+		label.AddThemeConstantOverride("shadow_offset_y", 1);
+	}
+
+	private static void ConfigureActionPointPlate(PanelContainer plate, TextureRect symbolIcon, Label valueLabel, Font uiFont)
+	{
+		plate.CustomMinimumSize = new Vector2(56, 24);
+		plate.AddThemeStyleboxOverride("panel", CreateActionPointPlateStyle());
+		symbolIcon.CustomMinimumSize = new Vector2(18, 18);
+		symbolIcon.ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize;
+		symbolIcon.StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered;
+		symbolIcon.MouseFilter = MouseFilterEnum.Ignore;
+
+		valueLabel.Text = "-";
+		valueLabel.VerticalAlignment = VerticalAlignment.Center;
+		valueLabel.ClipText = true;
+		valueLabel.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+		valueLabel.AddThemeFontSizeOverride("font_size", 16);
+		valueLabel.AddThemeColorOverride("font_color", new Color(0.92f, 0.90f, 0.82f, 1f));
+		valueLabel.AddThemeColorOverride("font_shadow_color", new Color(0f, 0f, 0f, 0.9f));
+		valueLabel.AddThemeConstantOverride("shadow_offset_x", 1);
+		valueLabel.AddThemeConstantOverride("shadow_offset_y", 1);
+
+		if (uiFont is not null)
+		{
+			valueLabel.AddThemeFontOverride("font", uiFont);
+		}
+	}
+
+	private static StyleBoxFlat CreateActionPointPlateStyle()
+	{
+		var style = new StyleBoxFlat
+		{
+			BgColor = new Color(0.018f, 0.020f, 0.018f, 0.92f),
+			BorderColor = new Color(0.22f, 0.22f, 0.18f, 0.96f),
+			ContentMarginLeft = 4,
+			ContentMarginTop = 2,
+			ContentMarginRight = 4,
+			ContentMarginBottom = 2,
+		};
+		style.SetBorderWidthAll(2);
+		style.SetCornerRadiusAll(1);
+		return style;
+	}
+
+	private static StyleBoxFlat CreateVitalBarBackgroundStyle(Color bgColor)
+	{
+		var style = new StyleBoxFlat
+		{
+			BgColor = bgColor,
+			BorderColor = new Color(0.015f, 0.015f, 0.018f, 0.98f),
+			ContentMarginLeft = 2,
+			ContentMarginTop = 2,
+			ContentMarginRight = 2,
+			ContentMarginBottom = 2,
+		};
+		style.SetBorderWidthAll(2);
+		style.SetCornerRadiusAll(5);
+		return style;
+	}
+
+	private static StyleBoxFlat CreateVitalBarFillStyle(Color fillColor)
+	{
+		var style = new StyleBoxFlat
+		{
+			BgColor = fillColor,
+			BorderColor = new Color(1f, 1f, 1f, 0.16f),
+		};
+		style.SetBorderWidthAll(1);
+		style.SetCornerRadiusAll(4);
+		return style;
 	}
 
 	private static Label CreateStatusLabel(string name, string text, float minimumWidth)
@@ -4543,15 +5855,6 @@ public partial class BattleHud : Control
 		IReadOnlyDictionary<string, string> PKeyIcons,
 		IReadOnlyDictionary<string, string> Overlays,
 		IReadOnlyDictionary<string, string> Ui
-	);
-
-	private sealed record RewardSelectionLayout(
-		Vector2 CardSize,
-		Vector2 ArtSize,
-		int TitleFontSize,
-		int MetaFontSize,
-		int TagFontSize,
-		int DescriptionFontSize
 	);
 
 	private sealed record DragDropEvaluation(

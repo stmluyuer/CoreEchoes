@@ -9,6 +9,7 @@
 custom_minimum_size = Vector2(178, 78)
 offset_right = 178.0
 offset_bottom = 78.0
+scale = Vector2(0.8, 0.8)
 mouse_filter = 2
 script = ExtResource("1_end_turn_control")
 
