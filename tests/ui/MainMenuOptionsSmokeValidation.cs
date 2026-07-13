@@ -37,7 +37,8 @@ public partial class MainMenuOptionsSmokeValidation : Node
         AddChild(mainMenu);
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
 
-        var titleArt = GetRequired<TextureRect>(mainMenu, "CenterPanel/Margin/VBox/TitleArt");
+        var backgroundArt = GetRequired<CodeDrawnPresentationPlaceholder>(mainMenu, "BackgroundArt");
+        var titleArt = GetRequired<Label>(mainMenu, "CenterPanel/Margin/VBox/TitleArt");
         var optionsButton = GetRequired<Button>(mainMenu, "CenterPanel/Margin/VBox/OptionsButton");
         var optionsPanel = GetRequired<Control>(mainMenu, "OptionsPanel");
         var closeButton = GetRequired<Button>(mainMenu, "OptionsPanel/Margin/VBox/Header/CloseButton");
@@ -88,7 +89,8 @@ public partial class MainMenuOptionsSmokeValidation : Node
         var chineseButton = GetRequired<Button>(mainMenu, "LanguagePanel/Margin/VBox/Body/LanguageChoices/ChineseLanguageButton");
         var englishButton = GetRequired<Button>(mainMenu, "LanguagePanel/Margin/VBox/Body/LanguageChoices/EnglishLanguageButton");
 
-        Assert(titleArt.Texture is not null, "Main menu should load the generated CoreEchoes title art.");
+        Assert(backgroundArt.VisualId == "main_menu", "Main menu should use a code-drawn background placeholder.");
+        Assert(!string.IsNullOrWhiteSpace(titleArt.Text), "Main menu should render its title as text instead of title artwork.");
         Assert(!optionsPanel.Visible, "Options panel should start hidden.");
         Assert(!settingsPanel.Visible, "Settings panel should start hidden.");
         Assert(!languagePanel.Visible, "Language panel should start hidden.");

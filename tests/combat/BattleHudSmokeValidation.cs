@@ -71,6 +71,8 @@ public partial class BattleHudSmokeValidation : Control
         Assert(_hud.PlayerVitalBarsMatchSnapshotForSmokeTest, "HUD player vital bars should reflect the Runtime snapshot.");
         Assert(_hud.HandCardCount > 0, "HUD should create hand cards.");
         Assert(_hud.HandCardUsesTemplateForSmokeTest, "HUD hand cards should be instantiated from their PackedScene template.");
+        Assert(_hud.AllIllustrationSlotsUseCodeDrawingForSmokeTest, "HUD backgrounds, enemies and P-key should use code drawing.");
+        Assert(_hud.VisibleIllustrationTextureCountForSmokeTest == 0, "HUD should not bind illustration textures.");
         Assert(
             _hud.VisibleCodeDrawnCardPlaceholderCountForSmokeTest == _hud.HandCardCount,
             "HUD should draw one code placeholder for every visible hand card."
@@ -107,16 +109,16 @@ public partial class BattleHudSmokeValidation : Control
         Assert(_hud.DragPreviewPlayableForSmokeTest, "Dragging an enemy-target card over an enemy should mark the drop as playable.");
         Assert(_hud.EnemyTargetHighlightedForSmokeTest, "Dragging over an enemy should highlight that target.");
         _hud.CancelCardDragForSmokeTest();
-        Assert(_hud.ActiveBackgroundPathForSmokeTest.Contains("background_shallow_mine.png"), "HUD should use generated O17 shallow mine background for layer 1.");
-        Assert(_hud.VisibleEnemyTexturePathsForSmokeTest.Contains("enemy_heat_rock_worm_v2_256.png"), "HUD should use generated O17 heat rock worm art.");
-        Assert(_hud.ActivePKeyIconPathForSmokeTest.Contains("p_key_safe.png"), "HUD should use generated O17 safe P-key icon.");
+        Assert(_hud.ActiveBackgroundVisualIdForSmokeTest == "region.shallow_mine", "HUD should draw the shallow mine background by stable ID.");
+        Assert(_hud.VisibleEnemyVisualIdsForSmokeTest.Contains("heat_rock_worm"), "HUD should draw the heat rock worm placeholder by stable ID.");
+        Assert(_hud.ActivePKeyVisualIdForSmokeTest == "safe", "HUD should draw the safe P-key state by stable ID.");
         LocalizationService.ApplySettings(UserSettings.Default with { Language = LocalizationService.ChineseLanguage });
         _hud.AdvanceToBossFinaleForSmokeTest();
         Assert(_hud.VisibleEnemyNamesForSmokeTest.Contains("地心之影"), "Boss finale enemy name should use Chinese localization.");
         Assert(_hud.EnemyHealthBarsRespectAdaptiveWidthCapForSmokeTest, "Boss health bar should grow with max health without exceeding double width.");
         LocalizationService.ApplySettings(UserSettings.Default with { Language = LocalizationService.EnglishLanguage });
         _hud.StartDefaultCombatForSmokeTest(12);
-        Assert(_hud.SceneAuthoredStaticTextureCountForSmokeTest >= 5, "HUD should use scene-authored static HUD textures.");
+        Assert(_hud.SceneAuthoredStaticTextureCountForSmokeTest >= 3, "HUD should keep structural scene-authored HUD textures.");
         Assert(_hud.UsesGeneratedCardFrameForSmokeTest, "HUD should use generated O17 card frame assets.");
         Assert(_hud.DeckPreviewOverlayUsesSceneForSmokeTest, "Deck preview overlay should be instantiated from its scene.");
         Assert(!_hud.HeartMarkVisible, "HUD should hide heart marks before first touch.");
@@ -310,7 +312,7 @@ public partial class BattleHudSmokeValidation : Control
         Assert(_hud.HeatStatusText.Contains("Heat 72/100"), "HUD should show high heat after depth heat.");
         Assert(_hud.WhisperText.Contains("hot"), "High heat should show localized whisper.");
         Assert(_hud.PKeyDangerVisible, "High heat should push P key into danger style.");
-        Assert(_hud.ActivePKeyIconPathForSmokeTest.Contains("p_key_high_risk.png"), "High heat should use generated O17 high-risk P-key icon.");
+        Assert(_hud.ActivePKeyVisualIdForSmokeTest == "high_risk", "High heat should draw the high-risk P-key state.");
         Assert(_hud.HeatEdgeVisible, "High heat should show heat edge feedback.");
         Assert(_hud.LastAudioRequestIdForSmokeTest == "heat_rise", "Depth heat should request heat rise SFX.");
 
@@ -368,17 +370,17 @@ public partial class BattleHudSmokeValidation : Control
         Assert(_hud.ProgressStatusText.Contains("Finale: Trial"), "Trial finale should be visible in formal HUD.");
         Assert(_hud.HandCardCount > 0, "Trial finale should expose normal hand cards.");
         Assert(!_hud.HasFlowActionForSmokeTest("advance_trial"), "Trial finale should not expose the old hold-round flow action.");
-        Assert(_hud.ActiveBackgroundPathForSmokeTest.Contains("background_earthcore.png"), "Trial finale should use generated O17 earthcore background.");
+        Assert(_hud.ActiveBackgroundVisualIdForSmokeTest == "region.heart_core", "Trial finale should draw the earthcore background state.");
         Assert(_hud.LastAudioRequestIdForSmokeTest == "true_trial_echo", "Trial finale should request trial BGM.");
         _hud.AdvanceTrialToTrueEndingForSmokeTest();
         Assert(_hud.ProgressStatusText.Contains("Ending: TrueEnding"), "True ending should be visible in formal HUD.");
-        Assert(_hud.ActiveBackgroundPathForSmokeTest.Contains("ending_true_ending.png"), "True ending should use generated O17 true ending art.");
+        Assert(_hud.ActiveBackgroundVisualIdForSmokeTest == "ending.true", "True ending should draw its ending background state.");
         Assert(_hud.LastAudioRequestIdForSmokeTest == "ending_true_stinger", "True ending should request true ending sting.");
 
         _hud.StartDefaultCombatForSmokeTest(12);
         _hud.AdvanceToBossFinaleForSmokeTest();
         Assert(_hud.ProgressStatusText.Contains("Finale: Boss"), "Boss finale should be visible in formal HUD.");
-        Assert(_hud.VisibleEnemyTexturePathsForSmokeTest.Contains("boss_earthcore_shadow_512.png"), "Boss finale should use generated O17 earthcore shadow art.");
+        Assert(_hud.VisibleEnemyVisualIdsForSmokeTest.Contains("boss.earthcore_shadow"), "Boss finale should draw the earthcore shadow placeholder.");
         Assert(_hud.LastAudioRequestIdForSmokeTest == "boss_debt_reclaim", "Boss finale should request boss BGM.");
 
         LocalizationService.ApplySettings(UserSettings.Default with { Language = LocalizationService.ChineseLanguage });

@@ -99,7 +99,7 @@ public partial class RunFlowSmokeValidation : Control
                         _ => throw new InvalidOperationException("Unknown event in default run."),
                     };
                     Assert(_hud.EventPageVisibleForSmokeTest, $"Event page should be visible on layer {snapshot.Run.CurrentLayer}.");
-                    Assert(_hud.EventPageUsesExistingArtForSmokeTest, "Event page should use the project's existing event art.");
+					Assert(_hud.EventPageUsesCodeDrawingForSmokeTest, "Event page should use a code-drawn event placeholder.");
                     Assert(_hud.EventOptionsUseVerticalLayoutForSmokeTest, "Event options should use a vertical STS-style layout.");
                     Assert(_hud.EventOptionButtonCountForSmokeTest >= 2, "Event page should expose multiple event options.");
                     Assert(_hud.HasFlowActionForSmokeTest(action), $"Event action missing on layer {snapshot.Run.CurrentLayer}.");

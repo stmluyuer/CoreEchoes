@@ -144,11 +144,7 @@ public partial class BattleHud : Control
 	private readonly List<Button> _cardButtons = new();
 	private readonly List<PanelContainer> _enemyPanels = new();
 	private readonly Dictionary<string, Button> _flowActionButtons = new();
-	private readonly List<string> _visibleEnemyTexturePaths = new();
-	private Dictionary<string, string> _backgroundResources = new();
-	private Dictionary<string, string> _enemyResources = new();
-	private Dictionary<string, string> _pKeyIconResources = new();
-	private Dictionary<string, string> _overlayResources = new();
+	private readonly List<string> _visibleEnemyVisualIds = new();
 	private Dictionary<string, string> _uiResources = new();
 	private readonly Dictionary<string, Button> _debugCommandButtons = new();
 
@@ -188,7 +184,7 @@ public partial class BattleHud : Control
 	private HBoxContainer _enemyRow;
 	private PanelContainer _enemyPanelTemplate;
 	private PanelContainer _eventPagePanel;
-	private TextureRect _eventPagePortrait;
+	private CodeDrawnPresentationPlaceholder _eventPagePortrait;
 	private Label _eventPageTitleLabel;
 	private Label _eventPageDescriptionLabel;
 	private VBoxContainer _eventOptionContainer;
@@ -202,7 +198,7 @@ public partial class BattleHud : Control
 	private EndTurnControl _endTurnControl;
 	private VBoxContainer _pKeyCluster;
 	private Button _pKeyButton;
-	private TextureRect _pKeyButtonIcon;
+	private CodeDrawnPresentationPlaceholder _pKeyButtonIcon;
 	private Label _pKeyButtonLabel;
 	private Label _pKeyHintLabel;
 	private Label _heartMarkLabel;
@@ -218,12 +214,12 @@ public partial class BattleHud : Control
 	private Label _rewardGoldLabel;
 	private HBoxContainer _rewardCardRow;
 	private Button _rewardSkipButton;
-	private TextureRect _backgroundTexture;
+	private CodeDrawnPresentationPlaceholder _backgroundVisual;
 	private ColorRect _lowHealthEdge;
 	private ColorRect _heatEdge;
 	private ColorRect _markEdge;
 	private ColorRect _echoEdge;
-	private TextureRect _pKeyTouchFlashOverlay;
+	private CodeDrawnPresentationPlaceholder _pKeyTouchFlashOverlay;
 	private double _pKeyTouchFlashRemaining;
 	private ColorRect _playerDamageFlashOverlay;
 	private double _playerDamageFlashRemaining;
@@ -236,9 +232,9 @@ public partial class BattleHud : Control
 	private Button _debugCommandToggle;
 	private PanelContainer _debugCommandPanel;
 	private Label _debugCommandStatus;
-	private string _activeBackgroundPath = string.Empty;
-	private string _activePKeyIconPath = string.Empty;
-	private string _activeEventPageArtworkPath = string.Empty;
+	private string _activeBackgroundVisualId = string.Empty;
+	private string _activePKeyVisualId = string.Empty;
+	private string _activeEventVisualId = string.Empty;
 	private int _sceneAuthoredStaticTextureCount;
 	private bool _usesGeneratedCardFrame;
 	private bool _isHudPaused;
@@ -441,7 +437,7 @@ public partial class BattleHud : Control
 		_enemyPanels.Count > 0
 		&& _enemyPanels.All(panel =>
 			panel is not null
-			&& panel.GetNodeOrNull<TextureRect>("EnemyPresentation/EnemyArt") is { CustomMinimumSize.Y: >= 140f }
+			&& panel.GetNodeOrNull<CodeDrawnPresentationPlaceholder>("EnemyPresentation/EnemyArt") is { CustomMinimumSize.Y: >= 140f }
 			&& panel.GetNodeOrNull<PanelContainer>("EnemyPresentation/InfoPlate") is not null
 			&& panel.GetNodeOrNull<ProgressBar>("EnemyPresentation/InfoPlate/InfoMargin/InfoColumn/HealthStack/EnemyHealthBar") is not null);
 
@@ -495,7 +491,7 @@ public partial class BattleHud : Control
 		_enemyPanels.Count > 0
 		&& _enemyPanels.All(panel =>
 		{
-			var art = panel?.GetNodeOrNull<TextureRect>("EnemyPresentation/EnemyArt");
+			var art = panel?.GetNodeOrNull<CodeDrawnPresentationPlaceholder>("EnemyPresentation/EnemyArt");
 			var infoPlate = panel?.GetNodeOrNull<PanelContainer>("EnemyPresentation/InfoPlate");
 			if (panel is null || art is null || infoPlate is null)
 			{
@@ -829,10 +825,10 @@ public partial class BattleHud : Control
 		&& _eventOptionContainer.GetChildren().OfType<Button>().Any()
 		&& _eventOptionContainer.GetChildren().OfType<Button>().All(button => button.SizeFlagsHorizontal == SizeFlags.ExpandFill);
 
-	public bool EventPageUsesExistingArtForSmokeTest =>
+	public bool EventPageUsesCodeDrawingForSmokeTest =>
 		EventPageVisibleForSmokeTest
-		&& _eventPagePortrait?.Texture is not null
-		&& _activeEventPageArtworkPath.Contains("assets/ui/placeholders/generated/events/", StringComparison.Ordinal);
+		&& _eventPagePortrait is not null
+		&& _eventPagePortrait.VisualId == _activeEventVisualId;
 
 	public string EventPageDescriptionTextForSmokeTest => _eventPageDescriptionLabel?.Text ?? string.Empty;
 
@@ -853,9 +849,22 @@ public partial class BattleHud : Control
 
 	public CombatSnapshot SnapshotForSmokeTest => _snapshot;
 
-	public string ActiveBackgroundPathForSmokeTest => _activeBackgroundPath;
+	public string ActiveBackgroundVisualIdForSmokeTest => _activeBackgroundVisualId;
 
-	public string ActivePKeyIconPathForSmokeTest => _activePKeyIconPath;
+	public string ActivePKeyVisualIdForSmokeTest => _activePKeyVisualId;
+
+	public string VisibleEnemyVisualIdsForSmokeTest => string.Join("|", _visibleEnemyVisualIds);
+
+	public bool AllIllustrationSlotsUseCodeDrawingForSmokeTest =>
+		_backgroundVisual is not null
+		&& _pKeyButtonIcon is not null
+		&& _enemyPanels.All(panel => panel.GetNodeOrNull<CodeDrawnPresentationPlaceholder>("EnemyPresentation/EnemyArt") is not null);
+
+	public int VisibleIllustrationTextureCountForSmokeTest =>
+		FindChildren("*", "TextureRect", true, false)
+			.Count(node => node is Control control
+				&& control.IsVisibleInTree()
+				&& node.Name.ToString() is "CaveBackground" or "EnemyArt" or "EventPortrait" or "PKeyButtonIcon" or "PKeyTouchFlashOverlay");
 
 	public int SceneAuthoredStaticTextureCountForSmokeTest => _sceneAuthoredStaticTextureCount;
 
@@ -902,8 +911,6 @@ public partial class BattleHud : Control
 	public int DebugCommandButtonCountForSmokeTest => _debugCommandButtons.Count;
 
 	public string DebugCommandStatusForSmokeTest => _debugCommandStatus?.Text ?? string.Empty;
-
-	public string VisibleEnemyTexturePathsForSmokeTest => string.Join("|", _visibleEnemyTexturePaths);
 
 	public event Action ReturnToMenuRequested = delegate { };
 
@@ -1524,13 +1531,13 @@ public partial class BattleHud : Control
 		Theme = ResourceLoader.Load<Theme>("res://ui/common/default_theme.tres");
 		_sceneAuthoredStaticTextureCount = 0;
 
-		_activeBackgroundPath = GetBackgroundResource("region.scorching_cavern");
-		_backgroundTexture = GetRequiredNode<TextureRect>(BackgroundTexturePath);
+		_activeBackgroundVisualId = "region.scorching_cavern";
+		_backgroundVisual = GetRequiredNode<CodeDrawnPresentationPlaceholder>(BackgroundTexturePath);
 		_lowHealthEdge = GetRequiredNode<ColorRect>(LowHealthEdgePath);
 		_heatEdge = GetRequiredNode<ColorRect>(HeatEdgePath);
 		_markEdge = GetRequiredNode<ColorRect>(MarkEdgePath);
 		_echoEdge = GetRequiredNode<ColorRect>(EchoEdgePath);
-		_pKeyTouchFlashOverlay = GetRequiredNode<TextureRect>(PKeyTouchFlashOverlayPathNode);
+		_pKeyTouchFlashOverlay = GetRequiredNode<CodeDrawnPresentationPlaceholder>(PKeyTouchFlashOverlayPathNode);
 		_playerDamageFlashOverlay = GetRequiredNode<ColorRect>(PlayerDamageFlashOverlayPath);
 		_rewardSelectionOverlay = GetRequiredNode<Control>(RewardSelectionOverlayPath);
 		_rewardWindow = GetRequiredNode<PanelContainer>(RewardWindowPath);
@@ -1541,7 +1548,7 @@ public partial class BattleHud : Control
 		var vertical = GetRequiredNode<VBoxContainer>(BattleHudColumnsPath);
 		var deckPreviewOverlayHost = GetRequiredNode<Control>(DeckPreviewOverlayHostPath);
 
-		if (_backgroundTexture is null
+		if (_backgroundVisual is null
 			|| _lowHealthEdge is null
 			|| _heatEdge is null
 			|| _markEdge is null
@@ -1560,20 +1567,13 @@ public partial class BattleHud : Control
 			return false;
 		}
 
-		_backgroundTexture.Texture = LoadTexture(_activeBackgroundPath);
-		_backgroundTexture.ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize;
-		_backgroundTexture.StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered;
-		_backgroundTexture.MouseFilter = MouseFilterEnum.Ignore;
+		_backgroundVisual.VisualId = _activeBackgroundVisualId;
+		_backgroundVisual.MouseFilter = MouseFilterEnum.Ignore;
 
 		_lowHealthEdge.Visible = false;
 		_heatEdge.Visible = false;
 		_markEdge.Visible = false;
 		_echoEdge.Visible = false;
-
-		if (!ConfigureSceneAuthoredTexture(_pKeyTouchFlashOverlay, new Vector2(0, 0), TextureRect.StretchModeEnum.KeepAspectCovered))
-		{
-			return false;
-		}
 
 		_pKeyTouchFlashOverlay.Visible = false;
 		_pKeyTouchFlashOverlay.Modulate = new Color(1f, 1f, 1f, 0f);
@@ -2098,12 +2098,11 @@ public partial class BattleHud : Control
 		};
 		row.AddThemeConstantOverride("separation", 18);
 
-		_eventPagePortrait = new TextureRect
+		_eventPagePortrait = new CodeDrawnPresentationPlaceholder
 		{
 			Name = "EventPortrait",
 			CustomMinimumSize = new Vector2(300, 170),
-			ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-			StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
+			Kind = CodeDrawnPresentationPlaceholder.PresentationKind.Portrait,
 			MouseFilter = MouseFilterEnum.Ignore,
 		};
 
@@ -2161,7 +2160,7 @@ public partial class BattleHud : Control
 		_endTurnControl = GetRequiredNode<EndTurnControl>(EndTurnControlPath);
 		_pKeyCluster = GetRequiredNode<VBoxContainer>(PKeyClusterPath);
 		_pKeyButton = GetRequiredNode<Button>(PKeyButtonPath);
-		_pKeyButtonIcon = GetRequiredNode<TextureRect>(PKeyButtonIconPath);
+		_pKeyButtonIcon = GetRequiredNode<CodeDrawnPresentationPlaceholder>(PKeyButtonIconPath);
 		_pKeyButtonLabel = GetRequiredNode<Label>(PKeyButtonLabelPath);
 		_pKeyHintLabel = GetRequiredNode<Label>(PKeyHintLabelPath);
 		_heartMarkLabel = GetRequiredNode<Label>(HeartMarkLabelPath);
@@ -2223,7 +2222,7 @@ public partial class BattleHud : Control
 		_pKeyButton.CustomMinimumSize = new Vector2(116, 116);
 		_pKeyButton.FocusMode = FocusModeEnum.None;
 		_pKeyButton.MouseDefaultCursorShape = CursorShape.Help;
-		_activePKeyIconPath = GetPKeyIconResource("safe");
+		_activePKeyVisualId = "safe";
 		_pKeyButton.Icon = null;
 		_pKeyButton.ExpandIcon = false;
 		_pKeyButton.AddThemeStyleboxOverride("normal", new StyleBoxEmpty());
@@ -2231,9 +2230,7 @@ public partial class BattleHud : Control
 		_pKeyButton.AddThemeStyleboxOverride("pressed", new StyleBoxEmpty());
 		_pKeyButton.AddThemeStyleboxOverride("disabled", new StyleBoxEmpty());
 		_pKeyButton.AddThemeStyleboxOverride("focus", new StyleBoxEmpty());
-		_pKeyButtonIcon.Texture = LoadTexture(_activePKeyIconPath);
-		_pKeyButtonIcon.ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize;
-		_pKeyButtonIcon.StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered;
+		_pKeyButtonIcon.VisualId = _activePKeyVisualId;
 		_pKeyButtonIcon.MouseFilter = MouseFilterEnum.Ignore;
 		_pKeyButton.Pressed += HandlePKeyMousePressed;
 		_pKeyButton.MouseEntered += () => SetFeedback(LocalizationService.Text(LocalizationKeys.BattleFeedbackPKeyMouse));
@@ -2258,7 +2255,7 @@ public partial class BattleHud : Control
 		}
 
 		_enemyPanels.Clear();
-		_visibleEnemyTexturePaths.Clear();
+		_visibleEnemyVisualIds.Clear();
 
 		var summaries = new List<string>();
 		if (snapshot.Finale.Phase == FinalePhase.Boss)
@@ -2355,7 +2352,7 @@ public partial class BattleHud : Control
 		var panel = InstantiateEnemyPanel();
 		panel.Name = nodeName;
 
-		var sprite = GetRequiredChild<TextureRect>(panel, "EnemyPresentation/EnemyArt");
+		var sprite = GetRequiredChild<CodeDrawnPresentationPlaceholder>(panel, "EnemyPresentation/EnemyArt");
 		var infoPlate = GetRequiredChild<PanelContainer>(panel, "EnemyPresentation/InfoPlate");
 		var namePlate = GetRequiredChild<PanelContainer>(panel, "EnemyPresentation/InfoPlate/InfoMargin/InfoColumn/HeaderRow");
 		var nameLabel = GetRequiredChild<Label>(panel, "EnemyPresentation/InfoPlate/InfoMargin/InfoColumn/HeaderRow/EnemyName");
@@ -2367,9 +2364,7 @@ public partial class BattleHud : Control
 		var statusLabel = GetRequiredChild<Label>(panel, "EnemyPresentation/InfoPlate/InfoMargin/InfoColumn/EnemyStatus");
 		ConfigureEnemyPanelLayout(panel, sprite, visibleEnemyCount);
 
-		sprite.Texture = LoadTexture(texturePath);
-		sprite.ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize;
-		sprite.StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered;
+		sprite.VisualId = texturePath;
 
 		ConfigureCenteredLabel(nameLabel, title, visibleEnemyCount >= 3 ? 12 : 18);
 		nameLabel.HorizontalAlignment = HorizontalAlignment.Center;
@@ -2388,7 +2383,7 @@ public partial class BattleHud : Control
 
 		_enemyRow.AddChild(panel);
 		_enemyPanels.Add(panel);
-		_visibleEnemyTexturePaths.Add(texturePath);
+		_visibleEnemyVisualIds.Add(texturePath);
 	}
 
 	private void ConfigureEnemyIntent(
@@ -2480,7 +2475,7 @@ public partial class BattleHud : Control
 		return GetEnemyInfoContentWidth(visibleEnemyCount);
 	}
 
-	private static void ConfigureEnemyPanelLayout(PanelContainer panel, TextureRect sprite, int visibleEnemyCount)
+	private static void ConfigureEnemyPanelLayout(PanelContainer panel, Control sprite, int visibleEnemyCount)
 	{
 		panel.CustomMinimumSize = GetEnemyPanelSize(visibleEnemyCount);
 		sprite.CustomMinimumSize = GetEnemyArtSize(visibleEnemyCount);
@@ -3329,11 +3324,11 @@ public partial class BattleHud : Control
 
 		var danger = GetDangerLevel(snapshot);
 		_pKeyDangerLevel = danger;
-		_activePKeyIconPath = GetPKeyIconPath(danger);
+		_activePKeyVisualId = GetPKeyIconPath(danger);
 		_pKeyButton.Text = string.Empty;
 		_pKeyButtonLabel.Text = danger >= 2 ? "P!" : "P";
 		_pKeyButton.Icon = null;
-		_pKeyButtonIcon.Texture = LoadTexture(_activePKeyIconPath);
+		_pKeyButtonIcon.VisualId = _activePKeyVisualId;
 		_pKeyButtonLabel.AddThemeColorOverride("font_color", danger > 0 ? new Color(1f, 0.72f, 0.72f) : FrostText);
 		_pKeyButton.AddThemeStyleboxOverride("normal", new StyleBoxEmpty());
 		_pKeyButton.AddThemeStyleboxOverride("hover", new StyleBoxEmpty());
@@ -3358,16 +3353,16 @@ public partial class BattleHud : Control
 
 	private void RefreshBackground(CombatSnapshot snapshot)
 	{
-		var path = GetBackgroundPath(snapshot);
-		if (string.Equals(_activeBackgroundPath, path, StringComparison.Ordinal))
+		var visualId = GetBackgroundPath(snapshot);
+		if (string.Equals(_activeBackgroundVisualId, visualId, StringComparison.Ordinal))
 		{
 			return;
 		}
 
-		_activeBackgroundPath = path;
-		if (_backgroundTexture is not null)
+		_activeBackgroundVisualId = visualId;
+		if (_backgroundVisual is not null)
 		{
-			_backgroundTexture.Texture = LoadTexture(path);
+			_backgroundVisual.VisualId = visualId;
 		}
 	}
 
@@ -3524,8 +3519,8 @@ public partial class BattleHud : Control
 
 		_eventPageTitleLabel.Text = LocalizeNameKey(snapshot.Run.NameKey);
 		_eventPageDescriptionLabel.Text = LocalizationService.Text(GetEventDescriptionKey(snapshot.Run.EventId));
-		_activeEventPageArtworkPath = GetEventArtworkPath(snapshot.Run.EventId);
-		_eventPagePortrait.Texture = LoadTexture(_activeEventPageArtworkPath);
+		_activeEventVisualId = GetEventArtworkPath(snapshot.Run.EventId);
+		_eventPagePortrait.VisualId = _activeEventVisualId;
 		LayoutEventPage();
 	}
 
@@ -5076,10 +5071,6 @@ public partial class BattleHud : Control
 			throw new InvalidOperationException($"Invalid combat art manifest: {CombatArtManifestPath}");
 		}
 
-		_backgroundResources = new Dictionary<string, string>(manifest.Backgrounds);
-		_enemyResources = new Dictionary<string, string>(manifest.Enemies);
-		_pKeyIconResources = new Dictionary<string, string>(manifest.PKeyIcons);
-		_overlayResources = new Dictionary<string, string>(manifest.Overlays);
 		_uiResources = new Dictionary<string, string>(manifest.Ui);
 		IsCombatArtManifestLoaded = true;
 	}
@@ -5098,22 +5089,14 @@ public partial class BattleHud : Control
 			using var document = JsonDocument.Parse(json);
 			var root = document.RootElement;
 
-			var backgrounds = ReadManifestCategory(root, "backgrounds");
-			var enemies = ReadManifestCategory(root, "enemies");
-			var pKeyIcons = ReadManifestCategory(root, "pKeyIcons");
-			var overlays = ReadManifestCategory(root, "overlays");
 			var ui = ReadManifestCategory(root, "ui");
 
-			if (backgrounds.Count == 0
-				|| enemies.Count == 0
-				|| pKeyIcons.Count == 0
-				|| overlays.Count == 0
-				|| ui.Count == 0)
+			if (ui.Count == 0)
 			{
 				return false;
 			}
 
-			manifest = new CombatArtResourceManifest(backgrounds, enemies, pKeyIcons, overlays, ui);
+			manifest = new CombatArtResourceManifest(ui);
 			return true;
 		}
 		catch (JsonException exception)
@@ -5161,14 +5144,6 @@ public partial class BattleHud : Control
 		return resources;
 	}
 
-	private string GetBackgroundResource(string id) => GetResource(_backgroundResources, id, "backgrounds");
-
-	private string GetEnemyResource(string id) => GetResource(_enemyResources, id, "enemies");
-
-	private string GetPKeyIconResource(string id) => GetResource(_pKeyIconResources, id, "pKeyIcons");
-
-	private string GetOverlayResource(string id) => GetResource(_overlayResources, id, "overlays");
-
 	private string GetUiResource(string id) => GetResource(_uiResources, id, "ui");
 
 	private static string GetResource(IReadOnlyDictionary<string, string> resources, string id, string categoryName)
@@ -5194,17 +5169,17 @@ public partial class BattleHud : Control
 				FinaleEndingType.Death => "ending.death",
 				_ => "region.heart_core",
 			};
-			return GetBackgroundResource(key);
+			return key;
 		}
 
 		if (snapshot.IsDeathPending)
 		{
-			return GetBackgroundResource("death_choice");
+			return "death_choice";
 		}
 
 		if (snapshot.Finale.Phase != FinalePhase.NotStarted || snapshot.Run.Region == RunRegion.HeartCore)
 		{
-			return GetBackgroundResource("region.heart_core");
+			return "region.heart_core";
 		}
 
 		if (snapshot.Run.EncounterType == RunEncounterType.Event)
@@ -5218,7 +5193,7 @@ public partial class BattleHud : Control
 			};
 			return string.IsNullOrWhiteSpace(key)
 				? GetRegionBackgroundPath(snapshot.Run.Region)
-				: GetBackgroundResource(key);
+				: key;
 		}
 
 		return GetRegionBackgroundPath(snapshot.Run.Region);
@@ -5235,7 +5210,7 @@ public partial class BattleHud : Control
 		};
 		return string.IsNullOrWhiteSpace(key)
 			? GetRegionBackgroundPath(_snapshot?.Run.Region ?? RunRegion.ShallowMine)
-			: GetBackgroundResource(key);
+			: key;
 	}
 
 	private static string GetEventDescriptionKey(RunEventId eventId)
@@ -5258,7 +5233,7 @@ public partial class BattleHud : Control
 			RunRegion.HeartCore => "region.heart_core",
 			_ => "region.scorching_cavern",
 		};
-		return GetBackgroundResource(key);
+		return key;
 	}
 
 	private string GetEnemyTexturePath(EnemyCombatSnapshot enemy, CombatSnapshot snapshot)
@@ -5275,38 +5250,38 @@ public partial class BattleHud : Control
 			|| ContainsIgnoreCase(enemy.Id, EnemyIds.HeatRockWorm)
 			|| ContainsIgnoreCase(enemy.NameKey, EnemyIds.HeatRockWorm))
 		{
-			return GetEnemyResource(EnemyIds.HeatRockWorm);
+			return EnemyIds.HeatRockWorm;
 		}
 
 		if (string.Equals(enemy.Id, EnemyIds.CaveBat, StringComparison.Ordinal)
 			|| ContainsIgnoreCase(enemy.Id, EnemyIds.CaveBat)
 			|| ContainsIgnoreCase(enemy.NameKey, EnemyIds.CaveBat))
 		{
-			return GetEnemyResource(EnemyIds.CaveBat);
+			return EnemyIds.CaveBat;
 		}
 
 		if (string.Equals(enemy.Id, EnemyIds.StoneGolem, StringComparison.Ordinal)
 			|| ContainsIgnoreCase(enemy.Id, EnemyIds.StoneGolem)
 			|| ContainsIgnoreCase(enemy.NameKey, EnemyIds.StoneGolem))
 		{
-			return GetEnemyResource(EnemyIds.StoneGolem);
+			return EnemyIds.StoneGolem;
 		}
 
 		if (string.Equals(enemy.Id, EnemyIds.AshPriest, StringComparison.Ordinal)
 			|| ContainsIgnoreCase(enemy.Id, EnemyIds.AshPriest)
 			|| ContainsIgnoreCase(enemy.NameKey, EnemyIds.AshPriest))
 		{
-			return GetEnemyResource(EnemyIds.AshPriest);
+			return EnemyIds.AshPriest;
 		}
 
 		if (string.Equals(enemy.Id, EnemyIds.BlackIceGuard, StringComparison.Ordinal)
 			|| ContainsIgnoreCase(enemy.Id, EnemyIds.BlackIceGuard)
 			|| ContainsIgnoreCase(enemy.NameKey, EnemyIds.BlackIceGuard))
 		{
-			return GetEnemyResource(EnemyIds.BlackIceGuard);
+			return EnemyIds.BlackIceGuard;
 		}
 
-		return GetEnemyResource(enemy.Id);
+		return enemy.Id;
 	}
 
 	private string GetFinaleBossTexturePath(CombatSnapshot snapshot)
@@ -5314,7 +5289,7 @@ public partial class BattleHud : Control
 		var usePhase2 = snapshot.Finale.BossAbilities.Contains(FinaleBossAbility.SecondPhaseHeatRise)
 			|| snapshot.Finale.BossHealth * 2 <= snapshot.Finale.BossMaxHealth;
 		var key = usePhase2 ? "boss.earthcore_shadow_phase2" : "boss.earthcore_shadow";
-		return GetEnemyResource(key);
+		return key;
 	}
 
 	private string GetPKeyIconPath(int danger)
@@ -5326,7 +5301,7 @@ public partial class BattleHud : Control
 			1 => "danger",
 			_ => "safe",
 		};
-		return GetPKeyIconResource(key);
+		return key;
 	}
 
 	private static string GetBgmId(CombatSnapshot snapshot)
@@ -5843,10 +5818,6 @@ public partial class BattleHud : Control
 	}
 
 	private sealed record CombatArtResourceManifest(
-		IReadOnlyDictionary<string, string> Backgrounds,
-		IReadOnlyDictionary<string, string> Enemies,
-		IReadOnlyDictionary<string, string> PKeyIcons,
-		IReadOnlyDictionary<string, string> Overlays,
 		IReadOnlyDictionary<string, string> Ui
 	);
 

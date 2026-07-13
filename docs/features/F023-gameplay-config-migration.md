@@ -35,7 +35,7 @@
 | Core / 规则 | 读取玩法配置快照；继续拥有卡牌效果、热值、奖励、死亡、Boss 和结局裁定权。 |
 | Runtime | 启动或新局创建时选择配置源，把配置快照传入 Core；不直接改写规则。 |
 | Input | 无直接影响；InputMap 仍由 `project.godot` 管理。 |
-| Presentation / UI | 读取资源映射 manifest，使用稳定 ID 加载敌人图、背景、图标等资源；卡牌中央图区由代码根据卡牌 ID 绘制。 |
+| Presentation / UI | 读取资源映射 manifest 加载结构性 UI；背景、立绘、事件、结局、P 键和卡牌中央图区按稳定 ID 由代码绘制。 |
 | Audio | 音频 ID 到 BGM / SFX / UI 资源路径的映射迁出 `AudioManager` 的硬编码表。 |
 | 资源 / 配置 | 新增 gameplay data 与 presentation manifest；保留 schema version、默认值和校验规则。 |
 | 工具 / 文档 | 新增配置清单、schema 说明、迁移顺序和最小验证策略。 |
@@ -46,7 +46,7 @@
 |---|---|---|---|---|
 | 用户偏好 | Godot 本机用户配置 | `user://settings.json`，源码契约在 `game/config/UserSettings.cs` | 音量、窗口、分辨率、语言 | 玩法数值、卡牌、敌人、存档、资源路径 |
 | 玩法数据 | Core 可消费数据 | `assets/data/gameplay/*.json` 或等价只读数据源；C# 类型在 `core/config/` | 卡牌定义、卡池、敌人定义、下潜脚本、奖励/商店价格、热值阈值 | Godot Node、Texture、AudioStream、UI 布局 |
-| 表现资源映射 | Godot 表现层 | `assets/data/presentation/*.json` | 音频 ID、敌人图、背景、图标、UI 装饰资源路径 | 规则数值、伤害公式、奖励判定、代码绘制的卡牌中央占位 |
+| 表现资源映射 | Godot 表现层 | `assets/data/presentation/*.json` | 音频 ID、状态条、卡框、意图等结构性 UI 资源路径 | 规则数值、奖励判定和代码绘制的插画占位 |
 | 工程配置 | Godot 工程 | `project.godot`、`export_presets.cfg`、`.tres` | 继续由 Godot 管理 | 不迁入 gameplay config |
 
 ## 当前优先迁移清单
@@ -54,7 +54,7 @@
 | 优先级 | 当前位置 | 迁移目标 | 原因 | 推荐验证 |
 |---|---|---|---|---|
 | 1 | `game/audio/AudioManager.cs` 的 BGM / SFX / UI 资源表 | `assets/data/presentation/audio_manifest.json` | 表现层映射，风险低，便于资源替换和缺失检查 | 音频 smoke，缺失资源检查 |
-| 2 | `ui/combat/BattleHud.cs` 的背景、敌人图、图标路径 | `assets/data/presentation/combat_art_manifest.json` | 表现层图片资源集中管理，避免 HUD 文件继续膨胀；卡牌中央图区不再使用图片路径 | 战斗 HUD smoke / 手动截图检查 |
+| 2 | `ui/combat/BattleHud.cs` 的结构性 UI 图片路径 | `assets/data/presentation/combat_art_manifest.json` | 集中管理仍需加载的状态条、卡框和意图资源；插画型表现不再使用图片路径 | 战斗 HUD smoke / 手动截图检查 |
 | 3 | `core/combat/CardCatalog.cs` 的卡牌定义、卡池和标签 | `assets/data/gameplay/cards.json` + Core typed catalog | 调数频繁，奖励、商店、UI 都依赖稳定定义 | Core 测试：卡牌定义、卡池、效果分派一致 |
 | 4 | `core/combat/CombatStarter.cs` 的玩家/敌人基础数值 | `assets/data/gameplay/enemies.json` 和 `player.json` | 敌人内容扩展需要数据化 | Core 测试：默认战斗、敌人创建、快照 |
 | 5 | `core/combat/RunState.cs` 的 9 层下潜脚本 | `assets/data/gameplay/run_script.json` | 后续调层级、事件、Boss 入口更直观 | Core 测试：层级顺序、事件/敌人 ID、终局入口 |
@@ -147,7 +147,7 @@ game/
 ## 实现交接提示
 
 1. 第一刀已完成 `audio_manifest`：`AudioManager` 读取 `assets/data/presentation/audio_manifest.json` 作为唯一默认音频资源映射。
-2. 第二刀已完成 `combat_art_manifest`：`BattleHud` 读取 `assets/data/presentation/combat_art_manifest.json` 作为默认 HUD 图片资源映射；卡牌中央图区后续改为代码绘制，不改 Core 规则。
+2. 第二刀已完成 `combat_art_manifest`：`BattleHud` 读取它作为结构性 UI 图片映射；背景、立绘、事件、结局、P 键和卡牌中央图区后续改为代码绘制，不改 Core 规则。
 3. 第三刀已完成 `cards.json`：`CardCatalog` 读取 `assets/data/gameplay/cards.json`，保留 `CardCatalog.Get(id)`、`All`、`NormalCardIds`、`InitialCardIds`、`RewardNormalCardIds` 和 `ShopNormalCardIds` 等旧公开入口。
 4. 第四刀已完成 `player.json` / `enemies.json`：`CombatStarter` 读取 `assets/data/gameplay/player.json` 和 `assets/data/gameplay/enemies.json`，保留 `StartDefault`、`CreateEnemy(id)` 和 `OpeningHandSize` 等旧公开入口。
 5. 第五刀已完成 `run_script.json`：`RunState` 读取 `assets/data/gameplay/run_script.json`，保留 `CreateDefault()`、`CreateDefaultScript()`、`CurrentEncounter` 和 `Script` 等旧公开入口。

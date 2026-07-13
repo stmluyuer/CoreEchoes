@@ -4,8 +4,7 @@
 [ext_resource type="Theme" path="res://ui/common/default_theme.tres" id="2_theme"]
 [ext_resource type="Script" uid="uid://bwfv73eg0c2r" path="res://ui/common/GameButton.cs" id="4_button"]
 [ext_resource type="Script" uid="uid://ohgqf2cjra31" path="res://ui/common/RippleButton.cs" id="5_ripple"]
-[ext_resource type="Texture2D" uid="uid://byiwdy1dn3o27" path="res://assets/ui/placeholders/generated/ui/title_core_echoes.png" id="6_title"]
-[ext_resource type="Texture2D" path="res://assets/ui/placeholders/generated/backgrounds/main_menu_earthcore_no_letter.png" id="7_background"]
+[ext_resource type="Script" path="res://ui/common/CodeDrawnPresentationPlaceholder.cs" id="6_code_visual"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_menu_panel"]
 content_margin_left = 30.0
@@ -111,7 +110,7 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.005, 0.007, 0.01, 1)
 
-[node name="BackgroundArt" type="TextureRect" parent="." unique_id=2026070501]
+[node name="BackgroundArt" type="Control" parent="." unique_id=2026070501]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -119,9 +118,8 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("7_background")
-expand_mode = 1
-stretch_mode = 6
+script = ExtResource("6_code_visual")
+VisualId = "main_menu"
 
 [node name="BackgroundShade" type="ColorRect" parent="." unique_id=2026070502]
 layout_mode = 1
@@ -171,14 +169,19 @@ layout_mode = 2
 theme_override_constants/separation = 16
 alignment = 1
 
-[node name="TitleArt" type="TextureRect" parent="CenterPanel/Margin/VBox" unique_id=1949212896]
+[node name="TitleArt" type="Label" parent="CenterPanel/Margin/VBox" unique_id=1949212896]
 custom_minimum_size = Vector2(330, 86)
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
-texture = ExtResource("6_title")
-expand_mode = 1
-stretch_mode = 5
+theme_override_colors/font_color = Color(0.72, 0.95, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0.08, 0.12, 0.9)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 3
+theme_override_font_sizes/font_size = 34
+text = "地心回响\nCORE ECHOES"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="TitleLabel" type="Label" parent="CenterPanel/Margin/VBox" unique_id=1182985597]
 visible = false

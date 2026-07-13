@@ -4,11 +4,9 @@
 [ext_resource type="Texture2D" uid="uid://kghs4h4d0sfj" path="res://assets/ui/placeholders/generated/ui/bar_health.png" id="2_health_bar"]
 [ext_resource type="Texture2D" uid="uid://bdakm1fiorhws" path="res://assets/ui/placeholders/generated/ui/bar_shield.png" id="3_shield_bar"]
 [ext_resource type="Texture2D" uid="uid://sj6jvu1yy3tv" path="res://assets/ui/placeholders/generated/ui/bar_heat.png" id="4_heat_bar"]
-[ext_resource type="Texture2D" uid="uid://dgg7m6x8822r8" path="res://assets/ui/placeholders/generated/overlays/p_key_touch_flash_overlay.png" id="5_p_key_touch_flash"]
-[ext_resource type="Texture2D" uid="uid://cay8g6wkwnert" path="res://assets/ui/placeholders/generated/backgrounds/background_shallow_mine.png" id="7_shallow_mine"]
+[ext_resource type="Script" path="res://ui/common/CodeDrawnPresentationPlaceholder.cs" id="5_code_visual"]
 [ext_resource type="PackedScene" uid="uid://dhwy7fbu64tee" path="res://ui/combat/enemy_panel.tscn" id="8_enemy_panel"]
 [ext_resource type="PackedScene" uid="uid://cs8jx5wsnvot" path="res://ui/combat/hand_card_button.tscn" id="9_hand_card"]
-[ext_resource type="Texture2D" uid="uid://buspfwwrw8pd5" path="res://assets/ui/placeholders/generated/icons/p_key_safe.png" id="10_p_key_safe"]
 [ext_resource type="PackedScene" path="res://ui/combat/end_turn_control.tscn" id="11_end_turn_control"]
 [ext_resource type="Texture2D" uid="uid://cd1urxpectxo" path="res://assets/ui/combat/action_point_hourglass.svg" id="12_action_hourglass"]
 
@@ -23,7 +21,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_battle_hud")
 
-[node name="CaveBackground" type="TextureRect" parent="." unique_id=129741701]
+[node name="CaveBackground" type="Control" parent="." unique_id=129741701]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -31,9 +29,8 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("7_shallow_mine")
-expand_mode = 1
-stretch_mode = 6
+script = ExtResource("5_code_visual")
+VisualId = "region.shallow_mine"
 
 [node name="Dimmer" type="ColorRect" parent="." unique_id=1317694378]
 layout_mode = 1
@@ -89,7 +86,7 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.12, 0.55, 0.86, 0.13)
 
-[node name="PKeyTouchFlashOverlay" type="TextureRect" parent="." unique_id=1803144799]
+[node name="PKeyTouchFlashOverlay" type="Control" parent="." unique_id=1803144799]
 visible = false
 modulate = Color(1, 1, 1, 0)
 layout_mode = 1
@@ -99,9 +96,9 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("5_p_key_touch_flash")
-expand_mode = 1
-stretch_mode = 6
+script = ExtResource("5_code_visual")
+Kind = 3
+VisualId = "p_key_touch_flash"
 
 [node name="BattleHudRoot" type="MarginContainer" parent="." unique_id=144957780]
 layout_mode = 1
@@ -378,7 +375,7 @@ tooltip_text = "仅键盘 P"
 focus_mode = 0
 mouse_default_cursor_shape = 2
 
-[node name="PKeyButtonIcon" type="TextureRect" parent="PKeyDock/PKeyCluster/PKeyButton" unique_id=300001106]
+[node name="PKeyButtonIcon" type="Control" parent="PKeyDock/PKeyCluster/PKeyButton" unique_id=300001106]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -386,9 +383,9 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("10_p_key_safe")
-expand_mode = 1
-stretch_mode = 5
+script = ExtResource("5_code_visual")
+Kind = 2
+VisualId = "safe"
 
 [node name="PKeyButtonLabel" type="Label" parent="PKeyDock/PKeyCluster/PKeyButton" unique_id=300001105]
 layout_mode = 1

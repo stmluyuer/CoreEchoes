@@ -20,12 +20,9 @@ public partial class CombatValidationController : Control
 	private static readonly Vector2 DefaultStatusLabelSize = new(220, 48);
 	private static readonly Vector2 CompactStatusLabelSize = new(156, 42);
 	private const string DefaultThemePath = "res://ui/common/default_theme.tres";
-	private const string BackgroundTexturePath = "res://assets/ui/placeholders/combat/battle_cave_background_placeholder.png";
-	private const string PlayerTexturePath = "res://assets/ui/placeholders/combat/player_explorer_placeholder.png";
-	private const string EnemyTexturePath = "res://assets/ui/placeholders/combat/enemy_heat_rock_worm_placeholder.png";
 	private readonly CombatRuntime _runtime = new();
 	private readonly List<PanelContainer> _actorPanels = new();
-	private readonly List<TextureRect> _actorPortraits = new();
+	private readonly List<CodeDrawnPresentationPlaceholder> _actorPortraits = new();
 	private readonly Dictionary<string, string> _cardNames = new()
 	{
 		[CardIds.IceBlade] = "Ice Blade",
@@ -107,6 +104,8 @@ public partial class CombatValidationController : Control
 	/// 当前手牌中仍绑定为 TextureRect 的卡图数量。
 	/// </summary>
 	public int HandTextureArtworkCount => CountNamedDescendantsOfType<TextureRect>(_handGrid, "CardArt");
+	public int CodeDrawnBackdropCount => CountPlaceholders(CodeDrawnPresentationPlaceholder.PresentationKind.Backdrop);
+	public int CodeDrawnPortraitCount => CountPlaceholders(CodeDrawnPresentationPlaceholder.PresentationKind.Portrait);
 
 	/// <summary>
 	/// 玩家状态文本，供 Godot 冒烟验证读取。
@@ -553,11 +552,11 @@ public partial class CombatValidationController : Control
 
 	private void AddBackground()
 	{
-		var background = new TextureRect
+		var background = new CodeDrawnPresentationPlaceholder
 		{
-			ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-			StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
-			Texture = ResourceLoader.Load<Texture2D>(BackgroundTexturePath),
+			Name = "CodeDrawnBackground",
+			Kind = CodeDrawnPresentationPlaceholder.PresentationKind.Backdrop,
+			VisualId = "validation.cave",
 			Modulate = new Color(0.42f, 0.46f, 0.54f, 1.0f)
 		};
 		FillRect(background);
@@ -806,19 +805,19 @@ public partial class CombatValidationController : Control
 
 		_combatRow.AddChild(CreateActorPanel(
 			"Explorer",
-			PlayerTexturePath,
+			"player.explorer",
 			out _playerStatusLabel
 		));
 		_enemyTargetPanel = CreateActorPanel(
 			"Heat Rock Worm",
-			EnemyTexturePath,
+			EnemyIds.HeatRockWorm,
 			out _enemyStatusLabel
 		);
 		_enemyTargetPanel.Name = "EnemyTarget";
 		_combatRow.AddChild(_enemyTargetPanel);
 	}
 
-	private Control CreateActorPanel(string title, string texturePath, out Label statusLabel)
+	private Control CreateActorPanel(string title, string visualId, out Label statusLabel)
 	{
 		var panel = new PanelContainer
 		{
@@ -839,12 +838,12 @@ public partial class CombatValidationController : Control
 		row.AddThemeConstantOverride("separation", 12);
 		margin.AddChild(row);
 
-		var portrait = new TextureRect
+		var portrait = new CodeDrawnPresentationPlaceholder
 		{
+			Name = "ActorPortrait",
 			CustomMinimumSize = new Vector2(96, 96),
-			ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-			StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-			Texture = ResourceLoader.Load<Texture2D>(texturePath)
+			Kind = CodeDrawnPresentationPlaceholder.PresentationKind.Portrait,
+			VisualId = visualId,
 		};
 		_actorPortraits.Add(portrait);
 		row.AddChild(portrait);
@@ -1754,5 +1753,11 @@ public partial class CombatValidationController : Control
 		}
 
 		return count;
+	}
+
+	private int CountPlaceholders(CodeDrawnPresentationPlaceholder.PresentationKind kind)
+	{
+		return FindChildren("*", string.Empty, true, false)
+			.Count(node => node is CodeDrawnPresentationPlaceholder placeholder && placeholder.Kind == kind);
 	}
 }

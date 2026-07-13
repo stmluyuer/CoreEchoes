@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dhwy7fbu64tee"]
 
-[ext_resource type="Texture2D" uid="uid://b27k1ch3aar7c" path="res://assets/ui/placeholders/generated/enemies/enemy_heat_rock_worm_v2_256.png" id="1_heat_rock_worm"]
+[ext_resource type="Script" path="res://ui/common/CodeDrawnPresentationPlaceholder.cs" id="1_code_visual"]
 [ext_resource type="Texture2D" uid="uid://dv4qakg7txr5p" path="res://assets/ui/placeholders/generated/ui/intent_attack.png" id="2_intent_attack"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_enemy_root"]
@@ -89,7 +89,7 @@ vertical_alignment = 1
 clip_text = true
 text_overrun_behavior = 3
 
-[node name="EnemyArt" type="TextureRect" parent="EnemyPresentation" unique_id=859193967]
+[node name="EnemyArt" type="Control" parent="EnemyPresentation" unique_id=859193967]
 custom_minimum_size = Vector2(330, 210)
 layout_mode = 1
 anchors_preset = 10
@@ -100,9 +100,9 @@ offset_right = -8.0
 offset_bottom = 198.0
 grow_horizontal = 2
 mouse_filter = 2
-texture = ExtResource("1_heat_rock_worm")
-expand_mode = 1
-stretch_mode = 5
+script = ExtResource("1_code_visual")
+Kind = 1
+VisualId = "heat_rock_worm"
 
 [node name="InfoPlate" type="PanelContainer" parent="EnemyPresentation" unique_id=312744211]
 custom_minimum_size = Vector2(0, 80)

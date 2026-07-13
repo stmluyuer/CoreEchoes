@@ -1,36 +1,5 @@
 {
   "schemaVersion": 1,
-  "backgrounds": {
-    "region.shallow_mine": "res://assets/ui/placeholders/generated/backgrounds/background_shallow_mine.png",
-    "region.scorching_cavern": "res://assets/ui/placeholders/generated/backgrounds/background_red_cavern.png",
-    "region.heart_core": "res://assets/ui/placeholders/generated/backgrounds/background_earthcore.png",
-    "death_choice": "res://assets/ui/placeholders/generated/backgrounds/background_death_choice.png",
-    "event.cracked_supply_chest": "res://assets/ui/placeholders/generated/events/event_supply_box.png",
-    "event.trapped_explorer": "res://assets/ui/placeholders/generated/events/event_trapped_explorer.png",
-    "event.silent_altar": "res://assets/ui/placeholders/generated/events/event_silent_altar.png",
-    "ending.death": "res://assets/ui/placeholders/generated/endings/ending_death.png",
-    "ending.incomplete_truth": "res://assets/ui/placeholders/generated/endings/ending_incomplete_truth.png",
-    "ending.true": "res://assets/ui/placeholders/generated/endings/ending_true_ending.png"
-  },
-  "enemies": {
-    "heat_rock_worm": "res://assets/ui/placeholders/generated/enemies/enemy_heat_rock_worm_v2_256.png",
-    "cave_bat": "res://assets/ui/placeholders/generated/enemies/enemy_cave_bat_256.png",
-    "stone_golem": "res://assets/ui/placeholders/generated/enemies/enemy_stone_golem_320.png",
-    "ash_priest": "res://assets/ui/placeholders/generated/enemies/enemy_ash_priest_320.png",
-    "black_ice_guard": "res://assets/ui/placeholders/generated/enemies/enemy_black_ice_guard_384.png",
-    "echo_trial": "res://assets/ui/placeholders/generated/enemies/boss_earthcore_shadow_phase2_512.png",
-    "boss.earthcore_shadow": "res://assets/ui/placeholders/generated/enemies/boss_earthcore_shadow_512.png",
-    "boss.earthcore_shadow_phase2": "res://assets/ui/placeholders/generated/enemies/boss_earthcore_shadow_phase2_512.png"
-  },
-  "pKeyIcons": {
-    "safe": "res://assets/ui/placeholders/generated/icons/p_key_safe.png",
-    "danger": "res://assets/ui/placeholders/generated/icons/p_key_danger.png",
-    "high_risk": "res://assets/ui/placeholders/generated/icons/p_key_high_risk.png",
-    "near_death": "res://assets/ui/placeholders/generated/icons/p_key_near_death.png"
-  },
-  "overlays": {
-    "p_key_touch_flash": "res://assets/ui/placeholders/generated/overlays/p_key_touch_flash_overlay.png"
-  },
   "ui": {
     "bar_health": "res://assets/ui/placeholders/generated/ui/bar_health.png",
     "bar_shield": "res://assets/ui/placeholders/generated/ui/bar_shield.png",

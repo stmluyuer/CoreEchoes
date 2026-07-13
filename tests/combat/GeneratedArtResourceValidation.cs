@@ -10,6 +10,16 @@ public partial class GeneratedArtResourceValidation : Node
 {
     private const string GeneratedArtRoot = "res://assets/ui/placeholders/generated";
     private const string RemovedGeneratedCardArtRoot = "res://assets/ui/placeholders/generated/cards";
+    private static readonly string[] RemovedIllustrationRoots =
+    [
+        "res://assets/ui/placeholders/generated/backgrounds",
+        "res://assets/ui/placeholders/generated/characters",
+        "res://assets/ui/placeholders/generated/endings",
+        "res://assets/ui/placeholders/generated/enemies",
+        "res://assets/ui/placeholders/generated/events",
+        "res://assets/ui/placeholders/generated/icons",
+        "res://assets/ui/placeholders/generated/overlays",
+    ];
     private const string ResultFileName = "generated_art_resource_validation_result.txt";
 
     public override void _Ready()
@@ -33,11 +43,15 @@ public partial class GeneratedArtResourceValidation : Node
     {
         var paths = new List<string>();
         CollectPngPaths(GeneratedArtRoot, paths);
-        Assert(paths.Count >= 80, $"Expected at least 80 non-card generated PNG assets, found {paths.Count}.");
+        Assert(paths.Count >= 45, $"Expected at least 45 retained generated PNG assets, found {paths.Count}.");
         Assert(
             !DirAccess.DirExistsAbsolute(RemovedGeneratedCardArtRoot),
             "Generated card artwork directory should stay removed while card faces use code placeholders."
         );
+        foreach (var removedRoot in RemovedIllustrationRoots)
+        {
+            Assert(!DirAccess.DirExistsAbsolute(removedRoot), $"Illustration directory should stay removed: {removedRoot}");
+        }
 
         foreach (var path in paths)
         {
