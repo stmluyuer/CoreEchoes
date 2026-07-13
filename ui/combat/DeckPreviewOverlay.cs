@@ -85,7 +85,6 @@ public partial class DeckPreviewOverlay : Control
 	private readonly Dictionary<DeckPreviewSort, Button> _sortButtons = new();
 	private IReadOnlyList<DeckCardSnapshot> _deck = Array.Empty<DeckCardSnapshot>();
 	private List<DeckPreviewCard> _visibleCards = [];
-	private Dictionary<string, string> _cardResources = new();
 	private Dictionary<string, string> _uiResources = new();
 	private DeckPreviewContext _context = DeckPreviewContext.Deck;
 	private bool _showUpgradePreview;
@@ -745,17 +744,14 @@ public partial class DeckPreviewOverlay : Control
 		var column = GetRequiredChild<Control>(button, "CardContentMargin/CardContent");
 		column.MouseFilter = MouseFilterEnum.Ignore;
 
-		var art = GetRequiredChild<TextureRect>(button, "CardContentMargin/CardContent/CardArt");
+		var art = GetRequiredChild<CardArtPlaceholder>(button, "CardContentMargin/CardContent/CardArt");
 		var title = GetRequiredChild<Label>(button, "CardContentMargin/CardContent/CardTitle");
 		var cost = GetRequiredChild<Label>(button, "CardContentMargin/CardContent/CardCost");
 		var effectText = GetRequiredChild<Label>(button, "CardContentMargin/CardContent/CardEffectText");
 
-		art.Texture = LoadCardTexture(card.CardId);
-		art.ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize;
-		art.StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered;
 		art.CustomMinimumSize = PreviewCardArtSize;
 		art.MouseFilter = MouseFilterEnum.Ignore;
-		art.SetMeta("card_id", card.CardId);
+		art.CardId = card.CardId;
 		CardVisualEffects.ApplyCardArtMaterial(art, card.CardId, nameof(DeckPreviewOverlay));
 
 		ConfigureCenteredLabel(title, Localize(card.NameKey), 18);
@@ -1149,7 +1145,6 @@ public partial class DeckPreviewOverlay : Control
 			return;
 		}
 
-		_cardResources = new Dictionary<string, string>(manifest.Cards);
 		_uiResources = new Dictionary<string, string>(manifest.Ui);
 		_isCombatArtManifestLoaded = true;
 	}
@@ -1167,15 +1162,14 @@ public partial class DeckPreviewOverlay : Control
 		{
 			using var document = JsonDocument.Parse(json);
 			var root = document.RootElement;
-			var cards = ReadManifestCategory(root, "cards");
 			var ui = ReadManifestCategory(root, "ui");
 
-			if (cards.Count == 0 || ui.Count == 0)
+			if (ui.Count == 0)
 			{
 				return false;
 			}
 
-			manifest = new CombatArtResourceManifest(cards, ui);
+			manifest = new CombatArtResourceManifest(ui);
 			return true;
 		}
 		catch (JsonException exception)
@@ -1218,11 +1212,6 @@ public partial class DeckPreviewOverlay : Control
 		}
 
 		return resources;
-	}
-
-	private Texture2D LoadCardTexture(string cardId)
-	{
-		return LoadTexture(GetResource(_cardResources, cardId, "cards"));
 	}
 
 	private string GetCardFramePath(string cardId)
@@ -1303,7 +1292,6 @@ public partial class DeckPreviewOverlay : Control
 	}
 
 	private sealed record CombatArtResourceManifest(
-		IReadOnlyDictionary<string, string> Cards,
 		IReadOnlyDictionary<string, string> Ui
 	);
 

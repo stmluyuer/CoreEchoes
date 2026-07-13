@@ -21,7 +21,7 @@ public static class PresentationManifestValidator
         );
         ValidateManifest(
             BattleHud.CombatArtManifestPath,
-            new[] { "backgrounds", "enemies", "cards", "pKeyIcons", "overlays", "ui" },
+            new[] { "backgrounds", "enemies", "pKeyIcons", "overlays", "ui" },
             issues
         );
         return new PresentationManifestValidationResult(issues);

@@ -4,7 +4,7 @@
 
 ## 使用原则
 
-- 文件命名使用 `snake_case`，按用途放入 `backgrounds/`、`cards/`、`characters/`、`effects/`、`endings/`、`enemies/`、`events/`、`icons/`、`layouts/`、`overlays/`、`promo/`、`ui/` 和 `raw/`。
+- 文件命名使用 `snake_case`，按用途放入 `backgrounds/`、`characters/`、`effects/`、`endings/`、`enemies/`、`events/`、`icons/`、`layouts/`、`overlays/`、`promo/`、`ui/` 和 `raw/`。
 - `raw/` 保留生成器原始输出或资产表原图，方便后续重新裁切、抠图或替换。
 - 非 `raw/` 目录里的 PNG 是当前建议在游戏中引用的占位版本。
 - 除 `ui/title_core_echoes.png` 这个主菜单标题字占位外，图片内不烘入中文、英文、数值或按钮文案；这些内容继续交给 UI 文本和本地化系统。
@@ -80,14 +80,6 @@
 - `ui/icon_frozen.png`：冻结状态图标。
 - `ui/title_core_echoes.png`：主菜单标题字占位。
 - `ui/ui_asset_sheet.png`：UI 基础件整表，主要用于预览或重新裁切。
-
-### 卡牌图标
-
-- `cards/card_icons_sheet.png`：16 格卡牌图标整表。
-- `cards/card_frost_slash.png`、`cards/card_shatter_ice.png`、`cards/card_frost_armor.png`、`cards/card_cold_entanglement.png`、`cards/card_cold_surge.png`、`cards/card_frozen_blood.png`、`cards/card_steady_descent.png`、`cards/card_recenter_breath.png`：8 张普通卡补充图标。
-- `cards/card_heart_claw.png`、`cards/card_black_blood_return.png`、`cards/card_borrowed_cold.png`、`cards/card_echo_trade.png`：4 张暗黑卡图标。
-- `cards/card_calm_echo.png`、`cards/card_guard_heart.png`、`cards/card_surface_memory.png`：3 张回响卡图标。
-- `cards/card_universal_echo.png`：备用回响 / 冷色通用图标。
 
 ### 布局、遮罩与宣传
 

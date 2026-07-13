@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://cs8jx5wsnvot"]
 
 [ext_resource type="Texture2D" uid="uid://br0t57xkoh4hg" path="res://assets/ui/cards/ice_defense_card_frame_transparent.png" id="1_card_frame"]
-[ext_resource type="Texture2D" uid="uid://b8oo4sbfjbhr3" path="res://assets/ui/placeholders/generated/cards/card_ice_shield_emblem.png" id="2_ice_shield"]
+[ext_resource type="Script" path="res://ui/combat/CardArtPlaceholder.cs" id="2_card_art_placeholder"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_button"]
 
@@ -102,7 +102,7 @@ offset_bottom = 115.0
 mouse_filter = 2
 color = Color(0.29, 0.93, 1, 0.82)
 
-[node name="CardArt" type="TextureRect" parent="CardContentMargin/CardContent" unique_id=515871877]
+[node name="CardArt" type="Control" parent="CardContentMargin/CardContent" unique_id=515871877]
 custom_minimum_size = Vector2(82, 74)
 layout_mode = 0
 offset_left = 8.0
@@ -110,9 +110,7 @@ offset_top = 25.0
 offset_right = 90.0
 offset_bottom = 99.0
 mouse_filter = 2
-texture = ExtResource("2_ice_shield")
-expand_mode = 1
-stretch_mode = 5
+script = ExtResource("2_card_art_placeholder")
 
 [node name="CardTitle" type="Label" parent="CardContentMargin/CardContent" unique_id=1148184990]
 layout_mode = 0

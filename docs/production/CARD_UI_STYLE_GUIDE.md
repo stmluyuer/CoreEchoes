@@ -2,6 +2,8 @@
 
 本文档记录当前冰系防御卡“冰盾”的卡牌视觉结构，用于后续卡框、卡图、切图、生成图和 Godot UI 叠层制作。这里描述的是表现层规范，不改变卡牌费用、效果、热值、目标类型或任何 Core 规则。
 
+当前实现已移除中央卡图图片，改由 `ui/combat/CardArtPlaceholder.cs` 按卡牌 ID 绘制颜色、几何符号和缩写；下述中央卡图规范保留为未来正式美术接入参考。卡框仍继续使用图片资源。
+
 当前项目内的卡框绿幕资产：
 
 - `assets/ui/cards/ice_defense_card_frame_chromakey.png`

@@ -147,7 +147,6 @@ public partial class BattleHud : Control
 	private readonly List<string> _visibleEnemyTexturePaths = new();
 	private Dictionary<string, string> _backgroundResources = new();
 	private Dictionary<string, string> _enemyResources = new();
-	private Dictionary<string, string> _cardResources = new();
 	private Dictionary<string, string> _pKeyIconResources = new();
 	private Dictionary<string, string> _overlayResources = new();
 	private Dictionary<string, string> _uiResources = new();
@@ -428,6 +427,12 @@ public partial class BattleHud : Control
 	public bool FeedbackVisibleForSmokeTest => _feedbackLabel?.Visible ?? false;
 
 	public int HandCardCount => _cardButtons.Count;
+	public int VisibleCodeDrawnCardPlaceholderCountForSmokeTest =>
+		FindChildren("CardArt", string.Empty, true, false)
+			.Count(node => node is CardArtPlaceholder placeholder && placeholder.IsVisibleInTree());
+	public int VisibleCardArtworkTextureCountForSmokeTest =>
+		FindChildren("CardArt", string.Empty, true, false)
+			.Count(node => node is TextureRect texture && texture.IsVisibleInTree());
 
 	public bool EnemyPanelUsesTemplateForSmokeTest =>
 		_enemyPanels.Any(panel => panel is not null && panel.SceneFilePath == EnemyPanelScenePath);
@@ -3219,17 +3224,14 @@ public partial class BattleHud : Control
 
 		var column = GetRequiredChild<Control>(button, "CardContentMargin/CardContent");
 		column.MouseFilter = MouseFilterEnum.Ignore;
-		var art = GetRequiredChild<TextureRect>(button, "CardContentMargin/CardContent/CardArt");
+		var art = GetRequiredChild<CardArtPlaceholder>(button, "CardContentMargin/CardContent/CardArt");
 		var title = GetRequiredChild<Label>(button, "CardContentMargin/CardContent/CardTitle");
 		var cost = GetRequiredChild<Label>(button, "CardContentMargin/CardContent/CardCost");
 		var effectText = GetRequiredChild<Label>(button, "CardContentMargin/CardContent/CardEffectText");
 
-		art.Texture = LoadCardTexture(card.CardId);
-		art.ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize;
-		art.StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered;
 		art.CustomMinimumSize = new Vector2(82, 74);
 		art.MouseFilter = MouseFilterEnum.Ignore;
-		art.SetMeta("card_id", card.CardId);
+		art.CardId = card.CardId;
 		CardVisualEffects.ApplyCardArtMaterial(art, card.CardId, nameof(BattleHud));
 		ConfigureCenteredLabel(title, LocalizeNameKey(card.NameKey), 14);
 		ConfigureCenteredLabel(cost, FormatHandCardCost(card.Cost), 17);
@@ -3239,7 +3241,7 @@ public partial class BattleHud : Control
 
 	private static bool IsStillnessEchoCardWithDissolveMaterial(Button button)
 	{
-		var art = button?.GetNodeOrNull<TextureRect>("CardContentMargin/CardContent/CardArt");
+		var art = button?.GetNodeOrNull<CardArtPlaceholder>("CardContentMargin/CardContent/CardArt");
 		return art is not null
 			&& string.Equals(art.GetMeta("card_id").AsString(), CardIds.StillnessEcho, StringComparison.Ordinal)
 			&& CardVisualEffects.UsesDissolveMaterial(art);
@@ -5076,7 +5078,6 @@ public partial class BattleHud : Control
 
 		_backgroundResources = new Dictionary<string, string>(manifest.Backgrounds);
 		_enemyResources = new Dictionary<string, string>(manifest.Enemies);
-		_cardResources = new Dictionary<string, string>(manifest.Cards);
 		_pKeyIconResources = new Dictionary<string, string>(manifest.PKeyIcons);
 		_overlayResources = new Dictionary<string, string>(manifest.Overlays);
 		_uiResources = new Dictionary<string, string>(manifest.Ui);
@@ -5099,14 +5100,12 @@ public partial class BattleHud : Control
 
 			var backgrounds = ReadManifestCategory(root, "backgrounds");
 			var enemies = ReadManifestCategory(root, "enemies");
-			var cards = ReadManifestCategory(root, "cards");
 			var pKeyIcons = ReadManifestCategory(root, "pKeyIcons");
 			var overlays = ReadManifestCategory(root, "overlays");
 			var ui = ReadManifestCategory(root, "ui");
 
 			if (backgrounds.Count == 0
 				|| enemies.Count == 0
-				|| cards.Count == 0
 				|| pKeyIcons.Count == 0
 				|| overlays.Count == 0
 				|| ui.Count == 0)
@@ -5114,7 +5113,7 @@ public partial class BattleHud : Control
 				return false;
 			}
 
-			manifest = new CombatArtResourceManifest(backgrounds, enemies, cards, pKeyIcons, overlays, ui);
+			manifest = new CombatArtResourceManifest(backgrounds, enemies, pKeyIcons, overlays, ui);
 			return true;
 		}
 		catch (JsonException exception)
@@ -5182,11 +5181,6 @@ public partial class BattleHud : Control
 		}
 
 		throw new InvalidOperationException($"Missing combat art resource mapping: {categoryName}.{id}");
-	}
-
-	private Texture2D LoadCardTexture(string cardId)
-	{
-		return LoadTexture(GetResource(_cardResources, cardId, "cards"));
 	}
 
 	private string GetBackgroundPath(CombatSnapshot snapshot)
@@ -5851,7 +5845,6 @@ public partial class BattleHud : Control
 	private sealed record CombatArtResourceManifest(
 		IReadOnlyDictionary<string, string> Backgrounds,
 		IReadOnlyDictionary<string, string> Enemies,
-		IReadOnlyDictionary<string, string> Cards,
 		IReadOnlyDictionary<string, string> PKeyIcons,
 		IReadOnlyDictionary<string, string> Overlays,
 		IReadOnlyDictionary<string, string> Ui

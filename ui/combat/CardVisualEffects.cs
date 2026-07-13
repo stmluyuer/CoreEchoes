@@ -10,7 +10,7 @@ public static class CardVisualEffects
 {
 	public const string CardDissolveShaderPath = "res://ui/shaders/card_dissolve.gdshader";
 
-	public static void ApplyCardArtMaterial(TextureRect art, string cardId, string logSource)
+	public static void ApplyCardArtMaterial(CanvasItem art, string cardId, string logSource)
 	{
 		if (art is null)
 		{
@@ -43,7 +43,7 @@ public static class CardVisualEffects
 		art.Material = material;
 	}
 
-	public static bool UsesDissolveMaterial(TextureRect art)
+	public static bool UsesDissolveMaterial(CanvasItem art)
 	{
 		return art?.Material is ShaderMaterial material
 			&& string.Equals(material.Shader?.ResourcePath, CardDissolveShaderPath, StringComparison.Ordinal);

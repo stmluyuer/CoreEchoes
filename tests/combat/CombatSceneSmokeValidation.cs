@@ -35,9 +35,10 @@ public partial class CombatSceneSmokeValidation : Control
 
         Assert(controller.HandButtonCount > 0, "Combat scene should create hand buttons.");
         Assert(
-            controller.HandCardArtCount >= controller.HandButtonCount,
-            "Combat scene should show card artwork for every hand card."
+            controller.HandCodePlaceholderCount >= controller.HandButtonCount,
+            "Combat scene should draw a code placeholder for every hand card."
         );
+        Assert(controller.HandTextureArtworkCount == 0, "Combat scene hand cards should not bind artwork textures.");
         Assert(controller.PlayerStatusText.Contains("HP 60/60"), "Combat scene should show player health.");
         Assert(controller.EnemyStatusText.Contains("HP 24/24"), "Combat scene should show enemy health.");
         Assert(controller.EnemyStatusText.Contains("Intent attack 6"), "Combat scene should show enemy intent.");

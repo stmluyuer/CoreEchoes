@@ -71,6 +71,11 @@ public partial class BattleHudSmokeValidation : Control
         Assert(_hud.PlayerVitalBarsMatchSnapshotForSmokeTest, "HUD player vital bars should reflect the Runtime snapshot.");
         Assert(_hud.HandCardCount > 0, "HUD should create hand cards.");
         Assert(_hud.HandCardUsesTemplateForSmokeTest, "HUD hand cards should be instantiated from their PackedScene template.");
+        Assert(
+            _hud.VisibleCodeDrawnCardPlaceholderCountForSmokeTest == _hud.HandCardCount,
+            "HUD should draw one code placeholder for every visible hand card."
+        );
+        Assert(_hud.VisibleCardArtworkTextureCountForSmokeTest == 0, "HUD hand cards should not bind artwork textures.");
         Assert(_hud.EnemyPanelUsesTemplateForSmokeTest, "HUD enemy panels should be instantiated from their PackedScene template.");
         Assert(_hud.EnemyPanelUsesPortraitLayoutForSmokeTest, "HUD enemies should use a large portrait with a floating information plate.");
         Assert(_hud.EnemyPanelInformationClearsPortraitForSmokeTest, "HUD enemy information plate should sit below the portrait without overlap.");
@@ -135,6 +140,11 @@ public partial class BattleHudSmokeValidation : Control
         Assert(_hud.DeckPreviewOpenForSmokeTest, "Deck preview should open above the battle HUD.");
         Assert(_hud.DeckPreviewCardCountForSmokeTest == snapshot.Progression.Deck.Count, "Deck preview should show every long-term deck instance.");
         Assert(_hud.DeckPreviewCardsUseHandCardTemplateForSmokeTest, "Deck preview cards should reuse the hand card PackedScene template.");
+        Assert(
+            _hud.VisibleCodeDrawnCardPlaceholderCountForSmokeTest >= _hud.DeckPreviewCardCountForSmokeTest,
+            "Deck preview should render card artwork placeholders through code."
+        );
+        Assert(_hud.VisibleCardArtworkTextureCountForSmokeTest == 0, "Deck preview should not bind artwork textures.");
         Assert(_hud.DeckPreviewColumnCountForSmokeTest >= 2, "Deck preview should use a responsive multi-column grid.");
         Assert(_hud.DeckPreviewPrimarySortForSmokeTest == "Obtained", "Deck preview should default to obtained order.");
         Assert(_hud.DeckPreviewFirstCardInstanceIdForSmokeTest == firstDeckCardId, "Obtained order should preserve the Runtime deck order.");

@@ -23,11 +23,6 @@ public partial class CombatValidationController : Control
 	private const string BackgroundTexturePath = "res://assets/ui/placeholders/combat/battle_cave_background_placeholder.png";
 	private const string PlayerTexturePath = "res://assets/ui/placeholders/combat/player_explorer_placeholder.png";
 	private const string EnemyTexturePath = "res://assets/ui/placeholders/combat/enemy_heat_rock_worm_placeholder.png";
-	private const string IceBladeCardArtPath = "res://assets/ui/placeholders/combat/card_ice_blade_placeholder.png";
-	private const string IceShieldCardArtPath = "res://assets/ui/placeholders/combat/card_ice_shield_placeholder.png";
-	private const string IceBreathCardArtPath = "res://assets/ui/placeholders/combat/card_ice_breath_placeholder.png";
-	private const string WaterFlowCardArtPath = "res://assets/ui/placeholders/combat/card_water_wave_placeholder.png";
-
 	private readonly CombatRuntime _runtime = new();
 	private readonly List<PanelContainer> _actorPanels = new();
 	private readonly List<TextureRect> _actorPortraits = new();
@@ -38,14 +33,6 @@ public partial class CombatValidationController : Control
 		[CardIds.IceBreath] = "Ice Breath",
 		[CardIds.WaterFlow] = "Water Flow"
 	};
-	private readonly Dictionary<string, string> _cardArtPaths = new()
-	{
-		[CardIds.IceBlade] = IceBladeCardArtPath,
-		[CardIds.IceShield] = IceShieldCardArtPath,
-		[CardIds.IceBreath] = IceBreathCardArtPath,
-		[CardIds.WaterFlow] = WaterFlowCardArtPath
-	};
-
 	private Label _titleLabel;
 	private Label _phaseLabel;
 	private Label _playerStatusLabel;
@@ -112,9 +99,14 @@ public partial class CombatValidationController : Control
 	public int HandButtonCount => _handGrid?.GetChildCount() ?? 0;
 
 	/// <summary>
-	/// 当前手牌卡图数量，供 Godot 冒烟验证确认卡牌立绘已接入。
+	/// 当前手牌代码占位数量，供 Godot 冒烟验证确认卡牌未依赖图片资源。
 	/// </summary>
-	public int HandCardArtCount => CountNamedDescendants(_handGrid, "CardArt");
+	public int HandCodePlaceholderCount => CountNamedDescendantsOfType<CardArtPlaceholder>(_handGrid, "CardArt");
+
+	/// <summary>
+	/// 当前手牌中仍绑定为 TextureRect 的卡图数量。
+	/// </summary>
+	public int HandTextureArtworkCount => CountNamedDescendantsOfType<TextureRect>(_handGrid, "CardArt");
 
 	/// <summary>
 	/// 玩家状态文本，供 Godot 冒烟验证读取。
@@ -1224,15 +1216,13 @@ public partial class CombatValidationController : Control
 		column.AddThemeConstantOverride("separation", 6);
 		margin.AddChild(column);
 
-		var cardArt = new TextureRect
+		var cardArt = new CardArtPlaceholder
 		{
 			Name = "CardArt",
 			CustomMinimumSize = CurrentCardArtSize,
 			SizeFlagsHorizontal = SizeFlags.ExpandFill,
 			SizeFlagsVertical = SizeFlags.ExpandFill,
-			ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-			StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-			Texture = LoadCardArt(card.CardId),
+			CardId = card.CardId,
 			MouseFilter = MouseFilterEnum.Ignore
 		};
 		column.AddChild(cardArt);
@@ -1255,16 +1245,6 @@ public partial class CombatValidationController : Control
 		});
 
 		return margin;
-	}
-
-	private Texture2D LoadCardArt(string cardId)
-	{
-		if (!_cardArtPaths.TryGetValue(cardId, out var path))
-		{
-			return null;
-		}
-
-		return ResourceLoader.Load<Texture2D>(path);
 	}
 
 	private void HandleCardPointerInput(InputEvent inputEvent, CardCombatSnapshot card, Control cardControl)
@@ -1710,9 +1690,9 @@ public partial class CombatValidationController : Control
 			}
 
 			button.CustomMinimumSize = CurrentCardViewSize;
-			foreach (var descendant in button.FindChildren("CardArt", "TextureRect", true, false))
+			foreach (var descendant in button.FindChildren("CardArt", string.Empty, true, false))
 			{
-				if (descendant is TextureRect cardArt)
+				if (descendant is CardArtPlaceholder cardArt)
 				{
 					cardArt.CustomMinimumSize = CurrentCardArtSize;
 				}
@@ -1759,17 +1739,18 @@ public partial class CombatValidationController : Control
 		control.SetOffsetsPreset(LayoutPreset.FullRect);
 	}
 
-	private static int CountNamedDescendants(Node node, string nodeName)
+	private static int CountNamedDescendantsOfType<T>(Node node, string nodeName)
+		where T : Node
 	{
 		if (node is null)
 		{
 			return 0;
 		}
 
-		var count = node.Name == nodeName ? 1 : 0;
+		var count = node.Name == nodeName && node is T ? 1 : 0;
 		foreach (var child in node.GetChildren())
 		{
-			count += CountNamedDescendants(child, nodeName);
+			count += CountNamedDescendantsOfType<T>(child, nodeName);
 		}
 
 		return count;
