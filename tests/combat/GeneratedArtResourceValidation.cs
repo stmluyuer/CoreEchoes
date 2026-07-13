@@ -9,6 +9,7 @@ using Godot;
 public partial class GeneratedArtResourceValidation : Node
 {
     private const string GeneratedArtRoot = "res://assets/ui/placeholders/generated";
+    private const string RemovedGeneratedCardArtRoot = "res://assets/ui/placeholders/generated/cards";
     private const string ResultFileName = "generated_art_resource_validation_result.txt";
 
     public override void _Ready()
@@ -32,7 +33,11 @@ public partial class GeneratedArtResourceValidation : Node
     {
         var paths = new List<string>();
         CollectPngPaths(GeneratedArtRoot, paths);
-        Assert(paths.Count >= 90, $"Expected at least 90 generated PNG assets, found {paths.Count}.");
+        Assert(paths.Count >= 80, $"Expected at least 80 non-card generated PNG assets, found {paths.Count}.");
+        Assert(
+            !DirAccess.DirExistsAbsolute(RemovedGeneratedCardArtRoot),
+            "Generated card artwork directory should stay removed while card faces use code placeholders."
+        );
 
         foreach (var path in paths)
         {
