@@ -1,58 +1,22 @@
-# AGENTS.md
+# CoreEchoes 项目规则
 
 ## 项目基线
 
-这是一个 Godot 4.x / C# 项目，游戏名为《地心回响》/ `CoreEchoes`。
+《地心回响》是 Godot 4.x / C# 的单机卡牌构筑游戏。启动场景是 `res://scenes/main_menu.tscn`，“开始游戏”进入 `res://scenes/combat_scene.tscn`。旧 `game_scene.tscn` 已移除，不作接入入口。
 
-- 默认主场景：`res://scenes/main_menu.tscn`
-- 当前主菜单“开始游戏”进入 `res://scenes/combat_scene.tscn` 正式战斗入口；旧 `game_scene.tscn` 占位场景已清理。
-- 项目事实优先级：`README.md`、`docs/README.md`、`docs/01_GAME_DESIGN.md`、`docs/02_BACKLOG.md`、`docs/06_FEATURE_DESIGN.md`、`docs/tasks/MVP_EXECUTION_ORDER.md`。
-- `docs/forme/` 是本地忽略的草稿区，不作为正式状态源。
+## 文档入口
 
-## 读取规则
-
-- 读取中文 Markdown 时显式使用 UTF-8，例如 PowerShell 使用 `Get-Content -Raw -Encoding UTF8`。
-- 修改前先阅读与当前任务直接相关的代码、测试和文档，通常只读 1-3 个关键文档。
-- 玩法规则优先读 `docs/01_GAME_DESIGN.md`；完整策划原文是 `docs/《地心回响》策划简案.md`。
-- 新增正式玩法前，先确认对应 Fxxx 功能文档和验收标准。
-- 两份框架参考文档只作方法参考，不等同于当前项目事实。
+- 从 [README.md](README.md) 或 [docs/README.md](docs/README.md) 按任务定位。玩法以 [游戏设计](docs/01_GAME_DESIGN.md) 为准，[策划简案](docs/《地心回响》策划简案.md) 是原始参考；阶段和阻塞看 [Backlog](docs/02_BACKLOG.md)，执行顺序看 [MVP 执行顺序](docs/tasks/MVP_EXECUTION_ORDER.md)。
+- 新增正式玩法前，从 [功能索引](docs/06_FEATURE_DESIGN.md) 找到或建立对应的 `docs/features/Fxxx-*.md`，明确影响层和验收标准。文案、局部 UI 和不改变玩法边界的小修不强制补功能文档。C# 注释参考 [项目模板](docs/TEMPLATE_CSHARP_COMMENT_STYLE.md)。
+- `docs/forme/` 是本地忽略的草稿区。开发框架和 STS2 研究只作参考，不是项目事实、源码或依赖；只借鉴组织思路，不复制代码、素材或专有设计资源。
 
 ## 架构边界
 
-- 涉及生命、热值、行动点、卡牌、金币、奖励、地心印记、克制回响、死亡、Boss 强化、试炼或结局时，优先进入 Core / Simulation。
-- UI、场景脚本和表现层只负责展示、输入和反馈，不裁定规则结果。
-- 新增功能前，先说明影响层：规则、Runtime、输入、场景、UI、资源、工具或文档。
-- AI 编写或修改 C# 代码时，注释风格参考 `docs/TEMPLATE_CSHARP_COMMENT_STYLE.md`。
+- 输入和 UI 只发意图或请求；`game/runtime/` 调度命令、Tick、回合和状态分发；`core/` 的 Simulation 裁定规则。HUD、View、Presenter、场景脚本和音频只展示结果或提供反馈，Godot 节点和资源对象不进 Core 状态。
+- 生命、热值、行动点、卡牌、金币、奖励、死亡、Boss 强化、试炼和结局由 Core 裁定。P 键只提交触碰意图；是否可触碰、馈赠、地心印记和克制回响都不能由 UI 决定。
 
-## 协作边界
+## 验证与收尾
 
-- 优先做最小、聚焦的改动，避免无关重构、格式化大文件或调整目录结构。
-- 小型文案、typo、单点 UI 调整和轻量文档整理不强制功能文档、任务日志或 commit。
-- 每次只处理当前会话明确要求的工作切片，不分析、修复、暂存或提交无关文件，除非它们直接阻塞当前任务或用户明确要求处理。
-- 不重写用户已有改动，除非用户明确要求。
-- 不写入真实密钥、token、密码或个人敏感信息；需要配置时使用环境变量或示例占位符。
-
-## 需求澄清
-
-- simple/minor changes 可以直接实现，例如拼写修正、注释调整、小范围文案修改、明显 bug 的局部修复。
-- non-trivial changes 如果存在范围、入口、平台、数据来源、错误处理、兼容性或行为变化等模糊点，先说明当前理解，再提出 2-3 个带推荐项的可选方案，确认后再改代码。
-
-## 验证分级
-
-默认选择与本次改动最直接的一档验证，不自动叠加完整验证链。每次任务优先选择一个主验证方式；只有改动跨层、风险较高或用户明确要求时，才追加第二种验证。
-
-- V0 文档/文案：只检查 Markdown 内容是否清晰、链接和路径是否真实存在。
-- V1 Core 规则：只运行相关 Core / 规则测试。适用于热值、生命、行动点、卡牌结算、金币、奖励、死亡、Boss 强化、试炼、结局等确定性规则改动。
-- V2 Godot 接入：只运行相关场景、autoload、输入、Runtime bridge 或配置入口的最小 smoke。适用于 Godot 场景、节点脚本、工程配置和 Core 到表现层的数据接入。
-- V3 UI / 表现：只做相关截图、布局检查或人工 playtest 检查点。适用于 HUD、战斗 UI、文字遮挡、手牌、状态栏和 P 键提示等表现层改动。
-- V4 里程碑收尾：仅在用户明确要求 closeout、完成里程碑、任务日志、文档同步、生成索引或 commit 时执行。
-
-普通功能切片默认不更新任务日志、不同步 backlog、不创建 commit。复杂/非轻量任务如果用户未指定验证档位，先说明推荐档位和原因，再执行最小必要验证。
-
-## Git
-
-- 完成复杂/非轻量任务，尤其是每完成一个大功能并通过必要验证后，默认创建 Git commit；如果用户明确要求不提交，则不提交。
-- 提交前先检查工作区，只纳入当前任务相关改动。
-- 如果工作区包含任务开始前已有内容、用户已有改动或多个独立主题，按功能和来源分段 commit。
-- Git 提交信息必须使用中文，保持和 `docs/03_DEV_WORKFLOW.md` 的 Git 约定一致。
-- 不提交临时验证场景、缓存、导出包、本地构建产物。
+- 不自动验证。已明确要求验证时，按 [开发工作流](docs/03_DEV_WORKFLOW.md#测试与验证) 取最小相关入口：Core 用 `tests/core/CoreEchoes.CoreTests.csproj`，Godot 接入用对应场景或 Runtime 冒烟，显示问题只查涉及的 HUD、布局或试玩环节。
+- 普通切片不补 Backlog 或任务日志；明确要求里程碑收尾或需要复杂交接时，按 [开发工作流](docs/03_DEV_WORKFLOW.md#任务记录) 使用 `docs/tasks/logs/YYYY/MM/*.json`，不恢复旧的 AI changelog 生成物。
+- 不自动提交；不提交临时验证场景、缓存、导出包或本地构建产物。改 `export_presets.cfg` 时不要写入签名或证书私密字段。
